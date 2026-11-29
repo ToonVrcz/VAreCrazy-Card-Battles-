@@ -235,7 +235,8 @@ function targets(){const t={f1:[],f0:[],b1:[],h:[],lp1:false};if(!mode)return t;
   else if(['SPL-002','SPL-003','SPL-004'].includes(id))me.field.forEach((u,i)=>u&&t.f0.push(i));
   else if(id==='SPL-007'){if(mode.a===undefined)me.field.forEach((u,i)=>u&&t.f0.push(i));else en.field.forEach((u,i)=>u&&u.untargetableTurn!==G.turn&&t.f1.push(i))}
   else if(id==='SPL-010')en.back.forEach((b,i)=>b&&t.b1.push(i))}
- if(mode.k==='fuse'){me.hand.forEach((c,i)=>{if(i===mode.f||mode.picks.includes(i))return;if(mode.picks.length?E.fusionBonus(G,me.hand[mode.picks[0]],c):me.hand.some((o,j)=>j!==i&&j!==mode.f&&E.fusionBonus(G,c,o)))t.h.push(i)})}
+ if(mode.k==='fuse'){const pool=[...me.hand.map((c,i)=>({c,s:'h',i})).filter(x=>x.i!==mode.f),...me.field.map((u,i)=>u&&u.card.level===15&&!u.fused?{c:u.card,s:'f',i}:null).filter(Boolean)],pk=mode.picks[0];
+  pool.forEach(x=>{if(mode.picks.some(p=>p.s===x.s&&p.i===x.i))return;if(pk?E.fusionBonus(G,pk.c,x.c):pool.some(o=>(o.s!==x.s||o.i!==x.i)&&E.fusionBonus(G,x.c,o.c)))(x.s==='h'?t.h:t.f0).push(x.i)})}
  if(mode.k==='evo')me.field.forEach((u,i)=>u&&i!==mode.slot&&!mode.sac.includes(i)&&(!RL().sacrificeSameLevel||u.card.level===me.field[mode.slot].card.level)&&t.f0.push(i));return t}
 let SELD=null,AKF={};
 const LANDING=()=>document.body.classList.contains('land')&&document.body.classList.contains('ingame');
@@ -260,7 +261,7 @@ function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=
  <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="ic ic-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="ic ic-gear"></span>ตั้งค่า</button>${SP?'':'<button class="gb" id="mlv"><span class="ic ic-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="ic ic-home"></span>กลับหน้าหลัก</button><button class="gb" id="mfs"><span class="ic ic-fs"></span>เต็มจอ</button><button class="gb" id="meco"><span class="ic ic-end"></span>ประหยัดเครื่อง</button></div>
  ${dpH(s)}<div class="lo" id="ac">${slotH(a0[0],a0[1],a0[2])}${slotH('set','ตั้งการ์ด','set')}${slotH('evo','วิวัฒนาการ','evo')}${slotH('fuse','ผสาน','fuse')}</div>`}
 function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(ON&&ON.spec),my=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending;
- const hint=mode?`<div class="hint">${mode.k==='attack'?'เลือกเป้าหมายโจมตี':mode.k==='fuse'?(mode.picks.length?'เลือกการ์ดใบล่าง (คู่ Fusion)':'เลือกการ์ดใบบน'):mode.k==='evo'?`เลือกตัวละครที่จะสังเวย (${esc(mode.sac.length)}/${+mode.need})`:mode.id==='SPL-007'?(mode.a===undefined?'สลับ 1/2: เลือกตัวละครของคุณ':'สลับ 2/2: เลือกตัวละครของศัตรูที่จะสลับด้วย'):'เลือกเป้าหมาย'} <button class="r" id="cx" style="padding:3px 10px">ยกเลิก</button></div>`:'';
+ const hint=mode?`<div class="hint">${mode.k==='attack'?'เลือกเป้าหมายโจมตี':mode.k==='fuse'?(mode.picks.length?'เลือกการ์ดใบล่าง (คู่ Fusion) จากมือหรือสนาม':'เลือกการ์ดใบบน จากมือหรือสนาม'):mode.k==='evo'?`เลือกตัวละครที่จะสังเวย (${esc(mode.sac.length)}/${+mode.need})`:mode.id==='SPL-007'?(mode.a===undefined?'สลับ 1/2: เลือกตัวละครของคุณ':'สลับ 2/2: เลือกตัวละครของศัตรูที่จะสลับด้วย'):'เลือกเป้าหมาย'} <button class="r" id="cx" style="padding:3px 10px">ยกเลิก</button></div>`:'';
  document.body.classList.add('ingame');$('#app').innerHTML=`<div class="bar bn"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่าง':'ฝั่งบน'):G.active===0?'ของคุณ':'ศัตรู'} · ${PH[G.phase]} <b id="tm"></b></span><span>${FB(1)} <button id="lgb" style="padding:3px 8px;font-size:12px">บันทึก</button>${ON&&G.winner===null?` <button id="lv" class="r" style="padding:3px 8px;font-size:12px">${SP?'ออก':'ยอมแพ้'}</button>`:''}</span></div>
  <div class="bar ho"><span class="lp ${T.lp1?'tg':''}" data-z="lp" data-s="1" data-p="1" style="position:relative">${avImg(seatAv(1))}${SP?'ฝั่งบน':'👾 ศัตรู'} LP ${esc(en.lp)}</span><span>มือ ${esc(en.hand.length)} · เด็ค ${esc(en.deck.length)} · <button data-g="1" style="padding:2px 8px;font-size:12px">⚰ สุสาน ${esc(en.grave.length)}</button>${en.extra?` · อีโว ${esc(en.extra.length)}`:''}</span><div class="lo lpbar red"><i style="width:${lpw(en.lp)}%"></i></div></div>
  <div class="pers"><div class="pln">
@@ -449,7 +450,7 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
  if(can&&z==='h'){if(d.type==='character'&&d.level===15&&main)b.push(['เรียก',()=>go({t:'summon',hand:i,slot:Math.max(0,me.field.findIndex(x=>!x))}),'summon']);
   if(d.type==='trap'&&main)b.push(['วางกับดัก',()=>go({t:'set',hand:i}),'set']);
   if(d.type==='spell'&&main)b.push(['ใช้เวทมนตร์',()=>castStart(i,d.id),'cast']);
-  if(d.type==='fusion'&&main&&!me.summoned)b.push(['ฟิวชั่น',()=>{mode={k:'fuse',f:i,picks:[]};closeM();render();if(!targets().h.length)toast('ยังไม่มีคู่ Fusion บนมือ')},'fuse'])}
+  if(d.type==='fusion'&&main&&!me.summoned)b.push(['ฟิวชั่น',()=>{mode={k:'fuse',f:i,picks:[]};closeM();render();{const t=targets();if(!t.h.length&&!t.f0.length)toast('ยังไม่มีคู่ Fusion บนมือหรือในสนาม')}},'fuse'])}
  if(can&&z==='f'){if(main){const u=me.field[i],nx={15:40,40:70,70:99}[u.card.level],e=me.hand.findIndex(x=>x.type==='evolution'),f=(me.extra||me.hand).findIndex(x=>x.type==='character'&&x.chain===u.card.chain&&x.level===nx);
    if(e>=0&&f>=0&&!me.evolved)b.push(['วิวัฒนาการ',()=>{mode={k:'evo',slot:i,evo:e,form:f,need:RL().sacrifice[nx],sac:[]};closeM();render()},'evo'])}
   if(bt)b.push(['โจมตี',()=>{mode={k:'attack',from:i};closeM();render()},'attack'])}
@@ -588,7 +589,7 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
  if(!el||busy||G.pending)return;const z=el.dataset.z,s=+el.dataset.s,i=+el.dataset.i;
  if(mode){const T=targets(),k=mode.k;
   if(k==='attack'){if(z==='f'&&s===1&&T.f1.includes(i))go({t:'attack',from:mode.from,to:i});else if(z==='lp'&&s===1&&T.lp1)go({t:'attack',from:mode.from,to:'player'});return}
-  if(k==='fuse'){if(z==='h'&&s===0&&T.h.includes(i)){mode.picks.push(i);if(mode.picks.length===2)go({t:'fuse',fusion:mode.f,top:mode.picks[0],bottom:mode.picks[1],slot:Math.max(0,G.players[0].field.findIndex(x=>!x))});else render()}return}
+  if(k==='fuse'){const ok=s===0&&((z==='h'&&T.h.includes(i))||(z==='f'&&T.f0.includes(i)));if(ok){const me=G.players[0],c=z==='h'?me.hand[i]:me.field[i].card;mode.picks.push({s:z,i,c});if(mode.picks.length===2){const [p,q]=mode.picks,em=me.field.findIndex(x=>!x),fs=mode.picks.filter(x=>x.s==='f').map(x=>x.i);go({t:'fuse',fusion:mode.f,top:p.i,bottom:q.i,topField:p.s==='f',bottomField:q.s==='f',slot:em>=0?em:fs[0]})}else render()}return}
   if(k==='evo'){if(z==='f'&&s===0&&T.f0.includes(i)){mode.sac.push(i);if(mode.sac.length===mode.need)go({t:'evolve',slot:mode.slot,evo:mode.evo,form:mode.form,sacrifice:mode.sac});else render()}return}
   if(k==='cast'){const id=mode.id;if(id==='SPL-007'){if(mode.a===undefined){if(z==='f'&&s===0&&T.f0.includes(i)){mode.a=i;render()}}else if(z==='f'&&s===1&&T.f1.includes(i))go({t:'cast',hand:mode.hand,target:{slot:mode.a,slot2:i}});return}
    if((z==='f'&&((s===1&&T.f1.includes(i))||(s===0&&T.f0.includes(i))))||(z==='b'&&s===1&&T.b1.includes(i)))go({t:'cast',hand:mode.hand,target:{slot:i}});return}}
