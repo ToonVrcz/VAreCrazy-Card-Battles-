@@ -69,6 +69,7 @@ body.ingame #nx:disabled{border-color:#5a3a0e;box-shadow:none}
 .ic{display:inline-block;width:30px;height:30px;flex:none;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .ic-main{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l9 5v10l-9 5-9-5V7z'/%3E%3C/svg%3E")}
 .ic-battle{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3l8 8-2 2-8-8zM20 3l-8 8 2 2 8-8zM9 14l-6 6 1.5 1.5 6-6zM15 14l6 6-1.5 1.5-6-6z'/%3E%3C/svg%3E")}
+.ic-fs{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h7v2H5v5H3zM14 3h7v7h-2V5h-5zM3 14h2v5h5v2H3zM19 14h2v7h-7v-2h5z'/%3E%3C/svg%3E")}
 .ic-end{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E")}
 .ic-book{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z'/%3E%3C/svg%3E")}
 .ic-gear{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 2h4l.6 3 2 1 2.8-1.3 2 3.4-2.3 2v2l2.3 2-2 3.4L16.6 18l-2 1-.6 3h-4l-.6-3-2-1-2.8 1.3-2-3.4 2.3-2v-2l-2.3-2 2-3.4L7.4 6l2-1zM12 9a3 3 0 100 6 3 3 0 000-6z'/%3E%3C/svg%3E")}
@@ -256,7 +257,7 @@ function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=
  AKF=Object.fromEntries(b.map(x=>[x[2],x[1]]));
  const a0=AKF.attack?['attack','โจมตี','battle']:AKF.cast?['cast','ใช้เวทมนตร์','summon']:['summon','อัญเชิญ','summon'];
  return`<div class="lo gp" id="phs"><h4>TURN PHASE</h4>${PHR.map((r,k)=>`<div class="ph ${k===cur?'on':''}" ${mine&&k===cur+1?'data-ph="nx"':''}><span class="ic ic-${esc(r[0])}"></span>${esc(r[1])}</div>`).join('')}</div>
- <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="ic ic-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="ic ic-gear"></span>ตั้งค่า</button>${SP?'':'<button class="gb" id="mlv"><span class="ic ic-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="ic ic-home"></span>กลับหน้าหลัก</button><button class="gb" id="meco"><span class="ic ic-end"></span>ประหยัดเครื่อง</button></div>
+ <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="ic ic-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="ic ic-gear"></span>ตั้งค่า</button>${SP?'':'<button class="gb" id="mlv"><span class="ic ic-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="ic ic-home"></span>กลับหน้าหลัก</button><button class="gb" id="mfs"><span class="ic ic-fs"></span>เต็มจอ</button><button class="gb" id="meco"><span class="ic ic-end"></span>ประหยัดเครื่อง</button></div>
  ${dpH(s)}<div class="lo" id="ac">${slotH(a0[0],a0[1],a0[2])}${slotH('set','ตั้งการ์ด','set')}${slotH('evo','วิวัฒนาการ','evo')}${slotH('fuse','ผสาน','fuse')}</div>`}
 function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(ON&&ON.spec),my=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending;
  const hint=mode?`<div class="hint">${mode.k==='attack'?'เลือกเป้าหมายโจมตี':mode.k==='fuse'?(mode.picks.length?'เลือกการ์ดใบล่าง (คู่ Fusion)':'เลือกการ์ดใบบน'):mode.k==='evo'?`เลือกตัวละครที่จะสังเวย (${esc(mode.sac.length)}/${+mode.need})`:mode.id==='SPL-007'?(mode.a===undefined?'สลับ 1/2: เลือกตัวละครของคุณ':'สลับ 2/2: เลือกตัวละครของศัตรูที่จะสลับด้วย'):'เลือกเป้าหมาย'} <button class="r" id="cx" style="padding:3px 10px">ยกเลิก</button></div>`:'';
@@ -554,6 +555,9 @@ function shopConfirm(i,lv,cap){const cu=i.price.currency,curLabel=cu==='points'?
 function extraView(){const me=G.players[0],L=me.extra.map((c,i)=>({c,i})).sort((a,b)=>(a.c.chain||'').localeCompare(b.c.chain||'')||(a.c.level||0)-(b.c.level||0));$('#md').className='on';
  $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🧬 เด็คอีโวของคุณ (${esc(me.extra.length)} ใบ)</h3><p style="font-size:12px;margin:2px 0">ใช้การ์ดวิวัฒนาการแล้วเลือกร่างจากที่นี่ได้เลย ไม่ต้องรอจั่ว · แตะการ์ดเพื่อดูรายละเอียด</p>${me.extra.length?graveGrid(L,'data-ei'):'<p style="color:#bba">ยังไม่มีการ์ดในเด็คอีโว (ซื้อที่ร้านค้า)</p>'}<div class="acts"><button class="r" id="exc">ปิด</button></div></div>`;
  $('#exc').onclick=closeM;document.querySelectorAll('[data-ei]').forEach(el=>el.onclick=()=>detail(me.extra[+el.dataset.ei],'e',+el.dataset.ei))}
+function toggleFs(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
+ if(!rq){toast('เบราว์เซอร์นี้ไม่รองรับเต็มจอ (iPhone: กดแชร์ → เพิ่มลงหน้าจอโฮม)');return}
+ try{const r=on?ex.call(d):rq.call(el);if(r&&r.catch)r.catch(()=>toast('เปิดเต็มจอไม่ได้'))}catch(e){toast('เปิดเต็มจอไม่ได้')}}
 function toggleEco(){const on=document.body.classList.toggle('eco');try{localStorage.setItem('vcz_eco',on?'1':'0')}catch(e){}}
 function closeM(){$('#md').className='';$('#md').innerHTML=''}
 function graveGrid(L,attr){return`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${L.map(x=>`<div ${esc(attr)}="${+x.i}" style="width:30%;cursor:pointer"><img src="${img(x.c)}" style="width:100%;border-radius:6px"><div style="font-size:12px">${esc(x.c.name)}${x.c.level?'<br>Lv.'+esc(x.c.level):''}</div></div>`).join('')||'<p style="color:#bba">ยังไม่มีการ์ดในสุสาน</p>'}</div>`}
@@ -576,6 +580,7 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
   if(id==='mlg'){showLog=!showLog;render()}
   else if(id==='mst'){$('#md').className='on';$('#md').innerHTML='<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">ตั้งค่า</h3><div class="acts"><button id="seco">ประหยัดเครื่อง: '+(document.body.classList.contains('eco')?'เปิด':'ปิด')+'</button></div><div class="acts"><button class="r" id="scl">ปิด</button></div></div>';$('#scl').onclick=closeM;$('#seco').onclick=()=>{toggleEco();closeM()}}
   else if(id==='meco')toggleEco();
+  else if(id==='mfs')toggleFs();
   else if(id==='mlv'||id==='mhome'){const sp=ON&&ON.spec;if(!confirm(sp?'ออกจากห้อง?':id==='mlv'?'ยอมแพ้และกลับหน้าหลัก?':'กลับหน้าหลัก? (ถ้าเล่นออนไลน์อยู่จะนับเป็นแพ้)'))return;
    if(sp){leaveRoom();return}if(ON&&G.winner===null)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{}).finally(()=>{clearRoom();location.href='/play'});else{clearRoom();location.href='/play'}}
   return}const el=ev.target.closest('[data-z]');
