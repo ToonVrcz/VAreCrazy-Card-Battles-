@@ -77,11 +77,11 @@ async function playBot(page, tag, maxMs = 240000) {
     // ---- 0. new in-game views: graveyard of both sides, Evolution pile with card detail ----
     { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'views'); await p.goto(BASE + '/play'); await p.waitForSelector('#lb'); await p.click('#lb'); await p.waitForSelector('#nx');
       for (const side of ['0', '1']) {
-        await p.click(`[data-g="${side}"]`); await p.waitForSelector('#gx');
+        await p.click(`[data-g="${side}"]:visible`); await p.waitForSelector('#gx');
         ok(`graveyard button opens the ${side === '0' ? 'own' : 'opponent'} graveyard`, /สุสาน/.test(await p.locator('#md .box').innerText()));
         await p.click('#gx'); }
-      if (await p.locator('#exb').count()) {
-        await p.click('#exb'); await p.waitForSelector('#exc');
+      if (await p.locator("#exb:visible, .pile.exp:visible").count()) {
+        await p.click("#exb:visible, .pile.exp:visible"); await p.waitForSelector('#exc');
         const n = await p.locator('[data-ei]').count();
         if (n === 0) ok('Evolution pile says so when it is empty (nothing bought yet)', /ยังไม่มีการ์ดในเด็คอีโว/.test(await p.locator('#md .box').innerText()));
         else { await p.locator('[data-ei]').first().click(); await p.waitForSelector('#cl'); await p.click('#cl');
@@ -145,7 +145,7 @@ async function playBot(page, tag, maxMs = 240000) {
       await b.waitForTimeout(2500); ok('Notify PvP: after refresh old events are not replayed', (await b.evaluate(() => window.__nt.length)) <= 1, `shown after refresh: ${await b.evaluate(() => window.__nt.length)}`);
       ok('PvP: refresh mid-game resumes the same match (no lobby, same or later turn)', (await b.locator('#lb').count()) === 0 && (await turnOf(b)) >= tBefore, `turn ${tBefore} -> ${await turnOf(b)}`);
       ok('PvP: room is stored for resume while playing', !!(await b.evaluate(() => localStorage.getItem('vcz_room'))));
-      await b.click('#lv'); await b.waitForSelector('#again', { timeout: 20000 }); await a.waitForSelector('#again', { timeout: 20000 });
+      await b.click("#lv:visible, #mlv:visible"); await b.waitForSelector('#again', { timeout: 20000 }); await a.waitForSelector('#again', { timeout: 20000 });
       { await a.waitForTimeout(800); const l = await a.evaluate(() => window.__nt); ok('Notify PvP: opponent surrender is announced to the other screen', l.some(t => /ฝ่ายตรงข้ามยอมแพ้/.test(t)), l.slice(-2).join(' | ')); }
       ok('PvP: surrender ends the match for both; button says "กลับหน้าหลัก"', (await b.locator('#again').innerText()) === 'กลับหน้าหลัก' && (await a.locator('#again').innerText()) === 'กลับหน้าหลัก');
       ok('PvP: stored room cleared after the match ends', !(await b.evaluate(() => localStorage.getItem('vcz_room'))) && !(await a.evaluate(() => localStorage.getItem('vcz_room'))));
