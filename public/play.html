@@ -55,7 +55,25 @@ body:not(.ingame) #md.on .nav button{background:linear-gradient(180deg,#34195a,#
 body:not(.ingame) #md.on .nav button.on{background:linear-gradient(180deg,#7a3fc0,#4a2380);outline:0;box-shadow:inset 0 1px 0 #fff4,0 0 0 2px #ffd54a,0 0 14px #ffb52e88}
 body:not(.ingame) #md.on .chip{background:linear-gradient(180deg,#34195a,#1d0c36);box-shadow:0 0 0 1px #6b4a9a}body:not(.ingame) #md.on .chip.on{background:linear-gradient(180deg,#7a3fc0,#4a2380);outline:0;box-shadow:0 0 0 2px #ffd54a}
 @media(prefers-reduced-motion:no-preference){@keyframes lbg{50%{box-shadow:inset 0 1px 0 #fff9,0 0 0 2px #fff0b0,0 0 0 4px #7a4a0a,0 0 34px #ffb52ecc,0 4px 10px #000a}}body:not(.ingame) #md.on #lb{animation:lbg 2.4s ease-in-out infinite}}
-@media(min-width:900px){body:not(.ingame) #md.on .box{max-width:560px}body:not(.ingame) #md.on{padding-top:clamp(120px,24vh,260px)}}
+@media(min-width:900px){body:not(.ingame) #md.on{padding-top:calc(var(--bh) - 36px)}body:not(.ingame) #md.on .box{max-width:560px;max-height:calc(100vh - var(--bh) + 20px)}body:not(.ingame) #md.on{padding-top:calc(var(--bh) - 36px)}}
+
+/* Lobby v2 layout (Fantasy Adventure x Premium TCG): hero scene = spectator band, then identity / play / deck / news composition */
+body:not(.ingame) #md.on .lbx{max-width:min(1020px,100%);padding:14px}
+.lbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.lbh h3{margin:0}.lbh button{padding:4px 10px;font-size:13px}
+.lbe{color:#f99;margin:0 0 6px}
+.lbg{display:grid;gap:10px;grid-template-columns:1fr}
+.lbs{background:linear-gradient(180deg,#34195ae6,#1d0c36e6);border:1px solid #b8892f88;border-radius:14px;padding:12px;box-shadow:inset 0 0 18px #a05cff22;text-align:left}
+.lbid{display:flex;align-items:center;gap:12px}.lbid .avp{width:64px;height:64px;flex:none;box-shadow:0 0 14px #a05cffaa}.lbn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.lbn b{font-size:18px;color:#fff3c4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbn span{font-size:14px}.lbn small{color:#cdbfe6;font-size:11px}
+.lbp{padding:6px 10px!important;font-size:12px!important;flex:none}
+.lbplay{display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#3a1c66e6,#220f3ee6)}
+.lbmain{font-size:20px!important;padding:18px!important}
+.lbrow{display:flex;gap:8px}.lbrow>button{flex:1}.lbrow input{flex:1;min-width:0;font-size:16px;text-transform:uppercase;padding:9px}
+.lbt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#ffe9a0}
+.lbfan{display:flex;justify-content:center;padding:6px 0 4px}.lbfan img{width:min(19%,92px);aspect-ratio:2/3;object-fit:cover;border-radius:7px;border:2px solid #d8aa3f;box-shadow:0 6px 12px #000a;margin-left:-14px;transform:rotate(calc((var(--k) - 2) * 5deg)) translateY(calc(var(--k) * 0px + (var(--k) - 2) * (var(--k) - 2) * 2px))}.lbfan img:first-child{margin-left:0}
+.lbdn{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}.lbdn small{color:#cdbfe6}
+.lbq,.lbnews p{margin:4px 0;color:#cdbfe6;font-size:13px}
+.lbsc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.lbsc button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:13px}.lbsc button span{font-size:22px}.lbsc small{font-size:10px;color:#ffe9a0}
+@media(min-width:900px){body:not(.ingame) #md.on .lbx{max-width:min(1020px,100%)}.lbg{grid-template-columns:1.1fr 1fr;grid-template-areas:"id play" "deck play" "deck news"}.lbid{grid-area:id}.lbplay{grid-area:play}.lbdeck{grid-area:deck}.lbnews{grid-area:news}.lbsc{grid-template-columns:repeat(6,1fr)}.lbfan img{width:min(17%,110px)}}
 /* ===== Battle Arena skin (game screen only: body.ingame). Pure presentation: same DOM, handlers and data attributes. ===== */
 body.ingame{background:#0b0414;overflow-x:hidden}
 body.ingame::before{content:"";position:fixed;left:0;right:0;top:0;height:clamp(70px,22vh,230px);z-index:0;pointer-events:none;background:url(/assets/arena/spectators.jpg) center top/100% 100% no-repeat}
@@ -380,14 +398,21 @@ const NAVS=[['home','🏠','หน้าหลัก'],['deck','🃏','เด็
 const NAV=on=>`<div class="nav">${NAVS.map(n=>`<button data-nav="${n[0]}" class="${n[0]===on?'on':''}">${n[1]}<br>${n[2]}</button>`).join('')}</div>`;
 function wireNav(){document.querySelectorAll('[data-nav]').forEach(el=>el.onclick=()=>({home:()=>lobby(),deck:()=>deckList(),col:()=>collection(),shop:()=>shop(),more:()=>more()})[el.dataset.nav]())}
 const ownedForms=()=>DEFS.filter(c=>isForm(c)&&(ME.inv[c.id]||0)>0).length;
+const SHORT=[['col','📚','คลังการ์ด'],['deck','🃏','เด็ค'],['shop','🛒','ร้านค้า'],['rank','🏆','อันดับ'],['hist','📜','ประวัติ'],['profile','👤','โปรไฟล์']];
+function deckPreview(ad){if(!ad)return`<p class="lbq">ยังไม่ได้เลือกเด็ค — ระบบจะสุ่มเด็คให้ตอนเริ่มเล่น</p>`;
+ const ids=[...new Set(ad.cards)].filter(id=>BY[id]&&BY[id].type==='character').sort((x,y)=>(BY[y].level||0)-(BY[x].level||0)).slice(0,5);
+ return`<div class="lbfan">${ids.map((id,k)=>`<img src="${esc(BY[id].img||'')}" alt="${esc(BY[id].name)}" style="--k:${+k}">`).join('')}</div><div class="lbdn"><b>${esc(ad.name)}</b><small>${esc(ad.cards.length)}/${esc(DK.size)} ใบ · เด็คอีโว ${esc((ad.evo||[]).length)} ใบ</small></div>`}
 function lobby(msg=''){document.body.classList.remove('ingame');$('#md').className='on';
  const ad=activeDeck(),hint=!ME.ok?'ยังเชื่อมต่อโปรไฟล์ไม่ได้ จึงยังซื้อการ์ดและรับรางวัลไม่ได้ (เล่นกับบอทได้ตามปกติ)':!ad?'ยังไม่ได้เลือกเด็ค ระบบจะสุ่มเด็คให้ — จัดเด็คของคุณเองได้ที่แท็บ "เด็ค"':ME.points>0&&!ownedForms()?'ยังไม่มีการ์ดอีโว ลองดูที่ร้านค้าได้ (ซื้อด้วยแต้มหรือ Vrcoin)':'';
- $('#md').innerHTML=`<div class="box"><div class="dash"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">VAreCrazy Card Battle</h3><button id="lgd" style="padding:4px 10px;font-size:13px" aria-label="คู่มือ">❓</button></div>
- ${msg?`<p style="color:#f99;margin:0">${esc(msg)}</p>`:''}
- <div class="tile"><div style="display:flex;justify-content:space-between"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b><span>${ME.ok?`💰 ${esc(ME.points)} · 🪙 ${esc(ME.vrcoin)}`:'—'}</span></div>${ME.ok?`<small style="color:#bba">แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Vrcoin โบนัส</small>`:''}<br><small>เด็คที่ใช้: ${ad?esc(ad.name):'สุ่มให้'}</small></div>
+ $('#md').innerHTML=`<div class="box lbx"><div class="lbh"><h3>VAreCrazy Card Battle</h3><button id="lgd" aria-label="คู่มือ">❓</button></div>
+ ${msg?`<p class="lbe">${esc(msg)}</p>`:''}
+ <div class="lbg"><section class="lbs lbid" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div class="lbn"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?`<span>💰 ${esc(ME.points)} · 🪙 ${esc(ME.vrcoin)}</span><small>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Vrcoin โบนัส</small>`:'<small>เล่นกับบอทได้ตามปกติ</small>'}</div>${ME.ok?'<button class="lbp" data-sc="profile">โปรไฟล์ ›</button>':''}</section>
+ <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง"><button id="ljb">เข้าห้อง</button></div></section>
+ <section class="lbs lbdeck" aria-label="เด็คที่ใช้"><div class="lbt"><b>🃏 เด็คที่ใช้</b><button class="lbp" data-sc="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
+ <section class="lbs lbnews" aria-label="ประกาศและกิจกรรม"><div class="lbt"><b>📣 ประกาศ / กิจกรรม</b></div><p>ยังไม่มีประกาศหรือกิจกรรม — เมื่อเปิดใช้งาน จะแสดงที่นี่</p></section></div>
  ${hint?`<div class="hintl">💡 ${hint}</div>`:''}
- <b style="font-size:12px">⚔ ต่อสู้</b><div class="acts" style="flex-direction:column;align-items:stretch;margin:0"><button id="lb">🤖 เล่นกับบอท</button><button id="lc" class="g">🌐 สร้างห้อง (เล่นกับเพื่อน)</button><button id="lrl">🌍 รายชื่อห้องสาธารณะ / ดูเกม</button><div style="display:flex;gap:6px"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" style="flex:1;min-width:0;font-size:16px;text-transform:uppercase;padding:8px;border-radius:8px;border:1px solid #6b4a9a;background:#120620;color:#fff"><button id="ljb">เข้าห้อง</button></div></div>
- <div class="tile" style="color:#bba">🎯 ภารกิจ · 🎉 กิจกรรม — เร็ว ๆ นี้ (ยังไม่เปิดใช้งาน)</div>${FB()}</div>${NAV('home')}</div>`;
+ <div class="lbsc">${SHORT.map(x=>`<button data-sc="${esc(x[0])}" ${x[0]==='rank'?'disabled':''}><span>${esc(x[1])}</span>${esc(x[2])}${x[0]==='rank'?'<small>เร็ว ๆ นี้</small>':''}</button>`).join('')}</div>${FB()}${NAV('home')}</div>`;
+ document.querySelectorAll('[data-sc]').forEach(el=>el.onclick=()=>({profile:()=>profile(),deck:()=>deckList(),col:()=>collection(),shop:()=>shop(),hist:()=>matchHistory()})[el.dataset.sc]?.());
  wireNav();$('#lgd').onclick=()=>guide(0);
  $('#lb').onclick=()=>{closeM();start()};if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if($('#lgd'))lobby(msg)})}
  $('#lc').onclick=()=>createRoom();$('#lrl').onclick=()=>roomList();
