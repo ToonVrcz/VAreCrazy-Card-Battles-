@@ -39,3 +39,10 @@ Branch `feature/lobby-redesign` (stacked on `feature/lobby-theme`). Presentation
 - Deck builder (`deckEditor`): card list became an art grid (like the UI board). The evolution tab now lists ALL Lv.40/70 forms (7 + 2 published, all have images); forms the player does not own are greyed with a lock badge and +/- disabled. Logic unchanged.
 - Events & News: banner (`assets/lobby/event-welcome.jpg`, from the owner's arena image) "แจกฟรี 500 แต้ม". This is the existing starter gift (`ECONOMY.starterPoints = 500`, granted once on profile creation) - no backend change, no new claim mechanism. A real claim/campaign system would need a migration + API (anti-farming decision).
 - Tests: lint/dom/csp 139 pass; e2e 31-32/32 (the bot-game "win/lose notice" / "stuck" checks are intermittent, timing dependent).
+
+## Update 5 — Page frames (Profile, Collection, Shop, History, Ranking)
+- Landscape only: target art is the canvas background; real screen content is moved into an opaque panel over the baked mock data (`pgWrap` in `public/play.html`). Portrait unchanged.
+- Real data only: points/Vrcoin, evolution owned/total. No fake level/EXP/rank/season/daily deals/battle pass.
+- Ranking = "coming soon" box (no ranking system yet). Deck screens not framed (no Deck art provided).
+- Checks: lint/XSS/CSP 139 pass; e2e 33/36 — remaining failures are the intermittent bot-game "stuck"/notice timing checks.
+- Previews: `docs/ux-ui/previews/page-*.png`.
