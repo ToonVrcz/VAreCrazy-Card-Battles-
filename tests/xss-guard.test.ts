@@ -16,7 +16,7 @@ describe('play.html escaping (F-01)', () => {
     ['public room list', "${esc(x.name||'ห้องของ '+(x.host||'ผู้เล่น'))}"],
     ['profile name', "${ME.ok?esc(ME.name||'ผู้เล่น')"],
     ['active deck name (lobby create)', '${activeDeck()?esc(activeDeck().name)'],
-    ['active deck name (dashboard)', '${ad?esc(ad.name)'],
+    ['active deck name (dashboard)', '${esc(ad.name)'],
   ])('%s is escaped', (_l, snippet) => { expect(html).toContain(snippet); });
   it('no raw player/room name interpolation remains', () => {
     expect(html).not.toMatch(/\$\{x\.name\}<\/b>|\$\{R\.name\}|\$\{ME\.name\|\|'ผู้เล่น'\}/);
