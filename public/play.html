@@ -118,7 +118,7 @@ body:not(.ingame) #md.on .box.dbx{max-width:min(980px,100%)}
 body:not(.ingame) #md.on.pg .pgbx>.box{position:static;max-width:none!important;max-height:none;margin:0;overflow:auto;padding:12px 18px;box-sizing:border-box;zoom:1.5;width:100%;height:100%;column-count:2;column-gap:28px;backdrop-filter:none;background:linear-gradient(180deg,#2b1248,#150826)}
 .pg .pgbx>.box>:is(h3,.bar,.chips,.acts,p,.hintl,div:first-child){column-span:all}.pg .pgbx>.box>.tile,.pg .pgbx>.box>div[style*="border-bottom"]{break-inside:avoid}
 .pg .pgbx .nav,.pg #sbk{display:none}
-.pg .pgbx h3{font-family:Cinzel,Kanit,serif;font-weight:700;color:#ffd978;letter-spacing:.6px;text-shadow:0 2px 0 #3a1c00,0 0 14px rgba(255,190,80,.4)}.pg .pgbx button{font-family:Kanit,sans-serif;font-weight:600}.pg .pgbx .vi{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:4px}
+.pg .pgbx h3,body:not(.ingame) #md.on .box h3{font-family:Cinzel,Kanit,serif;font-weight:700;color:#ffd978;letter-spacing:.6px;text-shadow:0 2px 0 #3a1c00,0 0 14px rgba(255,190,80,.4)}.pg .pgbx button,body:not(.ingame) #md.on .box button{font-family:Kanit,sans-serif;font-weight:600}.pg .pgbx .vi,#md .box .vi{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:4px}
 #md.pg.pg-col .pgbx>.box,#md.pg.pg-rank .pgbx>.box,#md.pg.pg-deck .pgbx>.box{column-count:1!important}#md.pg.pg-deck .pgbx>.box{zoom:1.2!important}#md.pg.pg-deck #dh{position:static!important}.pgart-deck{background-image:url(/assets/lobby/pg-deck.jpg)!important}
 .pg .cgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.pg .cgrid>div{font-size:11px}.pg .cgrid img{border:2px solid #d8aa3f;border-radius:10px}
 
@@ -505,6 +505,7 @@ const PGK=[['deck',/เด็คของฉัน/],['profile',/โปรไฟ
 const EMI={'🛒':'shop','👤':'profile','📜':'hist','🧾':'hist','📚':'col','🃏':'deck','🎲':'swords','💰':'coin','🪙':'coin','🧬':'deck','✨':'gem','⚡':'swords','🏆':'rank','🔒':'lock','⚔️':'swords','⚔':'swords','🌐':'globe'},EMR=new RegExp('('+Object.keys(EMI).sort((a,b)=>b.length-a.length).join('|')+')\\uFE0F?','g');
 function iconize(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode()){const n=w.currentNode;if(n.parentNode&&!/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(n.parentNode.tagName)&&n.nodeValue&&EMR.test(n.nodeValue))L.push(n);EMR.lastIndex=0}
  L.forEach(n=>{const f=document.createDocumentFragment();let last=0,t=n.nodeValue,mm;EMR.lastIndex=0;while((mm=EMR.exec(t))){f.appendChild(document.createTextNode(t.slice(last,mm.index)));const i=document.createElement('i');i.className='vi vi-'+EMI[mm[1]];f.appendChild(i);last=mm.index+mm[0].length}f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)})}
+new MutationObserver(()=>{const m=$('#md');if(m&&!document.body.classList.contains('ingame'))iconize(m)}).observe(document.getElementById('md'),{childList:true,subtree:true});
 function pgWrap(){const m=$('#md');if(!m||!lobbyWide()||document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.children.length!==1)return;
  const b=m.firstElementChild;if(!b.classList||!b.classList.contains('box'))return;const h=b.querySelector('h3'),k=b.classList.contains('dbx')?['deck']:h&&PGK.find(x=>x[1].test(h.textContent));if(!k)return;const d=PGD[k[0]];
  m.className='on lbc pg pg-'+k[0];m.dataset.pg=k[0];
