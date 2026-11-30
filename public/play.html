@@ -285,7 +285,7 @@ body.ingame.land .c.sel{outline:4px solid #ffe27a}
 </style></head><body><div id="app"></div><div id="md"></div><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
-const SIGOF={};DEFS.forEach(c=>{if(c.support&&c.support.link)SIGOF[String(c.support.link).toLowerCase()]=c});const sigFor=c=>c&&c.type==='character'&&c.level===15?SIGOF[String(c.chain||'').toLowerCase()]||null:null,charOf=c=>c&&c.support?DEFS.find(x=>x.type==='character'&&x.level===15&&String(x.chain||'').toLowerCase()===String(c.support.link||'').toLowerCase())||null:null;
+const SIGOF=new Map();DEFS.forEach(c=>{if(c.support&&c.support.link)SIGOF.set(String(c.support.link).toLowerCase(),c)});const sigFor=c=>c&&c.type==='character'&&c.level===15?SIGOF.get(String(c.chain||'').toLowerCase())||null:null,charOf=c=>c&&c.support?DEFS.find(x=>x.type==='character'&&x.level===15&&String(x.chain||'').toLowerCase()===String(c.support.link||'').toLowerCase())||null:null;
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let G,mode=null,busy=false,snap=null,showLog=false,sel=null;
 let PAIRS=VCZE.pairs.slice();if(!PAIRS.length&&/demo/.test(location.search)){const ch=[...new Set(DEFS.filter(d=>d.type==='character').map(d=>d.chain))];for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++)PAIRS.push({a:ch[i],b:ch[j],hp:20,atk:10,def:0})}
