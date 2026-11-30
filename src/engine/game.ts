@@ -62,7 +62,7 @@ export type Action =
   | { t: 'summon'; hand: number; slot: number }
   | { t: 'evolve'; slot: number; evo: number; form: number; sacrifice: number[] }
   | { t: 'cast'; hand: number; target?: { slot?: number; slot2?: number; grave?: number } }
-  | { t: 'fuse'; fusion: number; top: number; bottom: number; slot: number }
+  | { t: 'fuse'; fusion: number; top: number; bottom: number; slot: number; /** true = `top` / `bottom` is a field slot (a Lv15, un-fused character already on your field) instead of a hand index */ topField?: boolean; bottomField?: boolean }
   | { t: 'set'; hand: number }
   | { t: 'attack'; from: number; to: number | 'player' }
   | { t: 'respond'; back: number }
@@ -353,7 +353,7 @@ function validateAction(a: Action) {
   switch (a.t) {
     case 'summon': need('hand', 'slot'); break;
     case 'evolve': need('slot', 'evo', 'form'); if (!Array.isArray(x.sacrifice) || x.sacrifice.length > 10 || !x.sacrifice.every(int)) fail('คำสั่งไม่ถูกต้อง'); break;
-    case 'fuse': need('fusion', 'top', 'bottom', 'slot'); break;
+    case 'fuse': need('fusion', 'top', 'bottom', 'slot'); for (const k of ['topField', 'bottomField']) if (x[k] !== undefined && typeof x[k] !== 'boolean') fail('คำสั่งไม่ถูกต้อง'); break;
     case 'set': need('hand'); break;
     case 'attack': need('from'); if (x.to !== 'player' && !int(x.to)) fail('คำสั่งไม่ถูกต้อง'); break;
     case 'respond': need('back'); break;
@@ -429,13 +429,22 @@ function step(g: Game, a: Action): Game {
       return g;
     }
     case 'fuse': {
-      main(); const fc = card(a.fusion), top = card(a.top), bot = card(a.bottom);
+      main(); const fc = card(a.fusion);
+      // each piece comes from the hand or from the field (a Lv15 character that is not already a Fusion)
+      const piece = (i: number, fromField: boolean | undefined) => {
+        if (!fromField) return card(i);
+        const fu = me.field[i] ?? fail('ไม่พบตัวละครบนสนาม');
+        if (fu.card.level !== 15 || fu.fused) fail('ต้องเป็นตัวละคร Lv.15 ที่ยังไม่ใช่ Fusion');
+        return fu.card;
+      };
+      const top = piece(a.top, a.topField), bot = piece(a.bottom, a.bottomField);
       if (fc.type !== 'fusion') fail('ต้องใช้การ์ดฟิวชั่น'); if (me.summoned) fail('ฟิวชั่นนับเป็นการเรียก 1 ใบต่อเทิร์น');
-      if (new Set([a.fusion, a.top, a.bottom]).size !== 3) fail('ต้องเลือกการ์ดคนละใบ');
+      const handIdx = [a.fusion, ...(a.topField ? [] : [a.top]), ...(a.bottomField ? [] : [a.bottom])], fieldIdx = [...(a.topField ? [a.top] : []), ...(a.bottomField ? [a.bottom] : [])];
+      if (new Set(handIdx).size !== handIdx.length || new Set(fieldIdx).size !== fieldIdx.length) fail('ต้องเลือกการ์ดคนละใบ');
       const b = fusionBonus(g, top, bot) ?? fail('การ์ดสองใบนี้ไม่ได้ติ๊กเป็นคู่ Fusion กัน');
-      if (a.slot < 0 || a.slot >= RULES.fieldSlots || me.field[a.slot]) fail('ช่องไม่ว่าง');
+      if (a.slot < 0 || a.slot >= RULES.fieldSlots || (me.field[a.slot] && !fieldIdx.includes(a.slot))) fail('ช่องไม่ว่าง');
       const f = g.fusion, mix = (k: 'hp' | 'atk' | 'def') => Math.floor((top[k] ?? 0) * f.topPct / 100) + Math.floor((bot[k] ?? 0) * f.bottomPct / 100) + b[k];
-      [a.fusion, a.top, a.bottom].sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); sendTo(fc);
+      handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
       const u = mk(g, top, Math.max(1, mix('hp'))); u.maxHp = u.hp; u.atk = mix('atk'); u.def = mix('def'); u.fused = [top, bot];
       me.field[a.slot] = u; me.summoned = true; active(g, pi, 'fuse'); log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
       if (fire(g, opp, 'on_summon')) u.lockedUntil = g.turn + 3;
