@@ -44,6 +44,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-11-30, night)
+Deployed: Lobby v2 + page frames (Profile/Collection/Shop/History/Ranking/Deck, landscape only; owner art as canvas background, real panels over it), icon set + Kanit/Cinzel fonts, deck builder Lv.40/70 grid, Welcome Gift banner, fuse-field + land-floats-hint fixes (main = see git log; edge `api` v25 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s11` (commit 61f3538); rollback refs, do not delete: `s10` (v24)..`s3`). No migration (next = 035). Not built (no data/system): level/EXP, ranking, daily missions, events carousel, gems, battle pass, Deck 1/2/3 tabs, cost histogram. e2e bot-game checks are intermittent.
+
 ## Status (2026-11-27, evening)
 Player Avatar deployed (main = see git log; edge `api` v23 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s9` (commit 5ed08c0); rollback refs, do not delete: `s8` (v22), `s7`..`s3`). Migration 034 (`avatars` + `players.avatar_id`, seeded with the 39 Lv15 character cards) applied; next new migration = 035. Profile picker in `/play`, avatars beside LP + lobby (path only, same-origin `/media|/assets`, default SVG fallback), Admin "อวาตาร์" page (upload, active, delete, sync from cards), `GET /api/play/avatars`, `PUT /api/profile/avatar` (+ `/api/play/profile/avatar`). Universe: optional `avatarUrl?` on `ModuleSeat`, unused.
 
