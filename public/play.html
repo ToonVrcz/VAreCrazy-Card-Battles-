@@ -36,7 +36,7 @@ a.bl{display:block;background:#5b2d90;color:#fff;border-radius:8px;padding:10px 
 
 
 /* ===== Lobby & menu screens (everything except the game) share the arena theme: spectator band, purple/gold frame. Presentation only. ===== */
-body:not(.ingame) #md.on{background:radial-gradient(80% 36% at 50% 100%,#8a3bff33,transparent 72%),linear-gradient(180deg,#12061f00 0,#12061f00 calc(var(--bh) * .55),#12061f var(--bh)),url(/assets/arena/spectators.jpg) center top/auto var(--bh) no-repeat,#12061f;--bh:clamp(150px,34vh,320px);align-items:flex-start;padding:clamp(54px,17vh,170px) 10px 10px;overflow:auto}
+body:not(.ingame) #md.on{background:radial-gradient(80% 36% at 50% 100%,#8a3bff33,transparent 72%),linear-gradient(180deg,#12061f00 0,#12061f00 calc(var(--bh) * .55),#12061f var(--bh)),url(/assets/lobby/hero.jpg) center top/auto var(--bh) no-repeat,#12061f;--bh:clamp(150px,34vh,320px);align-items:flex-start;padding:clamp(54px,17vh,170px) 10px 10px;overflow:auto}
 body:not(.ingame) #md.on::before{content:"";position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:linear-gradient(180deg,#12061f,transparent 55%),url(/assets/arena/floor.jpg) center/cover;opacity:.5;mix-blend-mode:screen;z-index:0}
 body:not(.ingame) #md.on .box{position:relative;z-index:1;max-width:min(520px,100%);margin:0 auto;padding:12px;border:2px solid transparent;border-radius:16px;background:linear-gradient(180deg,#2b1248f5,#150826f5);background-clip:padding-box;box-shadow:0 0 0 2px #d8aa3f,0 0 0 5px #5a3a0e,0 0 40px 4px #7a2bd066,inset 0 0 30px #a05cff22,0 14px 34px #000c;max-height:calc(100vh - clamp(64px,17vh,180px));backdrop-filter:blur(3px)}
 body:not(.ingame) #md.on .box h3{font-size:19px;letter-spacing:.5px;background:linear-gradient(180deg,#fff3c4,#e8b43c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px #000)}
@@ -58,11 +58,11 @@ body:not(.ingame) #md.on .chip{background:linear-gradient(180deg,#34195a,#1d0c36
 @media(min-width:900px){body:not(.ingame) #md.on{padding-top:calc(var(--bh) - 36px)}body:not(.ingame) #md.on .box{max-width:560px;max-height:calc(100vh - var(--bh) + 20px)}body:not(.ingame) #md.on{padding-top:calc(var(--bh) - 36px)}}
 
 /* Lobby hero (from the owner's concept): the four VRCZ characters over a moonlit castle sky. Images = cut-outs of the approved character sheets. */
-body:not(.ingame) #md.on.lbv{--bh:clamp(210px,42vh,420px);background:radial-gradient(circle at 12% 16%,#f6ecff 0 12px,#d6b3ff55 13px 40px,transparent 42px),radial-gradient(70% 55% at 50% 10%,#9b4dff55,transparent 72%),linear-gradient(180deg,#34125e 0,#1c0a36 calc(var(--bh) * .9),#12061f calc(var(--bh) * 1.25)),#12061f}
+body:not(.ingame) #md.on.lbv{--bh:clamp(200px,32vh,340px);background:linear-gradient(180deg,#12061f00 0,#12061f00 calc(var(--bh) * .6),#12061f calc(var(--bh) * 1.02)),url(/assets/lobby/hero.jpg) center top/auto var(--bh) no-repeat,#12061f}.lbhero{display:none}
 .lbhero{position:absolute;left:0;right:0;top:0;height:var(--bh);overflow:hidden;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
 .lbhero img{position:absolute;bottom:0;height:88%;width:auto;filter:drop-shadow(0 0 14px #7a2bd0aa);-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
 .lbhero .hb{left:calc(50% - 330px);height:84%}.lbhero .ht{left:50%;transform:translateX(-50%);height:100%;z-index:2}.lbhero .hn{left:calc(50% + 40px);height:86%;z-index:1}.lbhero .ha{left:calc(50% + 160px);height:80%}
-@media(max-width:520px){body:not(.ingame) #md.on.lbv{padding-top:calc(var(--bh) * .62)}.lbhero .hb{left:calc(50% - 190px)}.lbhero .hn{left:calc(50% + 10px)}.lbhero .ha{left:calc(50% + 80px)}}
+@media(max-width:520px){body:not(.ingame) #md.on.lbv{padding-top:calc(var(--bh) * .7)}.lbhero .hb{left:calc(50% - 190px)}.lbhero .hn{left:calc(50% + 10px)}.lbhero .ha{left:calc(50% + 80px)}}
 
 @font-face{font-family:Kanit;font-weight:400;font-display:swap;src:url(/assets/fonts/kanit-thai-400-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:Kanit;font-weight:400;font-display:swap;src:url(/assets/fonts/kanit-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026}
@@ -280,7 +280,8 @@ body.ingame.land .c.sel{outline:4px solid #ffe27a}
 .hf b{display:block;font-size:24px;line-height:1.05}.hf i{display:block;font-style:normal;font-size:12px;line-height:1.25}.hf small{display:block;font-size:11px;font-weight:700;color:#e8d6ff}
 @keyframes hfup{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
 @media(prefers-reduced-motion:reduce){.hf{animation:hfrd 2.6s forwards}@keyframes hfrd{0%,85%{opacity:1}100%{opacity:0}}}
-</style></head><body><div id="app"></div><div id="md"></div>
+#fsb{position:fixed;top:max(6px,env(safe-area-inset-top));right:6px;z-index:60;width:36px;height:36px;padding:0;border-radius:10px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;display:none;align-items:center;justify-content:center}body:not(.ingame) #md.on~#fsb,body:not(.ingame) #fsb.show{display:flex}#fsb .vi{width:20px;height:20px;margin:0}.vi-fs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd978' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+</style></head><body><div id="app"></div><div id="md"></div><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -742,6 +743,7 @@ function shopConfirm(i,lv,cap){const cu=i.price.currency,curLabel=cu==='points'?
 function extraView(){const me=G.players[0],L=me.extra.map((c,i)=>({c,i})).sort((a,b)=>(a.c.chain||'').localeCompare(b.c.chain||'')||(a.c.level||0)-(b.c.level||0));$('#md').className='on';
  $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🧬 เด็คอีโวของคุณ (${esc(me.extra.length)} ใบ)</h3><p style="font-size:12px;margin:2px 0">ใช้การ์ดวิวัฒนาการแล้วเลือกร่างจากที่นี่ได้เลย ไม่ต้องรอจั่ว · แตะการ์ดเพื่อดูรายละเอียด</p>${me.extra.length?graveGrid(L,'data-ei'):'<p style="color:#bba">ยังไม่มีการ์ดในเด็คอีโว (ซื้อที่ร้านค้า)</p>'}<div class="acts"><button class="r" id="exc">ปิด</button></div></div>`;
  $('#exc').onclick=closeM;document.querySelectorAll('[data-ei]').forEach(el=>el.onclick=()=>detail(me.extra[+el.dataset.ei],'e',+el.dataset.ei))}
+document.getElementById('fsb').onclick=()=>toggleFs();
 function toggleFs(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
  if(!rq){toast('เบราว์เซอร์นี้ไม่รองรับเต็มจอ (iPhone: กดแชร์ → เพิ่มลงหน้าจอโฮม)');return}
  try{const r=on?ex.call(d):rq.call(el);if(r&&r.catch)r.catch(()=>toast('เปิดเต็มจอไม่ได้'))}catch(e){toast('เปิดเต็มจอไม่ได้')}}
