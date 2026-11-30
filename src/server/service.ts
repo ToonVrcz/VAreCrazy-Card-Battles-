@@ -6,6 +6,7 @@ import { validateSystem, toLegacy, type SystemConfig } from '../engine/effect-re
 import { checkLimit, type LimitField } from '../engine/effect-text.ts';
 import { parseEffect } from '../engine/effects.ts';
 import { validateSupport } from '../engine/support-registry.ts';
+import { SITE_SLOTS, cleanLink } from './site-images.ts';
 
 export type Role = 'super_admin' | 'card_editor' | 'reviewer' | 'publisher' | 'viewer';
 export class AppError extends Error {
@@ -420,6 +421,33 @@ export class CardService {
     if (!label) throw new AppError(400, 'ชื่อห้ามว่าง');
     await this.db.query(`UPDATE avatars SET label=$2, active=$3, sort_order=$4 WHERE id=$1::uuid`, [id, label, active, so]);
     await this.audit(u, 'avatar:update', id, { label, active, sort_order: so }, 'avatar');
+    return { ok: true };
+  }
+  async listSiteImages(u: User) {
+    need(u, 'read');
+    const rows = (await this.db.query<any>(`SELECT s.slot, s.title, s.subtitle, s.link, s.active, m.storage_path path FROM site_images s JOIN media_assets m ON m.id=s.media_id`)).rows;
+    const by = new Map<string, any>(rows.map((r: any) => [r.slot, r]));
+    return { items: SITE_SLOTS.map(sl => { const r = by.get(sl.id); return { slot: sl.id, label: sl.label, hint: sl.hint, text: !!sl.text, set: !!r, path: r ? '/' + r.path : null, title: r?.title ?? '', subtitle: r?.subtitle ?? '', link: r?.link ?? '', active: r ? r.active : true }; }) };
+  }
+  async setSiteImage(u: User, slot: string, b: { media_id?: unknown; title?: unknown; subtitle?: unknown; link?: unknown; active?: unknown }) {
+    need(u, 'write');
+    if (!SITE_SLOTS.some(x => x.id === slot)) throw new AppError(404, 'ไม่รู้จักตำแหน่งรูปนี้');
+    const link = cleanLink(b.link);
+    if (link === null) throw new AppError(400, 'ลิงก์ต้องเป็น https://… หรือชื่อหน้าในเกม (lobby, col, deck, shop, rank, hist, profile, more)');
+    const title = String(b.title ?? '').trim().slice(0, 80), subtitle = String(b.subtitle ?? '').trim().slice(0, 160), active = b.active === undefined ? true : !!b.active;
+    const cur = (await this.db.query<any>(`SELECT media_id FROM site_images WHERE slot=$1`, [slot])).rows[0];
+    let mid = b.media_id === undefined || b.media_id === null || b.media_id === '' ? cur?.media_id : String(b.media_id);
+    if (!mid) throw new AppError(400, 'ต้องเลือกไฟล์รูป');
+    if (!/^[0-9a-f-]{36}$/i.test(String(mid)) || !(await this.db.query<any>(`SELECT 1 FROM media_assets WHERE id=$1::uuid`, [mid])).rows[0]) throw new AppError(400, 'ไม่พบไฟล์รูป');
+    await this.db.query(`INSERT INTO site_images(slot, media_id, title, subtitle, link, active, updated_at) VALUES ($1,$2::uuid,$3,$4,$5,$6,now())
+      ON CONFLICT (slot) DO UPDATE SET media_id=$2::uuid, title=$3, subtitle=$4, link=$5, active=$6, updated_at=now()`, [slot, mid, title, subtitle, link, active]);
+    await this.audit(u, 'site_image:set', slot, { title, link, active }, 'site_image');
+    return { ok: true };
+  }
+  async deleteSiteImage(u: User, slot: string) {
+    need(u, 'write');
+    await this.db.query(`DELETE FROM site_images WHERE slot=$1`, [slot]);
+    await this.audit(u, 'site_image:clear', slot, {}, 'site_image');
     return { ok: true };
   }
   async deleteAvatar(u: User, id: string) {

@@ -139,6 +139,13 @@ export class Economy {
     return r?.path ? { id: r.id as string, label: r.label as string, path: '/' + r.path } : null;
   }
   /** Gallery the player chooses from (active avatars only). Public: avatars are not secret. */
+  /** Public: the active site images, path + display text + link only (no ids). */
+  async siteImages() {
+    const rows = (await this.db.query<any>(`SELECT s.slot, s.title, s.subtitle, s.link, m.storage_path path FROM site_images s JOIN media_assets m ON m.id=s.media_id WHERE s.active`)).rows;
+    const o: Record<string, { path: string; title: string; subtitle: string; link: string }> = {};
+    for (const r of rows) o[r.slot] = { path: '/' + r.path, title: r.title, subtitle: r.subtitle, link: r.link };
+    return { items: o };
+  }
   async avatars() {
     const rows = (await this.db.query(`SELECT a.id, a.label, COALESCE(um.storage_path, cm.storage_path) path FROM avatars a
       LEFT JOIN media_assets um ON um.id=a.media_id LEFT JOIN cards c ON c.character_id=a.card_id AND c.status='published' LEFT JOIN media_assets cm ON cm.id=c.media_id

@@ -26,6 +26,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/profile' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Economy(svc).createProfile(b.name)); }
       if (path === '/api/play/me' && m === 'GET') return send(res, 200, await new Economy(svc).me(pkey));
       if (path === '/api/play/profile' && m === 'PUT') return send(res, 200, await new Economy(svc).rename(pkey, JSON.parse((await body(req)).toString() || '{}').name));
+      if (path === '/api/play/images' && m === 'GET') return send(res, 200, await new Economy(svc).siteImages());
       if (path === '/api/play/avatars' && m === 'GET') return send(res, 200, await new Economy(svc).avatars());
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
@@ -79,6 +80,11 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((a = path.match(/^\/api\/avatars\/([0-9a-f-]{36})$/i))) {
         if (m === 'PUT') return send(res, 200, await svc.updateAvatar(u, a[1], JSON.parse((await body(req)).toString())));
         if (m === 'DELETE') return send(res, 200, await svc.deleteAvatar(u, a[1]));
+      }
+      if (path === '/api/site-images' && m === 'GET') return send(res, 200, await svc.listSiteImages(u));
+      if ((a = path.match(/^\/api\/site-images\/([a-z0-9_]+)$/))) {
+        if (m === 'PUT') return send(res, 200, await svc.setSiteImage(u, a[1], JSON.parse((await body(req)).toString())));
+        if (m === 'DELETE') return send(res, 200, await svc.deleteSiteImage(u, a[1]));
       }
       if (path === '/api/frames' && m === 'GET') return send(res, 200, await svc.listFrames(u));
       if ((a = path.match(/^\/api\/frames\/([\w:-]+)$/))) {
