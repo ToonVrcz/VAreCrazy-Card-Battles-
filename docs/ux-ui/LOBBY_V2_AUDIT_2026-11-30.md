@@ -23,3 +23,9 @@ Branch `feature/lobby-redesign` (stacked on `feature/lobby-theme`). Presentation
 - Character sheets (Toon/Ball/Nu/Add), lobby concept, UI board, card back, arena concept saved in `docs/ux-ui/refs/` (references only).
 - Hero now uses cut-outs of the four sheets' close-up panels (`assets/lobby/{toon,ball,nu,add}.webp`, background removed automatically; Nu has a small light hair halo - replace with a proper transparent PNG when available). Card back saved as `assets/lobby/cardback.webp` (not used yet).
 - Still not built (no data): level/EXP, rank, season, daily missions, events carousel, currency bar with gems. Concept shows them; they need backend/design decisions.
+
+## Update 2: Lobby matches the owner's target image (landscape)
+- Landscape (aspect > 1.3, width >= 700): the target art (`assets/lobby/lobby-art.jpg`, `docs/ux-ui/refs/lobby-target.jpg`) is the background of a 1672x941 canvas scaled to fit. Its baked-in nav bar, logo, Play Battle button and artwork are kept; transparent hit-areas make the baked nav and Play Battle clickable.
+- Every baked mock-data panel is covered by an opaque real panel at the same position: player (real name/avatar/points/Vrcoin/PvP count), currency, Events & News (empty state), active deck, and a join-by-code panel (replaces the mock daily missions). Ranked is shown disabled ("เร็ว ๆ นี้"); Casual/Room buttons became "สร้างห้อง" / "ห้องสาธารณะ".
+- Not real (no data): level/EXP, rank, season, missions, events, gems. Portrait/mobile keeps the stacked layout with the character cut-outs.
+- Tests: xss/dom lint 134 pass; playtest-e2e 32/32.
