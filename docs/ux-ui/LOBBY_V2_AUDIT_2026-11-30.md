@@ -34,3 +34,8 @@ Branch `feature/lobby-redesign` (stacked on `feature/lobby-theme`). Presentation
 - Self-hosted fonts (CSP `font-src 'self'`): Kanit 400/600 (Thai + Latin subsets) for body, Cinzel 700 for English gold headings (`assets/fonts/`, ~88 KB, SIL OFL). Applied to Lobby/menu screens only (`body:not(.ingame)`), not the battle UI.
 - Gold/purple SVG icon set as CSS data-URIs (`.vi .vi-*`; no JS interpolation, allowed by CSP `img-src data:`): coin, Vrcoin gem, home, collection, deck, shop, ranking, history, profile, news, key, globe, room, help. Replaces emoji in the Lobby, shortcuts and bottom nav.
 - Tests: lint/dom/csp 139 pass; e2e 31-32/32 (the "win/lose notice" bot check is intermittent when the machine is loaded; passes on rerun).
+
+## Update 4: deck builder grid + Welcome Gift event
+- Deck builder (`deckEditor`): card list became an art grid (like the UI board). The evolution tab now lists ALL Lv.40/70 forms (7 + 2 published, all have images); forms the player does not own are greyed with a lock badge and +/- disabled. Logic unchanged.
+- Events & News: banner (`assets/lobby/event-welcome.jpg`, from the owner's arena image) "แจกฟรี 500 แต้ม". This is the existing starter gift (`ECONOMY.starterPoints = 500`, granted once on profile creation) - no backend change, no new claim mechanism. A real claim/campaign system would need a migration + API (anti-farming decision).
+- Tests: lint/dom/csp 139 pass; e2e 31-32/32 (the bot-game "win/lose notice" / "stuck" checks are intermittent, timing dependent).
