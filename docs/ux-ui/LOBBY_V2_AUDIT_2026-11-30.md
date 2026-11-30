@@ -46,3 +46,6 @@ Branch `feature/lobby-redesign` (stacked on `feature/lobby-theme`). Presentation
 - Ranking = "coming soon" box (no ranking system yet). Deck screens not framed (no Deck art provided).
 - Checks: lint/XSS/CSP 139 pass; e2e 33/36 — remaining failures are the intermittent bot-game "stuck"/notice timing checks.
 - Previews: `docs/ux-ui/previews/page-*.png`.
+
+## Update 6 — Deck Builder frame
+- Deck editor and "My decks" list use the Deck art (target in `docs/ux-ui/refs/target-deck.jpg`). Real editor inside; not built (no data): Deck 1/2/3 tabs, cost histogram/average, recommended decks.
