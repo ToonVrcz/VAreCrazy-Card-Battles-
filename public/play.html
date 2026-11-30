@@ -123,6 +123,20 @@ body:not(.ingame) #md.on.pg .pgbx>.box{position:static;max-width:none!important;
 #md.pg.pg-col .pgbx>.box,#md.pg.pg-rank .pgbx>.box,#md.pg.pg-deck .pgbx>.box{column-count:1!important}#md.pg.pg-deck .pgbx>.box{zoom:1.2!important}#md.pg.pg-deck #dh{position:static!important}.pgart-deck{background-image:url(/assets/lobby/pg-deck.jpg)!important}
 .pg .cgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.pg .cgrid>div{font-size:11px}.pg .cgrid img{border:2px solid #d8aa3f;border-radius:10px}
 
+/* Portrait frames (owner art 941x1672 contained in the viewport; panels positioned in % of the art) */
+body:not(.ingame) #md.on.pvf{display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;background:#0b0414}body:not(.ingame) #md.on.pvf::before{display:none}
+.pva{position:relative;flex:none;width:calc(941px*var(--kp,.4));height:calc(1672px*var(--kp,.4));background:var(--pva) 0 0/100% 100% no-repeat;font-family:Kanit,system-ui,sans-serif;color:#fff}
+.pva>*{position:absolute;box-sizing:border-box}
+.pvh{background:transparent;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.pvh:active{background:#ffd97833;border-radius:14px}
+.pvc{background:linear-gradient(180deg,#2b1248,#150826);border:2px solid #d8aa3f;border-radius:12px;box-shadow:0 0 0 2px #5a3a0e;overflow:hidden;display:flex;align-items:center;justify-content:space-around;gap:6px;padding:0 8px;font-size:clamp(11px,calc(var(--kp,.4)*34px),17px);font-weight:600}
+.pvc span{white-space:nowrap}.pvid{justify-content:flex-start;align-items:flex-start;gap:8px;padding:6px 8px}.pvid .avp{width:calc(var(--kp,.4)*52px);height:calc(var(--kp,.4)*52px);border-radius:50%;flex:none}.pvid b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvg{font:inherit;color:#fff;background:linear-gradient(180deg,#7a3fc0,#4a2380);border:0;border-radius:8px;padding:2px 8px;box-shadow:0 0 0 1.5px #d8aa3f;cursor:pointer}
+.pvbx{border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #d8aa3f,0 0 0 4px #5a3a0e}
+body:not(.ingame) #md.on.pvf .pvbx>.box{position:static;max-width:none!important;max-height:none;margin:0;width:100%;height:100%;overflow:auto;padding:8px 10px;box-sizing:border-box;border-radius:0;box-shadow:none;border:0;backdrop-filter:none;background:linear-gradient(180deg,#1d0c33,#12061f)}
+.pvf .pvbx .nav,.pvf #sbk{display:none}.pvf .pvbx #dh{position:static!important}
+.pvev{padding:6px;flex-direction:column;align-items:stretch;justify-content:center}.pvev .evb{margin:0;max-height:100%}.pvev .evgo{display:none}
+.pvs{padding:14px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;z-index:5;font-size:clamp(13px,calc(var(--kp,.4)*38px),20px)}.pvs .row{display:flex;gap:8px;align-items:center;justify-content:space-between}.pvs h4{margin:0;color:#ffe9a0}.pvs input{flex:1;min-width:0;background:#0d0418;border:1px solid #b8892f;border-radius:10px;color:#fff;padding:8px;font:inherit}.pvbig{font:inherit;color:#fff;background:linear-gradient(180deg,#7a3fc0,#4a2380);border:0;border-radius:12px;padding:12px;box-shadow:0 0 0 2px #d8aa3f;cursor:pointer}
+.pvm{left:5%;right:5%;top:41%;background:#150826ee;border:1px solid #d8aa3f;border-radius:10px;padding:6px 10px;font-size:13px;text-align:center;z-index:4}
 /* Lobby concept layout (landscape): the owner's concept art is the background; real, data-driven panels sit exactly over the baked-in mock panels. 1672x941 canvas scaled by --lk. */
 body:not(.ingame) #md.on.lbc{display:block;padding:0;overflow:hidden;background:#0b0414}body:not(.ingame) #md.on.lbc::before{display:none}
 .cv{position:absolute;left:50%;top:50%;width:1672px;height:941px;margin:-470.5px 0 0 -836px;transform:scale(var(--lk,1));transform-origin:50% 50%;background:url(/assets/lobby/lobby-art.jpg) 0 0/1672px 941px no-repeat;font-size:24px;color:#fff;text-align:left}
@@ -283,7 +297,8 @@ body.ingame.land .c.sel{outline:4px solid #ffe27a}
 @media(prefers-reduced-motion:reduce){.hf{animation:hfrd 2.6s forwards}@keyframes hfrd{0%,85%{opacity:1}100%{opacity:0}}}
 #fsb{position:fixed;top:max(6px,env(safe-area-inset-top));right:6px;z-index:60;width:36px;height:36px;padding:0;border-radius:10px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;display:none;align-items:center;justify-content:center}body:not(.ingame) #md.on~#fsb,body:not(.ingame) #fsb.show{display:flex}#fsb .vi{width:20px;height:20px;margin:0}.vi-fs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd978' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
 #bgb{position:fixed;top:max(6px,env(safe-area-inset-top));right:48px;z-index:60;width:36px;height:36px;padding:0;border-radius:10px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;display:flex;align-items:center;justify-content:center}body.ingame #bgb{right:6px}#bgb .vi{width:20px;height:20px;margin:0}.vi-mus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd978' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E")}#bgb.off .vi{opacity:.45}#bgb.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2.5px;background:#ff7b7b;border-radius:2px;transform:rotate(-45deg)}
-</style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
+</style></head><body><div id="app"></div><div id="md"></div><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
+</style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
 const SIGOF=new Map();DEFS.forEach(c=>{if(c.support&&c.support.link)SIGOF.set(String(c.support.link).toLowerCase(),c)});const sigFor=c=>c&&c.type==='character'&&c.level===15?SIGOF.get(String(c.chain||'').toLowerCase())||null:null,charOf=c=>c&&c.support?DEFS.find(x=>x.type==='character'&&x.level===15&&String(x.chain||'').toLowerCase()===String(c.support.link||'').toLowerCase())||null:null;
@@ -347,6 +362,26 @@ function toast(m){const t=document.createElement('div');t.className='t';t.textCo
 let BOTCFG=null;fetch('/api/play/fusion-pairs').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.pairs)&&j.pairs.length){PAIRS.length=0;j.pairs.forEach(x=>PAIRS.push({a:x.a,b:x.b,hp:+x.hp||0,atk:+x.atk||0,def:+x.def||0}))}}).catch(()=>{});const RL=()=>G&&G.cfg?G.cfg:E.RULES;function loadCfg(){try{fetch('/api/play/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&c.lp)BOTCFG=c}).catch(()=>{})}catch(e){}}loadCfg();
 function start(){HFK='';NC.reset('bot'+Date.now(),0);const mm=myCards(),bm=deck();G=E.createGame([mm,bm],Date.now()%1e9,Math.random()<.5?0:1,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[myExtra(mm),formsOf(chainsOf(bm),false)]});loadCfg();mode=null;sel=null;snap=take();render();drive()}
 function take(){const m={};G.players.forEach((p,i)=>{m['lp'+i]=+p.lp;p.field.forEach(u=>{if(u)m[u.uid]=[u.hp,u.atk+u.bonusAtk+(u.auraAtk||0),u.def+u.bonusDef+(u.auraDef||0)]})});return m}
+/* Sound effects: synthesised with WebAudio (no files, no cost). Toggle #sxb, remembered in localStorage. */
+const SFX=(()=>{let ac=null,on=true,last=0;try{on=localStorage.getItem('vcz_sfx')!=='0'}catch(e){}
+ const ctx=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==='suspended')ac.resume();return ac};
+ const tone=(f,t0,d,o={})=>{const a=ctx();if(!a)return;const t=a.currentTime+t0,os=a.createOscillator(),g=a.createGain();os.type=o.w||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.18,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g).connect(a.destination);os.start(t);os.stop(t+d+.02)};
+ const noise=(t0,d,v,hp)=>{const a=ctx();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp||800;g.gain.value=v||.15;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t0)};
+ const S={tick:()=>tone(880,0,.05,{w:'triangle',v:.1}),ok:()=>{tone(660,0,.07,{w:'triangle',v:.12});tone(990,.06,.09,{w:'triangle',v:.12})},back:()=>tone(520,0,.07,{w:'triangle',v:.1,to:380}),
+  draw:()=>noise(0,.09,.1,2500),summon:()=>{tone(392,0,.12,{w:'triangle'});tone(587,.08,.12,{w:'triangle'});tone(784,.16,.22,{w:'triangle'})},set:()=>{tone(180,0,.1,{w:'square',v:.1});noise(0,.05,.08,1500)},
+  cast:()=>{[784,988,1319,1568].forEach((f,i)=>tone(f,i*.05,.2,{v:.1}))},attack:()=>{noise(0,.18,.14,1200);tone(300,0,.18,{w:'sawtooth',v:.06,to:120})},hit:()=>{tone(140,0,.16,{w:'square',v:.2,to:50});noise(0,.12,.18,500)},
+  destroyed:()=>{noise(0,.35,.2,300);tone(110,0,.3,{w:'sawtooth',v:.12,to:40})},heal:()=>{tone(523,0,.1);tone(659,.08,.1);tone(784,.16,.18)},evolve:()=>{for(let i=0;i<8;i++)tone(300*Math.pow(1.12,i*1.5),i*.07,.16,{w:'triangle',v:.1});tone(1200,.6,.4,{v:.12})},
+  fuse:()=>{tone(220,0,.5,{w:'sawtooth',v:.08,to:880});tone(330,0,.5,{w:'triangle',v:.1,to:1320})},trap:()=>{tone(900,0,.08,{w:'square',v:.12});tone(450,.08,.2,{w:'square',v:.12,to:200})},turn:()=>{tone(659,0,.1,{w:'triangle',v:.1});tone(880,.1,.16,{w:'triangle',v:.1})},
+  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.25,{w:'triangle',v:.16})),lose:()=>[440,392,330,262].forEach((f,i)=>tone(f,i*.22,.35,{w:'sawtooth',v:.09}))};
+ const api=(n)=>{if(!on||!S[n])return;const t=Date.now();if(n==='tick'&&t-last<40)return;if(n==='tick')last=t;try{S[n]()}catch(e){}};
+ api.on=()=>on;api.set=v=>{on=!!v;try{localStorage.setItem('vcz_sfx',on?'1':'0')}catch(e){}const b=document.getElementById('sxb');if(b){b.classList.toggle('off',!on);b.setAttribute('aria-pressed',String(on))}if(on)api('ok')};return api})();
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.tile,[data-go],[data-nav],[data-sc],[data-t],.pvh');if(!b||b.disabled||b.id==='sxb')return;SFX(b.classList.contains('g')||/^(lb|lc|ljb|sok)$/.test(b.id)?'ok':b.id==='cl'||b.id==='sbk'||b.id==='pvx'?'back':'tick')},true);
+{const x=document.getElementById('sxb');if(x){x.classList.toggle('off',!SFX.on());x.onclick=()=>SFX.set(!SFX.on())}}
+let SQ=0,SQK='',SW=false;
+function sfxEvents(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(SQK!==k){SQK=k;SQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));SW=G.winner!==null&&G.winner!==undefined;return}
+ const M={draw:'draw',summon:'summon',set:'set',set_trap:'set',cast:'cast',attack:'attack',hit_detail:'hit',destroyed:'destroyed',heal:'heal',evolve:'evolve',fuse:'fuse',trap_fired:'trap',revive:'heal',turn_start:'turn'},seen=new Set();
+ evs.filter(e=>(e.id||0)>SQ).forEach(e=>{const n=M[e.t];if(n&&!seen.has(n)){seen.add(n);SFX(n)}});SQ=Math.max(SQ,...evs.map(e=>e.id||0));
+ if(!SW&&G.winner!==null&&G.winner!==undefined){SW=true;SFX(G.winner===0?'win':'lose')}}
 let HF=0,HFK='';
 /** Battle numbers: every hit_detail event shows the damage on the target, green = element advantage, red = disadvantage, with how much the element changed it and the ATK/DEF buffs/debuffs behind it. */
 function placeHf(sp){const hit=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
@@ -417,7 +452,7 @@ function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(
  ntSync();
  if(G.winner!==null){const w=G.winner===0;$('#md').className='on';$('#md').innerHTML=`<div class="box" style="text-align:center"><h2>${SP?(w?'จบเกม: ฝั่งล่างชนะ':'จบเกม: ฝั่งบนชนะ'):w?'🎉 คุณชนะ!':'💀 คุณแพ้'}</h2>${WHY()&&!SP?`<p>${WHY()}</p>`:''}${SP?'':ON&&ON.reward?`<p style="color:#ffd54a">🎁 ได้ +${esc(ON.reward.points)} แต้ม${ON.reward.vrcoin?` และ +${esc(ON.reward.vrcoin)} Vrcoin 🪙`:''} (แมตช์ที่ ${esc(ON.reward.matches)})</p>`:ON&&G.winner!==null?'<p style="color:#bba;font-size:11px">แมตช์นี้ไม่ได้รับรางวัล (จบเร็วเกินไป หรือยังไม่มีโปรไฟล์)</p>':''}<button id="again">กลับหน้าหลัก</button></div>`;$('#again').onclick=()=>{clearRoom();location.href='/play'}}
  if(G.winner===null&&G.pending&&G.pending.responder===0&&!busy&&!SP)respModal();else if(G.pending===undefined&&$('#md .resp'))closeM();
- if(snap)floats(snap);hitFloats()}
+ if(snap)floats(snap);hitFloats();sfxEvents()}
 const EV={on_attack:'ศัตรูโจมตี',on_attack_direct:'ศัตรูโจมตีตรงที่ผู้เล่น',on_summon:'ศัตรูเรียกตัวละคร',on_evolve:'ศัตรูกำลังวิวัฒนาการ',turn_start:'เทิร์นของศัตรูเริ่ม',turn_end:'เทิร์นของศัตรูกำลังจบ',on_destroyed:'ตัวละครของคุณกำลังจะถูกทำลาย',to_graveyard:'ตัวละครของคุณลงสุสาน',enemy_attack:'ศัตรูประกาศโจมตี',self_attacked:'ตัวละครของคุณถูกเลือกเป็นเป้าโจมตี',own_attack:'ตัวละครของคุณประกาศโจมตี',ally_grave:'ตัวละครพันธมิตรลงสุสาน',self_destroyed:'ตัวละครของคุณถูกทำลาย',kill_by_attack:'ตัวละครของคุณทำลายศัตรูด้วยการโจมตี',ally_battle_damage:'ตัวละครของคุณจะได้รับความเสียหายจากการต่อสู้',enemy_target:'ศัตรูเลือกตัวละครของคุณเป็นเป้าหมายของเอฟเฟกต์',effect_destroy:'เอฟเฟกต์ศัตรูกำลังจะทำลายตัวละครของคุณ'};
 function respModal(){const P=G.pending,b=G,ac=P.action;let more='';
  if(P.event==='effect_target'&&P.info){const I=P.info;$('#md').className='on';
@@ -514,7 +549,7 @@ const EMI={'🛒':'shop','👤':'profile','📜':'hist','🧾':'hist','📚':'co
 function iconize(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode()){const n=w.currentNode;if(n.parentNode&&!/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(n.parentNode.tagName)&&n.nodeValue&&EMR.test(n.nodeValue))L.push(n);EMR.lastIndex=0}
  L.forEach(n=>{const f=document.createDocumentFragment();let last=0,t=n.nodeValue,mm;EMR.lastIndex=0;while((mm=EMR.exec(t))){f.appendChild(document.createTextNode(t.slice(last,mm.index)));const i=document.createElement('i');i.className='vi vi-'+EMI[mm[1]];f.appendChild(i);last=mm.index+mm[0].length}f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)})}
 new MutationObserver(()=>{const m=$('#md');if(m&&!document.body.classList.contains('ingame'))iconize(m)}).observe(document.getElementById('md'),{childList:true,subtree:true});
-function pgWrap(){const m=$('#md');if(!m||!lobbyWide()||document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.children.length!==1)return;
+function pgWrap(){if(pvOn()){pvWrap();return}const m=$('#md');if(!m||!lobbyWide()||document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.children.length!==1)return;
  const b=m.firstElementChild;if(!b.classList||!b.classList.contains('box'))return;const h=b.querySelector('h3'),k=b.classList.contains('dbx')?['deck']:h&&PGK.find(x=>x[1].test(h.textContent));if(!k)return;const d=PGD[k[0]];
  m.className='on lbc pg pg-'+k[0];m.dataset.pg=k[0];
  const cv=document.createElement('div');cv.className='cv pgart-'+k[0];
@@ -525,6 +560,39 @@ function pgWrap(){const m=$('#md');if(!m||!lobbyWide()||document.body.classList.
  <div class="pgbx" style="left:${+d.b[0]}px;top:${+d.b[1]}px;width:${+d.b[2]}px;height:${+d.b[3]}px"></div>`;
  cv.querySelector('.pgbx').appendChild(b);m.appendChild(cv);iconize(b);new MutationObserver(()=>iconize(b)).observe(b,{childList:true,subtree:true});lobbyK();
  cv.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>goTo(el.dataset.go));cv.querySelector('#pgh').onclick=()=>guide(0)}
+/* Portrait frames: owner portrait art (941x1672) is the background of #md; real panels are positioned in % of the art, so content keeps native text size. */
+const pvOn=()=>!lobbyWide()&&innerHeight>innerWidth&&innerHeight>=560&&innerWidth<=900;
+const pvK=()=>{const m=$('#md');if(m)m.style.setProperty('--kp',Math.min(innerWidth/941,innerHeight/1672))};
+const PV=(x,y,w,h)=>`left:${(x/9.41).toFixed(3)}%;top:${(y/16.72).toFixed(3)}%;width:${(w/9.41).toFixed(3)}%;height:${(h/16.72).toFixed(3)}%`;
+const PVN=[['lobby',85],['col',226],['deck',361],['shop',486],['rank',608],['hist',745],['profile',869]];
+const PVK=[['deck',/เด็คของฉัน/],['profile',/โปรไฟล์/],['hist',/ประวัติ/],['shop',/ร้านค้า/],['col',/คลังการ์ด/],['rank',/อันดับ/],['more',/เพิ่มเติม/]];
+const PVT={profile:215,col:360,shop:380,hist:250,rank:250,deck:400,deckeditor:400,more:400};
+const PVRE={profile:()=>profile(),hist:()=>matchHistory(),shop:()=>shop(),col:()=>collection(),rank:()=>ranking(),deck:()=>deckList(),deckeditor:()=>deckList(),more:()=>more()};
+const pvCur=()=>`<section class="pvc" style="${PV(425,8,505,56)}" aria-label="ยอดคงเหลือ">${ME.ok?`<span><i class="vi vi-coin"></i> ${esc(ME.points)}</span><span><i class="vi vi-gem"></i> ${esc(ME.vrcoin)}</span>`:'<span>ออฟไลน์</span>'}<button class="pvg" id="pvh" aria-label="คู่มือ"><i class="vi vi-help"></i></button></section>`;
+const pvNav=on=>PVN.map(n=>`<button class="pvh" data-go="${esc(n[0])}" style="${PV(n[1]-62,1505,124,150)}" aria-label="${esc(n[0])}"${n[0]===on?' aria-current="page"':''}></button>`).join('');
+function pvShell(art){const m=$('#md');m.className='on pvf';m.dataset.pv=art;m.style.setProperty('--pva',"url(/assets/lobby/pp-"+art+".jpg)");
+ m.textContent='';const a=document.createElement('div');a.className='pva';m.appendChild(a);pvK();return a}
+function pvFin(a){a.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>goTo(el.dataset.go));const h=a.querySelector('#pvh');if(h)h.onclick=()=>guide(0)}
+function pvWrap(){const m=$('#md');if(!m||document.body.classList.contains('ingame')||m.classList.contains('pvf')||m.classList.contains('pvl')||m.children.length!==1)return;
+ const b=m.firstElementChild;if(!b.classList||!b.classList.contains('box'))return;const h=b.querySelector('h3');let k=b.classList.contains('dbx')?'deckeditor':null;if(!k){const f=h&&PVK.find(x=>x[1].test(h.textContent));if(!f)return;k=f[0]}
+ const on=k==='deckeditor'?'deck':k==='more'?'':k;
+ const a=pvShell(k);a.innerHTML=`${pvNav(on)}${pvCur()}${k==='col'?`<section class="pvc" style="${PV(655,130,270,215)}">อีโว ${esc(ownedForms())}/${esc(DEFS.filter(isForm).length)}</section>`:''}<div class="pvbx" style="${PV(15,PVT[k],911,1485-PVT[k])}"></div>`;pvFin(a);
+ a.querySelector('.pvbx').appendChild(b);iconize(b);new MutationObserver(()=>iconize(b)).observe(b,{childList:true,subtree:true})}
+function pvLobby(msg,ad){const m=$('#md');
+ const T=[['col',15,865,215,160],['deck',240,865,215,160],['shop',465,865,215,160],['rank',690,865,235,160],['hist',15,1040,215,160],['profile',240,1040,215,160],['soon',465,1040,215,160],['soon',690,1040,235,160]];
+ const a=pvShell('lobby');a.innerHTML=`${pvNav('lobby')}
+ <section class="pvc pvid" style="${PV(8,8,470,114)}" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b></section>${pvCur()}
+ <button class="pvh" id="pvb" style="${PV(180,700,580,150)}" aria-label="Battle"></button>
+ ${T.map(t=>`<button class="pvh" data-t="${esc(t[0])}" style="${PV(t[1],t[2],t[3],t[4])}" aria-label="${esc(t[0])}"></button>`).join('')}
+ <section class="pvc pvev" style="${PV(20,1218,901,207)}" aria-label="ประกาศและกิจกรรม">${EVB}<button class="pvg evgo" data-go="shop">ไปที่ร้านค้า ›</button></section>
+ ${msg?`<div class="pvm">${esc(msg)}</div>`:''}`;pvFin(a);
+ a.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{const t=el.dataset.t;if(t==='soon')toast('เร็ว ๆ นี้');else goTo(t)});
+ a.querySelector('#pvb').onclick=()=>pvSheet(a);
+ if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if(m.classList.contains('pvl')||m.dataset.pv==='lobby')lobby(msg)})}
+ m.classList.add('pvl');if(!msg&&!guideSeen())guide(0)}
+function pvSheet(a){if(a.querySelector('.pvs'))return;const s=document.createElement('section');s.className='pvc pvs';s.style.cssText=PV(50,640,841,760);
+ s.innerHTML=`<div class="row"><h4>เลือกโหมด</h4><button class="pvg" id="pvx" aria-label="ปิด">✕</button></div><button id="lb" class="pvbig">⚔ เล่นกับบอท</button><button id="lc" class="pvbig">🌐 สร้างห้อง</button><button id="lrl" class="pvbig">🌍 ห้องสาธารณะ / ดูเกม</button><div class="row"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง"><button id="ljb" class="pvg">เข้าห้อง</button></div>`;
+ a.appendChild(s);s.querySelector('#pvx').onclick=()=>s.remove();s.querySelector('#lb').onclick=()=>{closeM();start()};s.querySelector('#lc').onclick=()=>createRoom();s.querySelector('#lrl').onclick=()=>roomList();s.querySelector('#ljb').onclick=()=>joinRoom(s.querySelector('#lj').value.trim().toUpperCase())}
 function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').className='on lbc';
  const NV=[['lobby',428,'หน้าหลัก'],['col',563,'คลังการ์ด'],['deck',685,'เด็ค'],['shop',803,'ร้านค้า'],['rank',924,'อันดับ'],['hist',1045,'ประวัติ'],['profile',1166,'โปรไฟล์']];
  $('#md').innerHTML=`<div class="cv"><h1 class="c-sr">VAreCrazy Card Battle</h1>${NV.map(n=>`<button class="c-nv" data-go="${esc(n[0])}" style="left:${+n[1]-58}px" aria-label="${esc(n[2])}">${esc(n[2])}</button>`).join('')}
@@ -544,10 +612,11 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if($('#lb'))lobby(msg)})}
  $('#lc').onclick=()=>createRoom();$('#lrl').onclick=()=>roomList();$('#ljb').onclick=()=>joinRoom($('#lj').value.trim().toUpperCase());
  if(!msg&&!guideSeen())guide(0)}
-addEventListener('resize',()=>{const m=$('#md');if(!m||document.body.classList.contains('ingame'))return;if(m.classList.contains('pg')){if(!lobbyWide())({profile:()=>profile(),hist:()=>matchHistory(),shop:()=>shop(),col:()=>collection(),rank:()=>ranking(),deck:()=>deckList()})[m.dataset.pg]?.();else lobbyK();return}if(lobbyWide())pgWrap();const c=m.classList.contains('lbc');if((c||m.classList.contains('lbv'))&&c!==lobbyWide())lobby();else if(c)lobbyK()});
+addEventListener('resize',()=>{const m=$('#md');if(!m||document.body.classList.contains('ingame'))return;if(m.classList.contains('pvf')){if(!pvOn())(PVRE[m.dataset.pv]||lobby)();else pvK();return}if(m.classList.contains('pvl')){if(!pvOn())lobby();else pvK();return}if(m.classList.contains('lbv')&&pvOn()){lobby();return}if(m.classList.contains('pg')){if(!lobbyWide())({profile:()=>profile(),hist:()=>matchHistory(),shop:()=>shop(),col:()=>collection(),rank:()=>ranking(),deck:()=>deckList()})[m.dataset.pg]?.();else lobbyK();return}if(lobbyWide())pgWrap();const c=m.classList.contains('lbc');if((c||m.classList.contains('lbv'))&&c!==lobbyWide())lobby();else if(c)lobbyK()});
 function lobby(msg=''){document.body.classList.remove('ingame');$('#md').className='on lbv';
  const ad=activeDeck(),hint=!ME.ok?'ยังเชื่อมต่อโปรไฟล์ไม่ได้ จึงยังซื้อการ์ดและรับรางวัลไม่ได้ (เล่นกับบอทได้ตามปกติ)':!ad?'ยังไม่ได้เลือกเด็ค ระบบจะสุ่มเด็คให้ — จัดเด็คของคุณเองได้ที่แท็บ "เด็ค"':ME.points>0&&!ownedForms()?'ยังไม่มีการ์ดอีโว ลองดูที่ร้านค้าได้ (ซื้อด้วยแต้มหรือ Vrcoin)':'';
  if(lobbyWide()){lobbyConcept(msg,ad);return}
+ if(pvOn()){pvLobby(msg,ad);return}
  $('#md').innerHTML=`<div class="lbhero" aria-hidden="true"><img class="hb" src="/assets/lobby/ball.webp" alt=""><img class="hn" src="/assets/lobby/nu.webp" alt=""><img class="ha" src="/assets/lobby/add.webp" alt=""><img class="ht" src="/assets/lobby/toon.webp" alt=""></div><div class="box lbx"><div class="lbh"><h3>VAreCrazy Card Battle</h3><button id="lgd" aria-label="คู่มือ"><i class="vi vi-help"></i></button></div>
  ${msg?`<p class="lbe">${esc(msg)}</p>`:''}
  <div class="lbg"><section class="lbs lbid" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div class="lbn"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?`<span><i class="vi vi-coin"></i> ${esc(ME.points)} · <i class="vi vi-gem"></i> ${esc(ME.vrcoin)}</span><small>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Vrcoin โบนัส</small>`:'<small>เล่นกับบอทได้ตามปกติ</small>'}</div>${ME.ok?'<button class="lbp" data-sc="profile">โปรไฟล์ ›</button>':''}</section>
