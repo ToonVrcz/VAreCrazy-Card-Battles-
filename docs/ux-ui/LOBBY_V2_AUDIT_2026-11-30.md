@@ -18,3 +18,8 @@ Branch `feature/lobby-redesign` (stacked on `feature/lobby-theme`). Presentation
 
 ## QA
 `xss-allowlist-lint`, `xss-dom`, CSP tests pass; `playtest-e2e` 32/32 (incl. lobby fits Pixel 5 / iPhone 13). Screenshots: `docs/ux-ui/previews/lobby-v2-{desktop,tablet,mobile}.png`. Real-device testing not done. Reduced motion: the only animation (primary button glow) is disabled under `prefers-reduced-motion`.
+
+## Update: owner reference images received (2026-11-30 evening)
+- Character sheets (Toon/Ball/Nu/Add), lobby concept, UI board, card back, arena concept saved in `docs/ux-ui/refs/` (references only).
+- Hero now uses cut-outs of the four sheets' close-up panels (`assets/lobby/{toon,ball,nu,add}.webp`, background removed automatically; Nu has a small light hair halo - replace with a proper transparent PNG when available). Card back saved as `assets/lobby/cardback.webp` (not used yet).
+- Still not built (no data): level/EXP, rank, season, daily missions, events carousel, currency bar with gems. Concept shows them; they need backend/design decisions.
