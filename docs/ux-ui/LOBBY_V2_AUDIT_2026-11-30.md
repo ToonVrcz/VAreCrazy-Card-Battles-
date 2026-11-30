@@ -29,3 +29,8 @@ Branch `feature/lobby-redesign` (stacked on `feature/lobby-theme`). Presentation
 - Every baked mock-data panel is covered by an opaque real panel at the same position: player (real name/avatar/points/Vrcoin/PvP count), currency, Events & News (empty state), active deck, and a join-by-code panel (replaces the mock daily missions). Ranked is shown disabled ("เร็ว ๆ นี้"); Casual/Room buttons became "สร้างห้อง" / "ห้องสาธารณะ".
 - Not real (no data): level/EXP, rank, season, missions, events, gems. Portrait/mobile keeps the stacked layout with the character cut-outs.
 - Tests: xss/dom lint 134 pass; playtest-e2e 32/32.
+
+## Update 3: fonts and icons
+- Self-hosted fonts (CSP `font-src 'self'`): Kanit 400/600 (Thai + Latin subsets) for body, Cinzel 700 for English gold headings (`assets/fonts/`, ~88 KB, SIL OFL). Applied to Lobby/menu screens only (`body:not(.ingame)`), not the battle UI.
+- Gold/purple SVG icon set as CSS data-URIs (`.vi .vi-*`; no JS interpolation, allowed by CSP `img-src data:`): coin, Vrcoin gem, home, collection, deck, shop, ranking, history, profile, news, key, globe, room, help. Replaces emoji in the Lobby, shortcuts and bottom nav.
+- Tests: lint/dom/csp 139 pass; e2e 31-32/32 (the "win/lose notice" bot check is intermittent when the machine is loaded; passes on rerun).
