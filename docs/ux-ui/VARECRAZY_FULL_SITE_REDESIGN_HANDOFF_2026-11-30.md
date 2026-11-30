@@ -295,3 +295,127 @@ The redesign is successful when:
 **Owner's final visual choice:** B + C — Fantasy Adventure × Premium TCG.  
 **Owner's request:** Redesign the Lobby and all six other player-facing areas listed in Section 1 so the game looks attractive, inviting, polished, and fun to play — not rigid or like the old interface.  
 **Implementation instruction:** Claude should read this handoff and the linked Arena specifications, audit the current application, then execute the work in the phases above while respecting every scope boundary.
+
+
+## 12. Detailed build directive — Lobby UI (START HERE)
+
+This section turns the approved Lobby direction into the immediate implementation task. It takes priority over any assumption that Claude should begin all seven pages at once.
+
+### 12.1 Immediate task and approval gate
+
+- Implement **Lobby only** as the first complete player-facing redesign.
+- Begin with the Phase 0 audit in Section 8. Do not start broad implementation until the existing routes, components, data sources, and current player flow are understood.
+- After the audit, build the Lobby on the dedicated redesign branch and submit a reviewable preview/screenshots.
+- Stop after the Lobby is ready for owner review. Do not proceed to Deck / Collection or the other pages until the owner explicitly accepts the Lobby direction.
+- This is a UI/UX and frontend task. Reuse the current stack and existing supported data/actions.
+
+### 12.2 Lobby product intent
+
+The Lobby is the player's **world hub** after entering the game. It should feel like arriving in the VAreCrazy fantasy card-battle world, not opening a control panel or admin dashboard.
+
+The page must quickly answer:
+1. Who am I in this game?
+2. What deck am I taking into battle?
+3. Where do I click to play now?
+4. What is happening in the game world?
+5. Where can I go next?
+
+The visual direction remains **Fantasy Adventure × Premium TCG**:
+- Fantasy Adventure: a welcoming world scene, atmosphere, depth, discovery, and a sense of place.
+- Premium TCG: excellent card/deck presentation, crisp hierarchy, refined UI surfaces, and polished interaction feedback.
+- The world art is the stage; UI remains readable and actions remain obvious.
+- Avoid a generic dashboard made from many equal-sized statistic cards.
+
+### 12.3 Required Lobby content
+
+Use the following content groups, prioritizing the first three:
+
+1. **World / Welcome Hero**
+   - A strong visual scene that establishes the VAreCrazy world.
+   - A concise welcome/title area and a clear visual focal point.
+   - Keep text contrast and action visibility strong over artwork.
+   - Environmental art may use layered depth and subtle ambient motion, but must not obstruct controls.
+
+2. **Player Identity**
+   - Player avatar/character image, display name, level, and concise progression summary only when those fields exist in current data.
+   - Make the profile area a clear route to the existing Profile page.
+   - Do not invent player level, EXP, rank, currency, win rate, or achievements.
+
+3. **Primary Play / Battle Action**
+   - The most visually prominent action on the page.
+   - Connect it only to the existing supported Play / matchmaking / room entry flow after verifying the real route and behavior.
+   - Do not create a fake matchmaking flow, new room system, or new game state.
+   - If the real destination is unavailable or incomplete, show a clearly identified disabled/coming-soon state rather than a misleading working button.
+
+4. **Selected Deck Preview**
+   - Show the currently selected deck and a compact, attractive card preview using existing deck/card data.
+   - Show deck name and supported deck summary only when available.
+   - Provide a clear route to the existing Deck Builder.
+   - Do not change deck rules, size, validation, card ownership, or card data.
+
+5. **News / Announcements / Events**
+   - Provide a visually engaging area for announcements, events, and featured content only if existing sources support them.
+   - Reuse existing data/API and notification patterns.
+   - If there is no live source, do not fabricate live news or event countdowns. Use a clearly labeled empty state or owner-approved static placeholder.
+
+6. **Game Activity / Ranking / Match Summary**
+   - A compact section for ranking position, recent match result, or player activity only where current data supports it.
+   - Prioritize useful recent information over a wall of metrics.
+   - Provide links to existing Ranking and History destinations only after verifying routes.
+
+7. **Destination Shortcuts**
+   - Clear, secondary navigation to Collection, Deck Builder, Shop, Ranking, History, and Profile.
+   - Do not duplicate the primary Play action or create routes that do not exist.
+
+### 12.4 Suggested composition and hierarchy
+
+Claude should adapt the exact layout to the current app and available assets, but preserve this priority:
+- First viewport: world identity + player identity + unmistakable Play action.
+- Next: selected deck preview, with a direct Deck Builder route.
+- Next: announcements/events and compact activity/ranking information.
+- Persistent or clearly accessible navigation to the other player-facing destinations.
+
+Do not force every group into a card grid. Use a composed hero/world scene, purposeful horizontal or vertical sections, and varied visual emphasis. On mobile, reorder and simplify the composition rather than shrinking the desktop layout.
+
+### 12.5 Navigation behavior
+
+- Inspect and reuse the existing route structure before implementing navigation.
+- Make Lobby the clear home destination.
+- Make Play the primary action, while Cards/Collection, Deck Builder, Shop, Ranking, History, and Profile remain easy to discover.
+- Desktop may use a compact top/side navigation according to the current app structure.
+- Mobile navigation must be touch-friendly and keep the primary Play action easy to reach.
+- Show active, hover, focus, disabled, loading, and error states where applicable.
+- Do not introduce duplicate navigation systems or dead-end links.
+
+### 12.6 Visual and interaction quality
+
+- Use the Fantasy Adventure world scene as a backdrop/stage, with premium TCG surfaces for player information, deck preview, and actions.
+- Keep important UI surfaces sufficiently opaque/contrasted against detailed artwork.
+- Use card art at a readable scale; do not turn the deck preview into tiny decorative thumbnails.
+- Use subtle ambient effects (for example, gentle light, particles, or environmental movement) only if they remain lightweight and non-disruptive.
+- Interaction feedback should be immediate. Decorative animation must never delay navigation or player actions.
+- Respect reduced-motion preferences and provide a low-effects/static fallback.
+- Maintain visible keyboard focus, semantic controls, readable typography, and comfortable touch targets.
+
+### 12.7 Data integrity and implementation rules
+
+- First map every Lobby element to an existing route, component, data field, or API response.
+- Use real existing data where available; handle loading, empty, and error states honestly.
+- Never fabricate player stats, deck contents, event details, rankings, match results, currency, or notifications.
+- Do not hardcode temporary sample values in a way that could be mistaken for real player data.
+- If a requested element needs unsupported backend data, document the missing field/source and use a truthful empty or unavailable state. Ask the owner before proposing backend changes.
+- Do not change API, database, authentication, CMS, economy, reward logic, matchmaking, game rules, card balance, or server behavior.
+
+### 12.8 Lobby completion checklist
+
+Before asking the owner to review, provide:
+- [ ] Route/component/data-source audit for every Lobby section.
+- [ ] Completed Lobby UI using the existing project stack.
+- [ ] Desktop, tablet, and mobile screenshots or a working preview.
+- [ ] Working navigation only for verified existing routes.
+- [ ] Loading, empty, error, disabled, and focus states where relevant.
+- [ ] Reduced-motion and low-effects behavior.
+- [ ] Test results, browser/device coverage, and known limitations.
+- [ ] List of missing assets or unsupported data, without silently inventing replacements.
+
+**Stop condition:** Submit the Lobby for owner review and wait. Do not roll this design across the remaining six areas until the owner approves the Lobby.
