@@ -25,12 +25,12 @@
 | ID, ชื่อ, ประเภท, Level, คำอธิบาย (rules/flavor), HP/ATK/DEF, รูป, Element/Class/Race | ✅ | `POST /api/cards`, `/api/media` |
 | ชื่อภาษาอังกฤษ | ❌ | ไม่มีคอลัมน์ (ใช้ taxonomy/ชื่อเดียว) |
 | Character artwork แยกจาก Card artwork / Thumbnail | ❌ | มี `media_id` เดียว |
-| Gender, Affiliation | ✅/🔌 | `PUT /api/cards/:id/meta` ใช้ผ่าน "ตั้งค่าละเอียด" |
+| Gender, Affiliation (เกมที่เล่นร่วมกัน), Story links, Fusion partner | ✅ | **อยู่ในหน้าแก้การ์ดแล้ว** (แผง meta) + หน้า "ตั้งค่าละเอียด" แบบตาราง |
 | Tags | ❓ | taxonomy `tag` มี แต่ยังไม่พบ API ผูกต่อการ์ด |
 | Effects (trigger/target/condition/duration/limit) | ✅ | `card_effects` + Effect Registry (supported/experimental/deprecated/unsupported) บังคับตอนส่งตรวจ |
 | Planned status ของ Effect | ❌ | registry มี 4 สถานะ ไม่มี `planned` |
 | Signature config (spell/trap) | ✅ | `PUT /api/cards/:id/support` (Draft เท่านั้น) |
-| Signature → ตัวละครเจ้าของ | ❌ | ต้องเสนอแผนก่อน (ข้อ 9) |
+| Signature → ตัวละครเจ้าของ | ✅ | มีแล้วใน `cards.support.link` (chain key) แก้ได้ในแผง Signature ของการ์ด — ไม่ต้องเพิ่มคอลัมน์ |
 | Evolution chain / previous card | ✅/🔌 | `evolution_chains`, `evolves_from`, `GET /api/chains`; ยังไม่มี editor สาย |
 | Fusion partner | ✅/🔌 | `card_fusion_partners` ผ่าน "ตั้งค่าละเอียด" |
 | Fusion recipe | ✅ | `/api/fusion` (+`/check`, `/pair`) ในหน้า "ระบบเกม" |
@@ -72,3 +72,7 @@
 1. "เกมที่เล่นร่วมกัน" = Game Affiliation เดิม (แนะนำ) หรือข้อมูลใหม่?
 2. อนุมัติให้ Phase 2 ใช้ตัวกรอง (ไม่เพิ่ม `card_type` ใหม่) สำหรับ Lv15/40/70/99 และ Signature? (แนะนำ)
 3. ฟิลด์ที่ขาด (ใน 3b) ต้องการเรื่องไหนก่อน — จะเสนอ migration แยกให้อนุมัติ
+
+
+## แก้ไขภายหลัง (2026-12-01)
+ตารางข้อ C ฉบับแรกจัดตาม API ไม่ได้เช็กหน้าแก้การ์ดจริง จึงระบุว่า Gender/Affiliation/Story/Fusion partner "ไม่มี UI" ผิด — มีอยู่ในหน้าแก้การ์ดแล้ว และ Signature owner มีแล้วใน `support.link` ฟิลด์ที่ขาดจริงมีเพียง ชื่อภาษาอังกฤษ (migration 037 — ทำแล้วใน PR นี้ชุดถัดไป) ส่วนที่ยังไม่แสดงในหน้าแก้การ์ด: Synergy (ต่อสังกัด), ร่างก่อน/หลังใน Evolution, สูตร Fusion ที่เกี่ยวข้อง, Preview/Validation รวม
