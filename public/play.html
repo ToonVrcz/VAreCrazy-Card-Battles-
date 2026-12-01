@@ -708,11 +708,27 @@ async function profile(msg=''){$('#md').className='on';$('#md').innerHTML='<div 
  <section class="pfp"><h4>การ์ดที่มีเลเวลสูงสุด (Top 3)</h4>${top3.length?`<div class="pft3">${top3.map(c=>`<div><img src="${esc(c.img||'')}" alt=""><small>Lv.${esc(c.level||15)} ${esc(c.name)}</small></div>`).join('')}</div>`:'<small style="color:#bba">ยังไม่มีการ์ด</small>'}</section>
  <section class="pfp"><h4>รูปโปรไฟล์</h4><div id="avg" class="avg"><small style="color:#bba">กำลังโหลด…</small></div></section>
  <div class="tile" style="margin-top:6px"><b>สถานะบัญชี: แขก (Guest)</b><br><small style="color:#f99">บัญชีนี้ผูกกับเบราว์เซอร์เครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง แต้ม การ์ด และเด็คอาจหายและกู้คืนไม่ได้ (สำรองเด็คได้ด้วยปุ่ม "ส่งออก" ในหน้าเด็ค)</small><br><small style="color:#bba">เลเวล / แรงก์ / ความสำเร็จ และการผูกบัญชี VAreCrazy Universe — เร็ว ๆ นี้ (ยังไม่เปิดใช้งาน)</small></div>
- <div class="acts"><button id="ph">📜 ประวัติแมตช์</button><button id="pp">🧾 ประวัติการซื้อ</button></div>${NAV('more')}</div>`;
+ <div id="rcv"></div><div class="acts"><button id="ph">📜 ประวัติแมตช์</button><button id="pp">🧾 ประวัติการซื้อ</button></div>${NAV('more')}</div>`;
  document.querySelectorAll('.pfgo').forEach(el=>el.onclick=()=>goTo(el.dataset.go));
  wireNav();$('#sbk').onclick=more;$('#ph').onclick=matchHistory;$('#pp').onclick=purchases;
- loadAvatars();
+ loadAvatars();rcvInit();
  $('#psv').onclick=async()=>{const v=$('#pnm').value.trim();if(!v){toast('ชื่อห้ามว่าง');return}try{await API('/profile',{method:'PUT',body:JSON.stringify({name:v})});await refreshMe();profile('บันทึกชื่อแล้ว ✅')}catch(e){profile('⚠ '+e.message)}}}
+function rcvInit(){const w=$('#rcv');if(!w)return;const t=document.createElement('div');t.className='tile';t.style.marginTop='6px';
+ const hd=document.createElement('b');hd.textContent='🔑 รหัสกู้คืนบัญชี';const n=document.createElement('small');n.style.cssText='display:block;color:#bba;margin:4px 0';n.textContent='เก็บรหัสนี้ไว้ที่ปลอดภัย (เช่น โน้ตในมือถือ) ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ใส่รหัสนี้เพื่อได้บัญชี แต้ม และการ์ดกลับมา ห้ามบอกใคร: ใครมีรหัสก็เล่นแทนคุณได้';
+ const row=document.createElement('div');row.className='acts';row.style.justifyContent='flex-start';
+ const show=document.createElement('button');show.textContent='แสดงรหัส';const cp=document.createElement('button');cp.textContent='คัดลอก';
+ const out=document.createElement('code');out.style.cssText='display:block;word-break:break-all;font-size:11px;margin:4px 0;color:#ffd96a';
+ show.onclick=()=>{out.textContent=out.textContent?'':PK||'';show.textContent=out.textContent?'ซ่อนรหัส':'แสดงรหัส'};
+ cp.onclick=()=>{try{navigator.clipboard.writeText(PK||'').then(()=>toast('คัดลอกรหัสแล้ว'),()=>toast('คัดลอกไม่ได้ กด "แสดงรหัส" แล้วจดเอง'))}catch(e){toast('คัดลอกไม่ได้ กด "แสดงรหัส" แล้วจดเอง')}};
+ row.append(show,cp);
+ const hd2=document.createElement('b');hd2.style.cssText='display:block;margin-top:8px';hd2.textContent='เข้าด้วยรหัสกู้คืน';
+ const inp=document.createElement('input');inp.placeholder='วางรหัสกู้คืน';inp.autocomplete='off';inp.style.cssText='width:100%;font-size:14px;padding:8px;margin-top:4px;border-radius:8px;border:1px solid #6b4a9a;background:#120620;color:#fff';
+ const go=document.createElement('button');go.textContent='กู้คืนบัญชี';go.style.marginTop='6px';
+ go.onclick=async()=>{const k=inp.value.trim();if(!/^[0-9a-f]{32,64}$/i.test(k)){toast('รหัสไม่ถูกต้อง');return}
+  if(k===PK){toast('นี่คือบัญชีที่ใช้อยู่แล้ว');return}
+  if(!confirm('เปลี่ยนไปใช้บัญชีตามรหัสนี้? บัญชีปัจจุบันจะหลุดจากเครื่องนี้ (เก็บรหัสกู้คืนของบัญชีปัจจุบันไว้ก่อนถ้ายังต้องการ)'))return;
+  go.disabled=true;try{const m=await fetch('/api/play/me',{headers:{'x-player-key':k}});if(!m.ok)throw new Error('ไม่พบบัญชีตามรหัสนี้');PK=k;try{localStorage.setItem('vcz_pk',k)}catch(e){}ME.ok=false;await refreshMe();toast('กู้คืนบัญชีแล้ว ✅');profile()}catch(e){toast(e.message);go.disabled=false}};
+ t.append(hd,n,row,out,hd2,inp,go);w.appendChild(t)}
 async function loadAvatars(){const g=$('#avg');if(!g)return;try{const l=await API('/avatars'),cur=ME.avatar&&ME.avatar.id;
  g.innerHTML=l.items.filter(a=>avOk(a.path)!==DEF_AV).map(a=>`<img data-av="${esc(a.id)}" class="${a.id===cur?'on':''}" src="${esc(a.path)}" alt="${esc(a.label)}" title="${esc(a.label)}" loading="lazy">`).join('')+`<button data-av="" style="grid-column:1/-1;font-size:12px;padding:3px">ใช้รูปเริ่มต้น</button>`;
  g.querySelectorAll('[data-av]').forEach(e=>e.onclick=async()=>{try{await API('/profile/avatar',{method:'PUT',body:JSON.stringify({avatarId:e.dataset.av||null})});await refreshMe();profile('เปลี่ยนรูปแล้ว ✅')}catch(x){profile('⚠ '+x.message)}})}catch(e){g.innerHTML='<small style="color:#f99">โหลดรูปไม่ได้</small>'}}
