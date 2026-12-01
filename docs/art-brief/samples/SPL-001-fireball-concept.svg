@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="770" viewBox="0 0 700 770">
+<defs>
+ <radialGradient id="bg"><stop offset="0" stop-color="#5a170d"/><stop offset=".58" stop-color="#240b0b"/><stop offset="1" stop-color="#08070b"/></radialGradient>
+ <radialGradient id="core"><stop offset="0" stop-color="#fffde2"/><stop offset=".2" stop-color="#fff4a2"/><stop offset=".48" stop-color="#ff9b24"/><stop offset=".78" stop-color="#f04412"/><stop offset="1" stop-color="#a81713" stop-opacity="0"/></radialGradient>
+ <linearGradient id="flame" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffdb55"/><stop offset=".45" stop-color="#ff7a16"/><stop offset="1" stop-color="#e52614"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="700" height="770" fill="url(#bg)"/>
+<ellipse cx="350" cy="390" rx="220" ry="250" fill="#e94712" opacity=".2" filter="url(#blur)"/>
+<!-- single fireball focal point -->
+<circle cx="355" cy="375" r="178" fill="url(#core)" opacity=".96"/>
+<path d="M190 410 C125 330 180 240 270 210 C240 280 285 290 300 220 C325 150 390 135 415 85 C420 180 500 190 510 270 C575 345 520 465 455 515 C390 580 270 545 220 490 C185 455 175 435 190 410Z" fill="url(#flame)" opacity=".92" filter="url(#glow)"/>
+<path d="M235 410 C210 340 270 300 310 270 C300 330 365 320 375 245 C435 295 475 340 455 410 C445 485 365 520 300 485 C265 468 245 445 235 410Z" fill="#ffbd36"/>
+<path d="M285 410 C280 365 325 340 350 310 C355 355 405 355 415 395 C435 455 375 485 330 465 C305 455 290 435 285 410Z" fill="#fff0a2" filter="url(#glow)"/>
+<path d="M325 405 Q350 365 375 405 Q390 435 355 450 Q325 445 325 405Z" fill="#fffef0"/>
+<!-- restrained flame trails -->
+<g fill="none" stroke-linecap="round" filter="url(#glow)">
+ <path d="M180 490 C105 450 105 365 145 315" stroke="#ff6a1c" stroke-width="18"/>
+ <path d="M490 520 C570 470 580 375 545 310" stroke="#ff8a20" stroke-width="16"/>
+ <path d="M255 190 C280 135 320 112 350 95" stroke="#ffb52d" stroke-width="10"/>
+</g>
+<g fill="#ffc95a">
+ <circle cx="132" cy="250" r="5"/><circle cx="565" cy="230" r="4"/><circle cx="540" cy="570" r="5"/><circle cx="165" cy="590" r="4"/><circle cx="410" cy="120" r="4"/><circle cx="270" cy="630" r="3"/>
+</g>
+</svg>
