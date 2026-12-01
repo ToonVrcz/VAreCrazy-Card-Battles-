@@ -42,4 +42,4 @@ Ranking and seasons, events, gems, battle pass, deck slots 1/2/3, friends, free-
 Decided against: card wagering (risk of alt-account laundering, irreversible loss, legal exposure).
 
 ## 9. Ops
-Tests: `npm test` (613 tests, about 7 min). Deploy order: apply migrations, deploy edge function (stub importing a commit-pinned `edge-bundle.js`), merge to main, verify. Rollback refs: branches `tmp-edge-bundle-s3`..`s12` (v26 = s12). Never deploy without the owner's "Deploy".
+Tests: `npm test` (613 tests, about 7 min). Deploy order: apply migrations, deploy edge function (stub importing a commit-pinned `edge-bundle.js`), merge to main, verify. Rollback refs: branches `tmp-edge-bundle-s3`..`s13` (v27 = s13, v26 = s12). Never deploy without the owner's "Deploy".
