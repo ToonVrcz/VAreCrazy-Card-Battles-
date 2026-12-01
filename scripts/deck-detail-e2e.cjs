@@ -12,6 +12,8 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.goto(BASE + '/play'); await p.waitForFunction(() => typeof deckEditor === 'function' && typeof DEFS !== 'undefined' && DEFS.length > 0, null, { timeout: 20000 });
     await p.evaluate(() => deckEditor({ id: null, name: 'ทดสอบ', cards: [], evo: [] })); await p.waitForSelector('#dl .dcg');
     const first = await p.$('#dl .dcg [data-p]'); const id = await first.getAttribute('data-p');
+    const nm = await p.evaluate(() => { const t = document.querySelector('#dl .dcg'); const id = t.querySelector('[data-p]').dataset.p; const d = BY[id]; return { shown: t.querySelector('.dcn').textContent, want: dn(d), chain: d.chainName, name: d.name, type: d.type }; });
+    ok('tile shows character name, not class', nm.shown === nm.want && (!nm.chain || nm.shown === nm.chain), JSON.stringify(nm));
     await first.click(); await first.click();
     await p.fill('#dq', ''); await p.click('#dl .dcg img >> nth=0'); await p.waitForSelector('#md .box svg, #md .box img, #cl');
     ok('tap card image opens detail', !!(await p.$('#cl')) && !(await p.$('#dl')));
