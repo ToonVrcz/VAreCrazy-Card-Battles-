@@ -31,6 +31,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/avatars' && m === 'GET') return send(res, 200, await new Economy(svc).avatars());
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
+      if (path === '/api/play/progress' && m === 'GET') return send(res, 200, await new Economy(svc).progress(pkey));
+      if (path === '/api/play/missions/claim' && m === 'POST') return send(res, 200, await new Economy(svc).claimMission(pkey, JSON.parse((await body(req)).toString() || '{}').id));
       if (path === '/api/play/matches' && m === 'GET') return send(res, 200, await new Economy(svc).matches(pkey, Number(url.searchParams.get('limit') ?? 30)));
       if (path === '/api/play/frames' && m === 'GET') return send(res, 200, await svc.publicFrames());
       if (path === '/api/play/fusion-pairs' && m === 'GET') return send(res, 200, { pairs: await new GameData(svc).fusionPairs() });

@@ -3,6 +3,14 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError, type CardService } from './service.ts';
 
+/** Daily missions (progress is counted from today's finished PvP matches, Asia/Bangkok day). Reward amounts are a proposal: editable here. */
+export const MISSIONS = [
+  { id: 'play1', th: 'เล่น PvP 1 แมตช์', kind: 'played', goal: 1, points: 50 },
+  { id: 'win1', th: 'ชนะ PvP 1 แมตช์', kind: 'wins', goal: 1, points: 100 },
+  { id: 'play3', th: 'เล่น PvP 3 แมตช์', kind: 'played', goal: 3, points: 100 },
+] as const;
+export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
+
 export const ECONOMY = {
   matchPoints: 200,        // each finished PvP match
   vrcoinEvery: 10,         // every 10th PvP match ...
@@ -10,6 +18,8 @@ export const ECONOMY = {
   maxCopies: 3,            // most copies of one card a player can own (= deck limit)
   starterPoints: 500,      // gift on profile creation, so the shop can be tried (one Lv.40 card)
   maxPairMatchesPerDay: 3, // the same two players earn from at most 3 matches per Asia/Bangkok day (anti-farming, approved rule)
+  expPerMatch: 20,         // EXP = matches*20 + wins*30 (derived from pvp_match_players; level = 1 + floor(sqrt(EXP/50)))
+  expPerWin: 30,
   minTurnsForReward: 6,    // a match that ends sooner (instant resign) earns nothing: anti-farming
 } as const;
 
@@ -75,6 +85,31 @@ export class Economy {
     const id = await this.need(key);
     const row = (await this.db.query(`SELECT * FROM players WHERE id=$1`, [id])).rows[0], w = this.wallet(row);
     return { ...w, avatar: await this.avatarOf(row.avatar_id), inventory: Object.fromEntries(await this.inventory(id)), rules: { matchPoints: ECONOMY.matchPoints, vrcoinEvery: ECONOMY.vrcoinEvery, vrcoinBatch: ECONOMY.vrcoinBatch, maxCopies: ECONOMY.maxCopies } };
+  }
+
+  /** Level/EXP (derived from finished PvP matches) + today's missions with claim state. */
+  async progress(key: string | undefined) {
+    const id = await this.need(key);
+    const t = (await this.db.query(`SELECT count(*)::int total, count(*) FILTER (WHERE is_winner)::int wins FROM pvp_match_players WHERE player_id=$1`, [id])).rows[0];
+    const d = (await this.db.query(`SELECT count(*)::int played, count(*) FILTER (WHERE p.is_winner)::int wins, (now() AT TIME ZONE 'Asia/Bangkok')::date::text AS day
+      FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND (m.ended_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [id])).rows[0];
+    const claimed = new Set((await this.db.query(`SELECT mission FROM mission_claims WHERE player_id=$1 AND claim_day=(now() AT TIME ZONE 'Asia/Bangkok')::date`, [id])).rows.map((r: any) => r.mission));
+    return { ...levelOf(t.total * ECONOMY.expPerMatch + t.wins * ECONOMY.expPerWin), day: d.day,
+      missions: MISSIONS.map(m => { const n = m.kind === 'played' ? d.played : d.wins; return { id: m.id, title: m.th, goal: m.goal, progress: Math.min(n, m.goal), points: m.points, done: n >= m.goal, claimed: claimed.has(m.id) }; }) };
+  }
+
+  async claimMission(key: string | undefined, missionId: unknown) {
+    const id = await this.need(key), def = MISSIONS.find(m => m.id === missionId);
+    if (!def) throw new AppError(400, 'ไม่พบภารกิจนี้');
+    const pr = await this.progress(key), mi = pr.missions.find(m => m.id === def.id)!;
+    if (!mi.done) throw new AppError(409, 'ภารกิจยังไม่สำเร็จ');
+    return this.db.transaction(async (tx: any) => {
+      const ins = await tx.query(`INSERT INTO mission_claims(player_id,claim_day,mission) VALUES ($1,(now() AT TIME ZONE 'Asia/Bangkok')::date,$2) ON CONFLICT DO NOTHING RETURNING mission`, [id, def.id]);
+      if (!ins.rows.length) throw new AppError(409, 'รับรางวัลภารกิจนี้ไปแล้ววันนี้');
+      await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [id, def.points]);
+      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'mission',$2,0,$3)`, [id, def.points, def.id]);
+      return { ok: true, points: def.points };
+    });
   }
 
   async prices() { return (await this.db.query(`SELECT level, currency, price FROM shop_prices ORDER BY level`)).rows; }
