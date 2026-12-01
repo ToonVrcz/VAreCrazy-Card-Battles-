@@ -16,6 +16,18 @@
       "destination": "/public/play.html"
     },
     {
+      "source": "/manifest.webmanifest",
+      "destination": "/public/manifest.webmanifest"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/public/legal.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/public/legal.html"
+    },
+    {
       "source": "/admin-tools.js",
       "destination": "/public/admin-tools.js"
     },
