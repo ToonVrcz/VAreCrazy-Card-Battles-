@@ -39,7 +39,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/config' && m === 'GET') return send(res, 200, await new GameData(svc).playConfig());
       if (path === '/api/play/shop' && m === 'GET') return send(res, 200, await new Economy(svc).shop(pkey));
       if (path === '/api/play/shop/buy' && m === 'POST') return send(res, 200, await new Economy(svc).buy(pkey, JSON.parse((await body(req)).toString() || '{}').cardId));
-      if ((a = path.match(/^\/api\/play\/rooms\/([A-Za-z0-9]{5})(?:\/(join|act|leave|ready|start|kick|spectate|emote))?$/))) {
+      if ((a = path.match(/^\/api\/play\/rooms\/([A-Za-z0-9]{5})(?:\/(join|act|leave|ready|start|kick|spectate|emote|rematch))?$/))) {
         const rooms = new Rooms(svc);
         if (a[2] === 'join' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await rooms.join(a[1], b.deck, b.evo, pkey)); }
         if (a[2] === 'ready' && m === 'POST') return send(res, 200, await rooms.ready(a[1], token, JSON.parse((await body(req)).toString() || '{}').ready));
@@ -47,6 +47,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
         if (a[2] === 'kick' && m === 'POST') return send(res, 200, await rooms.kick(a[1], token, JSON.parse((await body(req)).toString() || '{}').target));
         if (a[2] === 'spectate' && m === 'POST') return send(res, 200, await rooms.spectate(a[1]));
         if (a[2] === 'leave' && m === 'POST') return send(res, 200, await rooms.leave(a[1], token));
+        if (a[2] === 'rematch' && m === 'POST') return send(res, 200, await rooms.rematch(a[1], token, JSON.parse((await body(req)).toString() || '{}').accept));
         if (a[2] === 'emote' && m === 'POST') return send(res, 200, await rooms.emote(a[1], token, JSON.parse((await body(req)).toString() || '{}').id));
         if (a[2] === 'act' && m === 'POST') return send(res, 200, await rooms.act(a[1], token, JSON.parse((await body(req)).toString() || '{}').action));
         if (!a[2] && m === 'GET') return send(res, 200, await rooms.view(a[1], token, Number(url.searchParams.get('since') ?? -1)));

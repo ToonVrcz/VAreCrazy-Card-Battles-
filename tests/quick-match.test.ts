@@ -40,3 +40,33 @@ describe('Emotes', () => {
     expect((await db.query<any>(`SELECT meta->'emote' e FROM play_rooms WHERE code=$1`, [a.code])).rows[0].e).toMatchObject({ seat: 0, id: 'gg' });
   });
 });
+
+describe('Rematch', () => {
+  it('needs both players to accept, then restarts the same room with a new match id', async () => {
+    const { db, rooms } = await world();
+    const { joinStart } = await import('./room-helpers');
+    const a = await rooms.create(), b = await joinStart(rooms, a);
+    await expect(rooms.rematch(a.code, a.token, true)).rejects.toThrow(/จบแล้ว/);
+    await rooms.leave(a.code, b.token);                                          // guest resigns -> finished
+    const m0 = (await db.query<any>(`SELECT meta->>'matchId' m FROM play_rooms WHERE code=$1`, [a.code])).rows[0].m;
+    expect((await rooms.rematch(a.code, a.token, true)).started).toBe(false);
+    expect(((await rooms.view(a.code, a.token)) as any).rematch).toEqual({ you: true, opp: false, declined: false });
+    expect(((await rooms.view(a.code, b.token)) as any).rematch).toEqual({ you: false, opp: true, declined: false });
+    const r = await rooms.rematch(a.code, b.token, true);
+    expect(r.started).toBe(true);
+    const row = (await db.query<any>(`SELECT status, meta->>'matchId' m, state IS NOT NULL st FROM play_rooms WHERE code=$1`, [a.code])).rows[0];
+    expect(row.status).toBe('playing'); expect(row.m).not.toBe(m0); expect(row.st).toBe(true);
+    const v: any = await rooms.view(a.code, a.token); expect(v.game.winner ?? null).toBeNull(); expect(v.rematch).toBeUndefined();
+  });
+  it('a request expires after 60 s and a decline is visible to the other player', async () => {
+    const { db, rooms } = await world();
+    const { joinStart } = await import('./room-helpers');
+    const a = await rooms.create(), b = await joinStart(rooms, a);
+    await rooms.leave(a.code, b.token);
+    await rooms.rematch(a.code, a.token, true);
+    await db.query(`UPDATE play_rooms SET meta=jsonb_set(meta,'{rematch,0}', to_jsonb(0::bigint)) WHERE code=$1`, [a.code]);
+    expect((await rooms.rematch(a.code, b.token, true)).started).toBe(false);   // host's old request no longer counts
+    await rooms.rematch(a.code, a.token, false);
+    expect(((await rooms.view(a.code, b.token)) as any).rematch).toMatchObject({ you: false, opp: false, declined: true });
+  });
+});

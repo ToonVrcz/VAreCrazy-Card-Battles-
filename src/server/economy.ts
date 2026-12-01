@@ -3,11 +3,11 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError, type CardService } from './service.ts';
 
-/** Daily missions (progress is counted from today's finished PvP matches, Asia/Bangkok day). Reward amounts are a proposal: editable here. */
+/** Daily missions (progress is counted from today's finished PvP matches, Asia/Bangkok day). Only matches that paid the normal match reward count (so instant resigns / farmed matches never progress a mission). Total 100 points/day max = 1/6 of the 600/day a player can earn from PvP (3 rewarded matches per pair); a Lv.40 card costs 500, so missions alone need ~5 days per card. Owner wants no point inflation: keep these small. */
 export const MISSIONS = [
-  { id: 'play1', th: 'เล่น PvP 1 แมตช์', kind: 'played', goal: 1, points: 50 },
-  { id: 'win1', th: 'ชนะ PvP 1 แมตช์', kind: 'wins', goal: 1, points: 100 },
-  { id: 'play3', th: 'เล่น PvP 3 แมตช์', kind: 'played', goal: 3, points: 100 },
+  { id: 'play1', th: 'เล่น PvP 1 แมตช์', kind: 'played', goal: 1, points: 20 },
+  { id: 'win1', th: 'ชนะ PvP 1 แมตช์', kind: 'wins', goal: 1, points: 30 },
+  { id: 'play3', th: 'เล่น PvP 3 แมตช์', kind: 'played', goal: 3, points: 50 },
 ] as const;
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
@@ -92,7 +92,7 @@ export class Economy {
     const id = await this.need(key);
     const t = (await this.db.query(`SELECT count(*)::int total, count(*) FILTER (WHERE is_winner)::int wins FROM pvp_match_players WHERE player_id=$1`, [id])).rows[0];
     const d = (await this.db.query(`SELECT count(*)::int played, count(*) FILTER (WHERE p.is_winner)::int wins, (now() AT TIME ZONE 'Asia/Bangkok')::date::text AS day
-      FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND (m.ended_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [id])).rows[0];
+      FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND p.reward_points>0 AND (m.ended_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [id])).rows[0];
     const claimed = new Set((await this.db.query(`SELECT mission FROM mission_claims WHERE player_id=$1 AND claim_day=(now() AT TIME ZONE 'Asia/Bangkok')::date`, [id])).rows.map((r: any) => r.mission));
     return { ...levelOf(t.total * ECONOMY.expPerMatch + t.wins * ECONOMY.expPerWin), day: d.day,
       missions: MISSIONS.map(m => { const n = m.kind === 'played' ? d.played : d.wins; return { id: m.id, title: m.th, goal: m.goal, progress: Math.min(n, m.goal), points: m.points, done: n >= m.goal, claimed: claimed.has(m.id) }; }) };

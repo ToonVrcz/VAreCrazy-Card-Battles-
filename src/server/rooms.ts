@@ -21,6 +21,7 @@ type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> }
 interface SeatDeck { m: string[] | null; e: string[] | null }
 const asSeatDeck = (x: any): SeatDeck => (Array.isArray(x) ? { m: x, e: null } : x && typeof x === 'object' ? { m: x.m ?? null, e: x.e ?? null } : { m: null, e: null });
 
+export const REMATCH_MS = 60_000;
 export const EMOTES = ['gg', 'nice', 'wow', 'oops', 'think', 'hurry'];
 
 export class Rooms {
@@ -137,19 +138,8 @@ export class Rooms {
     });
   }
 
-  /** Host starts the game. Checked on the server: both seats taken, guest ready, both still connected, both decks still valid. */
-  async start(code: string, token: string) {
-    code = code.toUpperCase();
-    const { pool, pairs, story } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c]));
-    return this.db.transaction(async (tx: Tx) => {
-      const row = (await tx.query(`SELECT status, tokens, decks, profiles, ready, meta, turn_ms FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
-      if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
-      if (this.seatOf(row.tokens, token) !== 0) throw new AppError(403, 'เฉพาะเจ้าของห้องที่เริ่มเกมได้');
-      if (row.status === 'playing' || row.status === 'finished') throw new AppError(409, 'ห้องนี้เริ่มเล่นไปแล้ว');
-      if (row.status !== 'lobby' || !row.tokens[1]) throw new AppError(409, 'ยังรอผู้เล่นอีกคนเข้าห้อง');
-      if (!row.ready?.[1]) throw new AppError(409, 'ผู้เล่นอีกคนยังไม่กด Ready');
-      const now = Date.now(), meta0 = (row.meta ?? {}) as any, seen1 = meta0.seen?.[1];
-      if (!seen1 || now - seen1 > ROOM.lobbyPresenceMs) throw new AppError(409, 'ผู้เล่นอีกคนหลุดการเชื่อมต่อ รอให้กลับมาก่อน');
+  /** Builds a fresh game for the two seats of a room row (decks/profiles as stored). Used by Start and Rematch. */
+  private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>) {
       const first = rnd(2) as 0 | 1, pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
       // Build each seat: chosen main deck (else random), chosen evo deck (else every owned form that fits the main deck's chains, max 15)
       const sets: { main: CardDef[]; extra: CardDef[] }[] = [];
@@ -163,7 +153,23 @@ export class Rooms {
           sets.push({ main, extra: evoOk ? deckFromIds(sd.e!, byId) : auto(chains).map(c => ({ ...c })) });
         } else { const b = buildSet(pool, pairs, Math.random, auto); sets.push({ main: b.main, extra: evoOk ? deckFromIds(sd.e!, byId) : b.extra }); }
       }
-      const g = createGame([sets[0].main, sets[1].main], Date.now() % 1e9, first, { storyLinks: story, fusionPairs: pairs, interactive: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
+      return createGame([sets[0].main, sets[1].main], Date.now() % 1e9, first, { storyLinks: story, fusionPairs: pairs, interactive: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
+  }
+
+  /** Host starts the game. Checked on the server: both seats taken, guest ready, both still connected, both decks still valid. */
+  async start(code: string, token: string) {
+    code = code.toUpperCase();
+    const { pool, pairs, story } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c]));
+    return this.db.transaction(async (tx: Tx) => {
+      const row = (await tx.query(`SELECT status, tokens, decks, profiles, ready, meta, turn_ms FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
+      if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
+      if (this.seatOf(row.tokens, token) !== 0) throw new AppError(403, 'เฉพาะเจ้าของห้องที่เริ่มเกมได้');
+      if (row.status === 'playing' || row.status === 'finished') throw new AppError(409, 'ห้องนี้เริ่มเล่นไปแล้ว');
+      if (row.status !== 'lobby' || !row.tokens[1]) throw new AppError(409, 'ยังรอผู้เล่นอีกคนเข้าห้อง');
+      if (!row.ready?.[1]) throw new AppError(409, 'ผู้เล่นอีกคนยังไม่กด Ready');
+      const now = Date.now(), meta0 = (row.meta ?? {}) as any, seen1 = meta0.seen?.[1];
+      if (!seen1 || now - seen1 > ROOM.lobbyPresenceMs) throw new AppError(409, 'ผู้เล่นอีกคนหลุดการเชื่อมต่อ รอให้กลับมาก่อน');
+      const g = await this.buildGame(tx, row, pool, pairs, story, byId);
       const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta0.kicked ?? [] };
       await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=1, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta)]);
       return { ok: true };
@@ -293,6 +299,7 @@ export class Rooms {
     const meta = (row.meta ?? {}) as RoomMeta, base: any = { status: row.status, seat, version: row.version, serverNow: now, deadline: meta.deadline ?? null };
     if (spectator) base.spectator = true;
     if ((meta as any).emote) base.emote = (meta as any).emote;
+    if (row.status === 'finished' && !spectator) { const rm = ((meta as any).rematch ?? [null, null]) as (number | null)[], live = (t: number | null) => !!t && now - t < REMATCH_MS; base.rematch = { you: live(rm[seat]), opp: live(rm[1 - seat]), declined: !!(meta as any).rematchNo && now - (meta as any).rematchNo < REMATCH_MS }; }
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
@@ -365,6 +372,27 @@ export class Rooms {
     }
     if (row.status === 'playing' && needsTick(row.state as Game, row.meta as RoomMeta, seat, now)) row = await this.tick(code, seat, now);
     return this.withAvatars(row, this.shape(row, seat, now, since !== row.version));
+  }
+
+  /** Rematch: after a finished game both players must accept (each request is valid for 60 s). When both have accepted the same room starts a new game with the same decks. accept=false declines. */
+  async rematch(code: string, token: string, accept: unknown) {
+    code = code.toUpperCase();
+    const { pool, pairs, story } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c]));
+    return this.db.transaction(async (tx: Tx) => {
+      const row = (await tx.query(`SELECT status, tokens, decks, profiles, meta, turn_ms, version FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
+      if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
+      const seat = this.seatOf(row.tokens, token), now = Date.now(), meta = (row.meta ?? {}) as any;
+      if (row.status !== 'finished') throw new AppError(409, 'ขอเล่นอีกรอบได้เมื่อเกมจบแล้วเท่านั้น');
+      const rm = meta.rematch ?? [null, null];
+      if (accept !== true) { meta.rematch = [null, null]; meta.rematchNo = now; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }
+      rm[seat] = now; delete meta.rematchNo;
+      const live = (t: number | null) => !!t && now - t < REMATCH_MS;
+      if (!(live(rm[0]) && live(rm[1]))) { meta.rematch = rm; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }
+      const g = await this.buildGame(tx, row, pool, pairs, story, byId);
+      const nm = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta.kicked ?? [] } as any;
+      await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=$4, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(nm), row.version + 1]);
+      return { ok: true, started: true };
+    });
   }
 
   /** Quick chat: one of a fixed set of emotes (ids only, no free text). One per 2 s per seat. The newest emote is shown to both players and spectators. */
