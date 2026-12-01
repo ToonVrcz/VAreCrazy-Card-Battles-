@@ -106,7 +106,7 @@ body:not(.ingame) #md.on .box h3,.cp h4,.lbt b,.lbn b,.c-b,.lbmain,#lb{font-fami
 body:not(.ingame) #md.on .box.dbx{max-width:min(980px,100%)}
 #dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0}#dl>p{grid-column:1/-1}
 .dcg{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;border:1px solid #b8892f88;border-radius:10px;background:linear-gradient(180deg,#34195a,#1d0c36);text-align:center}
-.dcg img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:1px solid #d8aa3f}
+.dcg img,.dcg .dcn{cursor:pointer}.dcg img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:1px solid #d8aa3f}
 .dcn{font-size:11.5px;line-height:1.2;min-height:2.4em;display:flex;align-items:center}.dcg small{font-size:10px;color:#cdbfe6}
 .dcc{display:flex;align-items:center;gap:6px;margin-top:2px}.dcc button{padding:2px 10px}.dcc b{min-width:16px;text-align:center}
 .dcg.lk img{filter:grayscale(.85) brightness(.55)}.dcg.lk .dcn{color:#9c8cb8}.dcg .lkb{position:absolute;left:8px;top:8px;background:#000c;color:#ffe9a0;font-size:10px;padding:1px 6px;border-radius:6px}
@@ -831,7 +831,7 @@ function decodeDeck(t){try{const o=JSON.parse(decodeURIComponent(escape(atob(t.r
  for(const[id,k]of o.c){if(!BY[id]){dropped+=+k||1;continue}for(let i=0;i<Math.min(+k||0,DK.max);i++)cards.push(id)}
  let evo=null;if(Array.isArray(o.e)){evo=[];for(const[id,k]of o.e){if(!BY[id]){dropped+=+k||1;continue}for(let i=0;i<Math.min(+k||0,DK.max);i++)evo.push(id)}evo=evo.slice(0,DK.evoMax)}
  return{name:String(o.n||'เด็คนำเข้า').slice(0,24),cards:cards.slice(0,DK.size),evo,dropped}}catch(e){return null}}
-function deckEditor(d){const cnt={},ecnt={};d.cards.forEach(id=>cnt[id]=(cnt[id]||0)+1);(d.evo||[]).forEach(id=>ecnt[id]=(ecnt[id]||0)+1);let name=d.name,q='',ty='all',tab='main',auto=d.evo===null;
+function deckEditor(d,st){const cnt={},ecnt={};d.cards.forEach(id=>cnt[id]=(cnt[id]||0)+1);(d.evo||[]).forEach(id=>ecnt[id]=(ecnt[id]||0)+1);let name=d.name,q=st?st.q:'',ty=st?st.ty:'all',tab=st?st.tab:'main',auto=d.evo===null;
  const tot=o=>Object.values(o).reduce((a,b)=>a+b,0),idsOf=o=>{const a=[];for(const k in o)for(let i=0;i<o[k];i++)a.push(k);return a};
  const ownCap=id=>Math.min(DK.max,ME.inv[id]||0);
  const sorter=(a,b)=>(TORD[a.type]??9)-(TORD[b.type]??9)||(a.chain||'').localeCompare(b.chain||'')||(a.level||0)-(b.level||0)||a.id.localeCompare(b.id);
@@ -840,7 +840,7 @@ function deckEditor(d){const cnt={},ecnt={};d.cards.forEach(id=>cnt[id]=(cnt[id]
  <div style="display:flex;gap:6px;margin:6px 0"><input id="dn" maxlength="24" style="flex:1;min-width:0;font-size:16px;padding:6px;border-radius:8px;border:1px solid #6b4a9a;background:#120620;color:#fff" value=""><button id="dsv" class="g" style="padding:6px 12px">บันทึก</button></div>
  <div class="acts" style="margin:4px 0"><button data-tab="main">เด็คหลัก (40)</button><button data-tab="evo">🧬 เด็คอีโว (Lv.40/70)</button></div>
  <div id="dev" style="display:none;text-align:center;margin:4px 0"></div>
- <input id="dq" placeholder="ค้นหาการ์ด" style="width:100%;font-size:16px;padding:6px;border-radius:8px;border:1px solid #6b4a9a;background:#120620;color:#fff">
+ <input id="dq" placeholder="ค้นหาการ์ด · แตะรูปเพื่อดูรายละเอียด" style="width:100%;font-size:16px;padding:6px;border-radius:8px;border:1px solid #6b4a9a;background:#120620;color:#fff">
  <div id="dty" style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${['all',...Object.keys(TN),'sig'].map(t=>`<button data-t="${t}" style="padding:3px 8px;font-size:12px">${t==='all'?'ทั้งหมด':t==='sig'?'✨ Signature':TN[t]}</button>`).join('')}</div>
  <div id="dl"></div>
  <div class="acts" id="dact"></div></div>`;
@@ -857,7 +857,7 @@ function deckEditor(d){const cnt={},ecnt={};d.cards.forEach(id=>cnt[id]=(cnt[id]
   $('#dat').onclick=()=>{if(auto){auto=false;for(const k in ecnt)delete ecnt[k];formsOf(chainsOf(idsOf(cnt).map(id=>BY[id])),true).forEach(c=>ecnt[c.id]=(ecnt[c.id]||0)+1)}else auto=true;acts();rows();head()};
   bindActs()};
  const bump=(id,dl)=>{const isE=tab==='evo',C=isE?ecnt:cnt,lim=isE?DK.evoMax:DK.size,cap=isE||(BY[id]&&BY[id].support)?ownCap(id):DK.max;if(isE&&auto)return;const v=(C[id]||0)+dl;if(v<0||v>cap||(dl>0&&tot(C)>=lim))return;C[id]=v;if(!v)delete C[id];const el=document.querySelector('[data-n="'+id+'"]');if(el)el.textContent=v;head()};
- $('#dl').onclick=e=>{const p=e.target.closest('[data-p]'),m=e.target.closest('[data-m]');if(p)bump(p.dataset.p,1);else if(m)bump(m.dataset.m,-1)};
+ $('#dl').onclick=e=>{const p=e.target.closest('[data-p]'),m=e.target.closest('[data-m]'),v=e.target.closest('.dcg img, .dcg .dcn');if(p)bump(p.dataset.p,1);else if(m)bump(m.dataset.m,-1);else if(v){const t=v.closest('.dcg'),id=(t.querySelector('[data-p]')||t.querySelector('[data-m]')||{dataset:{}}).dataset.p||(t.querySelector('[data-m]')||{dataset:{}}).dataset.m,c=BY[id];if(c){const keep={id:d.id,name,cards:idsOf(cnt),evo:auto?null:idsOf(ecnt)},stt={q,ty,tab};detail(c,'col',0);$('#cl').onclick=()=>deckEditor(keep,stt)}}};
  $('#dq').oninput=e=>{q=e.target.value;rows()};$('#dn').oninput=e=>{name=e.target.value};
  $('#dty').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ty=b.dataset.t;mark();rows()}};
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ty='all';mark();acts();rows()});
