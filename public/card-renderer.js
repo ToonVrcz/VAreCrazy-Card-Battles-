@@ -30,21 +30,30 @@ const VCZ = (() => {
   const defs = '';
   const ref = { frame: '' };            // page sets VCZ.ref.frame = URL of frame image
   const F = `font-family="Georgia,'Times New Roman',serif" font-weight="800"`;
+  // Names: Cinzel for Latin, Kanit for Thai (both loaded by play.html); Noto Sans Thai/Tahoma are fallbacks (e.g. the Admin page).
+  const FN = `font-family="Cinzel,Kanit,'Noto Sans Thai',Tahoma,sans-serif" font-weight="700"`;
+  const FK = `font-family="Kanit,'Noto Sans Thai',Tahoma,sans-serif" font-weight="600"`;   // Cinzel's "1" looks like an I, so names with digits use Kanit
+  const THAI = /[\u0E00-\u0E7F]/, THAI_MARK = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g;
+  // Approximate rendered width in em, ignoring Thai combining marks, so long names shrink to fit the ribbon/label.
+  const em = t => { let w = 0; for (const ch of String(t).replace(THAI_MARK, '')) w += THAI.test(ch) ? 0.56 : /[A-Z0-9]/.test(ch) ? 0.82 : 0.62; return w; };
+  const fit = (t, max, min, width) => Math.max(min, Math.min(max, width / Math.max(1, em(t))));
   function svg(card, base = {}) {
     const col = k => (base[k] == null || card[k] === base[k]) ? '#3b2410' : card[k] > base[k] ? '#0a7a2a' : '#b3201a';
-    const nm = String(card.chain_name || card.name).toUpperCase(), cls = String(card.name).toUpperCase();
-    const nfs = Math.max(40, Math.min(76, 76 - Math.max(0, nm.length - 9) * 3.5));
+    const nm = String(card.chain_name || card.name).toUpperCase(), cls = String(card.name).toUpperCase(), thaiNm = THAI.test(nm), thaiCls = THAI.test(cls);
+    const nfs = fit(nm, thaiNm ? 92 : 80, 40, 560);
+    const noStats = card.hp == null && card.atk == null;   // spell/trap frames: one big parchment panel, label sits in its middle
+    const cfs = noStats ? fit(cls, thaiCls ? 70 : 60, 36, 640) : fit(cls, thaiCls ? 50 : 44, 30, 560);
     const lv = String(card.level), lfs = lv.length > 2 ? 46 : 56;
-    const pt = (x, y, sz, t, fill, stroke, sw, ls = 0) => `<text x="${+x}" y="${+y}" text-anchor="middle" ${F} font-size="${+sz}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${+sw}" paint-order="stroke" letter-spacing="${+ls}">${esc(t)}</text>`;
+    const pt = (x, y, sz, t, fill, stroke, sw, ls = 0, ff = F) => `<text x="${+x}" y="${+y}" text-anchor="middle" ${ff} font-size="${+sz}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${+sw}" paint-order="stroke" letter-spacing="${+ls}">${esc(t)}</text>`;
     const def = card.def > 0 ? `<g transform="translate(715 1040)"><rect width="190" height="84" rx="42" fill="#2a1244" stroke="#e2b440" stroke-width="6"/>${glyph('def', 16, 12, 60)}<text x="128" y="60" text-anchor="middle" ${F} font-size="50" fill="${card.def === base.def || base.def == null ? '#fff1c9' : card.def > base.def ? '#7dffa0' : '#ff8a80'}" stroke="#12061f" stroke-width="5" paint-order="stroke">${esc(card.def)}</text></g>` : '';
     return `<svg viewBox="0 0 1023 1538" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(nm)} ${esc(card.name)} Lv.${esc(lv)}">
       <rect x="20" y="20" width="983" height="1498" rx="30" fill="#120620"/>
       <image href="${esc(card.img)}" x="60" y="172" width="903" height="990" preserveAspectRatio="xMidYMid slice"/>
       <image href="${esc(card.frame||ref.frame)}" x="0" y="0" width="1023" height="1538"/>
-      ${pt(512, 135 + nfs * 0.1, nfs, nm, '#f6df9a', '#2a0f44', 7, 3)}
+      ${pt(512, 128 + nfs * 0.3, nfs, nm, '#f6df9a', '#2a0f44', 8, thaiNm ? 0 : 3, /[0-9]/.test(nm) ? FK : FN)}
       <circle cx="122" cy="262" r="54" fill="#2a1244" stroke="#e2b440" stroke-width="7"/>
       ${pt(122, 262 + lfs * 0.35, lfs, lv, '#f6df9a', '#12061f', 4)}
-      ${pt(512, 1236, 48, cls, '#3b2410', '#f3e2b0', 2, 3)}
+      ${pt(512, noStats ? 1322 + cfs * 0.1 : 1238, cfs, cls, '#3b2410', '#f3e2b0', 3, thaiCls ? 0 : 2, /[0-9]/.test(cls) ? FK : FN)}
       ${card.hp==null?'':pt(372, 1385, 96, card.hp, col('hp'), '#f3e2b0', 4)}
       ${card.atk==null?'':pt(800, 1385, 96, card.atk, col('atk'), '#f3e2b0', 4)}
       ${def}
