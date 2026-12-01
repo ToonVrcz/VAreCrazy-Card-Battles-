@@ -142,3 +142,15 @@
 - รูปทั้งหมดอัปโหลดผ่านหน้าการ์ดใน Admin CMS (ฟิลด์ภาพ) หรือส่งเป็น PR ที่วางไฟล์ใน `assets/cards/` ชื่อไฟล์ตามรหัสการ์ด
 - ชื่อที่เสนอ: ส่งเป็นตารางตามข้อ 6 — Toon ตัดสินใจแล้วจึงแก้ใน CMS (**ห้ามแก้ชื่อในฐานข้อมูลเอง**)
 
+
+
+## 9. Owner-reviewed art direction update — Signature art without character portraits
+
+The owner clarified that Signature Spell/Trap artwork should **not show the character**. Represent the owner character through their element, class, signature weapon/object, or effect motif instead. Keep the artwork visually clean: one dominant focal object and at most 1–2 supporting effects. Avoid unnecessary creatures, extra props, excessive particles, or spectacle not supported by the card's source details.
+
+- `SPL-011` (1GOKU, Fighter / Fire; ATK +10 until end of turn): use a focused fire-forged fist / impact motif. No character portrait.
+- `TRP-011` (Backji, Assassin / Water; when selected as an attack target, ATK +10 until that battle ends): use a focused water counter-slash / riposte motif. No character portrait.
+- Sample vector art: [TRP-011 Backji Signature Trap](samples/TRP-011-signature-trap-backji.svg)
+- Sample notes: [TRP-011 sample notes](samples/TRP-011-SAMPLE-NOTES.md)
+
+The SVG is a visual direction sample only, not a final production JPG/PNG. Do not replace `assets/cards/TRP-011.jpg` with it. Preserve the 700 × 770 JPG/PNG requirement for final card assets. Continue to derive each card's imagery from its exact element, class, effect, and reference data; do not invent mechanics or motifs.
