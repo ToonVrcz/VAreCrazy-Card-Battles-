@@ -99,10 +99,11 @@ async function edit(id,preset){
  <div class="sec"><label style="font-size:14px;color:#d9a93b">เอฟเฟกต์ (${esc((cur.effects||[]).length)}/10)</label><div id="fx"></div>${!ro?'<button id="addfx">+ เพิ่มเอฟเฟกต์</button>':''}</div>
  ${cur.support&&['spell','trap'].includes(cur.card_type)?'<div class="sec" id="sup"></div>':''}
  <div class="sec" id="meta"></div>
+ <div class="sec" id="rel"></div>
  ${id&&can('write')?`<div class="sec"><label style="font-size:14px;color:#d9a93b">🖼 กรอบเฉพาะใบนี้ ${FR['card:'+cur.character_id]?'(กำหนดเองอยู่)':'(ใช้กรอบตามประเภท)'}</label><div class="row"><input type="file" id="cfu" accept="image/png,image/webp,image/jpeg">${FR['card:'+cur.character_id]?'<button id="cfr">รีเซ็ต</button>':''}</div></div>`:''}
  <div class="row">${!ro?'<button class="pri" id="save">บันทึก</button>':''}${id&&cur.status==='draft'&&can('write')?'<button class="warn" id="del">🗑 ลบการ์ด</button>':''}${id?nx.filter(([to])=>can({in_review:'submit',approved:'review',draft:cur.status==='in_review'||cur.status==='approved'?'review':'publish',published:'publish',archived:'publish'}[to])).map(([to,l])=>`<button data-to="${esc(to)}" class="${to==='draft'?'warn':''}">${esc(l)}</button>`).join(''):''}</div>`;
  if($('#cfu'))$('#cfu').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await upFrame('card:'+cur.character_id,f);toast('ตั้งกรอบแล้ว',1);edit(id)}catch(x){toast(x.message)}};if($('#cfr'))$('#cfr').onclick=async()=>{try{await api('/frames/card:'+cur.character_id,{method:'DELETE'});await loadFr();edit(id)}catch(x){toast(x.message)}};
- $('#back').onclick=list;renderFx(fx,ro);if($('#sup'))renderSupport(JSON.parse(JSON.stringify(cur.support)),id,ro);wireCounters();metaC=null;meta(id,ro);pvDraw();document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',pvDraw));if($('#addfx'))$('#addfx').onclick=()=>{if(fx.length>=10)return toast('ได้ไม่เกิน 10 เอฟเฟกต์');fx.push(typeof VCZX==='undefined'?{trigger:'on_summon',duration:'instant',use_limit:'none',description:''}:newFx());renderFx(fx,ro)};$('#rm').value=cur.render_mode||'art_only';
+ $('#back').onclick=list;renderFx(fx,ro);if($('#sup'))renderSupport(JSON.parse(JSON.stringify(cur.support)),id,ro);wireCounters();metaC=null;meta(id,ro);related(id);pvDraw();document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',pvDraw));if($('#addfx'))$('#addfx').onclick=()=>{if(fx.length>=10)return toast('ได้ไม่เกิน 10 เอฟเฟกต์');fx.push(typeof VCZX==='undefined'?{trigger:'on_summon',duration:'instant',use_limit:'none',description:''}:newFx());renderFx(fx,ro)};$('#rm').value=cur.render_mode||'art_only';
  const collect=()=>{const o={};document.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.type==='checkbox'?e.checked:e.value);o.media_id=cur.media_id||null;o.effects=fx;return o};
  $('#up').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const r=await api('/media',{method:'POST',headers:{'content-type':fl.type,'x-filename':fl.name,'x-render-mode':$('#rm').value},body:fl});cur.media_id=r.id;cur.image_path=r.storage_path;pvDraw();toast('อัปโหลดแล้ว (กดบันทึกเพื่อผูกกับการ์ด)',1)}catch(x){toast(x.message)}};
  if($('#save'))$('#save').onclick=async()=>{try{const co=collect(),pr=fxProblems(fx,co);if(pr)return toast(pr);const r=await api(id?'/cards/'+id:'/cards',J(id?'PUT':'POST',co));if(metaC)await api(`/cards/${r.id}/meta`,J('PUT',metaC()));toast('บันทึกแล้ว',1);edit(r.id)}catch(e){toast(e.message)}};
@@ -210,6 +211,22 @@ let metaC=null;
 function pvDraw(){const el=$('#pv');if(!el||typeof VCZ==='undefined')return;const o={};document.querySelectorAll('[data-k]').forEach(e=>o[e.dataset.k]=e.value);
  const n=k=>+o[k]||0;const src=cur.image_path?'/'+cur.image_path:'';
  el.innerHTML=VCZ.svg({chain_name:o.chain_name||cur.chain_name||o.chain_key||o.name||'NAME',name:o.name||'CLASS',level:n('level')||15,hp:o.hp===''?null:n('hp'),atk:o.atk===''?null:n('atk'),def:n('def'),atk_icon:o.atk_icon||'fire',img:src,frame:frameFor(o.card_type||cur.card_type,o.character_id||cur.character_id,n('level')||cur.level)},{})}
+async function related(id){const box=$('#rel');if(!box||!id)return;box.textContent='';
+ const T=(tag,t,st)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(st)e.style.cssText=st;return e};
+ const L=(title,rows,empty)=>{box.appendChild(T('h4',title,'margin:10px 0 4px;color:#c9b8ff'));if(!rows.length)box.appendChild(T('div',empty,'color:#9a8bb8;font-size:12px'));for(const r of rows)box.appendChild(T('div',r,'font-size:13px;padding:2px 0'))};
+ box.appendChild(T('label','🔗 ข้อมูลที่เกี่ยวข้อง (อ่านอย่างเดียว — แก้ในส่วนของแต่ละระบบ)','font-size:14px;color:#d9a93b'));
+ let all=[],m={affiliations:[],fusion_partners:[]},af=[],fu=[];
+ try{[all,m,af,fu]=await Promise.all([api('/cards?status=&q='),api(`/cards/${id}/meta`),api('/affiliations'),api('/fusion')])}catch(e){box.appendChild(T('div','โหลดข้อมูลที่เกี่ยวข้องไม่สำเร็จ: '+e.message,'color:#f88'));return}
+ const same=all.filter(c=>cur.chain_key&&c.chain_key===cur.chain_key).sort((a,b)=>(a.level||0)-(b.level||0));
+ L('Evolution — ร่างในสายเดียวกัน'+(cur.chain_name?' ('+cur.chain_name+')':''),same.map(c=>(c.character_id===cur.character_id?'▶ ':'• ')+'Lv.'+(c.level??'-')+' '+c.character_id+' '+c.name+(c.evolves_from?' ← '+c.evolves_from:'')+' ['+c.status+']'),'ยังไม่ได้ตั้งสายวิวัฒนาการ (chain)');
+ const mine=new Set(m.affiliations.map(x=>x.key));
+ L('Synergy ตามสังกัดเกมของการ์ดนี้',af.filter(a=>mine.has(a.key)).map(a=>a.name+' — มีสมาชิก '+a.members+' ใบ; โบนัส: '+(a.synergies.length?a.synergies.map(s=>s.min_members+' ตัว → '+s.stat+(s.amount>=0?'+':'')+s.amount).join(', '):'ยังไม่ตั้ง')),'ยังไม่ได้ติ๊กสังกัดเกม');
+ const rec=fu.filter(r=>(r.required_chain_keys||[]).includes(cur.chain_key));
+ L('Fusion — พาร์ทเนอร์และสูตร',[...m.fusion_partners.map(x=>'คู่ฟิวชัน: '+x.partner),...rec.map(r=>'สูตร: '+r.name+(r.result?' → '+r.result:''))],'ยังไม่มีพาร์ทเนอร์หรือสูตร Fusion ที่เกี่ยวข้อง');
+ const isC=['character','evolution'].includes(cur.card_type),ck=[];
+ ck.push([!!cur.image_path,'มีรูปการ์ด']);ck.push([!!(cur.rules_text||(cur.effects||[]).length),'มีข้อความกติกาหรือเอฟเฟกต์']);
+ if(isC){ck.push([cur.level!=null,'ระบุ Level']);ck.push([cur.hp!=null&&cur.atk!=null,'ระบุ HP/ATK']);ck.push([!!cur.chain_key,'อยู่ในสายวิวัฒนาการ']);if(cur.level>15)ck.push([!!cur.evolves_from,'ระบุร่างก่อนหน้า'])}
+  L('ความพร้อมเผยแพร่ (ตรวจเบื้องต้น — ระบบจริงตรวจซ้ำตอนส่งตรวจ)',ck.map(([o,t])=>(o?'✅ ':'⚠️ ')+t),'')}
 async function meta(id,ro){const [m,gs,af,chs]=await Promise.all([id?api(`/cards/${id}/meta`):{gender:null,affiliations:[],story_links:[],fusion_partners:[]},api('/genders'),api('/affiliations'),api('/chains')]);
  const mine=cur.chain_key,others=chs.filter(x=>x.key!==mine&&x.key!==(document.querySelector('[data-k=chain_key]')||{}).value);
  let sl=m.story_links.map(x=>({...x,modifiers:Array.isArray(x.modifiers)&&x.modifiers.length?x.modifiers.map(q=>({stat:q.stat,amount:q.amount})):(x.stat&&Number.isInteger(x.amount)?[{stat:x.stat,amount:x.amount}]:[])})),fp=m.fusion_partners.map(x=>({...x})),extra=[];const has=new Set(m.affiliations.map(x=>x.key));

@@ -42,6 +42,12 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.click('.dsh .tile >> text=Lv.40'); await p.waitForSelector('[data-k=card_type]');
     ok('Lv.40 preset: evolution + level 40', (await p.inputValue('[data-k=card_type]')) === 'evolution' && (await p.inputValue('[data-k=level]')) === '40');
     ok('wizard created nothing yet', true);
+    // Phase 3: related panel on an existing card
+    await p.click('#nav [data-nk=n1]'); await p.waitForSelector('#items .card'); await p.click('#items .card >> nth=0'); await p.waitForSelector('#rel label');
+    await p.waitForFunction(() => /ความพร้อมเผยแพร่/.test(document.getElementById('rel').textContent), null, { timeout: 8000 });
+    const rel = await p.innerText('#rel');
+    ok('related panel shows evolution/synergy/fusion/readiness', /Evolution/.test(rel) && /Synergy/.test(rel) && /Fusion/.test(rel) && /ความพร้อมเผยแพร่/.test(rel));
+    ok('related panel is read-only', (await p.locator('#rel input, #rel button, #rel textarea, #rel select').count()) === 0);
     // role gating
     const roles = { super_admin: [1, 1], card_editor: [0, 0], reviewer: [0, 0], publisher: [0, 0], viewer: [0, 0] };
     for (const [role, [u]] of Object.entries(roles)) {
