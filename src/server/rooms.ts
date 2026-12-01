@@ -92,6 +92,16 @@ export class Rooms {
     throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
   }
 
+  /** Quick Match: join the oldest public waiting room (not our own), otherwise open one and wait. Same lobby/ready/start flow as a normal room. */
+  async quick(deck?: unknown, evo?: unknown, key?: string) {
+    const cands = (await this.db.query<any>(`SELECT code FROM play_rooms WHERE is_public AND status='waiting' AND updated_at > now() - interval '10 minutes' ORDER BY updated_at ASC LIMIT 10`)).rows;
+    for (const c of cands) {
+      try { return { ...(await this.join(c.code, deck, evo, key)), matched: true }; }
+      catch (e: any) { if (!(e instanceof AppError) || ![404, 409].includes(e.status)) throw e; }
+    }
+    return { ...(await this.create(deck, evo, key, { name: 'Quick Match', public: true })), matched: false };
+  }
+
   /** The guest takes seat 1 and the room enters the lobby. The game does NOT start: the host starts it (start()). */
   async join(code: string, deck?: unknown, evo?: unknown, key?: string) {
     code = code.toUpperCase();

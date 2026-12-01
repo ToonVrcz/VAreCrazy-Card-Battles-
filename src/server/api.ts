@@ -20,6 +20,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
     let a: RegExpMatchArray | null;
       const token = (req.headers.authorization ?? '').replace(/^Bearer /, ''), pkey = (req.headers['x-player-key'] as string | undefined) || undefined;
       // Public online-play endpoints (players are identified by a secret room token, not an admin login)
+      if (path === '/api/play/rooms/quick' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Rooms(svc).quick(b.deck, b.evo, pkey)); }
       if (path === '/api/play/rooms' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Rooms(svc).create(b.deck, b.evo, pkey, { name: b.name, public: b.public, turnSec: b.turnSec })); }
       if (path === '/api/play/rooms/public' && m === 'GET') return send(res, 200, await new Rooms(svc).listPublic());
       // Guest profile, wallet and shop (Lv.40/70 cards)

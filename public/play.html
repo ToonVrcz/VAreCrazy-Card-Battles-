@@ -624,8 +624,8 @@ function pvLobby(msg,ad){const m=$('#md');m.className='on pvf pvn pvl';m.dataset
  if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if(m.classList.contains('pvl'))lobby(msg)})}
  if(!msg&&!guideSeen())guide(0)}
 function pvSheet(m){if(m.querySelector('.pvs'))return;const s=document.createElement('section');s.className='pvs';
- s.innerHTML=`<div class="pvsb"><div class="row"><h4>เลือกโหมด</h4><button class="pvib" id="pvx" aria-label="ปิด">✕</button></div><button id="lb" class="pvbig">⚔ เล่นกับบอท</button><button id="lc" class="pvbig">🌐 สร้างห้อง</button><button id="lrl" class="pvbig">🌍 ห้องสาธารณะ / ดูเกม</button><div class="row"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง"><button id="ljb" class="pvbig sm">เข้าห้อง</button></div></div>`;
- m.appendChild(s);iconize(s);s.onclick=e=>{if(e.target===s)s.remove()};s.querySelector('#pvx').onclick=()=>s.remove();s.querySelector('#lb').onclick=()=>{closeM();start()};s.querySelector('#lc').onclick=()=>createRoom();s.querySelector('#lrl').onclick=()=>roomList();s.querySelector('#ljb').onclick=()=>joinRoom(s.querySelector('#lj').value.trim().toUpperCase())}
+ s.innerHTML=`<div class="pvsb"><div class="row"><h4>เลือกโหมด</h4><button class="pvib" id="pvx" aria-label="ปิด">✕</button></div><button id="lb" class="pvbig">⚔ เล่นกับบอท</button><button id="lq" class="pvbig">⚡ จับคู่ด่วน (Quick Match)</button><button id="lc" class="pvbig">🌐 สร้างห้อง</button><button id="lrl" class="pvbig">🌍 ห้องสาธารณะ / ดูเกม</button><div class="row"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง"><button id="ljb" class="pvbig sm">เข้าห้อง</button></div></div>`;
+ m.appendChild(s);iconize(s);s.onclick=e=>{if(e.target===s)s.remove()};s.querySelector('#pvx').onclick=()=>s.remove();s.querySelector('#lb').onclick=()=>{closeM();start()};s.querySelector('#lq').onclick=()=>quickMatch();s.querySelector('#lc').onclick=()=>createRoom();s.querySelector('#lrl').onclick=()=>roomList();s.querySelector('#ljb').onclick=()=>joinRoom(s.querySelector('#lj').value.trim().toUpperCase())}
 function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').className='on lbc';
  const NV=[['lobby',428,'หน้าหลัก'],['col',563,'คลังการ์ด'],['deck',685,'เด็ค'],['shop',803,'ร้านค้า'],['rank',924,'อันดับ'],['hist',1045,'ประวัติ'],['profile',1166,'โปรไฟล์']];
  $('#md').innerHTML=`<div class="cv"><h1 class="c-sr">VAreCrazy Card Battle</h1>${NV.map(n=>`<button class="c-nv" data-go="${esc(n[0])}" style="left:${+n[1]-58}px" aria-label="${esc(n[2])}">${esc(n[2])}</button>`).join('')}
@@ -653,7 +653,7 @@ function lobby(msg=''){document.body.classList.remove('ingame');$('#md').classNa
  $('#md').innerHTML=`<div class="lbhero" aria-hidden="true"><img class="hb" src="/assets/lobby/ball.webp" alt=""><img class="hn" src="/assets/lobby/nu.webp" alt=""><img class="ha" src="/assets/lobby/add.webp" alt=""><img class="ht" src="/assets/lobby/toon.webp" alt=""></div><div class="box lbx"><div class="lbh"><h3>VAreCrazy Card Battle</h3><button id="lgd" aria-label="คู่มือ"><i class="vi vi-help"></i></button></div>
  ${msg?`<p class="lbe">${esc(msg)}</p>`:''}
  <div class="lbg"><section class="lbs lbid" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div class="lbn"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?`<span><i class="vi vi-coin"></i> ${esc(ME.points)} · <i class="vi vi-gem"></i> ${esc(ME.vrcoin)}</span><small>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Vrcoin โบนัส</small>`:'<small>เล่นกับบอทได้ตามปกติ</small>'}</div>${ME.ok?'<button class="lbp" data-sc="profile">โปรไฟล์ ›</button>':''}</section>
- <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง"><button id="ljb">เข้าห้อง</button></div></section>
+ <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button><div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><input id="lj" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง"><button id="ljb">เข้าห้อง</button></div></section>
  <section class="lbs lbdeck" aria-label="เด็คที่ใช้"><div class="lbt"><b><i class="vi vi-deck"></i> เด็คที่ใช้</b><button class="lbp" data-sc="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="lbs lbnews" aria-label="ประกาศและกิจกรรม"><div class="lbt"><b><i class="vi vi-news"></i> ประกาศ / กิจกรรม</b></div>${EVB}<button class="lbp evgo" data-sc="shop">ไปที่ร้านค้า ›</button></section></div>
  ${hint?`<div class="hintl">💡 ${hint}</div>`:''}
@@ -661,7 +661,7 @@ function lobby(msg=''){document.body.classList.remove('ingame');$('#md').classNa
  document.querySelectorAll('[data-sc]').forEach(el=>el.onclick=()=>({profile:()=>profile(),deck:()=>deckList(),col:()=>collection(),shop:()=>shop(),hist:()=>matchHistory()})[el.dataset.sc]?.());
  wireNav();$('#lgd').onclick=()=>guide(0);
  $('#lb').onclick=()=>{closeM();start()};if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if($('#lgd'))lobby(msg)})}
- $('#lc').onclick=()=>createRoom();$('#lrl').onclick=()=>roomList();
+ $('#lq').onclick=()=>quickMatch();$('#lc').onclick=()=>createRoom();$('#lrl').onclick=()=>roomList();
  $('#ljb').onclick=()=>joinRoom($('#lj').value.trim().toUpperCase());
  if(!msg&&!guideSeen())guide(0)}
 new MutationObserver(pgWrap).observe($('#md'),{childList:true});
@@ -729,6 +729,7 @@ function collection(cat='e40',only=false){$('#md').className='on';
  wireNav();document.querySelectorAll('[data-cat]').forEach(el=>el.onclick=()=>collection(el.dataset.cat,false));if($('#conly'))$('#conly').onchange=e=>collection(cat,e.target.checked);
  document.querySelectorAll('[data-cd]').forEach(el=>el.onclick=()=>detail(BY[el.dataset.cd],'col',0));
  if(!ME.ok&&!collection.tried){collection.tried=1;refreshMe().then(()=>{if($('#conly')||$('.cgrid'))collection(cat,only)})}}
+async function quickMatch(){toast('กำลังหาคู่…');try{const r=await OA('/quick',{method:'POST',body:JSON.stringify({deck:myIds()||undefined,evo:myEvoIds()||undefined})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'สุ่มให้'};saveRoom();if(!r.matched)waitBox();closeM();startPoll()}catch(e){lobby(e.message)}}
 async function joinRoom(code){if(!/^[A-Z0-9]{5}$/.test(code)){lobby('รหัสห้องต้องมี 5 ตัวอักษร');return}try{const r=await OA('/'+code+'/join',{method:'POST',body:JSON.stringify({deck:myIds()||undefined,evo:myEvoIds()||undefined})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'สุ่มให้'};saveRoom();closeM();startPoll()}catch(e){lobby(e.message)}}
 function go(a){SELD=null;if(ON){mode=null;sel=null;OA('/'+ON.code+'/act',{method:'POST',body:JSON.stringify({action:a})}).then(pollNow).catch(e=>{toast(e.message);pollNow()});if(G)render();return true}
  try{G=E.act(G,a)}catch(e){toast(e.message);return false}mode=null;sel=null;render();drive();return true}
