@@ -17,18 +17,18 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.fill('#e', 'e2e@local'); await p.fill('#p', 'e2e-password-123'); await p.click('#go');
     await p.waitForSelector('#n1'); await p.waitForSelector('#items, .card, #q');
     ok('landing page is the card list', !!(await p.$('#q')));
-    const keys = await p.$$eval('#nav [data-k]', b => b.map(x => x.dataset.k));
+    const keys = await p.$$eval('#nav [data-nk]', b => b.map(x => x.dataset.nk));
     ok('legacy ids n1..n9 exist for super_admin', (await Promise.all([1,2,3,4,5,6,7,8,9].map(i => p.$('#n' + i)))).every(Boolean));
     counting = true;
     for (const k of keys) {
-      await p.click(`#nav [data-k="${k}"]`); await p.waitForTimeout(350);
+      await p.click(`#nav [data-nk="${k}"]`); await p.waitForTimeout(350);
       const txt = (await p.innerText('#app')).trim();
       ok('menu ' + k + ' renders content', txt.length > 10, txt.slice(0, 40).replace(/\n/g, ' '));
     }
     ok('navigation sent no write requests', writes.length === 0, writes.join(',') );
     counting = false;
     // Phase 2: category filter + create wizard
-    await p.click('#nav [data-k=n1]'); await p.waitForSelector('#ct');
+    await p.click('#nav [data-nk=n1]'); await p.waitForSelector('#ct');
     const total = await p.locator('#items .card').count();
     await p.selectOption('#ct', 'spell'); await p.waitForTimeout(400);
     const sp = await p.$$eval('#items .card', e => e.map(x => x.textContent));
@@ -49,7 +49,7 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const has = async s => !!(await p.$(s));
       ok(role + ': users/economy menus ' + (u ? 'shown' : 'hidden'), (await has('#n2')) === !!u && (await has('#n6')) === !!u);
       const w = role === 'super_admin' || role === 'card_editor';
-      ok(role + ': create-card ' + (w ? 'shown' : 'hidden'), (await has('[data-k=create]')) === w);
+      ok(role + ': create-card ' + (w ? 'shown' : 'hidden'), (await has('[data-nk=create]')) === w);
       ok(role + ': common menus present', (await has('#n1')) && (await has('#n3')) && (await has('#n4')));
     }
     await p.evaluate(() => { me.role = 'super_admin'; nav(); });
@@ -57,7 +57,7 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     for (const w of [390, 768, 1280]) {
       await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(150);
       const vis = await p.evaluate(() => { const n = document.getElementById('nav').getBoundingClientRect(); return n.right > 4 && n.left > -4 });
-      if (w < 900) { ok(w + 'px: drawer hidden by default', !vis); await p.click('#hb'); await p.waitForTimeout(300); ok(w + 'px: hamburger opens drawer', await p.evaluate(() => document.getElementById('nav').getBoundingClientRect().left >= -1)); await p.click('#nav [data-k=n3]'); await p.waitForTimeout(300); ok(w + 'px: choosing an item closes drawer', !(await p.evaluate(() => document.body.classList.contains('nv')))); }
+      if (w < 900) { ok(w + 'px: drawer hidden by default', !vis); await p.click('#hb'); await p.waitForTimeout(300); ok(w + 'px: hamburger opens drawer', await p.evaluate(() => document.getElementById('nav').getBoundingClientRect().left >= -1)); await p.click('#nav [data-nk=n3]'); await p.waitForTimeout(300); ok(w + 'px: choosing an item closes drawer', !(await p.evaluate(() => document.body.classList.contains('nv')))); }
       else ok(w + 'px: sidebar visible', vis);
       const ov = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2);
       ok(w + 'px: no horizontal overflow', ov);

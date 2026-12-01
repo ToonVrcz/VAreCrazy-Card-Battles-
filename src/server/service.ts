@@ -183,7 +183,7 @@ export class CardService {
   // ---- read ----
   private static SELECT = `
     SELECT c.id, c.character_id, c.name, c.card_type, c.level, c.hp, c.atk, c.def, c.has_combo,
-      c.rules_text, c.flavor_text, c.atk_icon, c.shop_price_points, c.shop_price_vrcoin, c.status, c.version_no, c.updated_at, c.support,
+      c.rules_text, c.flavor_text, c.atk_icon, c.shop_price_points, c.shop_price_vrcoin, c.status, c.version_no, c.updated_at, c.support, c.name_en,
       ch.key AS chain_key, ch.name AS chain_name, pf.character_id AS evolves_from,
       el.key AS element, ra.key AS race, cl.key AS class,
       m.storage_path AS image_path, m.render_mode, m.id AS media_id
@@ -318,6 +318,11 @@ export class CardService {
         const r = await this.db.query<any>(`INSERT INTO cards(character_id,name,card_type,level,chain_id,evolves_from,hp,atk,def,has_combo,
           rules_text,flavor_text,element_id,race_id,class_id,media_id,shop_price_points,shop_price_vrcoin,atk_icon,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) RETURNING id`, [...vals, u.id]);
         cid = r.rows[0].id;
+      }
+      if ('name_en' in input) {
+        const en = typeof input.name_en === 'string' ? input.name_en.trim() : '';
+        if (en.length > 120) throw new AppError(400, 'ชื่อภาษาอังกฤษยาวเกิน 120 ตัวอักษร');
+        await this.db.query(`UPDATE cards SET name_en=$1 WHERE id=$2`, [en || null, cid]);
       }
       if (effects) {
         await this.db.query(`DELETE FROM card_effects WHERE card_id=$1`, [cid]);

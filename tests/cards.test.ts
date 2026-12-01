@@ -101,3 +101,14 @@ describe('sample seed (FOLLOW YOU)', () => {
     expect((n.rows[0] as any).c).toBe(3);
   });
 });
+
+describe('037 name_en', () => {
+  it('column exists, optional, length-capped, and down removes it', async () => {
+    const c = await chain('x37'); const id = await card('X-37', 15, c, null, null);
+    expect((await db.query<any>(`SELECT name_en FROM cards WHERE id=$1`, [id])).rows[0].name_en).toBeNull();
+    await db.query(`UPDATE cards SET name_en='Hero' WHERE id=$1`, [id]);
+    await expect(db.query(`UPDATE cards SET name_en=$1 WHERE id=$2`, ['x'.repeat(121), id])).rejects.toThrow();
+    await migrateDown(db);
+    expect((await db.query<any>(`SELECT 1 FROM information_schema.columns WHERE table_name='cards' AND column_name='name_en'`)).rows.length).toBe(0);
+  });
+});

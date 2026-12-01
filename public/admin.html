@@ -89,7 +89,7 @@ async function edit(id,preset){
  app.innerHTML=`<div class="row"><button id="back">← กลับ</button>${id?`<span class="badge ${esc(cur.status)}" style="align-self:center">${esc(cur.status)} · v${esc(cur.version_no)}</span>`:''}</div>
  <div class="row" style="align-items:flex-start"><div id="pv" style="width:130px;flex:none"></div><div style="flex:1"><label>รูป (JPG/PNG/WEBP ≤5MB)</label><input type="file" id="up" accept="image/*" ${ro?'disabled':''}>
  <label>โหมดรูป</label><select id="rm" ${ro?'disabled':''}><option value="art_only">ภาพเปล่า (วางตัวเลขจากข้อมูล)</option><option value="full">ภาพเต็ม (ตัวเลขฝังในรูป)</option></select></div></div>
- <div class="g">${f('character_id','Character ID')}${f('name','ชื่อ')}
+ <div class="g">${f('character_id','Character ID')}${f('name','ชื่อ')}${f('name_en','ชื่อภาษาอังกฤษ (ไม่บังคับ)')}
  <div><label>ประเภท</label><select data-k="card_type" ${ro?'disabled':''}>${['character','evolution','spell','trap','item','fusion'].map(t=>`<option ${cur.card_type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  ${f('level','Level','number')}${f('chain_key','สายวิวัฒนาการ (chain)')}${f('evolves_from','ร่างก่อนหน้า (Character ID)')}${f('hp','HP','number')}${f('atk','ATK 🔥','number')}${f('def','DEF 🛡','number')}
  ${f('atk_icon','ไอคอน ATK (เช่น fire, water)')}${f('shop_price_points','ราคาร้านค้า (แต้ม)','number')}${f('shop_price_vrcoin','ราคาร้านค้า (Vrcoin)','number')}${f('element','Element')}${f('race','Race')}${f('class','Class')}</div>
@@ -273,7 +273,7 @@ async function siteImgs(){const d=await api('/site-images'),w=can('write');
   g('.sib').onclick=async()=>{try{const f=g('.sif').files[0];let mid;if(f){const r=await api('/media',{method:'POST',headers:{'content-type':f.type,'x-filename':f.name,'x-render-mode':'art_only'},body:f});mid=r.id}
    await api('/site-images/'+sl,J('PUT',{media_id:mid,title:g('.sit')?g('.sit').value:'',subtitle:g('.sis')?g('.sis').value:'',link:g('.sik').value,active:g('.sia').checked}));toast('บันทึกแล้ว',1);siteImgs()}catch(e){toast(e.message)}};
   if(g('.sic'))g('.sic').onclick=async()=>{if(!confirm('ล้างภาพนี้? เกมจะกลับไปใช้ภาพเดิม'))return;try{await api('/site-images/'+sl,{method:'DELETE'});siteImgs()}catch(e){toast(e.message)}}})}
-function go(key,fn){document.querySelectorAll('#nav [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===key));document.body.classList.remove('nv');return fn()}
+function go(key,fn){document.querySelectorAll('#nav [data-nk]').forEach(b=>b.classList.toggle('on',b.dataset.nk===key));document.body.classList.remove('nv');return fn()}
 function soon(title,why){app.textContent='';const h=document.createElement('h3'),p=document.createElement('p'),q=document.createElement('p');h.textContent=title+' — เร็ว ๆ นี้';p.style.color='#bbb';p.textContent=why;q.style.cssText='color:#9a8bb8;font-size:13px';q.textContent='หน้านี้ยังไม่มีระบบหลังบ้านรองรับ จึงยังแก้ไขหรือบันทึกอะไรไม่ได้ (ยังไม่ได้ใช้ในเกม)';app.append(h,p,q)}
 async function openSys(a){await sys();const e=document.getElementById(a);if(e)e.scrollIntoView()}
 async function openList(status,focus){filter.status=status||'';await list();if(focus){const e=document.getElementById(focus);if(e)e.scrollIntoView()}}
@@ -300,7 +300,7 @@ function nav(){const N=$('#nav');N.textContent='';const W=can('write'),U=can('us
   ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
  ];
  for(const [t,items] of G){const d=document.createElement('details'),s=document.createElement('summary');d.open=true;s.textContent=t;d.appendChild(s);
-  for(const [k,id,lb,fn,sn] of items){const b=document.createElement('button');b.dataset.k=k;if(id)b.id=id;b.textContent=lb;if(sn)b.className='soon';b.onclick=()=>go(k,fn);d.appendChild(b)}
+  for(const [k,id,lb,fn,sn] of items){const b=document.createElement('button');b.dataset.nk=k;if(id)b.id=id;b.textContent=lb;if(sn)b.className='soon';b.onclick=()=>go(k,fn);d.appendChild(b)}
   N.appendChild(d)}
  $('#hb').onclick=()=>document.body.classList.toggle('nv');$('#nvb').onclick=()=>document.body.classList.remove('nv')}
 const FT=[['character','ตัวละคร'],['evolution','วิวัฒนาการ'],['fusion','ฟิวชั่น'],['spell','เวทมนตร์'],['trap','กับดัก'],['item','ไอเท็ม/อื่นๆ']];
