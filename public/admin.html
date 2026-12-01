@@ -27,6 +27,7 @@ header .hbw{display:flex;gap:10px;align-items:center}header .hb{display:none;pad
 #nav{display:block;width:250px;flex:none;position:sticky;top:46px;max-height:calc(100vh - 46px);overflow:auto;padding:8px;background:#1b1329}#nav:empty{display:none}
 #nav details{margin:0 0 6px}#nav summary{cursor:pointer;font-size:12px;font-weight:700;color:#c9b8ff;padding:6px 4px;letter-spacing:.3px}
 #nav button{display:block;width:100%;text-align:left;margin:2px 0;padding:7px 9px;font-size:13px}#nav button.on{background:#6b3fd1;border-color:#8a63e8}#nav button.soon{opacity:.6}
+.sh{margin:16px 0 4px;padding:4px 8px;border-left:4px solid #8a63e8;background:#241a36;scroll-margin-top:92px}#sn a{flex:none;min-width:0;padding:4px 10px;background:#3a2a5c;border-radius:14px;font-size:12px;color:#fff;text-decoration:none}#rel{scroll-margin-top:92px}
 .nvb{display:none}
 .dsh{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}.dsh .tile{background:#201733;border:1px solid #3d2f5c;border-radius:10px;padding:10px;cursor:pointer}.dsh .tile b{display:block;font-size:22px}.dsh .tile small{color:#bbb}
 @media(min-width:1100px){#shell main{max-width:1100px}}
@@ -87,18 +88,18 @@ async function edit(id,preset){
  const ro=id&&cur.status!=='draft'||!can('write');const f=(k,l,t='text')=>`<div><label>${esc(l)}</label><input data-k="${esc(k)}" type="${esc(t)}" value="${esc(cur[k])}" ${ro?'disabled':''}></div>`;
  const nx={draft:[['in_review','ส่งตรวจ']],in_review:[['approved','อนุมัติ'],['draft','ตีกลับ']],approved:[['published','เผยแพร่'],['draft','ตีกลับ']],published:[['archived','เก็บถาวร'],['draft','ถอนเป็นร่างเพื่อแก้']],archived:[['draft','กู้เป็นร่าง']]}[cur.status]||[];
  app.innerHTML=`<div class="row"><button id="back">← กลับ</button>${id?`<span class="badge ${esc(cur.status)}" style="align-self:center">${esc(cur.status)} · v${esc(cur.version_no)}</span>`:''}</div>
- <div class="row" style="align-items:flex-start"><div id="pv" style="width:130px;flex:none"></div><div style="flex:1"><label>รูป (JPG/PNG/WEBP ≤5MB)</label><input type="file" id="up" accept="image/*" ${ro?'disabled':''}>
+<div class="row" id="sn" style="position:sticky;top:46px;z-index:4;background:#15101d;padding:4px 0;margin:4px 0"><a href="#s-art">รูป</a><a href="#s-basic">พื้นฐาน/สถิติ</a><a href="#s-text">ข้อความ</a><a href="#s-fx">เอฟเฟกต์</a><a href="#s-rel">ความสัมพันธ์</a><a href="#rel">ความพร้อม</a></div><h4 class="sh" id="s-art">🖼 รูปและสื่อ</h4> <div class="row" style="align-items:flex-start"><div id="pv" style="width:130px;flex:none"></div><div style="flex:1"><label>รูป (JPG/PNG/WEBP ≤5MB)</label><input type="file" id="up" accept="image/*" ${ro?'disabled':''}>
  <label>โหมดรูป</label><select id="rm" ${ro?'disabled':''}><option value="art_only">ภาพเปล่า (วางตัวเลขจากข้อมูล)</option><option value="full">ภาพเต็ม (ตัวเลขฝังในรูป)</option></select></div></div>
- <div class="g">${f('character_id','Character ID')}${f('name','ชื่อ')}${f('name_en','ชื่อภาษาอังกฤษ (ไม่บังคับ)')}
+<h4 class="sh" id="s-basic">📋 ข้อมูลพื้นฐาน · สถิติ · การจัดหมวด</h4> <div class="g">${f('character_id','Character ID')}${f('name','ชื่อ')}${f('name_en','ชื่อภาษาอังกฤษ (ไม่บังคับ)')}
  <div><label>ประเภท</label><select data-k="card_type" ${ro?'disabled':''}>${['character','evolution','spell','trap','item','fusion'].map(t=>`<option ${cur.card_type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  ${f('level','Level','number')}${f('chain_key','สายวิวัฒนาการ (chain)')}${f('evolves_from','ร่างก่อนหน้า (Character ID)')}${f('hp','HP','number')}${f('atk','ATK 🔥','number')}${f('def','DEF 🛡','number')}
  ${f('atk_icon','ไอคอน ATK (เช่น fire, water)')}${f('shop_price_points','ราคาร้านค้า (แต้ม)','number')}${f('shop_price_vrcoin','ราคาร้านค้า (Vrcoin)','number')}${f('element','Element')}${f('race','Race')}${f('class','Class')}</div>
  <label><input type="checkbox" data-k="has_combo" ${cur.has_combo?'checked':''} ${ro?'disabled':''}> มีไอคอนพลังแฝง (Combo)</label>
- <label>ข้อความกติกา <span id="ct_rules_text" style="float:right"></span></label><textarea data-k="rules_text" rows="3" style="width:100%" ${ro?'disabled':''}>${esc(cur.rules_text)}</textarea>
+<h4 class="sh" id="s-text">📝 ข้อความการ์ด</h4> <label>ข้อความกติกา <span id="ct_rules_text" style="float:right"></span></label><textarea data-k="rules_text" rows="3" style="width:100%" ${ro?'disabled':''}>${esc(cur.rules_text)}</textarea>
  <label>Flavor text <span id="ct_flavor_text" style="float:right"></span></label><textarea data-k="flavor_text" rows="2" style="width:100%" ${ro?'disabled':''}>${esc(cur.flavor_text)}</textarea>
- <div class="sec"><label style="font-size:14px;color:#d9a93b">เอฟเฟกต์ (${esc((cur.effects||[]).length)}/10)</label><div id="fx"></div>${!ro?'<button id="addfx">+ เพิ่มเอฟเฟกต์</button>':''}</div>
+<h4 class="sh" id="s-fx">⚡ เอฟเฟกต์</h4> <div class="sec"><label style="font-size:14px;color:#d9a93b">เอฟเฟกต์ (${esc((cur.effects||[]).length)}/10)</label><div id="fx"></div>${!ro?'<button id="addfx">+ เพิ่มเอฟเฟกต์</button>':''}</div>
  ${cur.support&&['spell','trap'].includes(cur.card_type)?'<div class="sec" id="sup"></div>':''}
- <div class="sec" id="meta"></div>
+<h4 class="sh" id="s-rel">🔗 เพศ · สังกัดเกม · Story · Fusion</h4> <div class="sec" id="meta"></div>
  <div class="sec" id="rel"></div>
  ${id&&can('write')?`<div class="sec"><label style="font-size:14px;color:#d9a93b">🖼 กรอบเฉพาะใบนี้ ${FR['card:'+cur.character_id]?'(กำหนดเองอยู่)':'(ใช้กรอบตามประเภท)'}</label><div class="row"><input type="file" id="cfu" accept="image/png,image/webp,image/jpeg">${FR['card:'+cur.character_id]?'<button id="cfr">รีเซ็ต</button>':''}</div></div>`:''}
  <div class="row">${!ro?'<button class="pri" id="save">บันทึก</button>':''}${id&&cur.status==='draft'&&can('write')?'<button class="warn" id="del">🗑 ลบการ์ด</button>':''}${id?nx.filter(([to])=>can({in_review:'submit',approved:'review',draft:cur.status==='in_review'||cur.status==='approved'?'review':'publish',published:'publish',archived:'publish'}[to])).map(([to,l])=>`<button data-to="${esc(to)}" class="${to==='draft'?'warn':''}">${esc(l)}</button>`).join(''):''}</div>`;

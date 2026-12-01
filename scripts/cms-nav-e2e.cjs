@@ -47,6 +47,9 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.waitForFunction(() => /ความพร้อมเผยแพร่/.test(document.getElementById('rel').textContent), null, { timeout: 8000 });
     const rel = await p.innerText('#rel');
     ok('related panel shows evolution/synergy/fusion/readiness', /Evolution/.test(rel) && /Synergy/.test(rel) && /Fusion/.test(rel) && /ความพร้อมเผยแพร่/.test(rel));
+    ok('editor has section headings and jump bar', (await p.locator('h4.sh').count()) >= 5 && (await p.locator('#sn a').count()) >= 5);
+    await p.click('#sn a >> text=เอฟเฟกต์'); await p.waitForTimeout(200);
+    ok('jump link keeps editor intact', !!(await p.$('[data-k=name]')));
     ok('related panel is read-only', (await p.locator('#rel input, #rel button, #rel textarea, #rel select').count()) === 0);
     // role gating
     const roles = { super_admin: [1, 1], card_editor: [0, 0], reviewer: [0, 0], publisher: [0, 0], viewer: [0, 0] };
