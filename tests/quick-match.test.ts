@@ -26,3 +26,17 @@ describe('Quick Match', () => {
     expect(c.matched).toBe(false); expect(c.code).not.toBe(a.code);
   });
 });
+
+describe('Emotes', () => {
+  it('only fixed ids, only while playing, rate limited, visible in the view', async () => {
+    const { db, rooms } = await world();
+    const a = await rooms.create(), b = await rooms.join(a.code);
+    await expect(rooms.emote(a.code, a.token, 'gg')).rejects.toThrow(/ระหว่างเล่น/);
+    await db.query(`UPDATE play_rooms SET status='playing' WHERE code=$1`, [a.code]);
+    await expect(rooms.emote(a.code, a.token, '<script>')).rejects.toThrow(/ไม่ถูกต้อง/);
+    await rooms.emote(a.code, b.token, 'nice');
+    await expect(rooms.emote(a.code, b.token, 'wow')).rejects.toThrow(/ช้าลง/);
+    await rooms.emote(a.code, a.token, 'gg');                       // other seat is not limited
+    expect((await db.query<any>(`SELECT meta->'emote' e FROM play_rooms WHERE code=$1`, [a.code])).rows[0].e).toMatchObject({ seat: 0, id: 'gg' });
+  });
+});

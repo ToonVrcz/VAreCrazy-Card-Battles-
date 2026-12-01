@@ -456,7 +456,7 @@ function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=
  AKF=Object.fromEntries(b.map(x=>[x[2],x[1]]));
  const a0=AKF.attack?['attack','โจมตี','battle']:AKF.cast?['cast','ใช้เวทมนตร์','summon']:['summon','อัญเชิญ','summon'];
  return`<div class="lo gp" id="phs"><h4>TURN PHASE</h4>${PHR.map((r,k)=>`<div class="ph ${k===cur?'on':''}" ${mine&&k===cur+1?'data-ph="nx"':''}><span class="vi vi-${esc(r[0])}"></span>${esc(r[1])}</div>`).join('')}</div>
- <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="vi vi-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="vi vi-gear"></span>ตั้งค่า</button>${SP?'':'<button class="gb" id="mlv"><span class="vi vi-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="vi vi-home"></span>กลับหน้าหลัก</button><button class="gb" id="mfs"><span class="vi vi-fs"></span>เต็มจอ</button><button class="gb" id="meco"><span class="vi vi-end"></span>ประหยัดเครื่อง</button></div>
+ <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="vi vi-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="vi vi-gear"></span>ตั้งค่า</button>${ON&&!SP?'<button class="gb" id="memo"><span class="vi vi-help"></span>💬 อีโมจิ</button>':''}${SP?'':'<button class="gb" id="mlv"><span class="vi vi-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="vi vi-home"></span>กลับหน้าหลัก</button><button class="gb" id="mfs"><span class="vi vi-fs"></span>เต็มจอ</button><button class="gb" id="meco"><span class="vi vi-end"></span>ประหยัดเครื่อง</button></div>
  ${dpH(s)}<div class="lo" id="ac">${slotH(a0[0],a0[1],a0[2])}${slotH('set','ตั้งการ์ด','set')}${slotH('evo','วิวัฒนาการ','evo')}${slotH('fuse','ผสาน','fuse')}</div>`}
 function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(ON&&ON.spec),my=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending;
  const hint=mode?`<div class="hint">${mode.k==='attack'?'เลือกเป้าหมายโจมตี':mode.k==='fuse'?(mode.picks.length?'เลือกการ์ดใบล่าง (คู่ Fusion) จากมือหรือสนาม':'เลือกการ์ดใบบน จากมือหรือสนาม'):mode.k==='evo'?`เลือกตัวละครที่จะสังเวย (${esc(mode.sac.length)}/${+mode.need})`:mode.id==='SPL-007'?(mode.a===undefined?'สลับ 1/2: เลือกตัวละครของคุณ':'สลับ 2/2: เลือกตัวละครของศัตรูที่จะสลับด้วย'):'เลือกเป้าหมาย'} <button class="r" id="cx" style="padding:3px 10px">ยกเลิก</button></div>`:'';
@@ -506,7 +506,11 @@ function tickTm(){const el=$('#tm');if(!el)return;if(!ON||!ON.deadline||!G||G.wi
  el.textContent=(mine?'⏱ คุณ ':'⏱ ศัตรู ')+left+' วิ';el.style.color=left<=15?'#ff8a80':'#f3e2b0'}
 setInterval(tickTm,500);
 const OA=(p,o={})=>API('/rooms'+p,o,ON?{authorization:'Bearer '+ON.token}:{});
-async function pollNow(){if(!ON)return;try{const r=await OA('/'+ON.code+'?since='+(ON.version??-1));ON.version=r.version;if(typeof r.seat==='number')ON.seatV=r.seat;if(r.avatars)ON.av=r.avatars;if(r.serverNow){ON.deadline=r.deadline;ON.skew=r.serverNow-Date.now()}ON.endReason=r.endReason||null;ON.forfeitedYou=r.forfeitedYou;ON.reward=r.reward||null;ON.spec=r.spectator===true;
+const EMO={gg:'GG 🤝',nice:'👍 เยี่ยม',wow:'😮 ว้าว',oops:'😅 อุ๊ปส์',think:'🤔 ขอคิดแป๊บ',hurry:'⏰ เร็วหน่อย'};
+function showEmote(e){const d=document.createElement('div'),mine=e.seat===ON.seatV;d.textContent=(mine?'คุณ: ':'คู่ต่อสู้: ')+(EMO[e.id]||'');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:99;background:#2a1244;border:2px solid #e2b440;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:700;color:#f3e2b0;pointer-events:none;'+(mine?'bottom:22%':'top:14%');document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function emoPick(){const m=$('#md');m.className='on';m.innerHTML='<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">💬 อีโมจิ</h3><div class="acts" id="emw"></div><div class="acts"><button id="emx">ปิด</button></div></div>';
+ const w=$('#emw');Object.keys(EMO).forEach(k=>{const b=document.createElement('button');b.textContent=EMO[k];b.onclick=()=>{OA('/'+ON.code+'/emote',{method:'POST',body:JSON.stringify({id:k})}).then(()=>{closeM();pollNow()}).catch(x=>toast(x.message))};w.appendChild(b)});$('#emx').onclick=()=>closeM()}
+async function pollNow(){if(!ON)return;try{const r=await OA('/'+ON.code+'?since='+(ON.version??-1));ON.version=r.version;if(typeof r.seat==='number')ON.seatV=r.seat;if(r.avatars)ON.av=r.avatars;if(r.serverNow){ON.deadline=r.deadline;ON.skew=r.serverNow-Date.now()}ON.endReason=r.endReason||null;ON.forfeitedYou=r.forfeitedYou;ON.reward=r.reward||null;ON.spec=r.spectator===true;if(r.emote&&r.emote.at!==ON.em){ON.em=r.emote.at;if(r.serverNow&&r.serverNow-r.emote.at<6000)showEmote(r.emote)}
  if(r.status==='kicked'){clearInterval(poll);clearRoom();ON=null;lobby('คุณถูกเชิญออกจากห้อง');return}
  if(r.status==='waiting'||r.status==='lobby'){ON.started=false;const k=JSON.stringify([r.status,r.room]);if(ON.lk!==k){ON.lk=k;ON.room=r.room;ON.rs=r.status;roomLobby()}return}
  if(r.unchanged||!r.game)return;
@@ -906,6 +910,7 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
  const mb=ev.target.closest('#mnu button');if(mb){const id=mb.id;
   if(id==='mlg'){showLog=!showLog;render()}
   else if(id==='mst'){$('#md').className='on';$('#md').innerHTML='<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">ตั้งค่า</h3><div class="acts"><button id="seco">ประหยัดเครื่อง: '+(document.body.classList.contains('eco')?'เปิด':'ปิด')+'</button></div><div class="acts"><button class="r" id="scl">ปิด</button></div></div>';$('#scl').onclick=closeM;$('#seco').onclick=()=>{toggleEco();closeM()}}
+  else if(id==='memo')emoPick();
   else if(id==='meco')toggleEco();
   else if(id==='mfs')toggleFs();
   else if(id==='mlv'||id==='mhome'){const sp=ON&&ON.spec;if(!confirm(sp?'ออกจากห้อง?':id==='mlv'?'ยอมแพ้และกลับหน้าหลัก?':'กลับหน้าหลัก? (ถ้าเล่นออนไลน์อยู่จะนับเป็นแพ้)'))return;

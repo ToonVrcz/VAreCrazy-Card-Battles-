@@ -21,6 +21,8 @@ type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> }
 interface SeatDeck { m: string[] | null; e: string[] | null }
 const asSeatDeck = (x: any): SeatDeck => (Array.isArray(x) ? { m: x, e: null } : x && typeof x === 'object' ? { m: x.m ?? null, e: x.e ?? null } : { m: null, e: null });
 
+export const EMOTES = ['gg', 'nice', 'wow', 'oops', 'think', 'hurry'];
+
 export class Rooms {
   private eco: Economy;
   constructor(private svc: CardService) { this.eco = new Economy(svc); }
@@ -290,6 +292,7 @@ export class Rooms {
   private shape(row: any, seat: 0 | 1, now: number, full: boolean, spectator = false) {
     const meta = (row.meta ?? {}) as RoomMeta, base: any = { status: row.status, seat, version: row.version, serverNow: now, deadline: meta.deadline ?? null };
     if (spectator) base.spectator = true;
+    if ((meta as any).emote) base.emote = (meta as any).emote;
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
@@ -362,6 +365,22 @@ export class Rooms {
     }
     if (row.status === 'playing' && needsTick(row.state as Game, row.meta as RoomMeta, seat, now)) row = await this.tick(code, seat, now);
     return this.withAvatars(row, this.shape(row, seat, now, since !== row.version));
+  }
+
+  /** Quick chat: one of a fixed set of emotes (ids only, no free text). One per 2 s per seat. The newest emote is shown to both players and spectators. */
+  async emote(code: string, token: string, id: unknown) {
+    code = code.toUpperCase();
+    if (typeof id !== 'string' || !EMOTES.includes(id)) throw new AppError(400, 'อีโมจิไม่ถูกต้อง');
+    return this.db.transaction(async (tx: Tx) => {
+      const row = (await tx.query(`SELECT status, tokens, meta FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
+      if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
+      const seat = this.seatOf(row.tokens, token), now = Date.now(), meta = (row.meta ?? {}) as any;
+      if (row.status !== 'playing') throw new AppError(409, 'ส่งอีโมจิได้เฉพาะระหว่างเล่น');
+      if (meta.emote && meta.emote.seat === seat && now - meta.emote.at < 2000) throw new AppError(429, 'ช้าลงหน่อย');
+      meta.emote = { seat, id, at: now };
+      await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]);
+      return { ok: true };
+    });
   }
 
   async act(code: string, token: string, action: Action) {
