@@ -5,6 +5,8 @@
 // With `interactive` off (default) the first matching trap fires automatically. Item cards are not included.
 import { elementMultiplier, evolveHp, setActiveElements, type Element } from './combat';
 import type { GameConfig } from './config';
+import elementsJson from '../../db/seed/elements.json' with { type: 'json' };
+const ELEMENT_BEATS: Record<string, string[]> = Object.fromEntries(Object.entries(elementsJson.elements as Record<string, { strong: string[] }>).map(([k, v]) => [k, v.strong]));
 
 export type CardType = 'character' | 'evolution' | 'fusion' | 'spell' | 'trap' | 'item';
 import type { Effect, EffectTrigger } from './effects';
@@ -12,7 +14,7 @@ import { emit, type GameEvent } from './events';
 /** Data-driven Spell/Trap (Signature cards). Everything a card does is described here, never by card id. */
 export type TrapTrigger = 'enemy_attack' | 'self_attacked' | 'own_attack' | 'ally_grave' | 'self_destroyed' | 'kill_by_attack' | 'ally_battle_damage' | 'enemy_target' | 'effect_destroy';
 export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' | 'victim';
-export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage'; who?: SupportWho; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack' }
+export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack' }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[] }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: true, directCap: 60, poison: { dmg: 5, turns: 3 } };
@@ -34,7 +36,7 @@ export interface Unit { nextAtk?: { amount: number; turn: number }; untargetable
 export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
-export interface Game { interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; cfg?: GameConfig }
+export interface Game { interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
 /** Per-player counters of server-validated, state-changing actions (data collection only; never sent to clients, see viewFor). Absent on games created before this existed. */
 export interface PlayerStats {
   summon: number; evolve: number; fuse: number; set: number; cast: number;
@@ -107,6 +109,7 @@ const chainsOf = (u: Unit) => [u.card.chain, ...(u.fused ?? []).map(c => c.chain
 const linkUnit = (g: Game, owner: 0 | 1, link: string) => g.players[owner].field.find((u): u is Unit => !!u && chainsOf(u).includes(link));
 /** Whether a Signature trap's linked character condition holds for this event (ctx = the unit the event is about). */
 function supportLinkOk(g: Game, owner: 0 | 1, s: SupportDef, ev: string, ctx?: Unit): boolean {
+  if (!s.link) return true;                                                   // field-level card (element board etc.): not tied to a character
   if (['self_attacked', 'own_attack', 'self_destroyed', 'kill_by_attack', 'enemy_target'].includes(ev)) return !!ctx && chainsOf(ctx).includes(s.link);
   if (ev === 'ally_grave') return !!linkUnit(g, owner, s.link) && !(ctx && chainsOf(ctx).includes(s.link));      // "another allied character"
   return !!linkUnit(g, owner, s.link);
@@ -147,6 +150,19 @@ function addMod(g: Game, pi: 0 | 1, u: Unit, stat: 'atk' | 'def', amount: number
   if (amount > 0) emit(g, { t: 'buff', p: pi, card: u.card.name, stat, v: amount, src });
 }
 /** Runs the ops of a Signature card that `owner` just used. ctx names the units the event is about. */
+/** Board element (owner decision 2026-12-02): stays until another board-element card replaces it or a Board Wipe destroys the board. Both sides are affected. */
+function setBoardElement(g: Game, owner: 0 | 1, card: CardDef, o: SupportOp) {
+  const el = o.element ?? ''; if (!el) return;
+  g.boardEl = { element: el, atk: Math.max(0, o.amount ?? 10), def: Math.max(0, o.def ?? 5), name: card.name };
+  emit(g, { t: 'cast', p: owner, card: card.name, why: 'board:' + el }); log(g, `${card.name}: กระดานเปลี่ยนเป็นธาตุ ${el}`);
+}
+function healLp(g: Game, pi: 0 | 1, n: number, src: string) { const p = g.players[pi], b = p.lp; p.lp = Math.min(Math.max(b, g.cfg?.lp ?? RULES.lp), b + Math.max(0, n)); if (p.lp > b) { emit(g, { t: 'heal', p: pi, v: p.lp - b, src, why: 'lp' }); log(g, `ผู้เล่น ${pi + 1} ฟื้น LP ${p.lp - b}`); } }
+/** Destroy every character on the enemy side (or both sides). Each one goes through damageUnit, so a face-down "survive" trap can still answer. The full wipe also destroys the board element. */
+function wipeBoard(g: Game, owner: 0 | 1, both: boolean, src: string) {
+  const sides: (0 | 1)[] = both ? [other(owner), owner] : [other(owner)];
+  for (const side of sides) g.players[side].field.forEach((u, i) => { if (u) damageUnit(g, side, i, u.hp + 99999, owner, false, src); });
+  if (both && g.boardEl) { g.boardEl = null; log(g, 'กระดานถูกทำลาย ธาตุของกระดานหายไป'); }
+}
 function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attacker?: Unit; victim?: Unit }, mods?: BattleMods): Fx {
   const sp = card.support!, fx: Fx = {};
   for (const o of sp.ops) {
@@ -158,6 +174,10 @@ function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attack
     else if (o.op === 'reduce_numeric') fx.reduce = o.amount ?? 0;
     else if (o.op === 'redirect_attack') fx.redirect = true;
     else if (o.op === 'reduce_battle_damage') fx.dmgCut = o.amount ?? 0;
+    else if (o.op === 'board_element') setBoardElement(g, owner, card, o);
+    else if (o.op === 'heal_lp') healLp(g, owner, o.amount ?? 0, card.name);
+    else if (o.op === 'damage_lp') dealLp(g, other(owner), o.amount ?? 0, owner);
+    else if (o.op === 'wipe_all' || o.op === 'wipe_enemy') wipeBoard(g, owner, o.op === 'wipe_all', card.name);
   }
   return fx;
 }
@@ -167,7 +187,7 @@ const cut = (n: number, fx: Fx) => (n < 0 ? -Math.max(0, -n - (fx.reduce ?? 0)) 
 /** A Signature Spell: needs its linked character on the caster's field, then runs its ops. */
 function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
   const sp = c.support!, me = g.players[pi], opp = other(pi), en = g.players[opp];
-  const lu = linkUnit(g, pi, sp.link) ?? fail('ต้องมีตัวละครที่ผูกกับการ์ดใบนี้อยู่ในสนามของคุณ');
+  const lu = sp.link ? linkUnit(g, pi, sp.link) ?? fail('ต้องมีตัวละครที่ผูกกับการ์ดใบนี้อยู่ในสนามของคุณ') : undefined as unknown as Unit;
   const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;
   let tu: Unit | undefined;
   if (w) {
@@ -182,6 +202,10 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
     if (o.op === 'buff' && u && o.stat && !(u !== lu && w === 'enemy' && fx.negate)) addMod(g, pi, u, o.stat, w === 'enemy' && u === tu ? cut(o.amount ?? 0, fx) : o.amount ?? 0, o.until ?? 'turn', c.name);
     else if (o.op === 'heal' && u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + (o.amount ?? 0)); if (u.hp > b) emit(g, { t: 'heal', p: pi, card: u.card.name, v: u.hp - b, src: c.name }); }
     else if (o.op === 'damage' && u && !fx.negate) { const side = u === tu && w === 'enemy' ? opp : pi, slot = g.players[side].field.indexOf(u); if (slot >= 0) damageUnit(g, side, slot, cut(o.amount ?? 0, fx), pi, false, c.name); }
+    else if (o.op === 'board_element') setBoardElement(g, pi, c, o);
+    else if (o.op === 'heal_lp') healLp(g, pi, o.amount ?? 0, c.name);
+    else if (o.op === 'damage_lp') dealLp(g, opp, o.amount ?? 0, pi);
+    else if (o.op === 'wipe_all' || o.op === 'wipe_enemy') wipeBoard(g, pi, o.op === 'wipe_all', c.name);
     else if (o.op === 'draw') { let n = 0; for (let i = 0; i < (o.amount ?? 1); i++) if (draw(g, pi)) n++; if (n) emit(g, { t: 'draw', p: pi, v: n, src: c.name }); }
     else if (o.op === 'search_evo_top3') {
       const top = me.deck.splice(0, 3), k = top.findIndex(x => x.type === 'evolution');
@@ -314,6 +338,9 @@ export function refreshAuras(g: Game) {
         for (const u of ms) { const x = syn.get(u) ?? { hp: 0, def: 0, gr: [] }; x[stat] += add; if (!x.gr.includes(gr)) x.gr.push(gr); syn.set(u, x); }
       }
     }
+    // Board element: every unit of that element (both sides) gets +ATK/+DEF, every unit whose element it beats gets -ATK/-DEF; recomputed each time, never accumulates.
+    if (g.boardEl) { const B = g.boardEl, beat = (g.cfg?.elements ?? {})[B.element] ?? ELEMENT_BEATS[B.element] ?? [];
+      for (const u of us) { const e = (u.card.element ?? 'neutral'); const k = e === B.element ? 1 : beat.includes(e) ? -1 : 0; if (k) { atk.set(u, (atk.get(u) ?? 0) + k * B.atk); def.set(u, (def.get(u) ?? 0) + k * B.def); } } }
     for (const u of us) if (u.timed?.length) { u.timed = u.timed.filter(x => x.until >= g.turn); for (const x of u.timed) { const mm = x.stat === 'atk' ? atk : def; mm.set(u, (mm.get(u) ?? 0) + x.amount); } }   // Signature buffs with a duration
     for (const u of us) {
       const sy = syn.get(u), sd = sy ? Math.min(sy.def, g.cfg!.synergy.cap.def) : 0, sh = sy ? Math.min(sy.hp, g.cfg!.synergy.cap.hp) : 0;
@@ -524,7 +551,7 @@ function legalActions0(g: Game): Action[] {
       if (c.type === 'trap' && me.back.some(x => !x)) out.push({ t: 'set', hand: h });
       if (c.type === 'fusion' && !me.summoned && slot >= 0) { let best: Action | null = null, bs = -1; me.hand.forEach((x, i) => me.hand.forEach((y, j) => { if (i === j || i === h || j === h || !fusionBonus(g, x, y)) return; const sc = (x.atk ?? 0) * 2 + (x.hp ?? 0) + (y.atk ?? 0) + (y.hp ?? 0) / 2; if (sc > bs) { bs = sc; best = { t: 'fuse', fusion: h, top: i, bottom: j, slot }; } })); if (best) out.push(best); }
       if (c.type === 'spell' && c.support) {
-        const sp = c.support, lu = linkUnit(g, g.active, sp.link); if (!lu) return;
+        const sp = c.support, lu = sp.link ? linkUnit(g, g.active, sp.link) : undefined; if (sp.link && !lu) return;
         const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;
         if (!w) out.push({ t: 'cast', hand: h });
         else if (w === 'enemy') en.field.forEach((u, i) => { if (targetable(g, u)) out.push({ t: 'cast', hand: h, target: { slot: i } }); });

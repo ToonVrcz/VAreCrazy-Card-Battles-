@@ -1,0 +1,506 @@
+[
+ {
+  "character_id": "SPL-036",
+  "name": "กระดานธาตุไฟ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุไฟ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุไฟทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ ธรรมชาติ/พิษ/เล่นแร่แปรธาตุ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-036.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "fire",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-025",
+  "name": "กับดักกระดานธาตุไฟ",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุไฟ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุไฟทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ ธรรมชาติ/พิษ/เล่นแร่แปรธาตุ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-025.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "fire",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-037",
+  "name": "กระดานธาตุน้ำ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุน้ำ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุน้ำทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ ไฟ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-037.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "water",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-026",
+  "name": "กับดักกระดานธาตุน้ำ",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุน้ำ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุน้ำทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ ไฟ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-026.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "water",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-038",
+  "name": "กระดานธาตุสายฟ้า",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุสายฟ้า คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุสายฟ้าทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ น้ำ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-038.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "lightning",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-027",
+  "name": "กับดักกระดานธาตุสายฟ้า",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุสายฟ้า คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุสายฟ้าทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ น้ำ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-027.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "lightning",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-039",
+  "name": "กระดานธาตุดิน",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุดิน คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุดินทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ สายฟ้า แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-039.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "earth",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-028",
+  "name": "กับดักกระดานธาตุดิน",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุดิน คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุดินทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ สายฟ้า แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-028.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "earth",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-040",
+  "name": "กระดานธาตุธรรมชาติ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุธรรมชาติ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุธรรมชาติทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ น้ำ/ดิน แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-040.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "nature",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-029",
+  "name": "กับดักกระดานธาตุธรรมชาติ",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุธรรมชาติ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุธรรมชาติทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ น้ำ/ดิน แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-029.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "nature",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-041",
+  "name": "กระดานธาตุพิษ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุพิษ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุพิษทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ สายฟ้า/ธรรมชาติ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-041.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "poison",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-030",
+  "name": "กับดักกระดานธาตุพิษ",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุพิษ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุพิษทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ สายฟ้า/ธรรมชาติ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-030.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "poison",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-042",
+  "name": "กระดานธาตุเล่นแร่แปรธาตุ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุเล่นแร่แปรธาตุ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุเล่นแร่แปรธาตุทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ พิษ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-042.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "alchemy",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-031",
+  "name": "กับดักกระดานธาตุเล่นแร่แปรธาตุ",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุเล่นแร่แปรธาตุ คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุเล่นแร่แปรธาตุทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ พิษ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-031.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "alchemy",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-043",
+  "name": "กระดานธาตุมืด",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุมืด คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุมืดทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ แสง แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-043.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "dark",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-032",
+  "name": "กับดักกระดานธาตุมืด",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุมืด คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุมืดทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ แสง แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-032.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "dark",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-044",
+  "name": "กระดานธาตุแสง",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุแสง คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุแสงทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ มืด แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-044.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "holy",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-033",
+  "name": "กับดักกระดานธาตุแสง",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุแสง คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุแสงทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ มืด แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-033.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "holy",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-045",
+  "name": "กระดานธาตุลม",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nกระดานเปลี่ยนเป็นธาตุลม คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุลมทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ พิษ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-045.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "wind",
+     "amount": 10,
+     "def": 5
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "TRP-034",
+  "name": "กับดักกระดานธาตุลม",
+  "card_type": "trap",
+  "rules_text": "เมื่อศัตรูประกาศโจมตี: กระดานเปลี่ยนเป็นธาตุลม คงอยู่จนกว่าจะถูกทำลายหรือถูกเปลี่ยนเป็นธาตุอื่น: ตัวละครธาตุลมทุกตัว (ทั้งสองฝ่าย) ATK +10, DEF +5; ตัวละครที่ธาตุ พิษ แพ้ธาตุนี้: ATK −10, DEF −5",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-034.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "board_element",
+     "element": "wind",
+     "amount": 10,
+     "def": 5
+    }
+   ],
+   "trigger": "enemy_attack"
+  }
+ },
+ {
+  "character_id": "SPL-046",
+  "name": "ล้างกระดาน",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nทำลายตัวละครทั้งหมดบนสนามของทั้งสองฝ่าย และทำลายธาตุของกระดาน",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-046.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "wipe_all"
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "SPL-047",
+  "name": "ทัพศัตรูพังทลาย",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nทำลายตัวละครทั้งหมดบนสนามของศัตรู (ฝั่งเราไม่เสียหาย)",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-047.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "wipe_enemy"
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "SPL-048",
+  "name": "น้ำพุชีวิต",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nฟื้น LP ของคุณ 20 (ไม่เกิน LP เริ่มต้น)",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-048.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal_lp",
+     "amount": 20
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "SPL-049",
+  "name": "ลูกศรทะลวงใจ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nสร้างความเสียหายต่อ LP ของศัตรูโดยตรง 20",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-049.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage_lp",
+     "amount": 20
+    }
+   ]
+  }
+ }
+]

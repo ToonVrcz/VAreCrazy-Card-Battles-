@@ -1,6 +1,9 @@
 /** Allowed vocabulary for data-driven Signature Spell/Trap configs (cards.support). Shared by the server validator and the Admin editor.
  *  Everything listed here MUST be handled by the engine (tests/support-registry.test.ts checks parity against game.ts). */
-export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage'] as const;
+export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
+/** Field-level ops: they are not tied to a character, so a card made only of these may have an empty link. */
+export const GLOBAL_OPS = ['board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
+export const SUPPORT_ELEMENTS = ['fire', 'water', 'lightning', 'earth', 'nature', 'poison', 'alchemy', 'dark', 'holy', 'physical', 'neutral', 'wind'] as const;
 export const SUPPORT_WHO = ['link', 'ally', 'other_ally', 'enemy', 'attacker', 'victim'] as const;
 export const SUPPORT_STAT = ['atk', 'def'] as const;
 export const SUPPORT_UNTIL = ['turn', 'opp_turn', 'battle', 'next_attack'] as const;
@@ -9,15 +12,16 @@ export const SUPPORT_KINDS = ['spell', 'trap'] as const;
 
 /** Thai labels for the Admin dropdowns. */
 export const SUPPORT_LABELS = {
-  op: { buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้' },
+  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้' },
   who: { link: 'ตัวละครที่ผูก', ally: 'ตัวละครฝ่ายเรา (เลือก)', other_ally: 'ตัวละครฝ่ายเราตัวอื่น (เลือก)', enemy: 'ตัวละครศัตรู (เลือก)', attacker: 'ผู้โจมตี', victim: 'ผู้ถูกโจมตี' },
   stat: { atk: 'ATK', def: 'DEF' },
+  element: { fire: 'ไฟ', water: 'น้ำ', lightning: 'สายฟ้า', earth: 'ดิน', nature: 'ธรรมชาติ', poison: 'พิษ', alchemy: 'เล่นแร่แปรธาตุ', dark: 'มืด', holy: 'แสง', physical: 'กายภาพ', neutral: 'กลาง', wind: 'ลม' },
   until: { turn: 'จนจบเทิร์น', opp_turn: 'จนจบเทิร์นศัตรู', battle: 'ระหว่างการต่อสู้', next_attack: 'การโจมตีครั้งถัดไป' },
   trigger: { enemy_attack: 'ศัตรูโจมตี', self_attacked: 'ตัวละครที่ผูกถูกโจมตี', own_attack: 'ตัวละครที่ผูกโจมตี', ally_grave: 'พันธมิตรตาย', self_destroyed: 'ตัวละครที่ผูกถูกทำลาย', kill_by_attack: 'ฆ่าด้วยการโจมตี', ally_battle_damage: 'พันธมิตรโดนดาเมจการต่อสู้', enemy_target: 'ศัตรูเลือกเป้า', effect_destroy: 'ถูกทำลายด้วยเอฟเฟกต์' },
 } as const;
 
 /** Which parameters each op takes. */
-export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?: 'req' | 'opt'; until?: boolean }> = {
+export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?: 'req' | 'opt'; until?: boolean; element?: boolean; def?: boolean }> = {
   buff: { who: true, stat: true, amount: 'req', until: true },
   heal: { who: true, amount: 'req' },
   damage: { who: true, amount: 'req' },
@@ -28,6 +32,11 @@ export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?:
   redirect_attack: {},
   survive_at_1: {},
   reduce_battle_damage: { amount: 'req' },
+  board_element: { amount: 'req', element: true, def: true },
+  wipe_all: {},
+  wipe_enemy: {},
+  heal_lp: { amount: 'req' },
+  damage_lp: { amount: 'req' },
 };
 
 const has = (a: readonly string[], v: unknown) => typeof v === 'string' && a.includes(v);
@@ -39,9 +48,11 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
   const s = input as any;
   if (!has(SUPPORT_KINDS, s.kind)) errors.push('kind ต้องเป็น spell หรือ trap');
   if (opts.cardType && s.kind && opts.cardType !== s.kind) errors.push(`kind (${s.kind}) ไม่ตรงกับประเภทการ์ด (${opts.cardType})`);
-  if (typeof s.link !== 'string' || !s.link.trim()) errors.push('ต้องระบุ link (chain key ของตัวละครที่ผูก)');
+  const globalOnly = Array.isArray(s.ops) && s.ops.length > 0 && s.ops.every((o: any) => (GLOBAL_OPS as readonly string[]).includes(o?.op));
+  if (globalOnly && (s.link == null || s.link === '')) { /* field-level card: no linked character */ }
+  else if (typeof s.link !== 'string' || !s.link.trim()) errors.push('ต้องระบุ link (chain key ของตัวละครที่ผูก)');
   else if (opts.chains && !opts.chains.includes(s.link)) errors.push(`ไม่พบสาย (chain) "${s.link}"`);
-  const clean: any = { kind: s.kind, link: typeof s.link === 'string' ? s.link.trim() : s.link };
+  const clean: any = { kind: s.kind, link: typeof s.link === 'string' ? s.link.trim() : globalOnly ? '' : s.link };
   if (s.kind === 'trap') {
     if (!has(SUPPORT_TRIGGERS, s.trigger)) errors.push('กับดักต้องมี trigger ที่ถูกต้อง');
     else clean.trigger = s.trigger;
@@ -67,6 +78,8 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
         else if (!Number.isInteger(o.amount) || o.amount < -999 || o.amount > 999) errors.push(`op #${n}: จำนวนต้องเป็นจำนวนเต็ม -999..999`);
         else out.amount = o.amount;
       }
+      if (p.element) { if (!has(SUPPORT_ELEMENTS, o.element)) errors.push(`op #${n}: ต้องเลือกธาตุ`); else out.element = o.element; }
+      if (p.def) { if (o.def != null && o.def !== '') { if (!Number.isInteger(o.def) || o.def < 0 || o.def > 999) errors.push(`op #${n}: DEF ต้องเป็นจำนวนเต็ม 0..999`); else out.def = o.def; } }
       if (p.until && o.until != null && o.until !== '') { if (!has(SUPPORT_UNTIL, o.until)) errors.push(`op #${n}: until ไม่ถูกต้อง`); else out.until = o.until; }
       return out;
     }).filter(Boolean);

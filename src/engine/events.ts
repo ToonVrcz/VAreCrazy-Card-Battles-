@@ -59,7 +59,7 @@ export function formatEvent(e: GameEvent): { text: string; level: Level; icon: s
     case 'destroyed': text = `${ch(e.card)} ${of}ถูกทำลาย`; break;
     case 'swap': text = `${who}สลับ${ch(e.card)} ${of} กับ${ch(e.to ?? undefined)} ${otherOf}`; break;
     case 'buff': text = `${ch(e.card)} ${of} ${(e.stat ?? 'atk').toUpperCase()} +${e.v}${e.src ? ` (${e.src})` : ''}`; break;
-    case 'heal': text = `${ch(e.card)} ${of}ฟื้นฟู HP +${e.v}${e.src ? ` (${e.src})` : ''}`; break;
+    case 'heal': if (e.why === 'lp') { text = `${who}ฟื้น LP +${e.v}${e.src ? ` (${e.src})` : ''}`; break; } text = `${ch(e.card)} ${of}ฟื้นฟู HP +${e.v}${e.src ? ` (${e.src})` : ''}`; break;
     case 'poison': text = `${ch(e.card)} ${of}ติดพิษ`; break;
     case 'noattack': text = `${who}ถูกห้ามโจมตีในเทิร์นถัดไป`; break;
     case 'trap_destroyed': text = `กับดัก${c} ${of}ถูกทำลาย`; break;
