@@ -21,6 +21,9 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.click('#cl'); await p.waitForSelector('#dl .dcg');
     ok('close returns to deck editor', !!(await p.$('#dh')));
     ok('deck contents kept after viewing', (await p.textContent(`[data-n="${id}"]`)) === '2' && (await p.inputValue('#dn')) === 'ทดสอบ', 'count of first card = ' + (await p.textContent(`[data-n="${id}"]`)));
+    await p.evaluate(() => collection()); await p.waitForSelector('.chips .chip');
+    const chips = await p.$$eval('.chips .chip', e => e.map(x => x.textContent)); const on = await p.$eval('.chips .chip.on', e => e.textContent);
+    ok('collection tabs start with Lv.15 then 40/70/99', /15/.test(chips[0]) && /40/.test(chips[1]) && /70/.test(chips[2]) && /99/.test(chips[3]) && /15/.test(on), chips.join(' | '));
     ok('no page errors', errs.length === 0, errs.join('|'));
   } finally { await br.close(); srv.kill(); }
   process.exit(res.every(Boolean) ? 0 : 1);
