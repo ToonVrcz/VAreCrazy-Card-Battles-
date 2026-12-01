@@ -1,0 +1,25 @@
+// Local-only: deck editor card detail (tap image -> detail -> close -> editor state kept).
+const { chromium } = require('playwright'); const { spawn } = require('node:child_process');
+const PORT = process.env.PORT || 8809, BASE = `http://127.0.0.1:${PORT}`; const res = [];
+const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
+(async () => {
+  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise((r, j) => { srv.stdout.on('data', d => /READY/.test(String(d)) && r()); setTimeout(() => j(new Error('timeout')), 90000); });
+  const br = await chromium.launch(), errs = [];
+  try {
+    const p = await (await br.newContext({ viewport: { width: 420, height: 860 } })).newPage();
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.goto(BASE + '/play'); await p.waitForFunction(() => typeof deckEditor === 'function' && typeof DEFS !== 'undefined' && DEFS.length > 0, null, { timeout: 20000 });
+    await p.evaluate(() => deckEditor({ id: null, name: 'ทดสอบ', cards: [], evo: [] })); await p.waitForSelector('#dl .dcg');
+    const first = await p.$('#dl .dcg [data-p]'); const id = await first.getAttribute('data-p');
+    await first.click(); await first.click();
+    await p.fill('#dq', ''); await p.click('#dl .dcg img >> nth=0'); await p.waitForSelector('#md .box svg, #md .box img, #cl');
+    ok('tap card image opens detail', !!(await p.$('#cl')) && !(await p.$('#dl')));
+    ok('detail shows no battle action buttons', (await p.locator('.acts button[data-k]').count()) === 0);
+    await p.click('#cl'); await p.waitForSelector('#dl .dcg');
+    ok('close returns to deck editor', !!(await p.$('#dh')));
+    ok('deck contents kept after viewing', (await p.textContent(`[data-n="${id}"]`)) === '2' && (await p.inputValue('#dn')) === 'ทดสอบ', 'count of first card = ' + (await p.textContent(`[data-n="${id}"]`)));
+    ok('no page errors', errs.length === 0, errs.join('|'));
+  } finally { await br.close(); srv.kill(); }
+  process.exit(res.every(Boolean) ? 0 : 1);
+})().catch(e => { console.error(e); process.exit(2); });
