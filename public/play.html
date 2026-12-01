@@ -1004,28 +1004,39 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
  {t:'ตาของคุณอีกครั้ง',x:'ตัวละครที่อัญเชิญไว้โจมตีได้แล้ว กดไปเฟสต่อสู้',tg:()=>vis(NX),ok:()=>G.phase==='battle',skip:()=>ui()<0},
  {t:'เลือกตัวโจมตี',x:'แตะตัวละครของคุณในสนาม',tg:()=>vis('[data-z="f"][data-s="0"][data-i="'+ui()+'"]'),ok:()=>LANDING()?!!SELD&&SELD.z==='f':btn('โจมตี').length>0,skip:()=>ui()<0},
  {t:'สั่งโจมตี',x:'กด "โจมตี"',tg:()=>LANDING()?vis('#ac [data-ak="attack"]'):btn('โจมตี'),ok:()=>!!mode&&mode.k==='attack',skip:()=>ui()<0},
- {t:'เลือกเป้าหมาย',x:'เลือกตัวละครศัตรู หรือ LP ศัตรูโดยตรง (โจมตีผู้เล่นตรงๆ ลดได้สูงสุด 60 ต่อครั้ง) ความเสียหาย = ATK − DEF',tg:()=>vis('.tg'),ok:()=>acted,back:()=>!mode&&!acted},
- {t:'เก่งมาก! 🎉',x:'คุณเล่นครบแล้ว เล่นต่อจนชนะได้เลย ยังมีวิวัฒนาการ ฟิวชั่น เวทมนตร์ และกับดัก ดูได้ในคู่มือ',end:1}];
+ {t:'เลือกเป้าหมาย',x:'เลือกตัวละครศัตรู หรือ LP ศัตรูโดยตรง (โจมตีผู้เล่นตรงๆ ลดได้สูงสุด 60 ต่อครั้ง) ความเสียหาย = ATK − DEF',tg:()=>vis('.tg'),ok:()=>acted,back:()=>!mode&&!acted}];
+
+ const LA=()=>{try{return E.legalActions(G)||[]}catch(e){return[]}},selF=i=>LANDING()?!!SELD&&SELD.z==='f'&&SELD.i===i:btn('โจมตี').length>0;
+ function coach(){const m=me();
+  if(G.winner!==null){const w=G.winner===0;return{t:w?'ชนะแล้ว! 🏆':'จบเกม',x:(w?'คุณลด LP ศัตรูเหลือ 0 ชนะแล้ว! ':'คราวนี้บอทชนะ ไม่เป็นไร ลองใหม่ได้เสมอ ')+'คุณเล่นจบเกมครบแล้ว ยังมีวิวัฒนาการ (ใช้การ์ดอีโวพร้อมสังเวย) ฟิวชั่น เวทมนตร์ และกับดัก ลองสร้างเด็คของคุณเองได้เลย',end:1,coach:1}}
+  if(G.pending&&G.pending.responder===0&&!busy)return{t:'ตอบโต้',x:'เกิดเหตุการณ์ให้คุณตัดสินใจ (เช่น ความสามารถพิเศษของตัวละคร) อ่านแล้วกดตัวเลือกในกล่องนี้',tg:()=>vis('#md .resp'),coach:1};
+  if(G.active!==0||busy||G.pending)return{t:'ตาของศัตรู',x:'บอทกำลังเล่น รอสักครู่…',coach:1};
+  const A=LA(),sm=A.find(a=>a.t==='summon'),at=A.find(a=>a.t==='attack');
+  if(mode&&mode.k==='attack')return{t:'เลือกเป้าหมาย',x:'แตะตัวละครศัตรู หรือโจมตี LP ตรงๆ ความเสียหาย = ATK − DEF',tg:()=>vis('.tg'),coach:1};
+  if(G.phase==='main'&&sm){const h=sm.hand,sel=LANDING()?!!SELD&&SELD.z==='h':!!document.querySelector('#md .box .acts [data-k]');return sel?{t:'อัญเชิญเพิ่ม',x:'กด "อัญเชิญ" เพื่อวางตัวละครลงสนาม (เทิร์นละ 1 ใบ)',tg:()=>LANDING()?vis('#ac [data-ak="summon"]'):btn('เรียก'),coach:1}:{t:'เทิร์นของคุณ',x:'อัญเชิญตัวละครเพิ่ม: แตะการ์ดบนมือ ยิ่งมีตัวในสนามมาก ยิ่งโจมตีได้หลายทาง',tg:()=>vis('.hand .c[data-i="'+h+'"]'),coach:1}}
+  if(G.phase==='main')return{t:'ไปเฟสต่อสู้',x:at||G.turn>1?'ไปเฟสต่อสู้เพื่อโจมตี':'เทิร์นแรกโจมตีไม่ได้ กดไปต่อ',tg:()=>vis(NX),coach:1};
+  if(G.phase==='battle'&&at){const i=at.from;return selF(i)?{t:'สั่งโจมตี',x:'กด "โจมตี" แล้วเลือกเป้าหมาย',tg:()=>LANDING()?vis('#ac [data-ak="attack"]'):btn('โจมตี'),coach:1}:{t:'โจมตี!',x:'แตะตัวละครของคุณที่พร้อมโจมตี (ตัวที่โจมตีแล้วจะโจมตีซ้ำไม่ได้ในเทิร์นเดียว)',tg:()=>vis('[data-z="f"][data-s="0"][data-i="'+i+'"]'),coach:1}}
+  return{t:'จบเทิร์น',x:'ไม่มีอะไรให้ทำแล้ว กดจบเทิร์น เพื่อให้ศัตรูเล่น',tg:()=>vis(NX),coach:1}}
  const ov=()=>{let o=document.getElementById('tut');if(o)return o;o=document.createElement('div');o.id='tut';const d=document.createElement('div');d.id='tutd';const p=document.createElement('div');p.id='tutp';o.append(d,p);document.body.appendChild(o);return o};
- function block(e){const o=document.getElementById('tut');if(!on||(o&&o.contains(e.target)))return;if(e.target.closest&&e.target.closest('.tut-hl'))return;e.preventDefault();e.stopImmediatePropagation()}
+ function block(e){const o=document.getElementById('tut');if(!on||(o&&o.contains(e.target))||(e.target.closest&&e.target.closest('#md .resp')))return;if(e.target.closest&&e.target.closest('.tut-hl'))return;e.preventDefault();e.stopImmediatePropagation()}
  const EV=['click','dblclick','pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','contextmenu'];
- function paint(){const st=S[k],o=ov(),d=o.querySelector('#tutd'),p=o.querySelector('#tutp');document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
+ function paint(){const st=k<S.length?S[k]:coach(),o=ov(),d=o.querySelector('#tutd'),p=o.querySelector('#tutp');document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
   const els=st.tg?st.tg():[];els.forEach(e=>e.classList.add('tut-hl'));
   let r=null;if(els.length){r=els.reduce((a,e)=>{const b=e.getBoundingClientRect();return{l:Math.min(a.l,b.left),t:Math.min(a.t,b.top),r:Math.max(a.r,b.right),b:Math.max(a.b,b.bottom)}},{l:1e9,t:1e9,r:-1e9,b:-1e9})}
-  const key=k+'|'+(r?[r.l,r.t,r.r,r.b].map(Math.round).join(','):'-')+'|'+innerWidth+'x'+innerHeight;if(key===lk)return;lk=key;
+  const key=k+'|'+st.t+'|'+(r?[r.l,r.t,r.r,r.b].map(Math.round).join(','):'-')+'|'+innerWidth+'x'+innerHeight;if(key===lk)return;lk=key;
   if(r){d.style.cssText=`display:block;left:${r.l-6}px;top:${r.t-6}px;width:${r.r-r.l+12}px;height:${r.b-r.t+12}px`;o.classList.remove('full')}else{d.style.display='none';o.classList.add('full')}
-  p.textContent='';const h=document.createElement('b');h.textContent=st.t;const n=document.createElement('small');n.textContent=(k+1)+'/'+S.length;const tx=document.createElement('p');tx.textContent=st.x;p.append(h,n,tx);
+  p.textContent='';const h=document.createElement('b');h.textContent=st.t;const n=document.createElement('small');n.textContent=st.coach?'ฝึกเล่นจนจบเกม':(k+1)+'/'+S.length;const tx=document.createElement('p');tx.textContent=st.x;p.append(h,n,tx);
   const row=document.createElement('div');row.className='tutr';
-  if(st.end){const a=document.createElement('button');a.className='g';a.textContent='เล่นต่อ';a.onclick=()=>stop();const b=document.createElement('button');b.textContent='กลับหน้าหลัก';b.onclick=()=>{stop();location.href='/play'};row.append(a,b)}
+  if(st.end){const a=document.createElement('button');a.className='g';a.textContent=st.coach?'ดูผลเกม':'เล่นต่อ';a.onclick=()=>stop();const b=document.createElement('button');b.textContent='กลับหน้าหลัก';b.onclick=()=>{stop();location.href='/play'};row.append(a,b)}
   else{const sk=document.createElement('button');sk.className='r';sk.textContent='ข้ามการสอน';sk.onclick=()=>stop();row.append(sk);if(st.info){const nx=document.createElement('button');nx.className='g';nx.textContent=k?'ถัดไป ▶':'เริ่มเลย ▶';nx.onclick=()=>{k++;lk=null;tick()};row.append(nx)}}
   p.appendChild(row);
   p.style.cssText='';const pw=p.offsetWidth,ph=p.offsetHeight,W=innerWidth,H=innerHeight;let x,y;
   if(r){x=Math.max(8,Math.min(W-pw-8,(r.l+r.r)/2-pw/2));y=r.b+14+ph<=H?r.b+14:r.t-ph-14;if(y<8){y=Math.max(8,Math.min(H-ph-8,(H-ph)/2));x=r.l>W/2?Math.max(8,r.l-pw-14):Math.min(W-pw-8,r.r+14)}}else{x=(W-pw)/2;y=(H-ph)/2}
   p.style.left=x+'px';p.style.top=y+'px'}
- function tick(){if(!on)return;if(!G||G.winner!==null&&k<S.length-1){stop(true);return}
+ function tick(){if(!on)return;if(!G){stop();return}
   if(G.active===1)seenBot=true;
   let g=0;while(g++<20){const st=S[k];if(!st)break;if(st.info||st.end)break;if(st.back&&st.back()){k--;lk=null;continue}if(st.ok&&st.ok()||st.skip&&st.skip()){k++;lk=null;continue}break}
-  if(k>=S.length)k=S.length-1;if(S[k].end)mark();paint()}
+  if(k>=S.length&&G.winner!==null)mark();paint()}
  function stop(){on=false;document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));const o=document.getElementById('tut');if(o)o.remove();EV.forEach(t=>removeEventListener(t,block,true));removeEventListener('resize',tick);mark();document.body.classList.remove('tutor');tutFabSync()}
  function begin(){NC.reset('tut'+Date.now(),0);HFK='';const ch=[...new Set(DEFS.filter(c=>c.type==='character'&&c.level===15).map(c=>c.chain))].sort(),mk=o=>{const d=[];for(let r=0;r<3;r++)ch.forEach(q=>{const c=DEFS.find(x=>x.chain===q&&x.type==='character'&&x.level===15);if(c)d.push({...c})});return d.slice(o,o+40).length>=40?d.slice(o,o+40):d.slice(0,40)};
   G=E.createGame([mk(0),mk(1)],424242,0,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[[],[]]});loadCfg();mode=null;sel=null;SELD=null;snap=take();

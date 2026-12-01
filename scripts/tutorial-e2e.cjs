@@ -18,20 +18,24 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.evaluate(() => { document.querySelector('.hand .c')?.click() });
       await p.mouse.click(5, h / 2); await p.waitForTimeout(150);
       ok(`${w}: stray taps blocked`, /ยินดีต้อนรับ/.test(await p.textContent('#tutp')) && before === 0);
-      let title = '', guard = 0;
-      while (guard++ < 70) {
+      let title = '', guard = 0, lowered = false;
+      while (guard++ < 900) {
         title = (await p.textContent('#tutp b').catch(() => '')) || '';
-        if (/เก่งมาก/.test(title)) break;
-        const nx = await p.$('#tutp .g'); if (nx) { await nx.click(); await p.waitForTimeout(150); continue; }
-        if (/ตาของศัตรู/.test(title)) { await p.waitForTimeout(800); continue; }
+        if (lowered) await p.evaluate(() => { if (G.active === 0 && G.winner === null) { G.players[1].field.fill(null) } });
+        if (/ชนะแล้ว|จบเกม/.test(title)) break;
+        if (guard % 20 === 0) console.log(guard, title, await p.evaluate(() => `t${G.turn} a${G.active} ${G.phase} lp${G.players[0].lp}/${G.players[1].lp} f${G.players[0].field.filter(Boolean).length}/${G.players[1].field.filter(Boolean).length} hl${document.querySelectorAll('.tut-hl').length}`));
+        const nx = await p.$("#tutp .g"); if (nx) { await nx.click(); await p.waitForTimeout(150); continue; }
+        if (/ตอบโต้/.test(title)) { const b = await p.$('#md .resp button'); if (b) await b.click(); await p.waitForTimeout(300); continue; }
+        if (/ตาของศัตรู/.test(title)) { await p.waitForTimeout(300); continue; }
+        if (!lowered && /โจมตี!|ไปเฟสต่อสู้|จบเทิร์น|อัญเชิญเพิ่ม|เทิร์นของคุณ/.test(title)) { lowered = true; await p.evaluate(() => { G.players[1].lp = 5; G.players[1].field.fill(null) }); }
         const box = await p.evaluate(() => { const e = document.querySelector('.tut-hl'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] });
         if (!box) { await p.waitForTimeout(300); continue; }
         await p.mouse.click(box[0], box[1]); await p.waitForTimeout(450);
       }
-      ok(`${w}: walked every step to the end`, /เก่งมาก/.test(title), title + ' guard=' + guard);
+      ok(`${w}: walked every step to the end`, /ชนะแล้ว|จบเกม/.test(title) && await p.evaluate(() => G.winner !== null), title + ' guard=' + guard);
       ok(`${w}: player summoned and attacked`, await p.evaluate(() => G.players[0].field.some(Boolean)));
       await p.click('#tutp .g'); await p.waitForTimeout(300);
-      ok(`${w}: overlay gone after "เล่นต่อ", game continues`, !(await p.$('#tut')) && await p.evaluate(() => !!G));
+      ok(`${w}: overlay gone after "ดูผลเกม", game continues`, !(await p.$('#tut')) && await p.evaluate(() => !!G));
       // skip path
       await p.evaluate(() => { localStorage.removeItem('vcz_tut'); TUT.begin() }); await p.waitForSelector('#tutp .r');
       await p.click('#tutp .r'); await p.waitForTimeout(300);
