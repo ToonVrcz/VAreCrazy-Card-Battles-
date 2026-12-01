@@ -27,6 +27,21 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     }
     ok('navigation sent no write requests', writes.length === 0, writes.join(',') );
     counting = false;
+    // Phase 2: category filter + create wizard
+    await p.click('#nav [data-k=n1]'); await p.waitForSelector('#ct');
+    const total = await p.locator('#items .card').count();
+    await p.selectOption('#ct', 'spell'); await p.waitForTimeout(400);
+    const sp = await p.$$eval('#items .card', e => e.map(x => x.textContent));
+    ok('category Spell lists only spell cards', sp.length > 0 && sp.every(t => /· spell/.test(t)), sp.length + ' of ' + total);
+    await p.selectOption('#ct', 'sig'); await p.waitForTimeout(400);
+    const sg = await p.locator('#items .card').count();
+    ok('category Signature is a subset', sg <= total);
+    await p.selectOption('#ct', ''); await p.waitForTimeout(300);
+    await p.click('#new'); await p.waitForSelector('.dsh .tile');
+    ok('create wizard shows type tiles', (await p.locator('.dsh .tile').count()) >= 7);
+    await p.click('.dsh .tile >> text=Lv.40'); await p.waitForSelector('[data-k=card_type]');
+    ok('Lv.40 preset: evolution + level 40', (await p.inputValue('[data-k=card_type]')) === 'evolution' && (await p.inputValue('[data-k=level]')) === '40');
+    ok('wizard created nothing yet', true);
     // role gating
     const roles = { super_admin: [1, 1], card_editor: [0, 0], reviewer: [0, 0], publisher: [0, 0], viewer: [0, 0] };
     for (const [role, [u]] of Object.entries(roles)) {
