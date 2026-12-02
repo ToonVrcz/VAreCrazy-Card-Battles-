@@ -1,7 +1,7 @@
 # Closed playtest — checklist (10–30 players)
 
 ## Before inviting (owner)
-- [ ] Create a Google Form for bug reports, set `FEEDBACK_URL` in `public/play.html` (the report button stays hidden until then).
+- [ ] Send one test report from the in-game "🐞 แจ้งปัญหา" button and check it appears in the CMS "รายงานปัญหา" page.
 - [ ] Upload missing art in Admin (EVO-002..010, FUS-002..010, Signature cards) or accept placeholders.
 - [ ] Set the Lv.99 shop price in Admin (or leave Lv.99 out of the announcement).
 - [ ] Tell players: use the in-game "รหัสกู้คืนบัญชี" (Profile) and save it; clearing the browser without it loses the account.

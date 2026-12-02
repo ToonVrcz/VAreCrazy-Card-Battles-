@@ -455,6 +455,25 @@ export class CardService {
     await this.audit(u, 'site_image:clear', slot, {}, 'site_image');
     return { ok: true };
   }
+  // ---- bug reports (in-game feedback) ----
+  async listFeedback(u: User) {
+    need(u, 'read');
+    return { items: (await this.db.query<any>(`SELECT r.id, r.created_at, r.category, r.message, r.page, r.status, p.name player FROM bug_reports r LEFT JOIN players p ON p.id=r.player_id ORDER BY (r.status='new') DESC, r.created_at DESC LIMIT 200`)).rows };
+  }
+  async setFeedbackStatus(u: User, id: string, b: { status?: unknown }) {
+    need(u, 'write');
+    if (b.status !== 'new' && b.status !== 'done') throw new AppError(400, 'สถานะไม่ถูกต้อง');
+    const r = await this.db.query<any>(`UPDATE bug_reports SET status=$2 WHERE id=$1::uuid RETURNING id`, [id, b.status]);
+    if (!r.rows[0]) throw new AppError(404, 'ไม่พบรายงาน');
+    await this.audit(u, 'feedback:status', id, { status: b.status }, 'feedback');
+    return { ok: true };
+  }
+  async deleteFeedback(u: User, id: string) {
+    need(u, 'write');
+    if (!(await this.db.query<any>(`DELETE FROM bug_reports WHERE id=$1::uuid RETURNING id`, [id])).rows[0]) throw new AppError(404, 'ไม่พบรายงาน');
+    await this.audit(u, 'feedback:delete', id, null, 'feedback');
+    return { ok: true };
+  }
   // ---- play events (announcements) ----
   private cleanEvent(b: any, cur?: any) {
     const title = b.title === undefined ? cur?.title : String(b.title).trim().slice(0, 80), body = b.body === undefined ? (cur?.body ?? '') : String(b.body).trim().slice(0, 1000);

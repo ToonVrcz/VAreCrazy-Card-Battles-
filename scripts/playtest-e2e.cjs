@@ -87,16 +87,10 @@ async function playBot(page, tag, maxMs = 240000) {
         else { await p.locator('[data-ei]').first().click(); await p.waitForSelector('#cl'); await p.click('#cl');
           ok('Evolution pile: tapping a card opens Card Detail and closing returns to the pile', await p.locator('#exc').count() === 1, n + ' cards'); } }
       await ctx.close(); }
-    // ---- 1. lobby, feedback button hidden without a URL, shown (1 click) when one is configured ----
+    // ---- 1. lobby, in-game feedback form ----
     { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'lobby'); await p.goto(BASE + '/play'); await p.waitForSelector('#lb');
       ok('desktop: /play shows the lobby (not blank)', /VAreCrazy Card Battle/.test(await p.locator('#md').innerText()));
-      ok('feedback button hidden while FEEDBACK_URL is empty', !(await p.locator('a.bl').count()));
-      await ctx.close(); }
-    { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'feedback');
-      await p.route(/\/play(\.html)?(\?.*)?$/, async r => { const resp = await r.fetch(); await r.fulfill({ response: resp, body: (await resp.text()).replace("const FEEDBACK_URL='';", "const FEEDBACK_URL='https://forms.example.test/vcz';") }); });
-      await p.goto(BASE + '/play'); await p.waitForSelector('#lb');
-      const a = p.locator('#md a.bl'); ok('feedback link in the lobby: 1 click, opens externally, noopener', (await a.count()) === 1 && (await a.getAttribute('href')) === 'https://forms.example.test/vcz' && (await a.getAttribute('target')) === '_blank' && /noopener/.test(await a.getAttribute('rel')));
-      await p.click('#lb'); await p.waitForSelector('#nx'); ok('feedback link also in the game bar', (await p.locator('#app a.bl').count()) === 1);
+      ok('in-game feedback button in the lobby opens the form', (await p.locator('#md .fbb').count()) >= 1 && (await p.locator('#md .fbb').first().click(), await p.locator('#fbm textarea').count()) === 1);
       await ctx.close(); }
 
     // ---- 2. five bot games in parallel to the end ----

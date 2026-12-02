@@ -248,6 +248,19 @@ export class Economy {
     return { items: rows.map((r: any) => ({ title: r.title, body: r.body, startsAt: r.starts_at ?? null, endsAt: r.ends_at ?? null })) };
   }
 
+
+  /** In-game bug / feedback report. Anonymous allowed; limits: 5 per hour per profile, 40 per 10 minutes overall. Text only (no screenshots, no device data). */
+  async submitFeedback(key: string | undefined, b: { category?: unknown; message?: unknown; page?: unknown }) {
+    const pid = await this.resolve(key), cat = String(b.category ?? 'bug'), msg = String(b.message ?? '').trim().slice(0, 1000), page = String(b.page ?? '').replace(/[^\w./ -]/g, '').slice(0, 40);
+    if (!['bug', 'card', 'idea', 'other'].includes(cat)) throw new AppError(400, 'ประเภทไม่ถูกต้อง');
+    if (msg.length < 5) throw new AppError(400, 'อธิบายอย่างน้อย 5 ตัวอักษร');
+    const tooMany = new AppError(429, 'ส่งถี่เกินไป โปรดลองใหม่ภายหลัง');
+    if (Number((await this.db.query(`SELECT count(*)::int n FROM bug_reports WHERE created_at > now() - interval '10 minutes'`)).rows[0].n) >= 40) throw tooMany;
+    if (pid && Number((await this.db.query(`SELECT count(*)::int n FROM bug_reports WHERE player_id=$1 AND created_at > now() - interval '1 hour'`, [pid])).rows[0].n) >= 5) throw tooMany;
+    await this.db.query(`INSERT INTO bug_reports(player_id, category, message, page) VALUES ($1,$2,$3,$4)`, [pid, cat, msg, page]);
+    return { ok: true };
+  }
+
   // ---- admin ----
   async adminPlayers() { return (await this.db.query(`SELECT id, name, points, vrcoin, pvp_matches, created_at, (SELECT coalesce(sum(qty),0)::int FROM player_cards c WHERE c.player_id=p.id) cards FROM players p ORDER BY created_at DESC LIMIT 200`)).rows; }
   async adminGrant(playerId: string, points: number, vrcoin: number, note: string) {
