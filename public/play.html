@@ -945,8 +945,9 @@ function toggleFs(){const d=document,el=d.documentElement,on=d.fullscreenElement
  if(!rq){toast('เบราว์เซอร์นี้ไม่รองรับเต็มจอ (iPhone: กดแชร์ → เพิ่มลงหน้าจอโฮม)');return}
  try{const r=on?ex.call(d):rq.call(el);if(r&&r.catch)r.catch(()=>toast('เปิดเต็มจอไม่ได้'))}catch(e){toast('เปิดเต็มจอไม่ได้')}}
 function toggleEco(){const on=document.body.classList.toggle('eco');try{localStorage.setItem('vcz_eco',on?'1':'0')}catch(e){}}
-function scGet(){const m=$('#md'),b=m.querySelector('.pgbx>.box')||m.querySelector('.box');return[m.scrollTop,b?b.scrollTop:0]}
-function scSet(t){if(!t)return;const set=()=>{const m=$('#md'),b=m.querySelector('.pgbx>.box')||m.querySelector('.box');m.scrollTop=t[0];if(b)b.scrollTop=t[1]};set();requestAnimationFrame(set)}
+function scEls(){const m=$('#md');return[m,m.querySelector('.pgbx>.box')||m.querySelector('.box'),m.querySelector('main')]}
+function scGet(){return scEls().map(e=>e?e.scrollTop:0)}
+function scSet(t){if(!t)return;const set=()=>scEls().forEach((e,k)=>{if(e&&t[k])e.scrollTop=t[k]});set();requestAnimationFrame(set);setTimeout(set,150)}
 function closeM(){$('#md').className='';$('#md').innerHTML=''}
 function graveGrid(L,attr){return`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${L.map(x=>`<div ${esc(attr)}="${+x.i}" style="width:30%;cursor:pointer"><img src="${img(x.c)}" style="width:100%;border-radius:6px"><div style="font-size:12px">${esc(x.c.name)}${x.c.level?'<br>Lv.'+esc(x.c.level):''}</div></div>`).join('')||'<p style="color:#bba">ยังไม่มีการ์ดในสุสาน</p>'}</div>`}
 function graveView(s){const L=G.players[s].grave.map((c,i)=>({c,i}));$('#md').className='on';
