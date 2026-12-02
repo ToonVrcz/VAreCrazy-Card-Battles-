@@ -223,6 +223,25 @@ body.ingame .pers{perspective:1000px;perspective-origin:50% 0;margin:2px 0}
 body.ingame .pln{display:flex;flex-direction:column;gap:6px;padding:10px 8px;border-radius:14px;transform:rotateX(24deg);transform-origin:50% 100%;
  background:radial-gradient(60% 45% at 50% 52%,#a05cff2a,transparent 70%),linear-gradient(#0a0414cc,transparent 24%),url(/assets/arena/floor.jpg) center/100% 100% no-repeat;
  box-shadow:0 0 0 6px #2a1646,0 0 0 9px #b78a2e,0 0 60px 6px #7a2bd055}
+/* Board element: the field plane takes the element's colour (set from render() as body.bel-<element>) */
+body.ingame.bel-fire{--bel:#ff6a2a}body.ingame.bel-water{--bel:#2f8fff}body.ingame.bel-lightning{--bel:#ffd62a}body.ingame.bel-earth{--bel:#b9803f}body.ingame.bel-nature{--bel:#4fd05f}body.ingame.bel-poison{--bel:#a64fd6}body.ingame.bel-alchemy{--bel:#e070d8}body.ingame.bel-dark{--bel:#6a4fb0}body.ingame.bel-holy{--bel:#ffe98a}body.ingame.bel-wind{--bel:#4fd6c4}
+body.ingame[class*="bel-"] .pln{box-shadow:0 0 0 6px #2a1646,0 0 0 9px var(--bel),0 0 70px 12px color-mix(in srgb,var(--bel) 55%,transparent);transition:box-shadow .6s}
+body.ingame.land[class*="bel-"] .pln{box-shadow:0 0 0 10px #2a1646,0 0 0 13px var(--bel),0 0 110px 16px color-mix(in srgb,var(--bel) 55%,transparent)}
+body.ingame[class*="bel-"] .pln::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:14px;pointer-events:none;background:radial-gradient(70% 60% at 50% 50%,color-mix(in srgb,var(--bel) 75%,transparent),color-mix(in srgb,var(--bel) 40%,transparent) 60%,transparent 92%);mix-blend-mode:screen;animation:belp 3s ease-in-out infinite alternate}
+@keyframes belp{from{opacity:.65}to{opacity:1}}
+/* element name stamped on the plane so similar colours stay distinguishable */
+body.ingame[class*="bel-"] .pln::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;white-space:nowrap;font:800 84px Kanit,sans-serif;letter-spacing:3px;color:color-mix(in srgb,var(--bel) 60%,#fff);opacity:.42;text-shadow:0 0 14px var(--bel)}
+body.ingame.land[class*="bel-"] .pln::after{font-size:120px}
+body.ingame.bel-fire .pln::after{content:"🔥 ไฟ"}
+body.ingame.bel-water .pln::after{content:"💧 น้ำ"}
+body.ingame.bel-lightning .pln::after{content:"⚡ สายฟ้า"}
+body.ingame.bel-earth .pln::after{content:"⛰ ดิน"}
+body.ingame.bel-nature .pln::after{content:"🌿 ธรรมชาติ"}
+body.ingame.bel-poison .pln::after{content:"☠ พิษ"}
+body.ingame.bel-alchemy .pln::after{content:"⚗ เล่นแร่แปรธาตุ"}
+body.ingame.bel-dark .pln::after{content:"🌑 มืด"}
+body.ingame.bel-holy .pln::after{content:"✨ แสง"}
+body.ingame.bel-wind .pln::after{content:"🌪 ลม"}
 body.ingame .pln .row{gap:6px}
 body.ingame .pln .c{background:radial-gradient(circle,#2a1448,#140826 72%);border:2px solid #c99a2e;border-radius:7px;box-shadow:inset 0 0 14px #000b,0 0 8px #a05cff66}
 body.ingame .pln .row.b .c{border-color:#a77bd8}
@@ -469,7 +488,7 @@ function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=
 function bdTag(){const B=G&&G.boardEl;if(!B)return'';const n=ELN[B.element]||B.element;return`<div id="bde" class="bde-${esc(B.element)}" title="ตัวละครธาตุ${esc(n)}ได้ ATK +${esc(B.atk)} / DEF +${esc(B.def)} ตัวที่แพ้ธาตุนี้ถูกลดเท่ากัน">🌐 กระดานธาตุ${esc(n)} · +${esc(B.atk)}/+${esc(B.def)}</div>`}
 function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(ON&&ON.spec),my=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending;
  const hint=mode?`<div class="hint">${mode.k==='attack'?'เลือกเป้าหมายโจมตี':mode.k==='fuse'?(mode.picks.length?'เลือกการ์ดใบล่าง (คู่ Fusion) จากมือหรือสนาม':'เลือกการ์ดใบบน จากมือหรือสนาม'):mode.k==='evo'?`เลือกตัวละครที่จะสังเวย (${esc(mode.sac.length)}/${+mode.need})`:mode.id==='SPL-007'?(mode.a===undefined?'สลับ 1/2: เลือกตัวละครของคุณ':'สลับ 2/2: เลือกตัวละครของศัตรูที่จะสลับด้วย'):'เลือกเป้าหมาย'} <button class="r" id="cx" style="padding:3px 10px">ยกเลิก</button></div>`:'';
- document.body.classList.add('ingame');$('#app').innerHTML=`${bdTag()}<div class="bar bn"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่าง':'ฝั่งบน'):G.active===0?'ของคุณ':'ศัตรู'} · ${PH[G.phase]} <b id="tm"></b></span><span>${FB(1)} <button id="lgb" style="padding:3px 8px;font-size:12px">บันทึก</button>${ON&&G.winner===null?` <button id="lv" class="r" style="padding:3px 8px;font-size:12px">${SP?'ออก':'ยอมแพ้'}</button>`:''}</span></div>
+ document.body.classList.add('ingame');[...document.body.classList].forEach(k=>/^bel-/.test(k)&&document.body.classList.remove(k));if(G.boardEl&&/^[a-z]+$/.test(G.boardEl.element))document.body.classList.add('bel-'+G.boardEl.element);$('#app').innerHTML=`${bdTag()}<div class="bar bn"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่าง':'ฝั่งบน'):G.active===0?'ของคุณ':'ศัตรู'} · ${PH[G.phase]} <b id="tm"></b></span><span>${FB(1)} <button id="lgb" style="padding:3px 8px;font-size:12px">บันทึก</button>${ON&&G.winner===null?` <button id="lv" class="r" style="padding:3px 8px;font-size:12px">${SP?'ออก':'ยอมแพ้'}</button>`:''}</span></div>
  <div class="bar ho"><span class="lp ${T.lp1?'tg':''}" data-z="lp" data-s="1" data-p="1" style="position:relative">${avImg(seatAv(1))}${SP?'ฝั่งบน':'👾 ศัตรู'} LP ${esc(en.lp)}</span><span>มือ ${esc(en.hand.length)} · เด็ค ${esc(en.deck.length)} · <button data-g="1" style="padding:2px 8px;font-size:12px">⚰ สุสาน ${esc(en.grave.length)}</button>${en.extra?` · อีโว ${esc(en.extra.length)}`:''}</span><div class="lo lpbar red"><i style="width:${lpw(en.lp)}%"></i></div></div>
  <div class="pers"><div class="pln">
  <div class="row b">${en.back.map((b,i)=>`<div class="c ${T.b1.includes(i)?'tg':''}" data-z="b" data-s="1" data-i="${i}">${b?`<img src="/assets/card-back.jpg">`:''}</div>`).join('')}</div>
