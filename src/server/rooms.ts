@@ -239,7 +239,7 @@ export class Rooms {
   private async settle(tx: Tx, code: string, profiles: (string | null)[], g: Game, meta: RoomMeta) {
     if (g.winner === null || meta.rewarded) return;
     meta.rewarded = true;
-    if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code);
+    if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code, g.winner);
     await this.record(tx, code, profiles ?? [null, null], g, meta);   // history only: never changes rewards (anti-farming phase 1)
   }
 

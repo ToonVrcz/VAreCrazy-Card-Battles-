@@ -38,7 +38,7 @@ describe('F-03 reward farming', () => {
     // alternate the surrendering seat so each side is paid at least once
     for (let i = 0; i < ECONOMY.maxPairMatchesPerDay; i++) await match(w, p1.key, p2.key, i % 2 ? 'a' : 'b');
     const [x, y] = [await pts(w, p1.key), await pts(w, p2.key)];
-    expect(x.points + y.points).toBe(ECONOMY.starterPoints * 2 + 200 * ECONOMY.maxPairMatchesPerDay);   // exactly one winner paid per match
+    expect(x.points + y.points).toBe(ECONOMY.starterPoints * 2 + ECONOMY.winPoints * ECONOMY.maxPairMatchesPerDay);   // exactly one winner paid per match
     const before = [x.points, y.points, x.vrcoin, y.vrcoin];
     for (let i = 0; i < 3; i++) await match(w, p1.key, p2.key, 'b');
     const [x2, y2] = [await pts(w, p1.key), await pts(w, p2.key)];
@@ -54,7 +54,7 @@ describe('F-03 reward farming', () => {
     expect((await pts(w, p1.key)).points + (await pts(w, p2.key)).points).toBe(frozen);
     const p3before = (await pts(w, p3.key)).points;
     await match(w, p1.key, p3.key, 'b');                                                    // a different pair is still paid
-    expect((await pts(w, p1.key)).points + (await pts(w, p3.key)).points).toBe(frozen - (await pts(w, p2.key)).points + p3before + 200);
+    expect((await pts(w, p1.key)).points + (await pts(w, p3.key)).points).toBe(frozen - (await pts(w, p2.key)).points + p3before + ECONOMY.winPoints);
   }, 120000);
 
   it('the counter resets on the next Asia/Bangkok calendar day', async () => {
@@ -63,7 +63,7 @@ describe('F-03 reward farming', () => {
     await w.db.query(`UPDATE pvp_matches SET ended_at = ended_at - interval '1 day'`);   // yesterday (Bangkok) now
     const before = (await pts(w, p1.key)).points;
     await match(w, p1.key, p2.key, 'b');
-    expect((await pts(w, p1.key)).points).toBe(before + 200);
+    expect((await pts(w, p1.key)).points).toBe(before + ECONOMY.winPoints);
   }, 120000);
 
   it('one profile cannot play both seats of a room (join is refused)', async () => {
@@ -76,13 +76,13 @@ describe('F-03 reward farming', () => {
   it('a surrendering player is never paid, timeouts and disconnects pay only the player who stayed', async () => {
     const w = await world(), p1 = await w.eco.createProfile(), p2 = await w.eco.createProfile();
     const code = await match(w, p1.key, p2.key, 'a');                                       // creator (seat 0) surrenders
-    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints + 200);
+    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints + ECONOMY.winPoints);
     expect((await w.db.query<any>(`SELECT meta->'rewards' r FROM play_rooms WHERE code=$1`, [code])).rows[0].r[0]).toBeNull();
     const a = await w.rooms.create(undefined, undefined, p1.key), b = await joinStart(w.rooms, a, undefined, undefined, p2.key);
     await turnTo(w, a, b, a.code, ECONOMY.minTurnsForReward);
     await setMeta(w.db, a.code, m => { m.seen[1] = Date.now() - 10 * 60_000; m.seen[0] = Date.now(); m.deadline = Date.now() + 60000; });
     expect(((await w.rooms.view(a.code, a.token)) as any).endReason).toBe('absent');       // seat 1 vanished
-    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + 200); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints + 200);
+    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + ECONOMY.winPoints); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints + ECONOMY.winPoints);
   }, 120000);
 
   it('a guest seat means no rewards for anyone', async () => {
