@@ -337,5 +337,94 @@
         "amount": -5
       }
     ]
+  },
+  {
+    "a": "point",
+    "b": "1goku",
+    "name": "เสียงเชียร์สายลุย",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 10
+      },
+      {
+        "stat": "def",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "point",
+    "b": "asuna",
+    "name": "บทเพลงปลอบประโลม",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      },
+      {
+        "stat": "atk",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "point",
+    "b": "skyra",
+    "name": "คลื่นเสียงพายุ",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      },
+      {
+        "stat": "hp",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "asuna",
+    "b": "oufilling",
+    "name": "เล่าเรื่องผี",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "asuna",
+    "b": "linlada",
+    "name": "คนแปลกหน้า",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "skyra",
+    "b": "dnman",
+    "name": "ประลองสายฟ้า",
+    "mods": [
+      {
+        "stat": "def",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "skyra",
+    "b": "somyes",
+    "name": "พายุเดียวกัน",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
   }
 ]

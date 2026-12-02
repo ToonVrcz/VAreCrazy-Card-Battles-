@@ -77,11 +77,11 @@ describe('Story data', () => {
       ['chaem', 'tee', 'แอบรักข้างเดียว', 'def', -5],
       ['nong-taengmo', 'backji', 'รันแกงซ์ FiveM', 'atk', 5]
     ];
-    expect(s).toHaveLength(29);
+    expect(s).toHaveLength(36);
     for (const [a, b, name, stat, amount] of baseline) {
       expect(s).toContainEqual({ a, b, name, mods: [{ stat, amount }] });
     }
-    const added = s.slice(8);
+    const added = s.slice(8, 29);   // the 7 rows after index 29 belong to POINT/ASUNA/SKYRA (tests/lv15-new-cards.test.ts)
     expect(added).toHaveLength(21);
     const expected = [
       ['baby', 'bammie', 'เพื่อนเก่าที่กลับมา', [{ stat: 'atk', amount: 5 }]],

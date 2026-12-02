@@ -1566,5 +1566,95 @@
     "class": "Storm Priest",
     "element": "lightning",
     "has_combo": false
+  },
+  {
+    "character_id": "POINT-015",
+    "name": "Voice Conjurer",
+    "chain_key": "point",
+    "chain_name": "POINT",
+    "hp": 87,
+    "atk": 30,
+    "atk_icon": "moon",
+    "image_path": "assets/cards/POINT-015.jpg",
+    "def": 11,
+    "effects": [
+      {
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์น ATK +5 ถาวร (สูงสุด +15)",
+        "action_text": "ATK +5 ถาวร (สูงสุด +15)",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "permanent",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "เสียงที่งัวเงียที่สุด กลับปลุกเวทมนตร์ให้ตื่นได้ทั้งห้องสมุด",
+    "class": "Voice Conjurer",
+    "element": "dark",
+    "card_type": "character",
+    "level": 15,
+    "has_combo": false
+  },
+  {
+    "character_id": "ASUNA-015",
+    "name": "Healer Priestess",
+    "chain_key": "asuna",
+    "chain_name": "ASUNA",
+    "hp": 50,
+    "atk": 50,
+    "atk_icon": "sun",
+    "image_path": "assets/cards/ASUNA-015.jpg",
+    "def": 1,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "เมื่อถูกเรียก ฟื้น HP 30 ให้ตัวละครฝ่ายเรา 1 ใบ",
+        "action_text": "ฟื้น HP 30",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "กลีบซากุระในคัมภีร์ร่วงทีไร แผลของเพื่อนก็หายทุกที",
+    "class": "Healer Priestess",
+    "element": "holy",
+    "card_type": "character",
+    "level": 15,
+    "has_combo": false
+  },
+  {
+    "character_id": "SKYRA-015",
+    "name": "Storm Mage",
+    "chain_key": "skyra",
+    "chain_name": "Skyra",
+    "hp": 60,
+    "atk": 40,
+    "atk_icon": "lightning",
+    "image_path": "assets/cards/SKYRA-015.jpg",
+    "def": 2,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "เมื่อถูกเรียก ลด HP ตัวละครฝ่ายตรงข้าม 1 ใบ 5",
+        "action_text": "HP −5",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "เธอไม่ค่อยพูด แต่สายฟ้าพูดแทนทุกคำ",
+    "class": "Storm Mage",
+    "element": "lightning",
+    "card_type": "character",
+    "level": 15,
+    "has_combo": false
   }
 ]
