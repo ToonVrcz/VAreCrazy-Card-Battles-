@@ -496,8 +496,18 @@ function respModal(){const P=G.pending,b=G,ac=P.action;let more='';
  document.querySelectorAll('[data-r]').forEach(el=>el.onclick=()=>{closeM();go(+el.dataset.r<0?{t:'pass'}:{t:'respond',back:+el.dataset.r})})}
 let ON=null,poll=null,acting=false;
 // Playtest bug report: paste the Project Owner's Google Form link here. Empty = the buttons stay hidden (no dead link). The URL carries no player or room data.
-const FEEDBACK_URL='';
-const FB=s=>FEEDBACK_URL?`<a class="bl" href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer"${s?' style="padding:3px 8px;font-size:12px;display:inline-block"':''}>🐞 แจ้งปัญหา</a>`:'';
+const FB=s=>`<button class="fbb"${s?' style="padding:3px 8px;font-size:12px"':''}>🐞 แจ้งปัญหา</button>`;
+function fbOpen(){if($('#fbm'))return;const d=document.createElement('div');d.id='fbm';d.style.cssText='position:fixed;inset:0;z-index:100001;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px';
+ const b=document.createElement('div');b.className='box';b.style.cssText='max-width:420px;width:100%;box-sizing:border-box';
+ const h=document.createElement('h3');h.style.margin='2px 0 6px';h.textContent='🐞 แจ้งปัญหา / ข้อเสนอแนะ';
+ const sel=document.createElement('select');sel.style.cssText='width:100%;margin-bottom:6px';[['bug','บั๊ก / เกมผิดปกติ'],['card','การ์ด / ความสามารถทำงานไม่ตรง'],['idea','ข้อเสนอแนะ'],['other','อื่น ๆ']].forEach(x=>{const o=document.createElement('option');o.value=x[0];o.textContent=x[1];sel.appendChild(o)});
+ const ta=document.createElement('textarea');ta.rows=5;ta.maxLength=1000;ta.placeholder='เกิดอะไรขึ้น? ทำอะไรอยู่ตอนนั้น? (ชื่อการ์ดถ้ามี)';ta.style.cssText='width:100%;box-sizing:border-box';
+ const n=document.createElement('p');n.style.cssText='font-size:11px;color:#bba;margin:4px 0';n.textContent='ส่งเฉพาะข้อความนี้ให้ผู้ดูแล (ไม่มีภาพหน้าจอหรือข้อมูลเครื่อง)';
+ const r=document.createElement('div');r.className='acts';const c=document.createElement('button');c.textContent='ยกเลิก';const ok=document.createElement('button');ok.className='g';ok.textContent='ส่ง';
+ c.onclick=()=>d.remove();
+ ok.onclick=async()=>{ok.disabled=true;try{await API('/feedback',{method:'POST',body:JSON.stringify({category:sel.value,message:ta.value,page:(typeof ON!=='undefined'&&ON)?'online':(typeof G!=='undefined'&&G&&document.body.classList.contains('ingame'))?'game':'lobby'})});d.remove();toast('ขอบคุณ ส่งให้ผู้ดูแลแล้ว')}catch(e){ok.disabled=false;toast(e.message)}};
+ r.append(c,ok);b.append(h,sel,ta,n,r);d.appendChild(b);document.body.appendChild(d)}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.fbb'))fbOpen()});
 // Resume after refresh / app switch: the room code + seat token are kept in this browser until the match is over (or the room is gone).
 const RK='vcz_room';
 function saveRoom(){try{if(ON)localStorage.setItem(RK,JSON.stringify({code:ON.code,token:ON.token,seat:ON.seat,spec:!!ON.spec}))}catch(e){}}

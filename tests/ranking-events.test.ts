@@ -52,3 +52,21 @@ describe('ranking + events', () => {
     expect((await db.query<any>(`SELECT to_regclass('public.play_events') t`)).rows[0].t).toBeNull();
   });
 });
+
+describe('in-game feedback', () => {
+  it('stores text reports, validates, limits per profile, admin can mark done / delete', async () => {
+    const { svc, u, eco } = await setup();
+    const p = await eco.createProfile('Tester');
+    await expect(eco.submitFeedback(p.key, { category: 'bug', message: 'สั้น' })).rejects.toThrow();
+    await expect(eco.submitFeedback(p.key, { category: 'x', message: 'ข้อความยาวพอแล้ว' })).rejects.toThrow();
+    for (let i = 0; i < 5; i++) await eco.submitFeedback(p.key, { category: 'card', message: 'การ์ดทำงานไม่ตรง ' + i, page: 'game' });
+    await expect(eco.submitFeedback(p.key, { category: 'bug', message: 'ครั้งที่หกควรโดนจำกัด' })).rejects.toMatchObject({ code: 429 });
+    await eco.submitFeedback(undefined, { category: 'idea', message: 'ไม่ล็อกอินก็ส่งได้', page: '<script>' });
+    const l = (await svc.listFeedback(u)).items;
+    expect(l.length).toBe(6); expect(l.find((x: any) => x.player === 'Tester')).toBeTruthy(); expect(l.every((x: any) => !/[<>]/.test(x.page))).toBe(true);
+    await svc.setFeedbackStatus(u, l[0].id, { status: 'done' });
+    await expect(svc.setFeedbackStatus(u, l[0].id, { status: 'zzz' })).rejects.toThrow();
+    await svc.deleteFeedback(u, l[1].id);
+    expect((await svc.listFeedback(u)).items.length).toBe(5);
+  });
+});

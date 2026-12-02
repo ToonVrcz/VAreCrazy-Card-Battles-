@@ -9,13 +9,9 @@ Scope approved by the Project Owner: hide character abilities that the engine do
 |---|---|
 | Character abilities | The 56 character effects exist only as data/text; the engine does not execute them. The card detail now shows "ความสามารถของตัวละครยังไม่เปิดใช้งานในช่วงทดสอบ" for characters instead of listing the abilities. Spell / trap / evolution / fusion text is unchanged (those work). Effect data in the database and in `engine.js` is untouched, and the Admin card editor still shows it. |
 | Game-over button | "เล่นใหม่" is now "กลับหน้าหลัก"; it reloads `/play` (lobby) for both bot and online games. No room is created and no reward is touched. |
-| Bug report | `FEEDBACK_URL` (top of the room/feedback block in `play.html`) holds the Google Form link. **It is empty, so the button is hidden** until the Owner supplies the URL. When set, a "🐞 แจ้งปัญหา" link appears in the lobby and in the game bar (opens in a new tab, `noopener`, static URL: no player, room or token data is appended). No backend, table, API or migration. |
+| Bug report | In-game form (button "🐞 แจ้งปัญหา" in lobby and game bar): category + text (max 1000 chars) → `POST /api/play/feedback` → table `bug_reports` (migration 043); read/mark done/delete in the CMS page "🐞 รายงานปัญหา". Sends only the text + page name (lobby/game/online); limits 5/hour per profile, 40/10 min overall. |
 | Resume | Creating or joining a room stores `{code, token, seat}` in `localStorage['vcz_room']`. On load (without `?join=`) the page asks the server for that room with the stored token: still `waiting` → waiting screen; `playing` → back in the match; `finished` / gone / wrong token → the entry is dropped and the lobby is shown with a short message. A network error keeps the entry so a retry works. The entry is cleared when the match ends, when the creator cancels a waiting room and by the game-over button. The existing server timers still apply: more than 2 minutes without polling is a forfeit. No server change: the existing room token is the session. |
 
-## How to turn on the bug-report button
-
-Edit one line in `public/play.html`: `const FEEDBACK_URL='https://forms.gle/...';` (the form should ask: in-game name (optional), problem type,
-description, room code (optional), device, screenshot (optional)). Then deploy as usual (needs the Owner's "Deploy").
 
 ## Browser test (local only)
 
