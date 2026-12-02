@@ -242,6 +242,14 @@ body.ingame.bel-alchemy .pln::after{content:"⚗ เล่นแร่แปร�
 body.ingame.bel-dark .pln::after{content:"🌑 มืด"}
 body.ingame.bel-holy .pln::after{content:"✨ แสง"}
 body.ingame.bel-wind .pln::after{content:"🌪 ลม"}
+.fx{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font-size:30px;line-height:1;text-shadow:0 0 12px var(--fc),0 0 24px var(--fc)}
+.fxp{font-size:34px}.fxb{animation:fxb .7s ease-out forwards}.fxb.fxbig{font-size:52px}
+.fxb::before{content:"";position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--fc);box-shadow:0 0 16px var(--fc);animation:fxr .6s ease-out forwards}
+@keyframes fxb{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-70%) scale(1.5)}}
+@keyframes fxr{from{transform:scale(.2);opacity:1}to{transform:scale(1.9);opacity:0}}
+.fxf{transform:none;border-radius:14px;mix-blend-mode:screen;background:radial-gradient(closest-side,var(--fc),transparent);animation:fxf .75s ease-out forwards}
+@keyframes fxf{0%{opacity:0}25%{opacity:.75}100%{opacity:0}}
+.c.fxsh,.lp.fxsh{animation:fxs .4s}@keyframes fxs{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 .bfl{font-size:12px;line-height:1.45;margin:4px 0;text-align:left}.bfl i{font-style:normal}
 body.ingame .pln .row{gap:6px}
 body.ingame .pln .c{background:radial-gradient(circle,#2a1448,#140826 72%);border:2px solid #c99a2e;border-radius:7px;box-shadow:inset 0 0 14px #000b,0 0 8px #a05cff66}
@@ -445,6 +453,33 @@ function hitFloats(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.v
   sp.innerHTML=`<b>-${esc(e.v)}</b>${h.m!==1?`<i>${h.m>1?'▲ ได้เปรียบธาตุ':'▼ เสียเปรียบธาตุ'} ×${esc(h.m)} (${esc(sg(d))})</i>`:''}<small>ATK ${esc(h.atk)}${h.ba?` <span style="color:${col(h.ba)}">(${esc(sg(h.ba))})</span>`:''} − DEF ${esc(h.def)}${h.bd?` <span style="color:${col(-h.bd)}">(${esc(sg(h.bd))})</span>`:''}</small>`;
   document.body.appendChild(sp);placeHf(sp);setTimeout(()=>sp.remove(),2700);n++});
  HF=Math.max(HF,G.evSeq||0,...evs.map(e=>e.id))}
+/** Battle effects: element-coloured shots/bursts on attacks, shield when a hit does nothing, flashes for spells/traps, rings for buffs/heals. Driven by the same event stream as the numbers; off in eco mode or with reduced motion. */
+const FXE={fire:['🔥','#ff6a2a'],water:['💧','#2f8fff'],lightning:['⚡','#ffd62a'],earth:['⛰','#b9803f'],nature:['🌿','#4fd05f'],poison:['☠','#a64fd6'],alchemy:['⚗','#e070d8'],dark:['🌑','#8a6ad8'],holy:['✨','#ffe98a'],wind:['🌪','#4fd6c4']};
+let FXQ=0,FXK='';
+const fxOn=()=>!document.body.classList.contains('eco')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fxEl=uid=>uid==null?null:document.querySelector('[data-uid="'+uid+'"]');
+const fxUnit=(side,name)=>{const u=G.players[side]&&G.players[side].field.find(x=>x&&x.card.name===name);return u?fxEl(u.uid):null};
+const fxPt=el=>{if(!el)return null;const r=el.getBoundingClientRect();return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null};
+function fxMk(cls,x,y,col,txt,ms){const s=document.createElement('span');s.className='fx '+cls;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--fc',col);if(txt)s.textContent=txt;document.body.appendChild(s);setTimeout(()=>s.remove(),ms);return s}
+function fxShot(a,b,g,col,after){const s=fxMk('fxp',a.x,a.y,col,g,800);requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transition='left .3s ease-in,top .3s ease-in';s.style.left=b.x+'px';s.style.top=b.y+'px'}));setTimeout(after,300)}
+const fxBurst=(p,g,col,big)=>p&&fxMk('fxb'+(big?' fxbig':''),p.x,p.y,col,g,800);
+function fxShake(el){if(!el)return;el.classList.remove('fxsh');void el.offsetWidth;el.classList.add('fxsh');setTimeout(()=>el.classList.remove('fxsh'),450)}
+function fxFlash(col){const pl=document.querySelector('.pln');if(!pl)return;const r=pl.getBoundingClientRect();if(!r.width)return;const s=fxMk('fxf',r.left,r.top,col,'',800);s.style.width=r.width+'px';s.style.height=r.height+'px'}
+function fxUnitById(uid){return[...G.players[0].field,...G.players[1].field].find(x=>x&&x.uid===uid)}
+function fxRun(e){
+ if(e.t==='hit_detail'){const h=e.hit;
+  if(h){const A=fxPt(fxEl(h.au)),B=fxPt(fxEl(h.tu)),au=fxUnitById(h.au),f=FXE[au&&au.card.element]||['💥','#fff'];if(!B)return;
+   const land=()=>{if(e.v<=0){fxBurst(B,'🛡','#9ad0ff')}else fxBurst(B,f[0],f[1],h.m>1);fxShake(fxEl(h.tu))};
+   if(A)fxShot(A,B,f[0],f[1],land);else land()}
+  else{const A=fxPt(fxUnit(e.p,e.card)),lp=document.querySelector('.lp[data-p="'+(1-e.p)+'"]'),B=fxPt(lp),un=G.players[e.p].field.find(x=>x&&x.card.name===e.card),f=FXE[un&&un.card.element]||['💥','#fff'];if(!B)return;
+   const land=()=>{fxBurst(B,f[0],f[1],true);fxShake(lp)};if(A)fxShot(A,B,f[0],f[1],land);else land()}}
+ else if(e.t==='cast'){const d=DEFS.find(x=>x.name===e.card);if(!d)return;const f=FXE[d.element]||(d.type==='trap'?['🕸','#c06aff']:['✨','#6ab0ff']);fxFlash(f[1]);const pl=document.querySelector('.pln');if(pl){const r=pl.getBoundingClientRect();fxBurst({x:r.left+r.width/2,y:r.top+r.height/2},f[0],f[1],true)}}
+ else if(e.t==='buff'){const P=fxPt(fxUnit(e.p,e.card));if(P)fxBurst(P,e.v>0?'▲':'▼',e.v>0?'#7dffa0':'#ff8a80')}
+ else if(e.t==='heal'&&e.card){const P=fxPt(fxUnit(e.p,e.card));if(P)fxBurst(P,'✚','#ffe08a')}
+ else if(e.t==='summon'||e.t==='evolve'||e.t==='fuse'){const P=fxPt(fxUnit(e.p,e.t==='fuse'?e.card:e.card));if(P)fxBurst(P,'✦','#fff',true)}}
+function battleFx(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(FXK!==k){FXK=k;FXQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));return}
+ const nw=evs.filter(e=>(e.id||0)>FXQ);FXQ=Math.max(FXQ,...evs.map(e=>e.id||0));if(!fxOn())return;
+ nw.slice(-6).forEach((e,i)=>setTimeout(()=>{try{fxRun(e)}catch(x){}},i*320))}
 function floats(old){const n=take();document.querySelectorAll('[data-uid]').forEach(el=>{const a=old[el.dataset.uid],b=n[el.dataset.uid];if(!a||!b)return;
  [[0,'❤'],[1,'⚔'],[2,'🛡']].forEach(([k,ic])=>{const d=b[k]-a[k];if(d)fl(el,(d>0?'+':'')+d+ic,d>0?'#7dffa0':'#ff8a80')})});
  [0,1].forEach(i=>{const d=n['lp'+i]-old['lp'+i];const el=document.querySelector('.lp[data-p="'+i+'"]');if(d&&el)fl(el,d,'#ff8a80')});snap=n}
@@ -510,7 +545,7 @@ function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(
  ntSync();
  if(G.winner!==null){const w=G.winner===0;$('#md').className='on';$('#md').innerHTML=`<div class="box" style="text-align:center"><h2>${SP?(w?'จบเกม: ฝั่งล่างชนะ':'จบเกม: ฝั่งบนชนะ'):w?'🎉 คุณชนะ!':'💀 คุณแพ้'}</h2>${WHY()&&!SP?`<p>${WHY()}</p>`:''}${SP?'':ON&&ON.reward?`<p style="color:#ffd54a">🎁 ได้ +${esc(ON.reward.points)} แต้ม${ON.reward.vrcoin?` และ +${esc(ON.reward.vrcoin)} Vrcoin 🪙`:''} (แมตช์ที่ ${esc(ON.reward.matches)})</p>`:ON&&G.winner!==null?'<p style="color:#bba;font-size:11px">แมตช์นี้ไม่ได้รับรางวัล (จบเร็วเกินไป หรือยังไม่มีโปรไฟล์)</p>':''}<div id="rmx" style="margin:6px 0"></div><button id="again">กลับหน้าหลัก</button></div>`;$('#again').onclick=()=>{if(ON&&!SP)OA('/'+ON.code+'/rematch',{method:'POST',body:JSON.stringify({accept:false})}).catch(()=>{});clearRoom();setTimeout(()=>{location.href='/play'},150)};rmRender()}
  if(G.winner===null&&G.pending&&G.pending.responder===0&&!busy&&!SP)respModal();else if(G.pending===undefined&&$('#md .resp'))closeM();
- if(snap)floats(snap);hitFloats();sfxEvents()}
+ if(snap)floats(snap);hitFloats();sfxEvents();battleFx()}
 const EV={on_attack:'ศัตรูโจมตี',on_attack_direct:'ศัตรูโจมตีตรงที่ผู้เล่น',on_summon:'ศัตรูเรียกตัวละคร',on_evolve:'ศัตรูกำลังวิวัฒนาการ',turn_start:'เทิร์นของศัตรูเริ่ม',turn_end:'เทิร์นของศัตรูกำลังจบ',on_destroyed:'ตัวละครของคุณกำลังจะถูกทำลาย',to_graveyard:'ตัวละครของคุณลงสุสาน',enemy_attack:'ศัตรูประกาศโจมตี',enemy_trap:'ศัตรูเปิดใช้กับดัก (สวนกลับเพื่อยกเลิก)',self_attacked:'ตัวละครของคุณถูกเลือกเป็นเป้าโจมตี',own_attack:'ตัวละครของคุณประกาศโจมตี',ally_grave:'ตัวละครพันธมิตรลงสุสาน',self_destroyed:'ตัวละครของคุณถูกทำลาย',kill_by_attack:'ตัวละครของคุณทำลายศัตรูด้วยการโจมตี',ally_battle_damage:'ตัวละครของคุณจะได้รับความเสียหายจากการต่อสู้',enemy_target:'ศัตรูเลือกตัวละครของคุณเป็นเป้าหมายของเอฟเฟกต์',effect_destroy:'เอฟเฟกต์ศัตรูกำลังจะทำลายตัวละครของคุณ'};
 function respModal(){const P=G.pending,b=G,ac=P.action;let more='';
  if(P.event==='effect_target'&&P.info){const I=P.info;$('#md').className='on';
