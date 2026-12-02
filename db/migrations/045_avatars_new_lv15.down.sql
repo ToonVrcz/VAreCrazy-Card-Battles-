@@ -1,0 +1,1 @@
+-- Rows added by 045 cannot be told apart from admin-added ones; the Admin can delete avatars individually. Intentionally a no-op.
