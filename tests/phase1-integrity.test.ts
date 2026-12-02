@@ -70,7 +70,7 @@ describe('upload magic-byte validation', () => {
 describe('guest profile flood protection (starter points and every economy number unchanged)', () => {
   const eco = () => new Economy(svc);
   it('does NOT change the starter gift or any reward constant', () => {
-    expect(ECONOMY.starterPoints).toBe(500); expect(ECONOMY.matchPoints).toBe(200); expect(ECONOMY.vrcoinEvery).toBe(10); expect(ECONOMY.vrcoinBatch).toBe(10);
+    expect(ECONOMY.starterPoints).toBe(500); expect(ECONOMY.winPoints).toBe(50); expect(ECONOMY.losePoints).toBe(10); expect(ECONOMY.vrcoinEvery).toBe(50); expect(ECONOMY.vrcoinBatch).toBe(10);
   });
   it('without an IP (local/tests) creation works exactly as before and every profile gets 500 points', async () => {
     for (let i = 0; i < 15; i++) expect((await eco().createProfile('p' + i)).points).toBe(500);

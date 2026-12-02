@@ -57,13 +57,13 @@ describe('match history: recording each way a match can end', () => {
     expect(m.winner_seat).toBe(r.state.winner); expect(m.started_at).not.toBeNull(); expect(m.quality_score).toBeNull(); expect(m.quality_passed).toBeNull();
     const seats = await seatsOf(w.db, m.id); expect(seats).toHaveLength(2);
     expect(seats.map(s => s.is_winner)).toEqual([r.state.winner === 0, r.state.winner === 1]);
-    expect(seats.every(s => s.stats && typeof s.stats.summon === 'number' && s.reward_points === 200 && s.has_profile)).toBe(true);
+    expect(seats.every(s => s.stats && typeof s.stats.summon === 'number' && [50, 10].includes(s.reward_points) && s.has_profile)).toBe(true);
     expect(seats[0].stats.activeTurns + seats[1].stats.activeTurns).toBeGreaterThan(0); expect(seats[0].participation_score).toBeNull();
-    expect(v.reward).toMatchObject({ points: 200, matches: 1, vrcoin: 0 }); expect(r.meta.historyRecorded).toBe(true);
+    expect(v.reward).toMatchObject({ matches: 1, vrcoin: 0 }); expect([ECONOMY.winPoints, ECONOMY.losePoints]).toContain(v.reward.points); expect(r.meta.historyRecorded).toBe(true);
     // the monitoring query documented in docs/PVP-ANTI-FARMING.md: paid matches whose history is missing (must be none here)
     expect((await w.db.query<any>(`SELECT count(*)::int n FROM economy_ledger l WHERE l.kind='match' AND NOT EXISTS (SELECT 1 FROM pvp_matches m WHERE m.room_code=l.ref AND m.ended_at=l.created_at)`)).rows[0].n).toBe(0);
     expect((await w.db.query<any>(`SELECT count(*)::int n FROM economy_ledger l JOIN pvp_matches m ON m.room_code=l.ref AND m.ended_at=l.created_at WHERE l.kind='match'`)).rows[0].n).toBe(2);
-    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + 200); expect((await pts(w, p1.key)).matches).toBe(1); expect((await pts(w, p2.key)).vrcoin).toBe(0);
+    expect([ECONOMY.winPoints, ECONOMY.losePoints]).toContain((await pts(w, p1.key)).points - ECONOMY.starterPoints); expect((await pts(w, p1.key)).matches).toBe(1); expect((await pts(w, p2.key)).vrcoin).toBe(0);
     for (let i = 0; i < 2; i++) { await w.rooms.view(code, a.token); await w.rooms.view(code, b.token); }
     expect(await matches(w.db)).toHaveLength(1);
     await w.db.query(`DELETE FROM play_rooms`);                                    // rooms are purged after a day; the history must outlive them
@@ -98,8 +98,8 @@ describe('match history: recording each way a match can end', () => {
     const { a, b, code } = await start(w, p1.key, p2.key); await idleTo(w, a, b, code, ECONOMY.minTurnsForReward);
     await w.rooms.leave(code, b.token);
     const [m] = await matches(w.db); expect(m).toMatchObject({ end_reason: 'surrender', forfeit_seat: 1, rewards_paid: true });
-    expect((await seatsOf(w.db, m.id)).map(s => s.reward_points)).toEqual([200, 0]);
-    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + 200); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints);
+    expect((await seatsOf(w.db, m.id)).map(s => s.reward_points)).toEqual([50, 0]);
+    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + ECONOMY.winPoints); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints);
     expect((await pts(w, p1.key)).matches).toBe(1); expect((await pts(w, p2.key)).matches).toBe(0);
   });
 
@@ -161,8 +161,8 @@ describe('match history: guest seats and compatibility', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { a, b, code } = await start(w, p1.key, p2.key); const v = await playOut(w, a, b, code);
     expect(spy).toHaveBeenCalled(); spy.mockRestore();
-    expect(v.status).toBe('finished'); expect(v.reward).toMatchObject({ points: 200 });
-    expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + 200); expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints + 200);
+    expect(v.status).toBe('finished'); expect([ECONOMY.winPoints, ECONOMY.losePoints]).toContain(v.reward.points);
+    expect((await pts(w, p1.key)).points + (await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints * 2 + ECONOMY.winPoints + ECONOMY.losePoints);   // one winner, one loser
     const m = (await room(w.db, code)).meta;                                              // the failure is traceable afterwards
     expect(m.historyRecorded).toBe(false); expect(typeof m.historyError).toBe('string'); expect(m.rewarded).toBe(true);
     expect((await w.db.query<any>(`SELECT count(*)::int n FROM economy_ledger WHERE kind='match'`)).rows[0].n).toBe(2);   // payout ledger intact
@@ -173,10 +173,10 @@ describe('match history: guest seats and compatibility', () => {
     await w.db.exec(`DROP TABLE pvp_match_players;`);                                    // the first INSERT would succeed, the second cannot
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { a, b, code } = await start(w, p1.key, p2.key); const v = await playOut(w, a, b, code); spy.mockRestore();
-    expect(await matches(w.db)).toHaveLength(0); expect(v.reward).toMatchObject({ points: 200 });
+    expect(await matches(w.db)).toHaveLength(0); expect([ECONOMY.winPoints, ECONOMY.losePoints]).toContain(v.reward.points);
     expect((await room(w.db, code)).meta.historyRecorded).toBe(false);
-    expect((await pts(w, p2.key)).points).toBe(ECONOMY.starterPoints + 200);
-    await w.rooms.view(code, a.token); await w.rooms.view(code, b.token); expect((await pts(w, p1.key)).points).toBe(ECONOMY.starterPoints + 200);   // polling later does not pay again
+    const sum = async () => (await pts(w, p1.key)).points + (await pts(w, p2.key)).points; expect(await sum()).toBe(ECONOMY.starterPoints * 2 + ECONOMY.winPoints + ECONOMY.losePoints);
+    await w.rooms.view(code, a.token); await w.rooms.view(code, b.token); expect(await sum()).toBe(ECONOMY.starterPoints * 2 + ECONOMY.winPoints + ECONOMY.losePoints);   // polling later does not pay again
   }, 120000);
 });
 

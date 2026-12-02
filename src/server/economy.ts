@@ -12,11 +12,12 @@ export const MISSIONS = [
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
 export const ECONOMY = {
-  matchPoints: 200,        // each finished PvP match
-  vrcoinEvery: 10,         // every 10th PvP match ...
+  winPoints: 50,           // PvP match won (owner decision 2026-12-02; was 200 for everyone)
+  losePoints: 10,          // PvP match lost
+  vrcoinEvery: 50,         // every 50th PvP match ...
   vrcoinBatch: 10,         // ... earns this much Vrcoin
   maxCopies: 3,            // most copies of one card a player can own (= deck limit)
-  starterPoints: 500,      // gift on profile creation, so the shop can be tried (one Lv.40 card)
+  starterPoints: 500,      // gift on profile creation, so the shop can be tried
   maxPairMatchesPerDay: 3, // the same two players earn from at most 3 matches per Asia/Bangkok day (anti-farming, approved rule)
   expPerMatch: 20,         // EXP = matches*20 + wins*30 (derived from pvp_match_players; level = 1 + floor(sqrt(EXP/50)))
   expPerWin: 30,
@@ -84,7 +85,7 @@ export class Economy {
   async me(key: string | undefined) {
     const id = await this.need(key);
     const row = (await this.db.query(`SELECT * FROM players WHERE id=$1`, [id])).rows[0], w = this.wallet(row);
-    return { ...w, avatar: await this.avatarOf(row.avatar_id), inventory: Object.fromEntries(await this.inventory(id)), rules: { matchPoints: ECONOMY.matchPoints, vrcoinEvery: ECONOMY.vrcoinEvery, vrcoinBatch: ECONOMY.vrcoinBatch, maxCopies: ECONOMY.maxCopies } };
+    return { ...w, avatar: await this.avatarOf(row.avatar_id), inventory: Object.fromEntries(await this.inventory(id)), rules: { winPoints: ECONOMY.winPoints, losePoints: ECONOMY.losePoints, vrcoinEvery: ECONOMY.vrcoinEvery, vrcoinBatch: ECONOMY.vrcoinBatch, maxCopies: ECONOMY.maxCopies } };
   }
 
   /** Level/EXP (derived from finished PvP matches) + today's missions with claim state. */
@@ -142,16 +143,17 @@ export class Economy {
   }
 
   /** Pays out a finished PvP match to the seats that have a profile. Call once per match, inside the room's transaction. */
-  async award(tx: Db, playerIds: (string | null)[], ref: string) {
+  async award(tx: Db, playerIds: (string | null)[], ref: string, winnerSeat: number | null = null) {
     const out: ({ points: number; vrcoin: number; matches: number } | null)[] = [];
-    for (const pid of playerIds) {
+    for (const [seat, pid] of playerIds.entries()) {
       if (!pid) { out.push(null); continue; }
-      const p = (await tx.query(`UPDATE players SET points=points+$2, pvp_matches=pvp_matches+1 WHERE id=$1 RETURNING pvp_matches`, [pid, ECONOMY.matchPoints])).rows[0];
+      const pts = seat === winnerSeat ? ECONOMY.winPoints : ECONOMY.losePoints;
+      const p = (await tx.query(`UPDATE players SET points=points+$2, pvp_matches=pvp_matches+1 WHERE id=$1 RETURNING pvp_matches`, [pid, pts])).rows[0];
       if (!p) { out.push(null); continue; }
       const bonus = p.pvp_matches % ECONOMY.vrcoinEvery === 0 ? ECONOMY.vrcoinBatch : 0;
       if (bonus) await tx.query(`UPDATE players SET vrcoin=vrcoin+$2 WHERE id=$1`, [pid, bonus]);
-      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'match',$2,$3,$4)`, [pid, ECONOMY.matchPoints, bonus, ref]);
-      out.push({ points: ECONOMY.matchPoints, vrcoin: bonus, matches: p.pvp_matches });
+      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'match',$2,$3,$4)`, [pid, pts, bonus, ref]);
+      out.push({ points: pts, vrcoin: bonus, matches: p.pvp_matches });
     }
     return out;
   }
