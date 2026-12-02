@@ -32,7 +32,7 @@ export class EngineError extends Error {}
 /** Story link: while a unit of chain `a` and a unit of chain `b` are on the SAME side's field, every unit of chain `a` gets the modifiers (directional: one row = one side of the story). Never stacked per duplicate copy of `b`. */
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
-export interface Unit { nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; auraHp?: number; synHp?: number; synDef?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
+export interface Unit { nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
 export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
@@ -321,10 +321,10 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
 /** Passive abilities ("while on the field") are recomputed after every action, so they vanish the moment their source leaves. */
 export function refreshAuras(g: Game) {
   for (const pi of [0, 1] as const) {
-    const us = g.players[pi].field.filter((x): x is Unit => !!x), atk = new Map<Unit, number>(), hp = new Map<Unit, number>(), def = new Map<Unit, number>(), names = new Map<Unit, string[]>();
+    const us = g.players[pi].field.filter((x): x is Unit => !!x), atk = new Map<Unit, number>(), hp = new Map<Unit, number>(), def = new Map<Unit, number>(), names = new Map<Unit, string[]>(), why = new Map<Unit, NonNullable<Unit['buffs']>>(), note = (u: Unit, k: NonNullable<Unit['buffs']>[number]['k'], n: string, stat: 'atk' | 'def' | 'hp', amt: number) => { if (amt) (why.get(u) ?? why.set(u, []).get(u)!).push({ k, n, stat, amt }); };
     for (const src of us) for (const e of src.card.effects ?? []) {
       if (e.trigger !== 'passive') continue;
-      for (const t of e.target === 'self' ? [src] : us) { const m = e.kind === 'atk' ? atk : e.kind === 'maxhp' ? hp : null; if (m) m.set(t, (m.get(t) ?? 0) + e.amount); }
+      for (const t of e.target === 'self' ? [src] : us) { const m = e.kind === 'atk' ? atk : e.kind === 'maxhp' ? hp : null; if (m) { m.set(t, (m.get(t) ?? 0) + e.amount); note(t, 'passive', src.card.name, e.kind === 'atk' ? 'atk' : 'hp', e.amount); } }
     }
     // Story: recomputed from the current field every time, so it starts/stops the moment a partner arrives/leaves and can never accumulate.
     const chains = (u: Unit) => [u.card.chain, ...(u.fused ?? []).map(c => c.chain)].filter((c): c is string => !!c);
@@ -332,7 +332,7 @@ export function refreshAuras(g: Game) {
       for (const u of us) {
         if (!chains(u).includes(l.a)) continue;
         if (!us.some(x => x !== u && chains(x).includes(l.b))) continue;   // the partner must be ANOTHER unit: a Fusion never triggers a Story row between its own two halves
-        for (const m of l.mods) { const mm = m.stat === 'atk' ? atk : m.stat === 'hp' ? hp : def; mm.set(u, (mm.get(u) ?? 0) + m.amount); }
+        for (const m of l.mods) { const mm = m.stat === 'atk' ? atk : m.stat === 'hp' ? hp : def; mm.set(u, (mm.get(u) ?? 0) + m.amount); note(u, 'story', l.name ?? `${l.a}+${l.b}`, m.stat, m.amount); }
         names.set(u, [...(names.get(u) ?? []), l.name ?? `${l.a}+${l.b}`]);
       }
     }
@@ -350,11 +350,11 @@ export function refreshAuras(g: Game) {
     }
     // Board element: every unit of that element (both sides) gets +ATK/+DEF, every unit whose element it beats gets -ATK/-DEF; recomputed each time, never accumulates.
     if (g.boardEl) { const B = g.boardEl, beat = (g.cfg?.elements ?? {})[B.element] ?? ELEMENT_BEATS[B.element] ?? [];
-      for (const u of us) { const e = (u.card.element ?? 'neutral'); const k = e === B.element ? 1 : beat.includes(e) ? -1 : 0; if (k) { atk.set(u, (atk.get(u) ?? 0) + k * B.atk); def.set(u, (def.get(u) ?? 0) + k * B.def); } } }
-    for (const u of us) if (u.timed?.length) { u.timed = u.timed.filter(x => x.until >= g.turn); for (const x of u.timed) { const mm = x.stat === 'atk' ? atk : def; mm.set(u, (mm.get(u) ?? 0) + x.amount); } }   // Signature buffs with a duration
+      for (const u of us) { const e = (u.card.element ?? 'neutral'); const k = e === B.element ? 1 : beat.includes(e) ? -1 : 0; if (k) { atk.set(u, (atk.get(u) ?? 0) + k * B.atk); def.set(u, (def.get(u) ?? 0) + k * B.def); note(u, 'board', B.element, 'atk', k * B.atk); note(u, 'board', B.element, 'def', k * B.def); } } }
+    for (const u of us) if (u.timed?.length) { u.timed = u.timed.filter(x => x.until >= g.turn); for (const x of u.timed) { const mm = x.stat === 'atk' ? atk : def; mm.set(u, (mm.get(u) ?? 0) + x.amount); note(u, 'timed', '', x.stat, x.amount); } }   // Signature buffs with a duration
     for (const u of us) {
       const sy = syn.get(u), sd = sy ? Math.min(sy.def, g.cfg!.synergy.cap.def) : 0, sh = sy ? Math.min(sy.hp, g.cfg!.synergy.cap.hp) : 0;
-      u.auraAtk = atk.get(u) ?? 0; u.auraDef = (def.get(u) ?? 0) + sd; u.storyNames = names.get(u); u.synDef = sd; u.synGroups = sy?.gr;
+      u.auraAtk = atk.get(u) ?? 0; u.auraDef = (def.get(u) ?? 0) + sd; u.storyNames = names.get(u); u.synDef = sd; u.synGroups = sy?.gr; if (sy) { note(u, 'syn', sy.gr.join(', '), 'def', sd); note(u, 'syn', sy.gr.join(', '), 'hp', sh); } u.buffs = why.get(u);
       const dh = sh - (u.synHp ?? 0);   // max HP only: no instant heal; when it drops, current HP is clamped
       if (dh) { u.maxHp += dh; if (dh < 0) u.hp = Math.max(1, Math.min(u.hp, u.maxHp)); u.synHp = sh; }
       const want = hp.get(u) ?? 0, d = want - (u.auraHp ?? 0);

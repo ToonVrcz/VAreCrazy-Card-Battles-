@@ -242,6 +242,7 @@ body.ingame.bel-alchemy .pln::after{content:"⚗ เล่นแร่แปร�
 body.ingame.bel-dark .pln::after{content:"🌑 มืด"}
 body.ingame.bel-holy .pln::after{content:"✨ แสง"}
 body.ingame.bel-wind .pln::after{content:"🌪 ลม"}
+.bfl{font-size:12px;line-height:1.45;margin:4px 0;text-align:left}.bfl i{font-style:normal}
 body.ingame .pln .row{gap:6px}
 body.ingame .pln .c{background:radial-gradient(circle,#2a1448,#140826 72%);border:2px solid #c99a2e;border-radius:7px;box-shadow:inset 0 0 14px #000b,0 0 8px #a05cff66}
 body.ingame .pln .row.b .c{border-color:#a77bd8}
@@ -475,9 +476,15 @@ function piles(me,en,SP){return pileH('','left:190px;top:34px',en.grave.length,'
 function selCard(){if(!SELD)return null;const s=SELD.z==='x'?1:0;let c=null,u=null;if(SELD.z==='h')c=G.players[0].hand[SELD.i];else{u=G.players[s].field[SELD.i];c=u&&u.card}
  if(!c||c.id!==SELD.id){SELD=null;return null}return{c,u}}
 const PHR=[['main','เฟสหลัก'],['battle','เฟสต่อสู้'],['end','จบเทิร์น']];
+/** Where a unit's buffs/debuffs come from (green = buff, red = debuff); sources are recomputed by the engine each time. */
+function buffHtml(u){if(!u||u.card.type!=='character')return'';const L=[],SL={atk:'ATK',def:'DEF',hp:'HP สูงสุด'},LB={passive:n=>'ความสามารถ '+n,story:n=>'📖 Story '+n,syn:n=>'Synergy '+n,board:n=>'กระดานธาตุ'+(ELN[n]||n),timed:()=>'เวทมนตร์ชั่วคราว'};
+ const row=(t,st,a)=>{if(+a)L.push(`<i style="color:${+a>0?'#7dffa0':'#ff8a80'}">${+a>0?'▲':'▼'} ${esc(t)}: ${esc(SL[st]||st)} ${+a>0?'+':''}${esc(a)}</i>`)};
+ (u.buffs||[]).forEach(b=>row((LB[b.k]||(x=>x))(b.n),b.stat,b.amt));
+ row('ผลจากเวทมนตร์/การ์ดอื่น','atk',u.bonusAtk||0);row('ผลจากเวทมนตร์/การ์ดอื่น','def',u.bonusDef||0);
+ return L.length?`<div class="bfl">${L.join('<br>')}</div>`:''}
 function dpH(s,b){if(!s)return'<div class="lo gp" id="dp"><div class="dtx" style="left:12px;cursor:default"><p style="font-size:20px">แตะการ์ดเพื่อดูรายละเอียด</p></div></div>';
  const c=s.c,d=BY[c.id]||c,fr=frameOf(d),u=s.u;VCZ.ref.frame=fr;const hp=u?u.hp:d.hp,atk=u?u.atk+u.bonusAtk+(u.auraAtk||0):d.atk,df=u?u.def+u.bonusDef+(u.auraDef||0):d.def;
- return`<div class="lo gp" id="dp"><div class="dart">${VCZ.svg(view(c,{frame:fr}),{})}</div><div class="dtx" data-full="1"><h3>${esc(dn(d))}</h3><div class="dlv">${d.level?'Lv.'+esc(d.level)+' · ':''}${esc(TN[d.type]||d.type)}${d.element?' · '+esc(d.element):''}</div>${d.type==='character'?`<div class="dst"><b>♥${esc(hp)}</b><b>⚔${esc(atk)}</b><b>◈${esc(df)}</b></div>`:''}<p>${esc((d.text||'').slice(0,120))}</p></div></div>`}
+ return`<div class="lo gp" id="dp"><div class="dart">${VCZ.svg(view(c,{frame:fr}),{})}</div><div class="dtx" data-full="1"><h3>${esc(dn(d))}</h3><div class="dlv">${d.level?'Lv.'+esc(d.level)+' · ':''}${esc(TN[d.type]||d.type)}${d.element?' · '+esc(d.element):''}</div>${d.type==='character'?`<div class="dst"><b>♥${esc(hp)}</b><b>⚔${esc(atk)}</b><b>◈${esc(df)}</b></div>`:''}${buffHtml(u)}<p>${esc((d.text||'').slice(0,120))}</p></div></div>`}
 function slotH(key,lab,ic){return`<button class="gb" ${AKF[key]?`data-ak="${esc(key)}"`:'disabled'}><span class="vi vi-${esc(ic)}"></span>${esc(lab)}</button>`}
 function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending&&!mode,s=selCard(),d=s?(BY[s.c.id]||s.c):null,b=s?acts(d,SELD.z,SELD.i):[];
  AKF=Object.fromEntries(b.map(x=>[x[2],x[1]]));
@@ -868,7 +875,7 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
 function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
  if(!full&&LANDING()&&(z==='h'||z==='f'||z==='x')){closeM();SELD={z,i,id:c.id};render();return}
  const b=acts(d,z,i);
- $('#md').className='on';$('#md').innerHTML=`<div class="box">${VCZ.svg(card,{})}<p><b>${esc(dn(d))}</b>${d.chainName&&dn(d)!==d.name?` <small style="color:#bba">(${esc(d.name)})</small>`:''} ${d.type!=='character'?'· '+esc(d.type):''}</p><p>${esc(d.text||'')}</p>${z==='f'||z==='x'?(()=>{const u=(G.players[z==='f'?0:1]).field[i];return u&&u.fused?`<p>⛓ ฟิวชั่น: ${esc(u.fused.map(x=>x.name).join(' + '))}</p>`:''})():''}${cardInfo(d).map(t=>`<p>${esc(t)}</p>`).join('')}${fusionBlock(d)}${(d.fx||[]).map(x=>`<p>• ${esc(x.t)}${x.ok?'':' <span style="color:#f3e2b0;font-size:11px">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</span>'}</p>`).join('')}${d.flavor?`<p style="color:#bba"><i>${esc(d.flavor)}</i></p>`:''}
+ $('#md').className='on';$('#md').innerHTML=`<div class="box">${VCZ.svg(card,{})}<p><b>${esc(dn(d))}</b>${d.chainName&&dn(d)!==d.name?` <small style="color:#bba">(${esc(d.name)})</small>`:''} ${d.type!=='character'?'· '+esc(d.type):''}</p><p>${esc(d.text||'')}</p>${z==='f'||z==='x'?(()=>{const u=(G.players[z==='f'?0:1]).field[i];return (u&&u.fused?`<p>⛓ ฟิวชั่น: ${esc(u.fused.map(x=>x.name).join(' + '))}</p>`:'')+buffHtml(u)})():''}${cardInfo(d).map(t=>`<p>${esc(t)}</p>`).join('')}${fusionBlock(d)}${(d.fx||[]).map(x=>`<p>• ${esc(x.t)}${x.ok?'':' <span style="color:#f3e2b0;font-size:11px">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</span>'}</p>`).join('')}${d.flavor?`<p style="color:#bba"><i>${esc(d.flavor)}</i></p>`:''}
  <div class="acts">${b.map((x,k)=>`<button data-k="${k}">${esc(x[0])}</button>`).join('')}<button class="r" id="cl">ปิด</button></div></div>`;
  $('#cl').onclick=z==='p'?()=>{const q=FPREV;FPREV=null;q?detail(...q):closeM()}:z==='shop'?()=>shop(d.level>15?d.level:KIND(d)||'sig'):z==='col'?()=>collection():z[0]==='g'?()=>graveView(+z[1]):z==='e'?extraView:closeM;document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{closeM();b[el.dataset.k][1]()});document.querySelectorAll('[data-fp]').forEach(el=>el.onclick=()=>{const c=BY[el.dataset.fp];if(c){FPREV=[d,z,i];detail(c,'p',0)}})}
 const TN={character:'ตัวละคร',evolution:'Evolution',fusion:'Fusion',spell:'เวทมนตร์',trap:'กับดัก',item:'ไอเทม'},TORD={character:0,evolution:1,fusion:2,spell:3,trap:4,item:5};
