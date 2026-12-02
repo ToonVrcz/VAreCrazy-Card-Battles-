@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const { spawn } = require('node:chil
 const PORT = process.env.PORT || 8815, BASE = `http://127.0.0.1:${PORT}`; const res = [];
 const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
 (async () => {
-  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT), E2E_SIGNATURE: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT), E2E_SIGNATURE: '1', E2E_SIGNATURE_PUBLISHED: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((r, j) => { srv.stdout.on('data', d => /READY/.test(String(d)) && r()); setTimeout(() => j(new Error('timeout')), 90000); });
   const br = await chromium.launch(), errs = [];
   try {
@@ -18,8 +18,14 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok(`${w}: fire unit got +10/+5`, await p.evaluate(() => { const u = G.players[0].field[0]; return u.auraAtk === 10 && u.auraDef === 5 }));
       await p.evaluate(() => { G.players[0].hand[0] = BY['SPL-046']; G.phase = 'main'; G.active = 0; G.players[0].hand.length = 1; render(); }); await p.evaluate(() => go({ t: 'cast', hand: 0 })); await p.waitForTimeout(600);
       ok(`${w}: Board Wipe clears the board and the badge`, await p.evaluate(() => !G.boardEl && G.players[0].field.every(x => !x)) && !(await p.$('#bde')));
+      await p.evaluate(() => shop('elem')); await p.waitForSelector('.shg .shc', { timeout: 8000 }); await p.waitForTimeout(400);
+      let t = await p.textContent('.shg'); ok(`${w}: shop "ธาตุกระดาน" tab lists the 20 element cards only`, t.includes('กระดานธาตุไฟ') && !t.includes('ล้างกระดาน') && (await p.$$('.shg .shc')).length === 20);
+      await p.evaluate(() => shop('rare')); await p.waitForSelector('.shg .shc', { timeout: 8000 }); await p.waitForTimeout(400);
+      t = await p.textContent('.shg'); ok(`${w}: shop "การ์ดหายาก" tab lists the 4 rare cards only`, t.includes('ล้างกระดาน') && t.includes('ลูกศรทะลวงใจ') && !t.includes('กระดานธาตุไฟ') && (await p.$$('.shg .shc')).length === 4);
       await p.evaluate(() => shop('sig')); await p.waitForSelector('.shg .shc', { timeout: 8000 }); await p.waitForTimeout(400);
-      ok(`${w}: shop Signature tab lists the new cards`, (await p.textContent('.shg')).includes('กระดานธาตุไฟ') && (await p.textContent('.shg')).includes('ล้างกระดาน'));
+      t = await p.textContent('.shg'); ok(`${w}: Signature tab no longer lists them`, !t.includes('กระดานธาตุไฟ') && !t.includes('ล้างกระดาน'));
+      await p.evaluate(() => collection('elem')); await p.waitForTimeout(400);
+      ok(`${w}: collection has the new tabs`, (await p.$$('[data-cat="elem"],[data-cat="rare"]')).length === 2);
     }
     ok('no page errors', errs.length === 0, errs.join('|'));
   } finally { await br.close(); srv.kill(); }
