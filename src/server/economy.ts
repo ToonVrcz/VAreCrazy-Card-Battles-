@@ -226,6 +226,28 @@ export class Economy {
       items: rows.map((r: any) => ({ at: r.ended_at, turns: r.turns, win: !!r.is_winner, reason: r.end_reason, youForfeited: r.forfeit_seat === null || r.forfeit_seat === undefined ? null : r.forfeit_seat === r.seat, points: r.reward_points, vrcoin: r.reward_vrcoin })) };
   }
 
+
+  /** Public leaderboard. Only matches that paid the normal reward count (so farmed / too-short matches never rank). Shows display name, avatar path, level and win stats only. */
+  async ranking(key: string | undefined, limit = 50) {
+    const n = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 50)), me = await this.resolve(key);
+    const rows = (await this.db.query(`SELECT p.id, p.name, c.total, c.wins, a.total all_total, a.wins all_wins, COALESCE(um.storage_path, cm.storage_path) path
+      FROM players p
+      JOIN (SELECT player_id, count(*)::int total, count(*) FILTER (WHERE is_winner)::int wins FROM pvp_match_players WHERE reward_points > 0 GROUP BY player_id) c ON c.player_id = p.id
+      JOIN (SELECT player_id, count(*)::int total, count(*) FILTER (WHERE is_winner)::int wins FROM pvp_match_players GROUP BY player_id) a ON a.player_id = p.id
+      LEFT JOIN avatars av ON av.id = p.avatar_id AND av.active LEFT JOIN media_assets um ON um.id = av.media_id
+      LEFT JOIN cards cc ON cc.character_id = av.card_id LEFT JOIN media_assets cm ON cm.id = cc.media_id
+      ORDER BY c.wins DESC, (c.wins::float / c.total) DESC, c.total DESC, p.created_at ASC LIMIT 500`)).rows;
+    const view = (r: any, i: number) => ({ rank: i + 1, name: String(r.name ?? 'ผู้เล่น'), avatar: r.path ? '/' + r.path : null,
+      level: levelOf(r.all_total * ECONOMY.expPerMatch + r.all_wins * ECONOMY.expPerWin).level, wins: r.wins, matches: r.total, winRate: Math.round(r.wins * 1000 / r.total) / 10 });
+    const idx = me ? rows.findIndex((r: any) => r.id === me) : -1;
+    return { items: rows.slice(0, n).map(view), me: idx >= 0 ? view(rows[idx], idx) : null, total: rows.length };
+  }
+  /** Public: active events inside their time window (no ids). */
+  async events() {
+    const rows = (await this.db.query(`SELECT title, body, starts_at, ends_at FROM play_events WHERE active AND (starts_at IS NULL OR starts_at <= now()) AND (ends_at IS NULL OR ends_at > now()) ORDER BY sort_order, created_at DESC LIMIT 30`)).rows;
+    return { items: rows.map((r: any) => ({ title: r.title, body: r.body, startsAt: r.starts_at ?? null, endsAt: r.ends_at ?? null })) };
+  }
+
   // ---- admin ----
   async adminPlayers() { return (await this.db.query(`SELECT id, name, points, vrcoin, pvp_matches, created_at, (SELECT coalesce(sum(qty),0)::int FROM player_cards c WHERE c.player_id=p.id) cards FROM players p ORDER BY created_at DESC LIMIT 200`)).rows; }
   async adminGrant(playerId: string, points: number, vrcoin: number, note: string) {

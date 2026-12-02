@@ -32,6 +32,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
       if (path === '/api/play/progress' && m === 'GET') return send(res, 200, await new Economy(svc).progress(pkey));
+      if (path === '/api/play/ranking' && m === 'GET') return send(res, 200, await new Economy(svc).ranking(pkey, Number(url.searchParams.get('limit') ?? 50)));
+      if (path === '/api/play/events' && m === 'GET') return send(res, 200, await new Economy(svc).events());
       if (path === '/api/play/missions/claim' && m === 'POST') return send(res, 200, await new Economy(svc).claimMission(pkey, JSON.parse((await body(req)).toString() || '{}').id));
       if (path === '/api/play/matches' && m === 'GET') return send(res, 200, await new Economy(svc).matches(pkey, Number(url.searchParams.get('limit') ?? 30)));
       if (path === '/api/play/frames' && m === 'GET') return send(res, 200, await svc.publicFrames());
@@ -78,6 +80,12 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/media' && m === 'POST') {
         const mode = req.headers['x-render-mode'] === 'full' ? 'full' : 'art_only';
         return send(res, 201, await svc.uploadMedia(u, String(req.headers['x-filename'] ?? 'file'), String(req.headers['content-type'] ?? ''), await body(req), mode));
+      }
+      if (path === '/api/events' && m === 'GET') return send(res, 200, await svc.listEvents(u));
+      if (path === '/api/events' && m === 'POST') return send(res, 201, await svc.addEvent(u, JSON.parse((await body(req)).toString())));
+      if ((a = path.match(/^\/api\/events\/([0-9a-f-]{36})$/i))) {
+        if (m === 'PUT') return send(res, 200, await svc.updateEvent(u, a[1], JSON.parse((await body(req)).toString())));
+        if (m === 'DELETE') return send(res, 200, await svc.deleteEvent(u, a[1]));
       }
       if (path === '/api/avatars' && m === 'GET') return send(res, 200, await svc.listAvatars(u));
       if (path === '/api/avatars' && m === 'POST') return send(res, 201, await svc.addAvatar(u, JSON.parse((await body(req)).toString())));

@@ -455,6 +455,43 @@ export class CardService {
     await this.audit(u, 'site_image:clear', slot, {}, 'site_image');
     return { ok: true };
   }
+  // ---- play events (announcements) ----
+  private cleanEvent(b: any, cur?: any) {
+    const title = b.title === undefined ? cur?.title : String(b.title).trim().slice(0, 80), body = b.body === undefined ? (cur?.body ?? '') : String(b.body).trim().slice(0, 1000);
+    if (!title) throw new AppError(400, 'ต้องใส่หัวข้อ');
+    const dt = (v: unknown, old: any) => { if (v === undefined) return old ?? null; if (v === null || v === '') return null; const d = new Date(String(v)); if (isNaN(d.getTime())) throw new AppError(400, 'วันเวลาไม่ถูกต้อง'); return d.toISOString(); };
+    const starts = dt(b.starts_at, cur?.starts_at && new Date(cur.starts_at).toISOString()), ends = dt(b.ends_at, cur?.ends_at && new Date(cur.ends_at).toISOString());
+    if (starts && ends && starts >= ends) throw new AppError(400, 'เวลาจบต้องหลังเวลาเริ่ม');
+    const sort = b.sort_order === undefined ? (cur?.sort_order ?? 0) : Math.max(0, Math.min(9999, Math.floor(Number(b.sort_order)) || 0));
+    return { title, body, starts, ends, active: b.active === undefined ? (cur?.active ?? true) : !!b.active, sort };
+  }
+  async listEvents(u: User) {
+    need(u, 'read');
+    return { items: (await this.db.query<any>(`SELECT id, title, body, starts_at, ends_at, active, sort_order FROM play_events ORDER BY sort_order, created_at DESC`)).rows };
+  }
+  async addEvent(u: User, b: any) {
+    need(u, 'write');
+    const e = this.cleanEvent(b ?? {});
+    const r = await this.db.query<any>(`INSERT INTO play_events(title, body, starts_at, ends_at, active, sort_order) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`, [e.title, e.body, e.starts, e.ends, e.active, e.sort]);
+    await this.audit(u, 'event:add', r.rows[0].id, { title: e.title }, 'event');
+    return { ok: true, id: r.rows[0].id };
+  }
+  async updateEvent(u: User, id: string, b: any) {
+    need(u, 'write');
+    const cur = (await this.db.query<any>(`SELECT * FROM play_events WHERE id=$1::uuid`, [id])).rows[0];
+    if (!cur) throw new AppError(404, 'ไม่พบกิจกรรม');
+    const e = this.cleanEvent(b ?? {}, cur);
+    await this.db.query(`UPDATE play_events SET title=$2, body=$3, starts_at=$4, ends_at=$5, active=$6, sort_order=$7, updated_at=now() WHERE id=$1::uuid`, [id, e.title, e.body, e.starts, e.ends, e.active, e.sort]);
+    await this.audit(u, 'event:update', id, { title: e.title, active: e.active }, 'event');
+    return { ok: true };
+  }
+  async deleteEvent(u: User, id: string) {
+    need(u, 'write');
+    const r = await this.db.query<any>(`DELETE FROM play_events WHERE id=$1::uuid RETURNING title`, [id]);
+    if (!r.rows[0]) throw new AppError(404, 'ไม่พบกิจกรรม');
+    await this.audit(u, 'event:delete', id, { title: r.rows[0].title }, 'event');
+    return { ok: true };
+  }
   async deleteAvatar(u: User, id: string) {
     need(u, 'write');
     const r = await this.db.query<any>(`DELETE FROM avatars WHERE id=$1::uuid RETURNING label`, [id]);   // players using it fall back to the default (FK ON DELETE SET NULL)
