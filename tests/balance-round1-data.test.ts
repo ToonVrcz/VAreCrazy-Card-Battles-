@@ -12,7 +12,7 @@ describe('balance round 1 data', () => {
   it('HP and ATK equal the pre-round values (git 5b85f89)', () => {
     const before = seed(execSync('git show 5b85f89:db/seed/toon-cards.json', { encoding: 'utf8', maxBuffer: 1 << 26 }));
     for (const c of now) { const b = before.find(x => x.character_id === c.character_id); if (!b) continue; /* added after the baseline */ expect([c.hp, c.atk], c.character_id).toEqual([b.hp, b.atk]); }
-    expect(now.length).toBe(before.length + 1); // + SATOSHI-070
+    expect(now.length).toBe(before.length + 4); // + SATOSHI-070, POINT/ASUNA/SKYRA-015
   });
   it('every character effect is understood by the engine (no combo rows left)', () => {
     for (const c of now) for (const e of c.effects ?? []) expect(parseEffect(e), `${c.character_id}: ${e.description}`).not.toBeNull();

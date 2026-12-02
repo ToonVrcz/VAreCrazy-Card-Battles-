@@ -94,11 +94,11 @@ describe('effect parser reads only exact Admin wordings', () => {
     expect(parseEffect(row({ target_text: 'ตัวละครฝ่ายตรงข้าม 1 ใบ', action_text: 'ATK −10', trigger: 'on_summon' }))).toMatchObject({ kind: 'atk', amount: -10 });
     expect(parseEffect(row({ trigger: 'passive', target_text: 'ตัวละครฝ่ายเรา 1 ใบ', action_text: 'HP +10', duration: 'permanent' }))).toBeNull();   // a passive cannot ask for a target
   });
-  it('the 57 seed abilities all run (the unsupported Combo row was removed, balance D-7)', () => {
+  it('the 60 seed abilities all run (the unsupported Combo row was removed, balance D-7)', () => {
     const rows = seedCards().flatMap(() => []); void rows;
     const all = (require('node:fs').readFileSync(new URL('../db/seed/toon-cards.json', import.meta.url), 'utf8') as string);
     const fx = (JSON.parse(all) as any[]).flatMap(c => c.effects ?? []);
-    expect(fx.length).toBe(57); expect(fx.filter(r => parseEffect(r)).length).toBe(57);
+    expect(fx.length).toBe(60); expect(fx.filter(r => parseEffect(r)).length).toBe(60);
   });
 });
 

@@ -1,0 +1,68 @@
+[
+ {
+  "character_id": "TRP-035",
+  "name": "เสียงสะท้อนหลอน",
+  "card_type": "trap",
+  "linked_character": "POINT-015",
+  "rules_text": "เมื่อ POINT ถูกโจมตี: ATK ผู้โจมตี -10 จนจบการต่อสู้นั้น",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/TRP-035.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "point",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "attacker",
+     "stat": "atk",
+     "amount": -10,
+     "until": "battle"
+    }
+   ],
+   "trigger": "self_attacked"
+  }
+ },
+ {
+  "character_id": "SPL-050",
+  "name": "คัมภีร์ซากุระฟื้นฟู",
+  "card_type": "spell",
+  "linked_character": "ASUNA-015",
+  "rules_text": "ต้องมี ASUNA Lv.15 ในสนาม: เลือกตัวละครฝั่งเรา 1 ตัว (รวม ASUNA) ฟื้น HP 20",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-050.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "asuna",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "ally",
+     "amount": 20
+    }
+   ]
+  }
+ },
+ {
+  "character_id": "SPL-051",
+  "name": "สายฟ้าจู่โจม",
+  "card_type": "spell",
+  "linked_character": "SKYRA-015",
+  "rules_text": "ต้องมี Skyra Lv.15 ในสนาม: ทำความเสียหาย 10 ใส่ตัวละครศัตรู 1 ตัว",
+  "shop_price_points": 300,
+  "status": "published",
+  "image_path": "assets/cards/SPL-051.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "skyra",
+   "ops": [
+    {
+     "op": "damage",
+     "who": "enemy",
+     "amount": 10
+    }
+   ]
+  }
+ }
+]
