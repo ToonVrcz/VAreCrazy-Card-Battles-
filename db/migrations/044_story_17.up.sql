@@ -1,0 +1,61 @@
+-- 51 Story rows for 17 cards (see db/seed/story-17.sql). Idempotent; no-op on an empty database.
+DO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;
+INSERT INTO card_story_links(card_id, partner_chain_id, name, stat, amount, modifiers, story_type)
+SELECT c.id, pb.id, v.name, v.stat, v.amount, v.mods, v.stype
+FROM (VALUES
+ ('oufilling','asuna','เล่าเรื่องผีด้วยกัน','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('oufilling','pkxcy','ผีหลอกกันเอง','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('oufilling','leon-s-kennedy','ศาสตร์มืดคู่กัน','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed'),
+ ('lucky','lordnam','คู่หูนินจา','def',3,'[{"stat": "def", "amount": 3}]'::jsonb,'positive'),
+ ('lucky','miki','แย่งตำแหน่ง','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('lucky','zeesky','ฟ้าผ่ากลางคืน','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "def", "amount": -3}]'::jsonb,'mixed'),
+ ('linlada','bobo','นักรบคู่ใจ','atk',5,'[{"stat": "atk", "amount": 5}]'::jsonb,'positive'),
+ ('linlada','baby','ไม่ถูกชะตา','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('linlada','bam','คู่ปรับสายดาบ','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "def", "amount": -3}]'::jsonb,'mixed'),
+ ('satoshi','lalaping','คู่หูศักดิ์สิทธิ์','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('satoshi','cutie','เวทมนตร์ตีกัน','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('satoshi','thomas','ผู้ช่วยจอมซน','hp',10,'[{"stat": "hp", "amount": 10}, {"stat": "atk", "amount": -5}]'::jsonb,'mixed'),
+ ('pk','chaem','หุ้นส่วนการค้า','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('pk','mon','ราคาไม่ตรงกัน','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('pk','tan','ดีลเสี่ยง','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed'),
+ ('miki','pkxcy','เพื่อนสายหมัด','atk',5,'[{"stat": "atk", "amount": 5}]'::jsonb,'positive'),
+ ('miki','thai26','ซ้อมแล้วเจ็บ','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('miki','norman','ประลองกำลัง','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "def", "amount": -3}]'::jsonb,'mixed'),
+ ('mon','tan','คืนดีกัน','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('mon','chaem','ขายของทับกัน','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('mon','cutie','สูตรพิษปรุงใหม่','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed'),
+ ('smile','baby','รอยยิ้มปลอบใจ','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('smile','lalaping','ศรัทธาคนละทาง','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('smile','thai32','ยิ้มรับศึก','hp',10,'[{"stat": "hp", "amount": 10}, {"stat": "atk", "amount": -5}]'::jsonb,'mixed'),
+ ('thai32','thai26','รุ่นพี่ข้างกาย','def',3,'[{"stat": "def", "amount": 3}]'::jsonb,'positive'),
+ ('thai32','leon-s-kennedy','ศีลธรรมต่างขั้ว','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('thai32','skyra','อัศวินพายุ','hp',10,'[{"stat": "hp", "amount": 10}, {"stat": "atk", "amount": -5}]'::jsonb,'mixed'),
+ ('i-m-grape','cutie','สวนเวทมนตร์','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('i-m-grape','melon','แย่งพื้นที่ปลูก','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('i-m-grape','somyes','ลูกศรไฟ','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "def", "amount": -3}]'::jsonb,'mixed'),
+ ('skymoon','thomas','ตีดาบให้โจร','atk',5,'[{"stat": "atk", "amount": 5}]'::jsonb,'positive'),
+ ('skymoon','pikachu','ไฟฟ้าลัดวงจร','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('skymoon','lordnam','ดาบนินจา','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed'),
+ ('somyes','skyra','ลูกศรสายฟ้า','atk',5,'[{"stat": "atk", "amount": 5}]'::jsonb,'positive'),
+ ('somyes','dnman','ยิงพลาดโดนพวกเดียวกัน','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('somyes','pikachu','สายฟ้าคู่แข่ง','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed'),
+ ('tee','norman','ยาเสริมพลัง','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('tee','mon','พิษซ้อนพิษ','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('tee','badguy','ทดลองยาโหด','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "def", "amount": -3}]'::jsonb,'mixed'),
+ ('thomas','lalaping','ผู้ช่วยนักบวช','hp',10,'[{"stat": "hp", "amount": 10}]'::jsonb,'positive'),
+ ('thomas','wendywendie','ขโมยของกันเอง','atk',-5,'[{"stat": "atk", "amount": -5}]'::jsonb,'negative'),
+ ('thomas','god-wa','สองหัวขโมย','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed'),
+ ('dnman','skyra','ประลองกลายเป็นมิตร','atk',5,'[{"stat": "atk", "amount": 5}]'::jsonb,'positive'),
+ ('dnman','pikachu','สายฟ้าชนกัน','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('dnman','norman','นักรบโล่','def',3,'[{"stat": "def", "amount": 3}, {"stat": "atk", "amount": -5}]'::jsonb,'mixed'),
+ ('pikachu','somyes','แสงวิบวับ','atk',5,'[{"stat": "atk", "amount": 5}]'::jsonb,'positive'),
+ ('pikachu','zeesky','ไฟรั่ว','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('pikachu','dnman','ชาร์จพลัง','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "def", "amount": -3}]'::jsonb,'mixed'),
+ ('jaojay','god-wa','หัวหน้าแก๊ง','def',3,'[{"stat": "def", "amount": 3}]'::jsonb,'positive'),
+ ('jaojay','bammie','ถูกจับได้','hp',-10,'[{"stat": "hp", "amount": -10}]'::jsonb,'negative'),
+ ('jaojay','badguy','แผนลวง','atk',5,'[{"stat": "atk", "amount": 5}, {"stat": "hp", "amount": -5}]'::jsonb,'mixed')
+) AS v(a, b, name, stat, amount, mods, stype)
+JOIN evolution_chains pa ON pa.key = v.a JOIN evolution_chains pb ON pb.key = v.b
+JOIN cards c ON c.chain_id = pa.id AND c.level = 15
+ON CONFLICT (card_id, partner_chain_id) DO NOTHING;
+END $mig$;
