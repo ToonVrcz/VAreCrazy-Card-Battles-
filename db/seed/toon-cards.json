@@ -1184,6 +1184,48 @@
     "has_combo": false
   },
   {
+    "character_id": "SATOSHI-070",
+    "name": "Arch Sage",
+    "card_type": "character",
+    "level": 70,
+    "chain_key": "satoshi",
+    "chain_name": "Satoshi",
+    "evolves_from": "SATOSHI-040",
+    "hp": 280,
+    "atk": 90,
+    "atk_icon": "halo",
+    "image_path": "assets/cards/SATOSHI-070.jpg",
+    "def": 5,
+    "effects": [
+      {
+        "trigger": "turn_end",
+        "description": "จบเทิร์น ฟื้น HP 15 ให้ตัวละครฝ่ายเรา 1 ใบ (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 15",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      },
+      {
+        "trigger": "on_destroyed",
+        "description": "เมื่อถูกทำลาย ฟื้น HP 40 ให้ตัวละครฝ่ายเรา 1 ใบ",
+        "action_text": "ฟื้น HP 40",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "ปัญญาในคัมภีร์ส่องทางให้ทุกชีวิต แม้ในค่ำคืนที่มืดที่สุด",
+    "class": "Arch Sage",
+    "element": "holy",
+    "has_combo": false
+  },
+  {
     "character_id": "SKYMOON-015",
     "name": "Blacksmith",
     "card_type": "character",

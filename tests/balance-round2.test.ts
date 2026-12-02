@@ -16,7 +16,7 @@ describe('balance round 2 seed data', () => {
   it('all 48 characters have the approved DEF', () => { expect(Object.keys(DEF).length).toBe(48); for (const [id, d] of Object.entries(DEF)) expect(now.find(c => c.character_id === id)?.def, id).toBe(d); });
   it('HP and ATK are unchanged versus the pre-balance commit 5b85f89', () => {
     const before = JSON.parse(execSync('git show 5b85f89:db/seed/toon-cards.json', { encoding: 'utf8', maxBuffer: 1 << 26 })) as any[];
-    for (const c of now) { const b = before.find(x => x.character_id === c.character_id)!; expect([c.hp, c.atk], c.character_id).toEqual([b.hp, b.atk]); }
+    for (const c of now) { const b = before.find(x => x.character_id === c.character_id); if (!b) continue; /* added after the baseline */ expect([c.hp, c.atk], c.character_id).toEqual([b.hp, b.atk]); }
   });
   it('the 5 effect changes are in and every effect still parses', () => {
     expect(act('SATOSHI-015', 'turn_end').action_text).toBe('ฟื้น HP 10'); expect(act('SATOSHI-040', 'turn_end').action_text).toBe('ฟื้น HP 10');
