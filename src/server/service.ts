@@ -308,7 +308,7 @@ export class CardService {
     };
     const STAT = 99999, PRICE = 1_000_000;
     const vals = [input.character_id, input.name, input.card_type, n(input.level, 'Level', 1, 99), chain, from, n(input.hp, 'HP', 0, STAT), n(input.atk, 'ATK', 0, STAT),
-      n(input.def, 'DEF', 0, STAT) ?? 0, !!input.has_combo, CardService.cleanText('rules_text', input.rules_text, 'ข้อความกติกา'), CardService.cleanText('flavor_text', input.flavor_text, 'Flavor text'), el, ra, cl, input.media_id || null, n(input.shop_price_points, 'ราคา (แต้ม)', 0, PRICE), n(input.shop_price_vrcoin, 'ราคา (Vrcoin)', 0, PRICE), input.atk_icon || null];
+      n(input.def, 'DEF', 0, STAT) ?? 0, !!input.has_combo, CardService.cleanText('rules_text', input.rules_text, 'ข้อความกติกา'), CardService.cleanText('flavor_text', input.flavor_text, 'Flavor text'), el, ra, cl, input.media_id || null, n(input.shop_price_points, 'ราคา (Point)', 0, PRICE), n(input.shop_price_vrcoin, 'ราคา (Vrcoin)', 0, PRICE), input.atk_icon || null];
     try {
       let cid = id;
       if (id) {

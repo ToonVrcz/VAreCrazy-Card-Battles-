@@ -15,7 +15,7 @@ export const ECONOMY = {
   winPoints: 50,           // PvP match won (owner decision 2026-12-02; was 200 for everyone)
   losePoints: 10,          // PvP match lost
   vrcoinEvery: 50,         // every 50th PvP match ...
-  vrcoinBatch: 10,         // ... earns this much Vrcoin
+  vrcoinBatch: 10,         // ... earns this much Coin
   maxCopies: 3,            // most copies of one card a player can own (= deck limit)
   starterPoints: 500,      // gift on profile creation, so the shop can be tried
   maxPairMatchesPerDay: 3, // the same two players earn from at most 3 matches per Asia/Bangkok day (anti-farming, approved rule)
@@ -134,7 +134,7 @@ export class Economy {
       const p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       const have = (await tx.query(`SELECT qty FROM player_cards WHERE player_id=$1 AND card_id=$2`, [pid, cardId])).rows[0]?.qty ?? 0;
       if (have >= ECONOMY.maxCopies) throw new AppError(409, `มี ${c.name} ครบ ${ECONOMY.maxCopies} ใบแล้ว`);
-      if (p[pr.currency] < pr.price) throw new AppError(402, pr.currency === 'points' ? `แต้มไม่พอ (ต้องการ ${pr.price} มี ${p.points})` : `Vrcoin ไม่พอ (ต้องการ ${pr.price} มี ${p.vrcoin})`);
+      if (p[pr.currency] < pr.price) throw new AppError(402, pr.currency === 'points' ? `Point ไม่พอ (ต้องการ ${pr.price} มี ${p.points})` : `Coin ไม่พอ (ต้องการ ${pr.price} มี ${p.vrcoin})`);
       await tx.query(`UPDATE players SET ${pr.currency}=${pr.currency}-$2 WHERE id=$1`, [pid, pr.price]);
       await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, cardId]);
       await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'buy',$2,$3,$4)`, [pid, pr.currency === 'points' ? -pr.price : 0, pr.currency === 'vrcoin' ? -pr.price : 0, cardId]);

@@ -51,11 +51,11 @@ describe('profiles + shop', () => {
   it('buy: spends the right currency, caps copies, refuses when poor, writes a ledger', async () => {
     const w = await world(), p = await w.eco.createProfile(), id = w.f40[0];
     expect(await w.eco.buy(p.key, id)).toMatchObject({ ok: true, owned: 1, spent: { currency: 'points', amount: 500 } });
-    await expect(w.eco.buy(p.key, id)).rejects.toThrow(/แต้มไม่พอ/);
+    await expect(w.eco.buy(p.key, id)).rejects.toThrow(/Point ไม่พอ/);
     await setPlayer(w.db, p.id, 5000, 0);
     await w.eco.buy(p.key, id); await w.eco.buy(p.key, id);
     await expect(w.eco.buy(p.key, id)).rejects.toThrow(/ครบ 3 ใบ/);
-    await expect(w.eco.buy(p.key, w.f70[0])).rejects.toThrow(/Vrcoin ไม่พอ/);
+    await expect(w.eco.buy(p.key, w.f70[0])).rejects.toThrow(/Coin ไม่พอ/);
     await setPlayer(w.db, p.id, 0, 150); expect(await w.eco.buy(p.key, w.f70[0])).toMatchObject({ spent: { currency: 'vrcoin', amount: 100 } });
     const me: any = await w.eco.me(p.key); expect(me.vrcoin).toBe(50); expect(me.inventory[id]).toBe(3);
     expect((await w.db.query(`SELECT count(*)::int n FROM economy_ledger WHERE player_id=$1 AND kind='buy'`, [p.id])).rows[0].n).toBe(4);
@@ -64,7 +64,7 @@ describe('profiles + shop', () => {
   it('a level without a price is not for sale; admin can set/remove prices and grant currency', async () => {
     const w = await world(), p = await w.eco.createProfile();
     await w.eco.adminRemovePrice(40); await expect(w.eco.buy(p.key, w.f40[0])).rejects.toThrow(/ยังไม่เปิดขาย/);
-    await w.eco.adminSetPrice(40, 'vrcoin', 5); await expect(w.eco.buy(p.key, w.f40[0])).rejects.toThrow(/Vrcoin ไม่พอ/);
+    await w.eco.adminSetPrice(40, 'vrcoin', 5); await expect(w.eco.buy(p.key, w.f40[0])).rejects.toThrow(/Coin ไม่พอ/);
     await w.eco.adminGrant(p.id, 0, 7, 'test'); expect(await w.eco.buy(p.key, w.f40[0])).toMatchObject({ spent: { currency: 'vrcoin', amount: 5 } });
     await expect(w.eco.adminGrant(p.id, -999999, 0, '')).rejects.toThrow(/ติดลบ/); await expect(w.eco.adminSetPrice(15, 'points', 1)).rejects.toThrow(/ไม่ถูกต้อง/);
   });
@@ -132,16 +132,16 @@ describe('online: owned forms, evo decks and match rewards', () => {
     const ex = (await w.db.query<any>(`SELECT state FROM play_rooms WHERE code=$1`, [a.code])).rows[0].state.players[0].extra.map((c: any) => c.id);
     expect(ex.every((id: string) => id === w.f40[0])).toBe(true); expect(ex.length).toBeLessThanOrEqual(1);
   });
-  it('a finished PvP match pays both profiles once (200 points) and shows the reward; the pair limit (3/day) stops the 4th match (F-03)', async () => {
+  it('a finished PvP match pays both profiles once (winner 50, loser 10) and shows the reward; the pair limit (3/day) stops the 4th match (F-03)', async () => {
     const w = await world(), p1 = await w.eco.createProfile(), p2 = await w.eco.createProfile();
     for (let m = 1; m <= ECONOMY.maxPairMatchesPerDay + 1; m++) {
       const a = await w.rooms.create(undefined, undefined, p1.key), b = await joinStart(w.rooms, a, undefined, undefined, p2.key);
       const v = await playOut(w, a, b, a.code);
-      if (m <= ECONOMY.maxPairMatchesPerDay) expect(v.reward).toMatchObject({ points: 200, matches: m, vrcoin: 0 }); else expect(v.reward).toBeNull();
+      if (m <= ECONOMY.maxPairMatchesPerDay) { expect(v.reward).toMatchObject({ matches: m, vrcoin: 0 }); expect([ECONOMY.winPoints, ECONOMY.losePoints]).toContain(v.reward.points) } else expect(v.reward).toBeNull();
       await w.rooms.view(a.code, a.token); await w.rooms.view(a.code, b.token);   // polling again must not pay twice
     }
     const me1: any = await w.eco.me(p1.key), me2: any = await w.eco.me(p2.key);
-    expect(me1.points).toBe(ECONOMY.starterPoints + 200 * ECONOMY.maxPairMatchesPerDay); expect(me1.matches).toBe(ECONOMY.maxPairMatchesPerDay); expect(me2.points).toBe(me1.points);
+    expect(me1.points + me2.points).toBe(ECONOMY.starterPoints * 2 + (ECONOMY.winPoints + ECONOMY.losePoints) * ECONOMY.maxPairMatchesPerDay); expect(me1.matches).toBe(ECONOMY.maxPairMatchesPerDay);
   }, 120000);
   it('an instant resign earns nothing; guests earn nothing; you cannot join your own room', async () => {
     const w = await world(), p1 = await w.eco.createProfile(), p2 = await w.eco.createProfile();
