@@ -1,0 +1,682 @@
+[
+ {
+  "a": "oufilling",
+  "b": "asuna",
+  "type": "positive",
+  "name": "เล่าเรื่องผีด้วยกัน",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "oufilling",
+  "b": "pkxcy",
+  "type": "negative",
+  "name": "ผีหลอกกันเอง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "oufilling",
+  "b": "leon-s-kennedy",
+  "type": "mixed",
+  "name": "ศาสตร์มืดคู่กัน",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "lucky",
+  "b": "lordnam",
+  "type": "positive",
+  "name": "คู่หูนินจา",
+  "mods": [
+   {
+    "stat": "def",
+    "amount": 3
+   }
+  ]
+ },
+ {
+  "a": "lucky",
+  "b": "miki",
+  "type": "negative",
+  "name": "แย่งตำแหน่ง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "lucky",
+  "b": "zeesky",
+  "type": "mixed",
+  "name": "ฟ้าผ่ากลางคืน",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "def",
+    "amount": -3
+   }
+  ]
+ },
+ {
+  "a": "linlada",
+  "b": "bobo",
+  "type": "positive",
+  "name": "นักรบคู่ใจ",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   }
+  ]
+ },
+ {
+  "a": "linlada",
+  "b": "baby",
+  "type": "negative",
+  "name": "ไม่ถูกชะตา",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "linlada",
+  "b": "bam",
+  "type": "mixed",
+  "name": "คู่ปรับสายดาบ",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "def",
+    "amount": -3
+   }
+  ]
+ },
+ {
+  "a": "satoshi",
+  "b": "lalaping",
+  "type": "positive",
+  "name": "คู่หูศักดิ์สิทธิ์",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "satoshi",
+  "b": "cutie",
+  "type": "negative",
+  "name": "เวทมนตร์ตีกัน",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "satoshi",
+  "b": "thomas",
+  "type": "mixed",
+  "name": "ผู้ช่วยจอมซน",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   },
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "pk",
+  "b": "chaem",
+  "type": "positive",
+  "name": "หุ้นส่วนการค้า",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "pk",
+  "b": "mon",
+  "type": "negative",
+  "name": "ราคาไม่ตรงกัน",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "pk",
+  "b": "tan",
+  "type": "mixed",
+  "name": "ดีลเสี่ยง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "miki",
+  "b": "pkxcy",
+  "type": "positive",
+  "name": "เพื่อนสายหมัด",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   }
+  ]
+ },
+ {
+  "a": "miki",
+  "b": "thai26",
+  "type": "negative",
+  "name": "ซ้อมแล้วเจ็บ",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "miki",
+  "b": "norman",
+  "type": "mixed",
+  "name": "ประลองกำลัง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "def",
+    "amount": -3
+   }
+  ]
+ },
+ {
+  "a": "mon",
+  "b": "tan",
+  "type": "positive",
+  "name": "คืนดีกัน",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "mon",
+  "b": "chaem",
+  "type": "negative",
+  "name": "ขายของทับกัน",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "mon",
+  "b": "cutie",
+  "type": "mixed",
+  "name": "สูตรพิษปรุงใหม่",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "smile",
+  "b": "baby",
+  "type": "positive",
+  "name": "รอยยิ้มปลอบใจ",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "smile",
+  "b": "lalaping",
+  "type": "negative",
+  "name": "ศรัทธาคนละทาง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "smile",
+  "b": "thai32",
+  "type": "mixed",
+  "name": "ยิ้มรับศึก",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   },
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "thai32",
+  "b": "thai26",
+  "type": "positive",
+  "name": "รุ่นพี่ข้างกาย",
+  "mods": [
+   {
+    "stat": "def",
+    "amount": 3
+   }
+  ]
+ },
+ {
+  "a": "thai32",
+  "b": "leon-s-kennedy",
+  "type": "negative",
+  "name": "ศีลธรรมต่างขั้ว",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "thai32",
+  "b": "skyra",
+  "type": "mixed",
+  "name": "อัศวินพายุ",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   },
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "i-m-grape",
+  "b": "cutie",
+  "type": "positive",
+  "name": "สวนเวทมนตร์",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "i-m-grape",
+  "b": "melon",
+  "type": "negative",
+  "name": "แย่งพื้นที่ปลูก",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "i-m-grape",
+  "b": "somyes",
+  "type": "mixed",
+  "name": "ลูกศรไฟ",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "def",
+    "amount": -3
+   }
+  ]
+ },
+ {
+  "a": "skymoon",
+  "b": "thomas",
+  "type": "positive",
+  "name": "ตีดาบให้โจร",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   }
+  ]
+ },
+ {
+  "a": "skymoon",
+  "b": "pikachu",
+  "type": "negative",
+  "name": "ไฟฟ้าลัดวงจร",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "skymoon",
+  "b": "lordnam",
+  "type": "mixed",
+  "name": "ดาบนินจา",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "somyes",
+  "b": "skyra",
+  "type": "positive",
+  "name": "ลูกศรสายฟ้า",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   }
+  ]
+ },
+ {
+  "a": "somyes",
+  "b": "dnman",
+  "type": "negative",
+  "name": "ยิงพลาดโดนพวกเดียวกัน",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "somyes",
+  "b": "pikachu",
+  "type": "mixed",
+  "name": "สายฟ้าคู่แข่ง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "tee",
+  "b": "norman",
+  "type": "positive",
+  "name": "ยาเสริมพลัง",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "tee",
+  "b": "mon",
+  "type": "negative",
+  "name": "พิษซ้อนพิษ",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "tee",
+  "b": "badguy",
+  "type": "mixed",
+  "name": "ทดลองยาโหด",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "def",
+    "amount": -3
+   }
+  ]
+ },
+ {
+  "a": "thomas",
+  "b": "lalaping",
+  "type": "positive",
+  "name": "ผู้ช่วยนักบวช",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": 10
+   }
+  ]
+ },
+ {
+  "a": "thomas",
+  "b": "wendywendie",
+  "type": "negative",
+  "name": "ขโมยของกันเอง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "thomas",
+  "b": "god-wa",
+  "type": "mixed",
+  "name": "สองหัวขโมย",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "dnman",
+  "b": "skyra",
+  "type": "positive",
+  "name": "ประลองกลายเป็นมิตร",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   }
+  ]
+ },
+ {
+  "a": "dnman",
+  "b": "pikachu",
+  "type": "negative",
+  "name": "สายฟ้าชนกัน",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "dnman",
+  "b": "norman",
+  "type": "mixed",
+  "name": "นักรบโล่",
+  "mods": [
+   {
+    "stat": "def",
+    "amount": 3
+   },
+   {
+    "stat": "atk",
+    "amount": -5
+   }
+  ]
+ },
+ {
+  "a": "pikachu",
+  "b": "somyes",
+  "type": "positive",
+  "name": "แสงวิบวับ",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   }
+  ]
+ },
+ {
+  "a": "pikachu",
+  "b": "zeesky",
+  "type": "negative",
+  "name": "ไฟรั่ว",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "pikachu",
+  "b": "dnman",
+  "type": "mixed",
+  "name": "ชาร์จพลัง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "def",
+    "amount": -3
+   }
+  ]
+ },
+ {
+  "a": "jaojay",
+  "b": "god-wa",
+  "type": "positive",
+  "name": "หัวหน้าแก๊ง",
+  "mods": [
+   {
+    "stat": "def",
+    "amount": 3
+   }
+  ]
+ },
+ {
+  "a": "jaojay",
+  "b": "bammie",
+  "type": "negative",
+  "name": "ถูกจับได้",
+  "mods": [
+   {
+    "stat": "hp",
+    "amount": -10
+   }
+  ]
+ },
+ {
+  "a": "jaojay",
+  "b": "badguy",
+  "type": "mixed",
+  "name": "แผนลวง",
+  "mods": [
+   {
+    "stat": "atk",
+    "amount": 5
+   },
+   {
+    "stat": "hp",
+    "amount": -5
+   }
+  ]
+ }
+]
