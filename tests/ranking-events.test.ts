@@ -47,7 +47,7 @@ describe('ranking + events', () => {
     await expect(svc.addEvent(u, { title: 'x', starts_at: future, ends_at: past })).rejects.toThrow();
     await svc.deleteEvent(u, b.id);
     expect((await svc.listEvents(u)).items.length).toBe(3);
-    await expect(svc.deleteEvent(u, a.id.replace(/.$/, '0'))).rejects.toThrow();
+    await expect(svc.deleteEvent(u, '00000000-0000-4000-8000-0000000000ff')).rejects.toThrow();
     await migrateDown(db);
     expect((await db.query<any>(`SELECT to_regclass('public.play_events') t`)).rows[0].t).toBeNull();
   });

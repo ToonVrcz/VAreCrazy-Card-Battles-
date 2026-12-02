@@ -1,23 +1,23 @@
 /** Allowed vocabulary for data-driven Signature Spell/Trap configs (cards.support). Shared by the server validator and the Admin editor.
  *  Everything listed here MUST be handled by the engine (tests/support-registry.test.ts checks parity against game.ts). */
-export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
+export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'negate_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
 /** Field-level ops: they are not tied to a character, so a card made only of these may have an empty link. */
-export const GLOBAL_OPS = ['board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
+export const GLOBAL_OPS = ['negate_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
 export const SUPPORT_ELEMENTS = ['fire', 'water', 'lightning', 'earth', 'nature', 'poison', 'alchemy', 'dark', 'holy', 'physical', 'neutral', 'wind'] as const;
 export const SUPPORT_WHO = ['link', 'ally', 'other_ally', 'enemy', 'attacker', 'victim'] as const;
 export const SUPPORT_STAT = ['atk', 'def'] as const;
 export const SUPPORT_UNTIL = ['turn', 'opp_turn', 'battle', 'next_attack'] as const;
-export const SUPPORT_TRIGGERS = ['enemy_attack', 'self_attacked', 'own_attack', 'ally_grave', 'self_destroyed', 'kill_by_attack', 'ally_battle_damage', 'enemy_target', 'effect_destroy'] as const;
+export const SUPPORT_TRIGGERS = ['enemy_attack', 'self_attacked', 'own_attack', 'ally_grave', 'self_destroyed', 'kill_by_attack', 'ally_battle_damage', 'enemy_target', 'effect_destroy', 'enemy_trap'] as const;
 export const SUPPORT_KINDS = ['spell', 'trap'] as const;
 
 /** Thai labels for the Admin dropdowns. */
 export const SUPPORT_LABELS = {
-  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้' },
+  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้', negate_trap: 'ยกเลิกกับดักของศัตรู' },
   who: { link: 'ตัวละครที่ผูก', ally: 'ตัวละครฝ่ายเรา (เลือก)', other_ally: 'ตัวละครฝ่ายเราตัวอื่น (เลือก)', enemy: 'ตัวละครศัตรู (เลือก)', attacker: 'ผู้โจมตี', victim: 'ผู้ถูกโจมตี' },
   stat: { atk: 'ATK', def: 'DEF' },
   element: { fire: 'ไฟ', water: 'น้ำ', lightning: 'สายฟ้า', earth: 'ดิน', nature: 'ธรรมชาติ', poison: 'พิษ', alchemy: 'เล่นแร่แปรธาตุ', dark: 'มืด', holy: 'แสง', physical: 'กายภาพ', neutral: 'กลาง', wind: 'ลม' },
   until: { turn: 'จนจบเทิร์น', opp_turn: 'จนจบเทิร์นศัตรู', battle: 'ระหว่างการต่อสู้', next_attack: 'การโจมตีครั้งถัดไป' },
-  trigger: { enemy_attack: 'ศัตรูโจมตี', self_attacked: 'ตัวละครที่ผูกถูกโจมตี', own_attack: 'ตัวละครที่ผูกโจมตี', ally_grave: 'พันธมิตรตาย', self_destroyed: 'ตัวละครที่ผูกถูกทำลาย', kill_by_attack: 'ฆ่าด้วยการโจมตี', ally_battle_damage: 'พันธมิตรโดนดาเมจการต่อสู้', enemy_target: 'ศัตรูเลือกเป้า', effect_destroy: 'ถูกทำลายด้วยเอฟเฟกต์' },
+  trigger: { enemy_attack: 'ศัตรูโจมตี', self_attacked: 'ตัวละครที่ผูกถูกโจมตี', own_attack: 'ตัวละครที่ผูกโจมตี', ally_grave: 'พันธมิตรตาย', self_destroyed: 'ตัวละครที่ผูกถูกทำลาย', kill_by_attack: 'ฆ่าด้วยการโจมตี', ally_battle_damage: 'พันธมิตรโดนดาเมจการต่อสู้', enemy_target: 'ศัตรูเลือกเป้า', effect_destroy: 'ถูกทำลายด้วยเอฟเฟกต์', enemy_trap: 'ศัตรูเปิดใช้กับดัก' },
 } as const;
 
 /** Which parameters each op takes. */
@@ -31,6 +31,7 @@ export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?:
   reduce_numeric: { amount: 'req' },
   redirect_attack: {},
   survive_at_1: {},
+  negate_trap: {},
   reduce_battle_damage: { amount: 'req' },
   board_element: { amount: 'req', element: true, def: true },
   wipe_all: {},
@@ -88,8 +89,10 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
     // survive_at_1 is declarative: the engine's effect_destroy handler leaves the unit at 1 HP, so the two must go together.
     const sv = s.ops.some((o: any) => o?.op === 'survive_at_1');
     if (s.kind === 'trap' && (s.trigger === 'effect_destroy') !== sv) errors.push('trigger effect_destroy ต้องคู่กับ op survive_at_1 เท่านั้น');
+    const nt = s.ops.some((o: any) => o?.op === 'negate_trap');
+    if (s.kind === 'trap' && (s.trigger === 'enemy_trap') !== nt) errors.push('trigger enemy_trap ต้องคู่กับ op negate_trap เท่านั้น');
     if (s.kind === 'spell' && s.ops.some((o: any) => ['attacker', 'victim'].includes(o?.who))) errors.push('เวทมนตร์ใช้ attacker/victim ไม่ได้');
-    if (s.kind === 'spell' && s.ops.some((o: any) => ['negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage'].includes(o?.op))) errors.push('op ชุดป้องกันใช้ได้เฉพาะกับดัก');
+    if (s.kind === 'spell' && s.ops.some((o: any) => ['negate_target', 'negate_trap', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage'].includes(o?.op))) errors.push('op ชุดป้องกันใช้ได้เฉพาะกับดัก');
   }
   return { errors, clean: errors.length ? null : clean };
 }
