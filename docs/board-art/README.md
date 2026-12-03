@@ -26,6 +26,7 @@
 - ใช้ sRGB, ไม่ต้องโปร่งใส (เป็น JPG)
 - วาดแบบ **มองจากด้านบนตรงๆ แบบแบน (top-down, flat)** ห้ามใส่เปอร์สเปคทีฟเอง เพราะเกมเอียงกระดานให้เองอยู่แล้ว (แนวนอนเอียง ~56°, แนวตั้ง ~14–24°)
 - **ห้ามใส่ตัวหนังสือ/โลโก้/ชื่อธาตุ** ในรูป (ชื่อธาตุเกมแสดงเป็นป้ายแยกด้านบนอยู่แล้ว)
+- **ห้ามวาดกรอบช่องการ์ด ช่องกองการ์ด แผงหิน หรือสี่เหลี่ยมใดๆ ที่ดูเป็นช่อง** เกมวาดกรอบช่องเองตามตำแหน่งจริง ถ้าภาพมีกรอบของตัวเองจะซ้อนและเหลื่อม พื้นตรงกลางต้องเป็นพื้นสนามต่อเนื่อง เรียบ คอนทราสต์ต่ำ ส่วนลายเด่นอยู่ที่ขอบนอก มุม และแถบกลาง
 
 ## ตำแหน่งช่องการ์ด (ต้องรู้ก่อนวาด)
 ดูไฟล์ `template-landscape.png`, `template-portrait.png` (กรอบช่องการ์ดตามจริง ลบเลเยอร์ guide ออกก่อนส่งออก)
@@ -80,10 +81,22 @@
 You are making a flat, top-down game board background for a mobile fantasy card game (VAreCrazy Card Battle).
 Element theme: <ELEMENT e.g. FIRE>. Output a JPG, NO text, NO logos, NO UI, NO perspective (the game tilts it itself).
 I attach a template image. Match its exact aspect ratio and size (<3000x2000 landscape | 2320x2000 portrait>).
-The template shows rectangles = card slots that will be COVERED by real cards, so keep those areas calm, dark-to-mid, low contrast (a subtle texture only).
+The template rectangles only mark where real cards will be placed. DO NOT paint any card slots, card frames, outlines, panels, boxes or pile areas - the game draws all frames itself. The area under the rectangles must be one continuous, calm, dark-to-mid, low-contrast floor texture with no slot-like shapes.
 Slots (top to bottom): row 1 = 5 face-down spell/trap slots (opponent); row 2 = 7 character slots (opponent); row 3 = 7 character slots (player); row 4 = 5 spell/trap slots (player).
 Landscape only: yellow rectangles at the left/right edges are the graveyard, deck and evolution piles.
 Put the strong decorative details in the gaps between slots, around the outer border, and in the horizontal band between row 2 and row 3 (centre line).
 The top half belongs to the opponent and the bottom half to the player; keep the design left-right symmetric and do not mirror or rotate it.
 Style: rich, painterly fantasy arena floor made of <element materials>, glowing runes in the element colour, dark vignette at the edges, readable under bright card art.
+```
+
+
+## บทเรียนจากรูปไฟรอบแรก
+รูปแรกสวยแต่ GPT วาดกรอบช่องการ์ดมาเองและวางไม่ตรงตำแหน่งจริง (ช่องสนามแคบกว่า แถวล่างสูงกว่า ~3% กองการ์ดเป็นเสาข้างละ 3 ช่อง) จึงใช้ไม่ได้ ให้ทำใหม่แบบ **ไม่มีกรอบช่อง** ลายเด่นอยู่ที่ขอบนอกและมุมเท่านั้น (ใช้รูปรอบแรกเป็นตัวอย่างสไตล์ ขอบรอบนอก คริสตัล ธง ได้)
+
+### พรอมต์แก้ภาพ (ส่งต่อในแชทเดิมพร้อมรูปรอบแรกให้ GPT)
+```
+Please redo this board without any card slots. Keep the same style, lava floor, torches, banners and crystals on the outer border and corners,
+but REMOVE every card frame, slot outline, panel and pile box from the middle area.
+Fill the whole central area (roughly 10% to 90% of the width and 4% to 98% of the height) with one continuous, calm, dark red cracked-stone/lava floor texture with low contrast, no rectangles, no tiles shaped like cards.
+Keep the horizontal ornament band in the centre. Keep it perfectly left-right symmetric. No text. Same canvas size (3:2 landscape).
 ```
