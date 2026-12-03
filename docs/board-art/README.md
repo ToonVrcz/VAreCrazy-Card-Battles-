@@ -38,3 +38,49 @@
 ## เกมใช้อย่างไร
 `.pln::before` (CSS) วางรูปด้วย `background: url(...) center / 100% 100%` อยู่ใต้การ์ด เหนือพื้นหลังสนามเดิม
 ขอบกระดานยังมีเส้นสีธาตุ + แสงเรืองบางๆ เพิ่มจากเกม และช่องว่างจะมีเส้นขอบสีธาตุ
+
+
+---
+## แผนที่ช่อง: ช่องไหนใส่อะไร (สำคัญที่สุด)
+ทุกช่องคือ **การ์ดที่วางทับรูปกระดาน** ดังนั้นพื้นที่ในกรอบช่องจะถูกบัง ลวดลายเด่นๆ ให้อยู่นอกกรอบ (ในช่องว่างระหว่างช่อง/ขอบ/แถบกลางระหว่างสนามสองฝั่ง)
+ในภาพเทมเพลตแต่ละช่องเขียนป้ายกำกับไว้แล้ว: `OPP` = ฝั่งศัตรู (ด้านบนของรูป), `YOU` = ฝั่งเรา (ด้านล่างของรูป)
+
+### แนวนอน — รูป 1500×1000 (ทำที่ 3000×2000 ให้คูณพิกัดด้วย 2)
+| แถว | ใส่อะไร | จำนวนช่อง | ช่องแรกเริ่มที่ x,y | ขนาดช่อง กว้าง×สูง | ระยะห่าง |
+|---|---|---|---|---|---|
+| back_opp | บนสุด — ช่อง **เวท/กับดักวางคว่ำ ของศัตรู** | 5 | 373, 34 | 130×195 | 26 |
+| field_opp | ถัดลงมา — ช่อง **การ์ดตัวละคร ของศัตรู (สนาม)** | 7 | 147, 244 | 150×225 | 26 |
+| field_me | ถัดลงมา — ช่อง **การ์ดตัวละคร ของเรา (สนาม)** | 7 | 147, 548 | 150×225 | 26 |
+| back_me | ล่างสุด — ช่อง **เวท/กับดักวางคว่ำ ของเรา** | 5 | 373, 784 | 130×195 | 26 |
+
+| กองการ์ด | ตำแหน่ง x,y | ขนาด |
+|---|---|---|
+| กองสุสาน ศัตรู | 190, 34 | 118×190 |
+| กองเด็ค ศัตรู | 1192, 34 | 118×190 |
+| กองอีโว ศัตรู | 30, 244 | 118×190 |
+| กองอีโว ของเรา | 1352, 548 | 118×190 |
+| กองสุสาน ของเรา | 190, 784 | 118×190 |
+| กองเด็ค ของเรา | 1192, 784 | 118×190 |
+
+### แนวตั้ง — รูป 1160×1000 (ทำที่ 2320×2000 ให้คูณพิกัดด้วย 2)
+| แถว | ใส่อะไร | จำนวนช่อง | ช่องแรกเริ่มที่ x,y | ขนาดช่อง กว้าง×สูง | ระยะห่าง |
+|---|---|---|---|---|---|
+| back_opp | บนสุด — ช่อง **เวท/กับดักวางคว่ำ ของศัตรู** | 5 | 171, 19 | 156×231 | 9 |
+| field_opp | ถัดลงมา — ช่อง **การ์ดตัวละคร ของศัตรู (สนาม)** | 7 | 12, 262 | 154×231 | 9 |
+| field_me | ถัดลงมา — ช่อง **การ์ดตัวละคร ของเรา (สนาม)** | 7 | 12, 506 | 154×231 | 9 |
+| back_me | ล่างสุด — ช่อง **เวท/กับดักวางคว่ำ ของเรา** | 5 | 171, 750 | 156×231 | 9 |
+
+แนวตั้ง **ไม่มี** ช่องกองเด็ค/สุสาน/อีโวบนกระดาน (ทั้งสามกองแสดงในแถบผู้เล่นนอกกระดาน) พื้นที่ซ้าย-ขวาของแถวเวท/กับดักเว้นว่างได้ใช้วาดลวดลายเด่นได้
+
+## พรอมต์สำหรับส่งให้ ChatGPT (คัดลอกได้เลย แนบ template-*.png ด้วย)
+```
+You are making a flat, top-down game board background for a mobile fantasy card game (VAreCrazy Card Battle).
+Element theme: <ELEMENT e.g. FIRE>. Output a JPG, NO text, NO logos, NO UI, NO perspective (the game tilts it itself).
+I attach a template image. Match its exact aspect ratio and size (<3000x2000 landscape | 2320x2000 portrait>).
+The template shows rectangles = card slots that will be COVERED by real cards, so keep those areas calm, dark-to-mid, low contrast (a subtle texture only).
+Slots (top to bottom): row 1 = 5 face-down spell/trap slots (opponent); row 2 = 7 character slots (opponent); row 3 = 7 character slots (player); row 4 = 5 spell/trap slots (player).
+Landscape only: yellow rectangles at the left/right edges are the graveyard, deck and evolution piles.
+Put the strong decorative details in the gaps between slots, around the outer border, and in the horizontal band between row 2 and row 3 (centre line).
+The top half belongs to the opponent and the bottom half to the player; keep the design left-right symmetric and do not mirror or rotate it.
+Style: rich, painterly fantasy arena floor made of <element materials>, glowing runes in the element colour, dark vignette at the edges, readable under bright card art.
+```
