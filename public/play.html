@@ -359,7 +359,8 @@ body.ingame.land .c.sel{outline:4px solid #ffe27a}
 .mxb{height:8px;border-radius:5px;background:#120620;border:1px solid #6b4a9a;margin:6px 0;overflow:hidden}.mxb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2b440,#ffd96a)}
 .bl{max-height:92vh;overflow:auto;text-align:left}.bl .cgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.bl .cgrid>div{cursor:pointer;padding:2px}.blbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:#12061f;padding:8px 0}
 .blch{flex:1 1 auto;display:flex;gap:4px;overflow-x:auto;min-width:0}.bch{flex:0 0 auto;background:#3a1a5c;border:1px solid #d8aa3f;border-radius:999px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap}#bn{font-size:12px;color:#ffe9a8}.bcg>summary{cursor:pointer;font-weight:700;margin:8px 0 4px;color:#ffe9a8}.bcb{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #2b1248}.bcb>div{flex:1 1 auto;min-width:0;font-size:12px}
-</style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
+#shb{position:fixed;top:max(6px,env(safe-area-inset-top));right:132px;z-index:60;height:36px;padding:0 12px;border-radius:10px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;color:#ffd978;font-size:13px;display:none;align-items:center;justify-content:center}#md.lbc~#shb,#md.lbv~#shb,#md.pvl~#shb{display:flex}#md.pvf~#shb{right:max(8px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 54px)}
+</style></head><body><div id="app"></div><div id="md"></div><button id="shb" aria-label="แชร์เกม">📤 แชร์เกม</button><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
 const SIGOF=new Map();DEFS.forEach(c=>{if(c.support&&c.support.link)SIGOF.set(String(c.support.link).toLowerCase(),c)});const sigFor=c=>c&&c.type==='character'&&c.level===15?SIGOF.get(String(c.chain||'').toLowerCase())||null:null,charOf=c=>c&&c.support?DEFS.find(x=>x.type==='character'&&x.level===15&&String(x.chain||'').toLowerCase()===String(c.support.link||'').toLowerCase())||null:null;
@@ -1141,6 +1142,11 @@ function startTest(ids){HFK='';NC.reset('test'+Date.now(),0);const want=ids.map(
  G=E.createGame([mm,bm],Date.now()%1e9,0,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[forms.concat(formsOf(chainsOf(mm),false)).slice(0,DK.evoMax),formsOf(chainsOf(bm),false)]});
  const me=G.players[0];hand.forEach(c=>{const i=me.deck.findIndex(d=>d.id===c.id);if(i>=0)me.deck.splice(i,1)});me.hand=hand.slice(0,5);me.deck.unshift(...hand.slice(5).map(c=>({...c})));
  loadCfg();mode=null;sel=null;snap=take();render();drive();toast('🧪 โหมดทดสอบการ์ด'+(miss.length?' · ไม่พบ: '+miss.join(', '):''))}
+/* Share the game from the lobby: native share sheet on phones, otherwise copy the link. Always the plain /play link (never a beta or room link). */
+async function shareGame(){const url=location.origin+'/play',text='มาเล่นการ์ดเกม VAreCrazy Card Battle ด้วยกัน!';
+ try{if(navigator.share){await navigator.share({title:'VAreCrazy Card Battle',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('คัดลอกลิงก์แล้ว ส่งต่อได้เลย')}catch(e){window.prompt('คัดลอกลิงก์นี้เพื่อส่งต่อ',url)}}
+document.getElementById('shb').onclick=shareGame;
 /* Beta lab (opened from a link the owner switches on/off in Admin): /play?beta=TOKEN. The server only says yes/no for the token; the lab itself is the same client-side bot test game as ?test= (any card, no profile, no rewards, nothing saved). */
 const BETAK=new URLSearchParams(location.search).get('beta')||'';let BETA_OK=false;const HOMEURL=()=>BETA_OK?'/play?beta='+encodeURIComponent(BETAK):'/play';
 async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?token='+encodeURIComponent(BETAK));ok=r.ok&&(await r.json()).ok===true}catch(e){}
