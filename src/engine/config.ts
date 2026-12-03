@@ -7,6 +7,8 @@ export interface GameConfig {
   lp: number; handMax: number; sacrifice: Record<number, number>; sacrificeSameLevel: boolean;
   strong: number; weak: number; elements: Record<string, string[]>;     // elements: attacker -> elements it is strong against
   synergy: SynergyConfig;
+  /** Bonus for fusing ANY two Lv15 characters of different chains that are not ticked as a pair in the CMS; null = only ticked pairs may fuse. */
+  fusionAny: { hp: number; atk: number; def: number } | null;
 }
 /** Game Synergy (variant B7): units of one side that share a game group get max-HP / DEF bonuses while >= min distinct units of that group are on the field.
  *  HP raises the MAX only (no instant heal); no ATK. groups = tiers per group (highest tier reached applies), members = card id -> its groups, cap = per-unit ceiling. Empty groups = off. */
@@ -18,9 +20,10 @@ export const DEFAULT_CONFIG: GameConfig = {
   strong: elementsJson.multiplier_strong, weak: elementsJson.multiplier_weak,
   elements: Object.fromEntries(Object.entries(elementsJson.elements as Record<string, { strong: string[] }>).map(([k, v]) => [k, [...v.strong]])),
   synergy: DEFAULT_SYNERGY,
+  fusionAny: null,
 };
 /** Keys of game_rules that feed a game, with the shape check used when an admin edits them. Returns an error message or null. */
-export const CONFIG_RULE_KEYS = ['starting_lp', 'hand_max', 'evolution_sacrifice', 'evolution_sacrifice_same_level', 'element_multiplier', 'element_matrix', 'synergy_cap'] as const;
+export const CONFIG_RULE_KEYS = ['starting_lp', 'hand_max', 'evolution_sacrifice', 'evolution_sacrifice_same_level', 'element_multiplier', 'element_matrix', 'synergy_cap', 'fusion_any_pair'] as const;
 
 const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
 const int = (v: unknown, lo: number, hi: number) => { const x = num(v); return Number.isInteger(x) && x >= lo && x <= hi ? x : null; };
@@ -51,6 +54,11 @@ export function validateRuleValue(key: string, value: unknown): string | null {
       }
       return null;
     }
+    case 'fusion_any_pair': {
+      const o = value as any;
+      if (!o || typeof o !== 'object' || typeof o.enabled !== 'boolean') return 'ต้องเป็น {"enabled":true,"hp":20,"atk":10,"def":0}';
+      return int(o.hp, 0, 200) !== null && int(o.atk, 0, 100) !== null && int(o.def, 0, 100) !== null ? null : 'HP 0–200, ATK 0–100, DEF 0–100 (จำนวนเต็ม)';
+    }
     case 'synergy_cap': {
       const o = value as any;
       return int(o?.hp, 0, 100) !== null && int(o?.def, 0, 50) !== null ? null : 'ต้องเป็น {"hp":10,"def":4} (HP 0–100, DEF 0–50 ต่อใบ)';
@@ -70,6 +78,7 @@ export function resolveConfig(rows: { key: string; value: unknown }[], syn?: Syn
   if (ok('evolution_sacrifice')) { const o = m.get('evolution_sacrifice') as any; c.sacrifice = { 40: num(o['40']), 70: num(o['70']), 99: num(o['99']) }; }
   if (ok('element_multiplier')) { const o = m.get('element_multiplier') as any; c.strong = num(o.strong); c.weak = num(o.weak); }
   if (ok('element_matrix')) c.elements = Object.fromEntries(Object.entries(m.get('element_matrix') as Record<string, string[]>).map(([k, v]) => [k, [...v]]));
+  if (ok('fusion_any_pair')) { const o = m.get('fusion_any_pair') as any; c.fusionAny = o.enabled ? { hp: num(o.hp), atk: num(o.atk), def: num(o.def) } : null; }
   c.synergy = structuredClone(DEFAULT_SYNERGY);
   if (ok('synergy_cap')) { const o = m.get('synergy_cap') as any; c.synergy.cap = { hp: num(o.hp), def: num(o.def) }; }
   if (syn) {

@@ -231,10 +231,10 @@ function toGrave(g: Game, pi: 0 | 1, u: Unit) {
 }
 /** An opposing unit that effects and spells may choose (a character summoned this turn with "protect" cannot be chosen). */
 const targetable = (g: Game, u: Unit | null): u is Unit => !!u && u.untargetableTurn !== g.turn;
-/** Bonus for fusing two characters, or null if their chains are not ticked as a Fusion pair (highest bonus per stat wins). */
+/** Bonus for fusing two characters (highest bonus per stat among ticked pairs), else the standard bonus of rule fusion_any_pair, or null when that rule is off. */
 export function fusionBonus(g: Game, x: CardDef, y: CardDef) {
   if (x.type !== 'character' || y.type !== 'character' || !x.chain || !y.chain || x.chain === y.chain) return null;
-  const m = g.fusion.pairs.filter(p => (p.a === x.chain && p.b === y.chain) || (p.a === y.chain && p.b === x.chain)); if (!m.length) return null;
+  const m = g.fusion.pairs.filter(p => (p.a === x.chain && p.b === y.chain) || (p.a === y.chain && p.b === x.chain)); if (!m.length) return g.cfg?.fusionAny ? { ...g.cfg.fusionAny } : null;   // not ticked in the CMS: any two Lv15 characters of different chains may still fuse with the standard bonus (rule fusion_any_pair)
   return { hp: Math.max(...m.map(p => p.hp)), atk: Math.max(...m.map(p => p.atk)), def: Math.max(...m.map(p => p.def)) };
 }
 /** `by` = the player the damage is credited to in the stats; `delayed` = caused by a lingering effect rather than by the action being resolved. */

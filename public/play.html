@@ -889,7 +889,9 @@ const frameOf=d=>FR['card:'+d.id]||(d.type==='character'&&[40,70,99].includes(+d
 const STN={atk:'ATK',hp:'HP',def:'DEF'},ELN={fire:'ไฟ',water:'น้ำ',wind:'ลม',earth:'ดิน',lightning:'สายฟ้า',nature:'ธรรมชาติ',poison:'พิษ',holy:'แสง',dark:'มืด',alchemy:'เล่นแร่แปรธาตุ',neutral:'กลาง',physical:'กายภาพ'};
 const chName=k=>{const x=DEFS.find(c=>c.chain===k&&c.chainName);return x?x.chainName:k};
 /** Fusion partners of a character card: every card of the partner chains (Lv.15 forms), tappable. Symmetric like the engine (a pair works from either side). */
-function fusionBlock(d){if(!d||d.type!=='character'||!PAIRS.length)return'';const m=new Map();PAIRS.forEach(x=>{const o=x.a===d.chain?x.b:x.b===d.chain?x.a:null;if(!o||o===d.chain)return;const q=m.get(o)||{hp:0,atk:0,def:0};m.set(o,{hp:Math.max(q.hp,x.hp||0),atk:Math.max(q.atk,x.atk||0),def:Math.max(q.def,x.def||0)})});
+function fusionBlock(d){if(!d||d.type!=='character')return'';const FA=(BOTCFG||RL()||{}).fusionAny;let r=fusionBlock0(d);if(FA&&r.includes('ยังไม่มีคู่'))r='';
+ return(FA?`<p style="font-size:12px">⛓ ฟิวชันกับตัวละคร Lv.15 สายอื่นได้ทุกตัว โบนัสมาตรฐาน ${esc(['♥+'+(+FA.hp||0),'⚔+'+(+FA.atk||0),'◈+'+(+FA.def||0)].join(' '))}${r?' (คู่ด้านล่างใช้โบนัสของตัวเอง)':''}</p>`:'')+r}
+function fusionBlock0(d){if(!d||d.type!=='character'||!PAIRS.length)return'';const m=new Map();PAIRS.forEach(x=>{const o=x.a===d.chain?x.b:x.b===d.chain?x.a:null;if(!o||o===d.chain)return;const q=m.get(o)||{hp:0,atk:0,def:0};m.set(o,{hp:Math.max(q.hp,x.hp||0),atk:Math.max(q.atk,x.atk||0),def:Math.max(q.def,x.def||0)})});
  if(!m.size)return'<p>⛓ ยังไม่มีคู่ Fusion ของสายนี้</p>';
  return`<p>⛓ Fusion ได้กับ (แตะเพื่อดูการ์ด):</p><div class="acts" style="margin:2px 0">${[...m].map(([k,b])=>{const c=DEFS.find(x=>x.chain===k&&x.type==='character'&&x.level===15)||DEFS.find(x=>x.chain===k&&x.type==='character');if(!c)return'';const bo=[b.hp?`♥+${b.hp}`:'',b.atk?`⚔+${b.atk}`:'',b.def?`◈+${b.def}`:''].filter(Boolean).join(' ');return`<button data-fp="${esc(c.id)}" style="font-size:12px;padding:6px 8px;background:#2a1244;outline:1px solid #e2b440">${esc(chName(k))}${bo?`<br><small>${esc(bo)}</small>`:''}</button>`}).join('')}</div>`}
 /** Extra card facts for the detail view: element matchup, Story and Fusion partners (all text escaped). */
@@ -907,6 +909,7 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
  if(can&&z==='h'){if(d.type==='character'&&d.level===15&&main)b.push(['เรียก',()=>go({t:'summon',hand:i,slot:Math.max(0,me.field.findIndex(x=>!x))}),'summon']);
   if(d.type==='trap'&&main)b.push(['วางกับดัก',()=>go({t:'set',hand:i}),'set']);
   if(d.type==='spell'&&main)b.push(['ใช้เวทมนตร์',()=>castStart(i,d.id),'cast']);
+  if(d.type==='fusion'&&main&&me.summoned)b.push(['ฟิวชั่น (เทิร์นนี้เรียกไปแล้ว)',()=>{closeM();toast('ฟิวชันนับเป็นการเรียก 1 ใบต่อเทิร์น เทิร์นนี้เรียกตัวละครไปแล้ว ลองใหม่เทิร์นหน้า')},'fuse']);
   if(d.type==='fusion'&&main&&!me.summoned)b.push(['ฟิวชั่น',()=>{mode={k:'fuse',f:i,picks:[]};closeM();render();{const t=targets();if(!t.h.length&&!t.f0.length)toast('ยังไม่มีคู่ Fusion บนมือหรือในสนาม')}},'fuse'])}
  if(can&&z==='f'){if(main){const u=me.field[i],nx={15:40,40:70,70:99}[u.card.level],e=me.hand.findIndex(x=>x.type==='evolution'),f=(me.extra||me.hand).findIndex(x=>x.type==='character'&&x.chain===u.card.chain&&x.level===nx);
    if(e>=0&&f>=0&&!me.evolved)b.push(['วิวัฒนาการ',()=>{mode={k:'evo',slot:i,evo:e,form:f,need:RL().sacrifice[nx],sac:[]};closeM();render()},'evo'])}
@@ -1062,7 +1065,9 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
  if(!el||busy||G.pending)return;const z=el.dataset.z,s=+el.dataset.s,i=+el.dataset.i;
  if(mode){const T=targets(),k=mode.k;
   if(k==='attack'){if(z==='f'&&s===1&&T.f1.includes(i))go({t:'attack',from:mode.from,to:i});else if(z==='lp'&&s===1&&T.lp1)go({t:'attack',from:mode.from,to:'player'});return}
-  if(k==='fuse'){const ok=s===0&&((z==='h'&&T.h.includes(i))||(z==='f'&&T.f0.includes(i)));if(ok){const me=G.players[0],c=z==='h'?me.hand[i]:me.field[i].card;mode.picks.push({s:z,i,c});if(mode.picks.length===2){const [p,q]=mode.picks,em=me.field.findIndex(x=>!x),fs=mode.picks.filter(x=>x.s==='f').map(x=>x.i);go({t:'fuse',fusion:mode.f,top:p.i,bottom:q.i,topField:p.s==='f',bottomField:q.s==='f',slot:em>=0?em:fs[0]})}else render()}return}
+  if(k==='fuse'){const ok=s===0&&((z==='h'&&T.h.includes(i))||(z==='f'&&T.f0.includes(i)));if(!ok&&s===0&&(z==='h'||z==='f')){const me=G.players[0],u=z==='f'?me.field[i]:null,c=z==='h'?me.hand[i]:u&&u.card,pk=mode.picks[0];
+   if(c)toast(z==='h'&&i===mode.f?'นี่คือการ์ดฟิวชัน เลือกตัวละคร Lv.15 สองตัว':u&&u.fused?'ตัวนี้ฟิวชันไปแล้ว ฟิวชันซ้ำไม่ได้':c.type!=='character'||c.level!==15?'ฟิวชันได้เฉพาะตัวละคร Lv.15':mode.picks.some(p=>p.s===z&&p.i===i)?'เลือกใบนี้ไปแล้ว':pk&&pk.c.chain===c.chain?'ต้องเป็นตัวละครต่างสายกัน':'คู่นี้ฟิวชันกันไม่ได้')}
+  if(ok){const me=G.players[0],c=z==='h'?me.hand[i]:me.field[i].card;mode.picks.push({s:z,i,c});if(mode.picks.length===2){const [p,q]=mode.picks,em=me.field.findIndex(x=>!x),fs=mode.picks.filter(x=>x.s==='f').map(x=>x.i);go({t:'fuse',fusion:mode.f,top:p.i,bottom:q.i,topField:p.s==='f',bottomField:q.s==='f',slot:em>=0?em:fs[0]})}else render()}return}
   if(k==='evo'){if(z==='f'&&s===0&&T.f0.includes(i)){mode.sac.push(i);if(mode.sac.length===mode.need)go({t:'evolve',slot:mode.slot,evo:mode.evo,form:mode.form,sacrifice:mode.sac});else render()}return}
   if(k==='cast'){const id=mode.id;if(id==='SPL-007'){if(mode.a===undefined){if(z==='f'&&s===0&&T.f0.includes(i)){mode.a=i;render()}}else if(z==='f'&&s===1&&T.f1.includes(i))go({t:'cast',hand:mode.hand,target:{slot:mode.a,slot2:i}});return}
    if((z==='f'&&((s===1&&T.f1.includes(i))||(s===0&&T.f0.includes(i))))||(z==='b'&&s===1&&T.b1.includes(i)))go({t:'cast',hand:mode.hand,target:{slot:i}});return}}
