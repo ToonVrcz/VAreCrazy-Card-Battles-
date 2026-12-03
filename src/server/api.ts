@@ -2,6 +2,7 @@ import { CardService, AppError, can } from './service.ts';
 import { GameData } from './gamedata.ts';
 import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
+import { Beta } from './beta.ts';
 
 const need = (u: any, p: string) => { if (!can(u, p)) throw new AppError(403, 'ไม่มีสิทธิ์: ' + p); };
 export interface Rq { method: string; path: string; query: URLSearchParams; headers: Record<string, string | undefined>; body: () => Promise<Uint8Array | Buffer> }
@@ -28,6 +29,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/me' && m === 'GET') return send(res, 200, await new Economy(svc).me(pkey));
       if (path === '/api/play/profile' && m === 'PUT') return send(res, 200, await new Economy(svc).rename(pkey, JSON.parse((await body(req)).toString() || '{}').name));
       if (path === '/api/play/images' && m === 'GET') return send(res, 200, await new Economy(svc).siteImages());
+      if (path === '/api/play/beta' && m === 'GET') return send(res, 200, await new Beta(svc).check(String(url.searchParams.get('token') ?? '')));
       if (path === '/api/play/avatars' && m === 'GET') return send(res, 200, await new Economy(svc).avatars());
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
@@ -65,6 +67,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/admin/economy/price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetPrice(Number(b.level), String(b.currency), Number(b.price))); }
       if (path === '/api/admin/economy/signature-price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetSignaturePrice(String(b.id ?? ''), b.price === null || b.price === '' || b.price === undefined ? null : Number(b.price))); }
       if (path === '/api/admin/economy/price' && m === 'DELETE') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminRemovePrice(Number(b.level))); }
+      if (path === '/api/admin/beta' && m === 'GET') return send(res, 200, await new Beta(svc).status(u));
+      if (path === '/api/admin/beta' && m === 'PUT') return send(res, 200, await new Beta(svc).set(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);
       if (path === '/api/logout' && m === 'POST') { await svc.logout(token); return send(res, 200, { ok: true }); }
       if (path === '/api/cards' && m === 'GET') return send(res, 200, await svc.listCards(u, { status: url.searchParams.get('status') || undefined, q: url.searchParams.get('q') || undefined }));
