@@ -358,6 +358,7 @@ body.ingame.land .c.sel{outline:4px solid #ffe27a}
 #sxb{position:fixed;top:max(6px,env(safe-area-inset-top));right:90px;z-index:60;width:36px;height:36px;padding:0;border-radius:10px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;display:none;align-items:center;justify-content:center;color:#ffd978}body:not(.ingame) #md.on~#sxb,body:not(.ingame) #sxb.show{display:flex}#sxb .vi{width:20px;height:20px;margin:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd978' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4h4l5 4V6l-5 4z'/%3E%3Cpath d='M16 9a4 4 0 010 6M19 6a8 8 0 010 12'/%3E%3C/svg%3E") center/contain no-repeat}#sxb.off .vi{opacity:.4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd978' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4h4l5 4V6l-5 4z'/%3E%3Cpath d='M17 9l5 6M22 9l-5 6'/%3E%3C/svg%3E")}
 .mxb{height:8px;border-radius:5px;background:#120620;border:1px solid #6b4a9a;margin:6px 0;overflow:hidden}.mxb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2b440,#ffd96a)}
 .bl{max-height:92vh;overflow:auto;text-align:left}.bl .cgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.bl .cgrid>div{cursor:pointer;padding:2px}.blbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;background:#12061f;padding:8px 0}
+.blch{flex:1 1 auto;display:flex;gap:4px;overflow-x:auto;min-width:0}.bch{flex:0 0 auto;background:#3a1a5c;border:1px solid #d8aa3f;border-radius:999px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap}#bn{font-size:12px;color:#ffe9a8}.bcg>summary{cursor:pointer;font-weight:700;margin:8px 0 4px;color:#ffe9a8}.bcb{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #2b1248}.bcb>div{flex:1 1 auto;min-width:0;font-size:12px}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -1138,23 +1139,53 @@ function startTest(ids){HFK='';NC.reset('test'+Date.now(),0);const want=ids.map(
  const evo=DEFS.find(d=>d.type==='evolution');
  want.forEach(c=>{if(isForm(c)){forms.push({...c});const b=DEFS.find(d=>d.type==='character'&&d.chain===c.chain&&d.level===15);if(b&&!hand.some(h=>h.id===b.id))hand.push({...b});if(evo&&!hand.some(h=>h.type==='evolution'))hand.push({...evo})}else if(!hand.some(h=>h.id===c.id))hand.push({...c})});
  G=E.createGame([mm,bm],Date.now()%1e9,0,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[forms.concat(formsOf(chainsOf(mm),false)).slice(0,DK.evoMax),formsOf(chainsOf(bm),false)]});
- const me=G.players[0];hand.slice(0,5).forEach(c=>{const i=me.deck.findIndex(d=>d.id===c.id);if(i>=0)me.deck.splice(i,1)});me.hand=hand.slice(0,5);
+ const me=G.players[0];hand.forEach(c=>{const i=me.deck.findIndex(d=>d.id===c.id);if(i>=0)me.deck.splice(i,1)});me.hand=hand.slice(0,5);me.deck.unshift(...hand.slice(5).map(c=>({...c})));
  loadCfg();mode=null;sel=null;snap=take();render();drive();toast('🧪 โหมดทดสอบการ์ด'+(miss.length?' · ไม่พบ: '+miss.join(', '):''))}
 /* Beta lab (opened from a link the owner switches on/off in Admin): /play?beta=TOKEN. The server only says yes/no for the token; the lab itself is the same client-side bot test game as ?test= (any card, no profile, no rewards, nothing saved). */
 const BETAK=new URLSearchParams(location.search).get('beta')||'';let BETA_OK=false;const HOMEURL=()=>BETA_OK?'/play?beta='+encodeURIComponent(BETAK):'/play';
 async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?token='+encodeURIComponent(BETAK));ok=r.ok&&(await r.json()).ok===true}catch(e){}
  if(!ok){document.body.classList.remove('ingame');$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center"><h3>🧪 ลิงก์เบต้าเทสต์ปิดอยู่</h3><p style="color:#bba;font-size:12px">ลิงก์นี้ไม่ถูกต้องหรือถูกปิดแล้ว ติดต่อผู้ดูแลเพื่อขอลิงก์ใหม่</p><button id="bh">ไปหน้าเล่นปกติ</button></div>';$('#bh').onclick=()=>{location.href='/play'};return}
- BETA_OK=true;const picked=[];let q='',ty='';const types=[...new Set(DEFS.map(d=>d.type))],tn={character:'ตัวละคร',evolution:'วิวัฒนาการ',fusion:'ฟิวชัน',spell:'สเปล',trap:'แทรป'};
+ BETA_OK=true;if(!BOTCFG){try{const r=await fetch('/api/play/config');if(r.ok){const c=await r.json();if(c&&c.lp)BOTCFG=c}}catch(e){}}
+ const MAXP=12,EN={fire:'ไฟ',water:'น้ำ',lightning:'สายฟ้า',earth:'ดิน',nature:'ธรรมชาติ',holy:'ศักดิ์สิทธิ์',dark:'มืด',poison:'พิษ',physical:'กายภาพ',neutral:'กลาง'};
+ let picked=[];try{picked=JSON.parse(localStorage.getItem('vcz_betapick')||'[]').filter(id=>BY[id]).slice(0,MAXP)}catch(e){}
+ const save=()=>{try{localStorage.setItem('vcz_betapick',JSON.stringify(picked))}catch(e){}};
+ const chr=c=>c.type==='character',L15=ch=>DEFS.find(d=>chr(d)&&d.chain===ch&&d.level===15),fusC=DEFS.find(d=>d.type==='fusion');
+ const CATS=[['c15','ตัวละคร Lv.15',c=>chr(c)&&c.level===15],['c40','Lv.40',c=>chr(c)&&c.level===40],['c70','Lv.70',c=>chr(c)&&c.level===70],['c99','Lv.99',c=>chr(c)&&c.level===99],['sig','✨ Signature',c=>KIND(c)==='sig'],['elem','🌐 กระดานธาตุ',c=>KIND(c)==='elem'],['spl','สเปล',c=>c.type==='spell'&&!['sig','elem'].includes(KIND(c))],['trp','แทรป',c=>c.type==='trap'&&!['sig','elem'].includes(KIND(c))],['fus','ฟิวชัน',c=>c.type==='fusion'],['evo','วิวัฒนาการ',c=>c.type==='evolution']].filter(x=>DEFS.some(x[2]));
+ const CB=[];
+ DEFS.filter(c=>chr(c)&&c.chain&&c.level===15).forEach(a=>{const f=DEFS.filter(d=>chr(d)&&d.chain===a.chain).sort((x,y)=>x.level-y.level);if(f.length>1)CB.push({g:'evo',n:a.chainName||a.chain,d:'Lv.'+f.map(x=>x.level).join(' → '),ids:f.map(x=>x.id)})});
+ PAIRS.forEach(p=>{const a=L15(p.a),b=L15(p.b);if(a&&b&&fusC)CB.push({g:'fus',n:dn(a)+' + '+dn(b),d:'โบนัสคู่ HP +'+p.hp+' · ATK +'+p.atk+' · DEF +'+p.def,ids:[a.id,b.id,fusC.id]})});
+ (VCZE.story||[]).forEach(s=>{const a=L15(s.a),b=L15(s.b);if(a&&b)CB.push({g:'sty',n:(s.name||'Story')+' ('+dn(a)+' + '+dn(b)+')',d:(s.mods||[]).map(m=>String(m.stat).toUpperCase()+' '+(m.amount>0?'+':'')+m.amount).join(' · '),ids:[a.id,b.id]})});
+ const S=BOTCFG&&BOTCFG.synergy;if(S&&S.groups)Object.keys(S.groups).forEach(gr=>{const tiers=S.groups[gr]||[],mn=Math.max(2,Math.min(...tiers.map(t=>t.min||2))),ms=Object.keys(S.members||{}).filter(id=>(S.members[id]||[]).includes(gr)&&BY[id]&&BY[id].level===15);if(ms.length>=mn)CB.push({g:'syn',n:gr,d:'ลงสนามให้ครบ '+mn+' ตัว: '+tiers.map(t=>String(t.stat).toUpperCase()+' +'+t.amount+' (ตั้งแต่ '+t.min+' ตัว)').join(' · '),ids:ms.slice(0,mn)})});
+ DEFS.filter(c=>KIND(c)==='sig').forEach(c=>{const o=L15(c.support.link);if(o)CB.push({g:'sig',n:dn(c),d:'ต้องมี '+dn(o)+' ในสนาม',ids:[o.id,c.id]})});
+ DEFS.filter(c=>KIND(c)==='elem').forEach(c=>{const op=(c.support.ops||[]).find(o=>o.op==='board_element');if(!op)return;const ms=DEFS.filter(d=>chr(d)&&d.level===15&&d.element===op.element).slice(0,3);CB.push({g:'elem',n:dn(c),d:'ธาตุ'+(EN[op.element]||op.element)+' ATK +'+op.amount+' · DEF +'+(op.def||0),ids:[c.id,...ms.map(x=>x.id)]})});
+ const CG=[['evo','🧬 สายวิวัฒนาการ'],['fus','🔗 Fusion'],['sty','📖 Story'],['syn','🏷 Synergy'],['sig','✨ Signature (การ์ด + เจ้าของ)'],['elem','🌐 กระดานธาตุ (การ์ด + ตัวธาตุเดียวกัน)']];
+ let tab='cards',cat=CATS[0]?CATS[0][0]:'',el='',q='';
  document.body.classList.remove('ingame');const m=$('#md');m.className='on';
- m.innerHTML=`<div class="box bl"><h3 style="margin:2px 0">🧪 เบต้าเทสต์: เลือกการ์ดที่จะลอง (สูงสุด 10)</h3><p style="font-size:11px;color:#bba;margin:2px 0 6px">เล่นกับบอท ไม่ใช้โปรไฟล์ ไม่ได้/ไม่เสียแต้ม การ์ดที่เลือกจะอยู่ในมือเริ่มต้น (ตัว Lv.40+ จะไปอยู่ชุดวิวัฒนาการพร้อมตัว Lv.15 และการ์ดวิวัฒนาการให้)</p><input id="bq" placeholder="ค้นหาชื่อหรือรหัสการ์ด" style="width:100%;box-sizing:border-box;margin-bottom:6px"><div id="bt" style="margin-bottom:6px"></div><div id="bg" class="cgrid"></div><div class="blbar"><span id="bn"></span><button id="br" class="g">สุ่ม 10</button><button id="bs">เริ่มทดสอบ</button></div></div>`;
- const draw=()=>{const L=DEFS.filter(d=>(!ty||d.type===ty)&&(!q||(dn(d)+' '+(d.name||'')+' '+d.id).toLowerCase().includes(q)));
-  $('#bt').innerHTML=['',...types].map(t=>`<button data-bt="${esc(t)}" class="${t===ty?'on':'g'}" style="margin:0 4px 4px 0">${esc(t?(tn[t]||t):'ทั้งหมด')}</button>`).join('');
-  $('#bg').innerHTML=L.map(c=>`<div data-bc="${esc(c.id)}" style="${picked.includes(c.id)?'outline:3px solid #7CFC00;border-radius:10px':''}"><img src="${esc(c.img||'')}" alt="" loading="lazy"><br>${esc(dn(c))}${c.level?` Lv.${esc(c.level)}`:''}</div>`).join('')||'<p style="color:#bba">ไม่พบการ์ด</p>';
-  $('#bn').textContent='เลือกแล้ว '+picked.length+'/10'};
- m.onclick=ev=>{const t=ev.target.closest('[data-bt]'),c=ev.target.closest('[data-bc]');if(t){ty=t.dataset.bt;draw();return}
-  if(c){const id=c.dataset.bc,i=picked.indexOf(id);if(i>=0)picked.splice(i,1);else if(picked.length<10)picked.push(id);else toast('เลือกได้สูงสุด 10 ใบ');draw();return}
-  if(ev.target.id==='br'){picked.length=0;const pool=DEFS.slice();while(picked.length<10&&pool.length)picked.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);draw();return}
-  if(ev.target.id==='bs'){if(!picked.length){toast('เลือกการ์ดอย่างน้อย 1 ใบ');return}m.className='';m.innerHTML='';startTest(picked.slice())}};
- $('#bq').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};draw()}
+ m.innerHTML='<div class="box bl"><h3 style="margin:2px 0">🧪 เบต้าเทสต์: เลือกการ์ดที่จะลอง</h3><p style="font-size:11px;color:#bba;margin:2px 0 6px">เล่นกับบอท ไม่ใช้โปรไฟล์ ไม่ได้/ไม่เสียแต้ม เลือกได้สูงสุด 12 ใบ: 5 ใบแรกอยู่ในมือ ที่เหลือจั่วในเทิร์นถัดไป (ตัว Lv.40+ ไปอยู่ชุดวิวัฒนาการ พร้อมตัว Lv.15 และการ์ดวิวัฒนาการให้)</p><div id="bm"></div><input id="bq" placeholder="ค้นหาชื่อหรือรหัสการ์ด" style="width:100%;box-sizing:border-box;margin:6px 0"><div id="bf"></div><div id="bg"></div><div class="blbar" id="bt"></div></div>';
+ const nm=id=>esc(dn(BY[id])),has=id=>picked.includes(id);
+ const drawTray=()=>{$('#bt').innerHTML='<div class="blch">'+(picked.map(id=>`<span class="bch" data-bx="${esc(id)}">${nm(id)} ✕</span>`).join('')||'<span style="color:#bba;font-size:11px">ยังไม่ได้เลือกการ์ด</span>')+'</div><span id="bn">'+esc(picked.length)+'/'+MAXP+'</span><button id="bk" class="g">ล้าง</button><button id="br" class="g">สุ่ม</button><button id="bs">เริ่มทดสอบ</button>'};
+ const draw=()=>{const ql=q.toLowerCase();
+  $('#bm').innerHTML=[['cards','🎴 เลือกการ์ด'],['combo','⚡ ชุด Combo']].map(x=>`<button data-bm="${esc(x[0])}" class="${x[0]===tab?'on':'g'}" style="margin:0 6px 4px 0">${esc(x[1])}</button>`).join('');
+  if(tab==='cards'){const cf=CATS.find(x=>x[0]===cat)||CATS[0],isC=cf&&['c15','c40','c70','c99'].includes(cf[0]);
+   const base=DEFS.filter(cf[2]),els=[...new Set(base.map(c=>c.element).filter(Boolean))];
+   $('#bf').innerHTML=CATS.map(x=>`<button data-bc="${esc(x[0])}" class="${x[0]===cat?'on':'g'}" style="margin:0 4px 4px 0">${esc(x[1])} (${esc(DEFS.filter(x[2]).length)})</button>`).join('')+(isC&&els.length?'<div style="margin-top:2px">'+['',...els].map(e=>`<button data-be="${esc(e)}" class="${e===el?'on':'g'}" style="margin:0 4px 4px 0;font-size:11px">${esc(e?(EN[e]||e):'ทุกธาตุ')}</button>`).join('')+'</div>':'');
+   const L=base.filter(c=>(!isC||!el||c.element===el)&&(!ql||(dn(c)+' '+(c.name||'')+' '+c.id).toLowerCase().includes(ql)));
+   $('#bg').innerHTML='<div class="cgrid">'+(L.map(c=>`<div data-bp="${esc(c.id)}" style="${has(c.id)?'outline:3px solid #7CFC00;border-radius:10px':''}"><img src="${esc(c.img||'')}" alt="" loading="lazy"><br>${esc(dn(c))}${c.level?' Lv.'+esc(c.level):''}${c.element?' · '+esc(EN[c.element]||c.element):''}</div>`).join('')||'<p style="color:#bba">ไม่พบการ์ด</p>')+'</div>'}
+  else{$('#bf').innerHTML='<p style="font-size:11px;color:#bba;margin:2px 0">เลือกชุดสำเร็จรูปที่ดึงจากข้อมูลเกมจริง กด "ใช้ชุดนี้" เพื่อแทนที่ที่เลือกไว้ หรือ "เพิ่ม" เพื่อต่อท้าย</p>';
+   $('#bg').innerHTML=CG.map(([g,t])=>{const L=CB.map((c,i)=>[c,i]).filter(([c])=>c.g===g&&(!ql||(c.n+' '+c.d).toLowerCase().includes(ql)));return L.length?`<details open class="bcg"><summary>${esc(t)} (${esc(L.length)})</summary>`+L.map(([c,i])=>`<div class="bcb"><div><b>${esc(c.n)}</b><br><small>${esc(c.d)}</small><br><small style="color:#9a8">${esc(c.ids.map(id=>dn(BY[id])+(BY[id].level?' Lv.'+BY[id].level:'')).join(' · '))}</small></div><button data-bu="${esc(i)}">ใช้ชุดนี้</button><button data-ba="${esc(i)}" class="g">เพิ่ม</button></div>`).join('')+'</details>':''}).join('')||'<p style="color:#bba">ไม่พบชุด</p>'}
+  drawTray()};
+ const set=ids=>{picked=[...new Set(ids)].filter(id=>BY[id]).slice(0,MAXP);save()};
+ m.onclick=ev=>{const T=ev.target,g=a=>{const e=T.closest('['+a+']');return e?e.getAttribute(a):null};let v;
+  if((v=g('data-bm'))!==null){tab=v;q='';$('#bq').value='';draw();return}
+  if((v=g('data-bc'))!==null){cat=v;el='';draw();return}
+  if((v=g('data-be'))!==null){el=v;draw();return}
+  if((v=g('data-bp'))!==null){if(has(v))set(picked.filter(x=>x!==v));else if(picked.length<MAXP)set([...picked,v]);else toast('เลือกได้สูงสุด '+MAXP+' ใบ');draw();return}
+  if((v=g('data-bx'))!==null){set(picked.filter(x=>x!==v));draw();return}
+  if((v=g('data-bu'))!==null){set(CB[+v].ids);toast('ใช้ชุด: '+CB[+v].n);draw();return}
+  if((v=g('data-ba'))!==null){set([...picked,...CB[+v].ids]);draw();return}
+  if(T.id==='bk'){set([]);draw();return}
+  if(T.id==='br'){const pool=DEFS.filter(d=>!isForm(d)),r=[];while(r.length<5&&pool.length)r.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);set(r);draw();return}
+  if(T.id==='bs'){if(!picked.length){toast('เลือกการ์ดอย่างน้อย 1 ใบ');return}m.className='';m.innerHTML='';startTest(picked.slice())}};
+ $('#bq').oninput=e=>{q=e.target.value.trim();draw()};draw()}
 const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearchParams(location.search).get('join');if(JN)joinRoom(JN.toUpperCase());else if(BETAK)betaLab();else if(TS)startTest(TS.split(',').map(x=>x.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'')).filter(Boolean).slice(0,10));else if(/demo/.test(location.search))start();else resumeRoom().then(r=>{if(r!==true)lobby(typeof r==='string'?r:'')});
 </script></body></html>
