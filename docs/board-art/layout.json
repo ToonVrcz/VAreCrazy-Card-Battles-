@@ -1,0 +1,135 @@
+{
+ "landscape": {
+  "size": [
+   1500,
+   1000
+  ],
+  "rows": [
+   {
+    "name": "back_opp",
+    "x": 373,
+    "y": 34,
+    "count": 5,
+    "card_w": 130,
+    "card_h": 195,
+    "gap": 26
+   },
+   {
+    "name": "field_opp",
+    "x": 147,
+    "y": 244,
+    "count": 7,
+    "card_w": 150,
+    "card_h": 225,
+    "gap": 26
+   },
+   {
+    "name": "field_me",
+    "x": 147,
+    "y": 548,
+    "count": 7,
+    "card_w": 150,
+    "card_h": 225,
+    "gap": 26
+   },
+   {
+    "name": "back_me",
+    "x": 373,
+    "y": 784,
+    "count": 5,
+    "card_w": 130,
+    "card_h": 195,
+    "gap": 26
+   }
+  ],
+  "piles": [
+   {
+    "name": "graveyard_opp",
+    "x": 190,
+    "y": 34,
+    "w": 118,
+    "h": 190
+   },
+   {
+    "name": "deck_opp",
+    "x": 1192,
+    "y": 34,
+    "w": 118,
+    "h": 190
+   },
+   {
+    "name": "evo_opp",
+    "x": 30,
+    "y": 244,
+    "w": 118,
+    "h": 190
+   },
+   {
+    "name": "evo_me",
+    "x": 1352,
+    "y": 548,
+    "w": 118,
+    "h": 190
+   },
+   {
+    "name": "graveyard_me",
+    "x": 190,
+    "y": 784,
+    "w": 118,
+    "h": 190
+   },
+   {
+    "name": "deck_me",
+    "x": 1192,
+    "y": 784,
+    "w": 118,
+    "h": 190
+   }
+  ]
+ },
+ "portrait": {
+  "size": [
+   1160,
+   1000
+  ],
+  "rows": [
+   {
+    "name": "back_opp",
+    "x": 171,
+    "y": 19,
+    "count": 5,
+    "card_w": 156,
+    "card_h": 231,
+    "gap": 9
+   },
+   {
+    "name": "field_opp",
+    "x": 12,
+    "y": 262,
+    "count": 7,
+    "card_w": 154,
+    "card_h": 231,
+    "gap": 9
+   },
+   {
+    "name": "field_me",
+    "x": 12,
+    "y": 506,
+    "count": 7,
+    "card_w": 154,
+    "card_h": 231,
+    "gap": 9
+   },
+   {
+    "name": "back_me",
+    "x": 171,
+    "y": 750,
+    "count": 5,
+    "card_w": 156,
+    "card_h": 231,
+    "gap": 9
+   }
+  ],
+  "piles": "none (deck/graveyard/evo counters are shown in the player bars)"
+ }
+}
