@@ -24,7 +24,7 @@ docs/story/
 
 | Character | Story / Arc | Status | Document |
 |---|---|---|---|
-| Follow you | The Hidden Heir — Season 1 | Story concept established; full chapters pending | [FOLLOW-YOU.md](./characters/FOLLOW-YOU.md) |
+| Follow You | The Five Relics — Season 1 | Main plot confirmed; chapter details in development | [FOLLOW-YOU.md](./characters/FOLLOW-YOU.md) |
 
 ## กติกาการดูแล Lore
 
@@ -50,4 +50,3 @@ docs/story/
 - **Draft** — กำลังพัฒนา ยังไม่ถือเป็นข้อเท็จจริงในโลกเกม
 - **TBD** — ยังไม่มีการกำหนด
 - **Proposal** — ข้อเสนอเพื่อพิจารณา
-
