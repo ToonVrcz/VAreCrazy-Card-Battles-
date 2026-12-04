@@ -39,7 +39,7 @@
 | 9 | The Journey Begins | Player sets out with Follow You after helping him. | First-Person POV; puppy in foreground and fantasy route toward the town/city. | Image generated in conversation |
 | 10 | The Mission Briefing | Follow You explains the situation, the loss of Copter, and the need to restore his magic. | First-Person POV; Follow You narrates while magical memory imagery illustrates the events. | Image generated in conversation |
 | 11 | The Five Destinations | Follow You presents a magical map showing all five character targets and their drops. | First-Person POV; Follow You and the map are visible; the player has not selected a target yet. | Image generated in conversation |
-| 12 | The Player's Choice | The player considers the five possible destinations and prepares to choose the first challenge. | First-Person POV; show the player's hand hovering over/indicating the map without highlighting a specific target. Do not invent locations or force an order. | Next image to create |
+| 12 | The Player's Choice | The player considers the five possible destinations and prepares to choose the first challenge. | First-Person POV; Follow You presents an unselected branching map; the player's hand hovers without choosing a specific target. | Image generated in conversation |
 | 13 | The Five Challenges | Player travels to a selected character and duels them to obtain their unique drop, then chooses the next target. | Five targets: 1GOKU, PK, BOBO, LALAPING, ASUNA. Each can be challenged in any order. | Future scenes; encounter images pending player choice |
 
 ## Confirmed Five Character Drops
