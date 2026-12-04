@@ -30,7 +30,9 @@
 | 7 | The Forest Discovery | Player finds the injured, nearly unconscious puppy in the forest. | First-Person POV; player is the person playing the game. | POV confirmed |
 | 8 | The First Bond | Player helps and carefully carries/carefully tends to Follow You. | First-Person POV; no third-person player avatar. | Visual direction established |
 | 9 | The Journey Begins | Player sets out with Follow You after helping him. | First-Person POV; puppy in foreground and fantasy route toward the town/city. | Image generated in conversation |
-| 10 | The Five Challenges — First Encounter | The next story beat begins the five character encounters, starting with 1GOKU. | Player POV; 1GOKU is the first opponent and drops TOON VRCZ's shirt after defeat. | Next image to create |
+| 10 | The Mission Briefing | Follow You explains what the player must collect, why his power must be restored, and that Copter must be summoned back. | First-Person POV Visual Novel scene; Follow You explains the quest before any new opponent encounter. | Next image to create |
+| 11 | Choose Your First Challenge | After the briefing, the player chooses which of the five characters to visit first. | Player has free choice of target order; no fixed sequence. Exact locations/routes remain TBD. | Narrative direction confirmed; image not started |
+| 12 | The Five Challenges | Player visits the selected character and duels them to obtain their unique drop, then chooses the next target. | Five targets: 1GOKU, PK, BOBO, LALAPING, ASUNA. Each can be challenged in any order. | Future scenes; individual encounter images not started |
 
 ## Confirmed Five Character Drops
 
@@ -42,7 +44,7 @@
 | BOBO | SWORDSMAN | ADD VRCZ's hat |
 | LALAPING | PRIEST | NU VRCZ's ball |
 
-The player must defeat each character in a card duel to obtain that character's drop.
+The player must defeat each character in a card duel to obtain that character's drop. After the briefing, the player may choose any of the five characters as the first target and may choose the next target freely after each victory.
 
 ## Scene Production Workflow
 
