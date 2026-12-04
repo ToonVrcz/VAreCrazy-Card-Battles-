@@ -40,7 +40,11 @@
 | 10 | The Mission Briefing | Follow You explains the situation, the loss of Copter, and the need to restore his magic. | First-Person POV; Follow You narrates while magical memory imagery illustrates the events. | Image generated in conversation |
 | 11 | The Five Destinations | Follow You presents a magical map showing all five character targets and their drops. | First-Person POV; Follow You and the map are visible; the player has not selected a target yet. | Image generated in conversation |
 | 12 | The Player's Choice | The player considers the five possible destinations and prepares to choose the first challenge. | First-Person POV; Follow You presents an unselected branching map; the player's hand hovers without choosing a specific target. | Image generated in conversation |
-| 13 | The First Encounter — 1GOKU | Player chooses 1GOKU as the next opponent after PK. The player arrives to meet 1GOKU before any duel begins. | First-Person POV only; no player avatar/body. Use the exact 1GOKU card design: muscular fighter, black spiky hair, bare upper body, fiery identity. Follow You remains the small purple wolf. No card frame, UI or text. | First generated attempt rejected by owner; redo required |
+| 13 | The First Encounter — 1GOKU | After PK, the player chooses 1GOKU as the next opponent and meets him before the duel. | First-Person POV; no player avatar. 1GOKU follows the supplied card art: muscular, black spiky hair, bare upper body, red waist cloth. Follow You is the small purple wolf. | First attempt rejected; later encounter direction approved |
+| 14 | The Card Duel Challenge | 1GOKU challenges the player to a card duel. | First-Person POV; show 1GOKU inviting the player to battle. | Story direction established |
+| 15 | 1GOKU Makes His Move | The card duel begins; 1GOKU plays a card and the player holds their own card. | First-Person POV; card backs must match the supplied VAreCrazy Card Battles back design: ornate gold frame, deep purple field, central VAreCrazy Channel brain/headphones emblem. | Image generated in conversation |
+| 16 | Victory Against 1GOKU | Player wins the card duel; 1GOKU accepts defeat. | First-Person POV; Follow You celebrates beside the player. Card backs visible must use the approved VAreCrazy back design. | Image generated in conversation |
+| 17 | 1GOKU's Reward — TOON VRCZ Shirt | 1GOKU hands the TOON VRCZ shirt to the player after the duel. | First-Person POV; player hands receive the shirt; 1GOKU remains shirtless as in his card reference; Follow You celebrates. | Image generated in conversation |
 
 ## Confirmed Five Character Drops
 
@@ -54,6 +58,10 @@
 
 The player must defeat each character in a card duel to obtain that character's drop. After the briefing, the player may choose any of the five characters as the first target and may choose the next target freely after each victory. Current playthrough selection: PK was completed first and the player then chose 1GOKU. This does not make 1GOKU a mandatory first target for other players.
 
+## Approved Card-Back Visual Reference
+
+The owner supplied the official VAreCrazy Card Battles card-back image. Whenever card backs are visible in story illustrations or duel scenes, use this design: deep purple background, ornate gold fantasy frame and geometry, purple crystal accents, and the centered VAreCrazy Channel brain/headphones emblem. Do not invent an alternate card-back design. The card back is a visual reference only; ordinary Story CG scenes should still avoid card-game UI unless the scene specifically depicts the duel.
+
 ## Latest Scene Update — 1GOKU Encounter
 
 - After the PK reward scene, the player chose 1GOKU as the next encounter.
@@ -61,7 +69,16 @@ The player must defeat each character in a card duel to obtain that character's 
 - Redo the 1GOKU arrival/meeting scene as a story illustration, not a battle UI or character-selection screen.
 - First-person camera: show only the player's hands if needed; never show a third-person player character or full player body.
 - 1GOKU must closely match the supplied card art. Do not add a cape, shirt, or new costume elements not present in the card reference.
-- The scene is the meeting before the card duel; do not depict the duel or reward yet.
+- The first generated meeting image was rejected. The owner then confirmed the supplied 1GOKU card image as the correct character reference.
+- The approved encounter progression now continues through the challenge, opening duel move, victory, and reward scenes.
+- The scene after victory shows 1GOKU giving the player the TOON VRCZ shirt.
+
+## Latest Playthrough Progress
+
+- PK was the first opponent in this playthrough. After winning, the player received the BALL VRCZ tumbler/cup (drop 1/5).
+- The player freely selected 1GOKU as the second opponent.
+- The player won against 1GOKU and received the TOON VRCZ shirt (drop 2/5).
+- Remaining targets: ASUNA (relic stand), BOBO (ADD VRCZ hat), LALAPING (NU VRCZ ball). Their order remains player-selected.
 
 ## Scene Production Workflow
 
