@@ -362,5 +362,30 @@ Follow You และ Copter กลับมาอยู่ด้วยกัน�
 | 0.6 | Story Scene Visual Standard | ยืนยันรูปแบบภาพเป็น Story Scene / Story CG สำหรับ RPG / Visual Novel: ไม่มี UI, กรอบการ์ด, comic panels หรือข้อความในภาพ และผลิตทีละฉากตามลำดับเรื่อง |
 | 0.7 | Story Scene Progress & Continuity | เพิ่มบันทึกฉาก 1–10, มุมมอง First-Person สำหรับฉากผู้เล่น, ความต่อเนื่องตัวละคร และระบุฉากถัดไปเป็นการพบ 1GOKU |
 | 0.8 | Mission Briefing & Free Target Selection | กำหนดให้ Follow You อธิบายเป้าหมาย/เหตุผล/ของที่ต้องรวบรวมก่อนเริ่ม Five Challenges และให้ผู้เล่นเลือกคู่ต่อสู้ทั้งห้าคนตามลำดับที่ต้องการ; สถานที่ยัง TBD |
+| 0.9 | Visual Canon & Scene Continuity | เพิ่ม Visual Reference ที่เจ้าของยืนยันสำหรับ Copter, GOD WA และตัวละครทั้งห้า พร้อมบันทึกฉาก The Five Destinations และฉากถัดไปเป็นจังหวะให้ผู้เล่นเลือกเป้าหมาย |
 
 **Update Policy:** ทุกครั้งที่มีการยืนยันข้อมูลใหม่ ให้เพิ่มรายการใน Change Log พร้อมวันที่/เวอร์ชัน และปรับส่วนที่เกี่ยวข้องโดยรักษาประวัติการเปลี่ยนแปลงเดิมไว้
+
+
+## 12. Latest Visual Canon & Mission Flow
+
+### Character Visual References (Owner-Provided)
+- **Copter:** human; black hair matching the Follow You card's human summoner reference; white cloak; dark inner clothing. Do not depict him with white hair.
+- **GOD WA:** use the owner's supplied reference image: dark hooded figure, sinister grin, green magical/poison energy and ornate green relic. Preserve this look in flashbacks.
+- **Follow You:** purple demon wolf with red eyes in normal form; wolf body and magical aura turn red while using power; after ancient poison, a small weakened purple puppy.
+- **Five challenge characters:** use the exact supplied card art as the visual reference for 1GOKU, PK, ASUNA, BOBO and LALAPING. Do not redesign their defining species, face, hair, clothing or signature props.
+
+### Mission Briefing and Player Choice
+After The Journey Begins, Follow You explains the situation and objective before the player meets any of the five challenge characters. The briefing covers Copter being returned to his original dimension, Follow You's weakened magic, the need to collect the five character-specific drops, and the goal of restoring enough power to summon Copter back.
+
+After the explanation, the player chooses which character to challenge first. The five encounters are non-linear; after each victory, the player may choose any remaining target. Do not assign fixed locations or a mandatory order until the project owner confirms them.
+
+### Five Confirmed Character Drops
+- 1GOKU — TOON VRCZ shirt.
+- PK — BALL VRCZ tumbler/cup.
+- BOBO — ADD VRCZ hat.
+- LALAPING — NU VRCZ ball.
+- ASUNA — relic stand used to place the relics and open a door.
+
+### Latest Scene Direction
+The latest generated scene, **The Five Destinations**, shows Follow You presenting a magical map and the five character targets to the player. The next scene should depict the player's decision moment without implying a chosen target, because the player has not yet selected one.
