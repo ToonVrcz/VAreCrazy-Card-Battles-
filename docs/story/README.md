@@ -14,6 +14,7 @@
 ```
 docs/story/
 ├── README.md
+├── FOLLOW-YOU-STORY-SCENES.md
 ├── characters/
 │   └── FOLLOW-YOU.md
 └── templates/
