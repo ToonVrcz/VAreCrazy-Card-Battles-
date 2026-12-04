@@ -363,6 +363,7 @@ Follow You และ Copter กลับมาอยู่ด้วยกัน�
 | 0.7 | Story Scene Progress & Continuity | เพิ่มบันทึกฉาก 1–10, มุมมอง First-Person สำหรับฉากผู้เล่น, ความต่อเนื่องตัวละคร และระบุฉากถัดไปเป็นการพบ 1GOKU |
 | 0.8 | Mission Briefing & Free Target Selection | กำหนดให้ Follow You อธิบายเป้าหมาย/เหตุผล/ของที่ต้องรวบรวมก่อนเริ่ม Five Challenges และให้ผู้เล่นเลือกคู่ต่อสู้ทั้งห้าคนตามลำดับที่ต้องการ; สถานที่ยัง TBD |
 | 0.9 | Visual Canon & Scene Continuity | เพิ่ม Visual Reference ที่เจ้าของยืนยันสำหรับ Copter, GOD WA และตัวละครทั้งห้า พร้อมบันทึกฉาก The Five Destinations และฉากถัดไปเป็นจังหวะให้ผู้เล่นเลือกเป้าหมาย |
+| 1.0 | 1GOKU Encounter Direction | บันทึกว่าผู้เล่นเลือก 1GOKU หลังจบ PK; ภาพพบ 1GOKU ครั้งแรกถูกปฏิเสธและต้องสร้างใหม่ โดยย้ำ First-Person POV และห้ามดัดแปลงดีไซน์การ์ด |
 
 **Update Policy:** ทุกครั้งที่มีการยืนยันข้อมูลใหม่ ให้เพิ่มรายการใน Change Log พร้อมวันที่/เวอร์ชัน และปรับส่วนที่เกี่ยวข้องโดยรักษาประวัติการเปลี่ยนแปลงเดิมไว้
 
@@ -389,3 +390,14 @@ After the explanation, the player chooses which character to challenge first. Th
 
 ### Latest Scene Direction
 The latest generated scene, **The Five Destinations**, shows Follow You presenting a magical map and the five character targets to the player. The next scene should depict the player's decision moment without implying a chosen target, because the player has not yet selected one.
+
+
+## 13. Latest Playthrough Scene Direction
+
+- หลังผู้เล่นชนะ PK และได้รับแก้วน้ำ BALL VRCZ ผู้เล่นเลือก 1GOKU เป็นเป้าหมายถัดไป
+- การเลือก 1GOKU เป็นลำดับของ playthrough นี้เท่านั้น ไม่ใช่ลำดับบังคับของเกม
+- ภาพพบ 1GOKU ที่สร้างล่าสุดถูกเจ้าของโปรเจกต์ปฏิเสธ จึงไม่ถือเป็นภาพที่อนุมัติและห้ามใช้อ้างอิงต่อ
+- ต้องสร้างฉากพบ 1GOKU ใหม่ก่อนเริ่ม Card Battle โดยใช้ First-Person POV ไม่มีตัวละครผู้เล่นปรากฏในภาพ
+- 1GOKU ต้องยึดภาพการ์ดต้นฉบับ: นักสู้ชายร่างใหญ่ ผมดำ หนามแหลม ไม่สวมเสื้อ ไม่เพิ่มเสื้อคลุมหรือเครื่องแต่งกายที่ไม่มีในต้นฉบับ
+- Follow You อยู่ในร่างลูกหมาสีม่วงตามสถานะหลังถูกพิษ
+- ฉากนี้เป็นการพบกัน/เริ่มบทสนทนาเท่านั้น ยังไม่ใช่ฉากดวลหรือฉากรับของรางวัล
