@@ -364,6 +364,7 @@ Follow You และ Copter กลับมาอยู่ด้วยกัน�
 | 0.8 | Mission Briefing & Free Target Selection | กำหนดให้ Follow You อธิบายเป้าหมาย/เหตุผล/ของที่ต้องรวบรวมก่อนเริ่ม Five Challenges และให้ผู้เล่นเลือกคู่ต่อสู้ทั้งห้าคนตามลำดับที่ต้องการ; สถานที่ยัง TBD |
 | 0.9 | Visual Canon & Scene Continuity | เพิ่ม Visual Reference ที่เจ้าของยืนยันสำหรับ Copter, GOD WA และตัวละครทั้งห้า พร้อมบันทึกฉาก The Five Destinations และฉากถัดไปเป็นจังหวะให้ผู้เล่นเลือกเป้าหมาย |
 | 1.0 | 1GOKU Encounter Direction | บันทึกว่าผู้เล่นเลือก 1GOKU หลังจบ PK; ภาพพบ 1GOKU ครั้งแรกถูกปฏิเสธและต้องสร้างใหม่ โดยย้ำ First-Person POV และห้ามดัดแปลงดีไซน์การ์ด |
+| 1.1 | PK and 1GOKU Playthrough Progress | บันทึกชัยชนะเหนือ 1GOKU และการได้รับเสื้อ TOON VRCZ เป็นของชิ้นที่ 2; เพิ่มมาตรฐานภาพหลังการ์ด VAreCrazy ตามภาพอ้างอิง และบันทึกฉากดวล/ชัยชนะ/รับรางวัล |
 
 **Update Policy:** ทุกครั้งที่มีการยืนยันข้อมูลใหม่ ให้เพิ่มรายการใน Change Log พร้อมวันที่/เวอร์ชัน และปรับส่วนที่เกี่ยวข้องโดยรักษาประวัติการเปลี่ยนแปลงเดิมไว้
 
@@ -401,3 +402,28 @@ The latest generated scene, **The Five Destinations**, shows Follow You presenti
 - 1GOKU ต้องยึดภาพการ์ดต้นฉบับ: นักสู้ชายร่างใหญ่ ผมดำ หนามแหลม ไม่สวมเสื้อ ไม่เพิ่มเสื้อคลุมหรือเครื่องแต่งกายที่ไม่มีในต้นฉบับ
 - Follow You อยู่ในร่างลูกหมาสีม่วงตามสถานะหลังถูกพิษ
 - ฉากนี้เป็นการพบกัน/เริ่มบทสนทนาเท่านั้น ยังไม่ใช่ฉากดวลหรือฉากรับของรางวัล
+
+
+## 14. Latest Playthrough Progress — PK and 1GOKU
+
+The following order records the current playthrough only. It does not impose a mandatory order on other players:
+
+1. **PK defeated:** the player won the card duel and received the BALL VRCZ tumbler/cup (drop 1/5).
+2. **1GOKU selected next:** the player chose 1GOKU freely after PK.
+3. **1GOKU defeated:** the player won the card duel against 1GOKU.
+4. **Reward received:** 1GOKU handed the player the TOON VRCZ shirt (drop 2/5).
+
+Remaining optional opponents and drops:
+- ASUNA — relic stand used to place the relics and open a door.
+- BOBO — ADD VRCZ hat.
+- LALAPING — NU VRCZ ball.
+
+### Card-Back Reference
+The owner supplied the official VAreCrazy Card Battles card-back artwork. Any visible card backs in duel/story images must match the reference: ornate gold fantasy border, deep purple background, purple crystal details, and centered VAreCrazy Channel brain/headphones emblem. Do not substitute a newly invented back design.
+
+### 1GOKU Visual and Scene Continuity
+- Use the supplied 1GOKU card art as the definitive character reference: muscular fighter, spiky black hair, bare upper body, wristbands and red waist cloth.
+- Do not add a shirt, cape, or unrelated costume elements to 1GOKU.
+- The first attempted 1GOKU meeting image was rejected and is not approved canon.
+- The subsequent 1GOKU duel opening, victory, and reward illustrations were generated in the conversation.
+- Reward scene: 1GOKU gives the player the TOON VRCZ shirt; Follow You remains a small purple wolf; first-person hands may appear, but never show a third-person player avatar.
