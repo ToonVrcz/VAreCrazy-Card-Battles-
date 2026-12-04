@@ -40,7 +40,7 @@
 | 10 | The Mission Briefing | Follow You explains the situation, the loss of Copter, and the need to restore his magic. | First-Person POV; Follow You narrates while magical memory imagery illustrates the events. | Image generated in conversation |
 | 11 | The Five Destinations | Follow You presents a magical map showing all five character targets and their drops. | First-Person POV; Follow You and the map are visible; the player has not selected a target yet. | Image generated in conversation |
 | 12 | The Player's Choice | The player considers the five possible destinations and prepares to choose the first challenge. | First-Person POV; Follow You presents an unselected branching map; the player's hand hovers without choosing a specific target. | Image generated in conversation |
-| 13 | The Five Challenges | Player travels to a selected character and duels them to obtain their unique drop, then chooses the next target. | Five targets: 1GOKU, PK, BOBO, LALAPING, ASUNA. Each can be challenged in any order. | Future scenes; encounter images pending player choice |
+| 13 | The First Encounter — 1GOKU | Player chooses 1GOKU as the next opponent after PK. The player arrives to meet 1GOKU before any duel begins. | First-Person POV only; no player avatar/body. Use the exact 1GOKU card design: muscular fighter, black spiky hair, bare upper body, fiery identity. Follow You remains the small purple wolf. No card frame, UI or text. | First generated attempt rejected by owner; redo required |
 
 ## Confirmed Five Character Drops
 
@@ -52,7 +52,16 @@
 | BOBO | SWORDSMAN | ADD VRCZ's hat |
 | LALAPING | PRIEST | NU VRCZ's ball |
 
-The player must defeat each character in a card duel to obtain that character's drop. After the briefing, the player may choose any of the five characters as the first target and may choose the next target freely after each victory.
+The player must defeat each character in a card duel to obtain that character's drop. After the briefing, the player may choose any of the five characters as the first target and may choose the next target freely after each victory. Current playthrough selection: PK was completed first and the player then chose 1GOKU. This does not make 1GOKU a mandatory first target for other players.
+
+## Latest Scene Update — 1GOKU Encounter
+
+- After the PK reward scene, the player chose 1GOKU as the next encounter.
+- The first generated 1GOKU meeting image was explicitly rejected by the owner and must not be treated as an approved Story CG or visual canon.
+- Redo the 1GOKU arrival/meeting scene as a story illustration, not a battle UI or character-selection screen.
+- First-person camera: show only the player's hands if needed; never show a third-person player character or full player body.
+- 1GOKU must closely match the supplied card art. Do not add a cape, shirt, or new costume elements not present in the card reference.
+- The scene is the meeting before the card duel; do not depict the duel or reward yet.
 
 ## Scene Production Workflow
 
