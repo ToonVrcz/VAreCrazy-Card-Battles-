@@ -25,6 +25,7 @@ docs/story/
 | Character | Story / Arc | Status | Document |
 |---|---|---|---|
 | Follow You | The Five Relics — Season 1 | Main plot confirmed; chapter details in development | [FOLLOW-YOU.md](./characters/FOLLOW-YOU.md) |
+| Follow You | Story Scene Production Log | Scene sequence, POV, visual rules, and production status | [FOLLOW-YOU-STORY-SCENES.md](./FOLLOW-YOU-STORY-SCENES.md) |
 
 ## กติกาการดูแล Lore
 
