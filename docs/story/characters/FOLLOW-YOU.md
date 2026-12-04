@@ -265,6 +265,36 @@ Follow You และ Copter กลับมาอยู่ด้วยกัน�
 - [ ] กำหนดบทสรุป Season 1
 - [ ] ตรวจความต่อเนื่องของ Canon ก่อนนำไปใช้ในเกม
 
+## 10. Story Scene Illustration Production Standard
+
+**เจ้าของโปรเจกต์ยืนยันรูปแบบภาพสำหรับเล่าเหตุการณ์ในเกมแล้ว**
+
+ภาพที่ผลิตสำหรับ Follow You Story Quest ต้องเป็นภาพประกอบฉากเนื้อเรื่องภายในเกมในรูปแบบ RPG / Visual Novel (Story Scene / Story CG) โดยยึดข้อกำหนดต่อไปนี้:
+
+- เป็นภาพฉากเต็มที่สื่อเหตุการณ์หนึ่งเหตุการณ์อย่างชัดเจน
+- ใช้บรรยากาศ Fantasy RPG / Visual Novel และโทนภาพให้ต่อเนื่องกันทั้งเรื่อง
+- ใช้ตัวละครตามภาพการ์ดและ Visual Reference ที่เจ้าของโปรเจกต์ส่งให้
+- **ไม่มี** กรอบการ์ด, หน้าจอ Card Battle, HUD, เมนู, ปุ่ม, กล่องข้อความ, UI จำลอง หรือโลโก้
+- **ไม่มี** ตัวหนังสือหรือคำบรรยายฝังอยู่ในภาพ
+- ไม่ทำเป็น Comic Strip, panel montage, poster หรือภาพโปรโมต
+- ภาพแต่ละภาพต้องเล่าเหตุการณ์ตามลำดับเนื้อเรื่อง ไม่รวมหลายเหตุการณ์เป็นภาพเดียว เว้นแต่เจ้าของโปรเจกต์สั่ง
+- รักษา Canon ของตัวละคร: Follow You ตัวจริงเป็นหมาป่าสีม่วง และเปลี่ยนเป็นสีแดงเมื่อใช้พลัง; Copter เป็นมนุษย์จากอีกมิติ; GOD WA อ้างอิงรูปลักษณ์จากการ์ด THIEF
+- รายละเอียดที่ยังเป็น TBD เช่น รูปลักษณ์ชัดเจนของ The Alpha Mother ห้ามทำให้กลายเป็น Canon ด้วยภาพโดยไม่ยืนยัน
+
+**Production workflow:** ผลิตภาพทีละฉากตามลำดับ Story Outline และตรวจความถูกต้องของตัวละคร/เหตุการณ์ก่อนเริ่มฉากถัดไป
+
+### Initial Scene Sequence — Draft for Visual Production
+
+1. The Contract — The Alpha Mother ว่าจ้าง GOD WA ให้ตามจับ Follow You (ภาพแม่อาจใช้เงาหรือมุมด้านหลัง เพราะดีไซน์ยัง TBD)
+2. The Encounter — GOD WA เผชิญหน้ากับ Follow You และ Copter
+3. The Card Duel Aftermath — ผลการดวลและจังหวะก่อน GOD WA ใช้แผนลับ
+4. The Ancient Poison — GOD WA ใช้เครื่องรางพิษโบราณ
+5. The Dimensional Separation — Copter ถูกดูดกลับมิติเดิม
+6. The Tiny Wolf — Follow You กลายเป็นลูกหมาตัวเล็กและหลบหนี
+7. The Forest Discovery — ผู้เล่นพบ Follow You ที่บาดเจ็บในป่า
+
+ลำดับนี้เป็นแนวทางผลิตภาพตามเหตุการณ์ที่มีอยู่ใน Canon ไม่ใช่การเพิ่มเนื้อเรื่องใหม่
+
 ---
 
 ## 9. Change Log
@@ -276,5 +306,6 @@ Follow You และ Copter กลับมาอยู่ด้วยกัน�
 | 0.3 | Five Relic Guardians | ยืนยันว่าเครื่องรางทั้ง 5 ชิ้นอยู่กับตัวละคร 5 คนจากจักรวาล VAreCrazy ผู้เล่นต้องดวลการ์ดเอาชนะทีละคนเพื่อรับเครื่องราง |
 | 0.4 | Confirmed Relic Holder Roster | ระบุตัวละคร 5 คนที่จะเป็นคู่ดวลการ์ด: 1GOKU, PK, ASUNA, BOBO และ LALAPING |
 | 0.5 | Confirmed Character Drops & Relic Altar | ยืนยันของดรอป: 1GOKU—เสื้อ TOON VRCZ, PK—แก้วน้ำ BALL VRCZ, BOBO—หมวก ADD VRCZ, LALAPING—ลูกบอล NU VRCZ, ASUNA—แท่นวางเครื่องรางเพื่อเปิดประตู |
+| 0.6 | Story Scene Visual Standard | ยืนยันรูปแบบภาพเป็น Story Scene / Story CG สำหรับ RPG / Visual Novel: ไม่มี UI, กรอบการ์ด, comic panels หรือข้อความในภาพ และผลิตทีละฉากตามลำดับเรื่อง |
 
 **Update Policy:** ทุกครั้งที่มีการยืนยันข้อมูลใหม่ ให้เพิ่มรายการใน Change Log พร้อมวันที่/เวอร์ชัน และปรับส่วนที่เกี่ยวข้องโดยรักษาประวัติการเปลี่ยนแปลงเดิมไว้
