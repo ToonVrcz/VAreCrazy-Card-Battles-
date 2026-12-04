@@ -4,6 +4,13 @@
 > Format: RPG / Visual Novel Story Scene (Story CG)  
 > Status: Scene sequence and visual rules recorded; generated image binaries are not stored in this document.
 
+## Latest Character Visual References
+
+- Copter: human with black hair, white cloak, and dark inner clothing; never white hair.
+- GOD WA: dark hooded figure with a sinister grin and green poison/magic energy, matching the owner's supplied reference.
+- Follow You: purple wolf with red eyes; turns red while using power; becomes a tiny weakened purple puppy after the poison.
+- 1GOKU, PK, ASUNA, BOBO and LALAPING must follow their exact owner-supplied card illustrations as visual references.
+
 ## Global Visual Rules
 
 - Full-scene illustration, one event per image.
@@ -30,9 +37,10 @@
 | 7 | The Forest Discovery | Player finds the injured, nearly unconscious puppy in the forest. | First-Person POV; player is the person playing the game. | POV confirmed |
 | 8 | The First Bond | Player helps and carefully carries/carefully tends to Follow You. | First-Person POV; no third-person player avatar. | Visual direction established |
 | 9 | The Journey Begins | Player sets out with Follow You after helping him. | First-Person POV; puppy in foreground and fantasy route toward the town/city. | Image generated in conversation |
-| 10 | The Mission Briefing | Follow You explains what the player must collect, why his power must be restored, and that Copter must be summoned back. | First-Person POV Visual Novel scene; Follow You explains the quest before any new opponent encounter. | Next image to create |
-| 11 | Choose Your First Challenge | After the briefing, the player chooses which of the five characters to visit first. | Player has free choice of target order; no fixed sequence. Exact locations/routes remain TBD. | Narrative direction confirmed; image not started |
-| 12 | The Five Challenges | Player visits the selected character and duels them to obtain their unique drop, then chooses the next target. | Five targets: 1GOKU, PK, BOBO, LALAPING, ASUNA. Each can be challenged in any order. | Future scenes; individual encounter images not started |
+| 10 | The Mission Briefing | Follow You explains the situation, the loss of Copter, and the need to restore his magic. | First-Person POV; Follow You narrates while magical memory imagery illustrates the events. | Image generated in conversation |
+| 11 | The Five Destinations | Follow You presents a magical map showing all five character targets and their drops. | First-Person POV; Follow You and the map are visible; the player has not selected a target yet. | Image generated in conversation |
+| 12 | The Player's Choice | The player considers the five possible destinations and prepares to choose the first challenge. | First-Person POV; show the player's hand hovering over/indicating the map without highlighting a specific target. Do not invent locations or force an order. | Next image to create |
+| 13 | The Five Challenges | Player travels to a selected character and duels them to obtain their unique drop, then chooses the next target. | Five targets: 1GOKU, PK, BOBO, LALAPING, ASUNA. Each can be challenged in any order. | Future scenes; encounter images pending player choice |
 
 ## Confirmed Five Character Drops
 
