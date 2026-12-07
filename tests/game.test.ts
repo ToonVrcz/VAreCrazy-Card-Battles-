@@ -190,3 +190,15 @@ describe('engine: fusion', () => {
 describe('hand limit 10', () => {
   it('RULES.handMax is 10 and starting hand stays 5', () => { expect(RULES.handMax).toBe(10); expect(RULES.startHand).toBe(5); });
 });
+
+describe('engine: full hand draw', () => {
+  it('a card drawn with a full hand (10) goes to the graveyard instead of staying in the deck', () => {
+    let g = createGame([filler(), filler()], 3, 0);
+    g.players[1].hand = Array.from({ length: RULES.handMax }, (_, i) => ch('H' + i + '-15', 15));
+    const deck0 = g.players[1].deck.length, grave0 = g.players[1].grave.length, top = g.players[1].deck[0].id;
+    g = skipTurn(g);
+    expect(g.players[1].hand.length).toBe(RULES.handMax);
+    expect(g.players[1].deck.length).toBe(deck0 - 1);
+    expect(g.players[1].grave.length).toBe(grave0 + 1); expect(g.players[1].grave[grave0].id).toBe(top);
+  });
+});
