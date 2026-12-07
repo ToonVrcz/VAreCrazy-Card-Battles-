@@ -59,6 +59,7 @@ a.bl{display:block;background:#5b2d90;color:#fff;border-radius:8px;padding:10px 
 #nt .n.sm{font-size:12px;opacity:.9}
 @keyframes ntin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#nt .n,#nts .n{animation:none}}
+#bigpop .bpi{display:flex;gap:12px;justify-content:center;margin-top:8px}#bigpop .bpi div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;max-width:110px}#bigpop .bpi img{width:96px;border-radius:6px;border:1px solid #e2b440}
 #bigpop{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:8px;width:min(86vw,420px);cursor:pointer;animation:bpin .25s ease-out}#bigpop .bp{background:linear-gradient(180deg,#3a1766,#1b0a33);border:2px solid #ffd54a;border-radius:14px;padding:14px 16px;text-align:center;box-shadow:0 0 0 3px #2a1646,0 10px 36px #000c;color:#fff}#bigpop b{display:block;font:800 19px Kanit,sans-serif;color:#ffe08a}#bigpop small{display:block;margin-top:6px;font:500 14px Kanit,sans-serif;color:#e8dcff;line-height:1.45}@keyframes bpin{from{opacity:0;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 .t{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#a33;color:#fff;padding:6px 12px;border-radius:8px;z-index:30}
 .nav{display:flex;gap:4px;margin-top:8px;position:sticky;bottom:-10px;background:#1b0b2e;padding:4px 0 2px;z-index:2}.nav button{flex:1;padding:8px 2px;font-size:11px;background:#2a1244;line-height:1.25}.nav button.on{background:#5b2d90;outline:2px solid #ffd54a}
@@ -499,13 +500,17 @@ const SFX=(()=>{let ac=null,on=true,last=0;try{on=localStorage.getItem('vcz_sfx'
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.tile,[data-go],[data-nav],[data-sc],[data-t],.pvh');if(!b||b.disabled||b.id==='sxb')return;SFX(b.classList.contains('g')||/^(lb|lc|ljb|sok)$/.test(b.id)?'ok':b.id==='cl'||b.id==='sbk'||b.id==='pvx'?'back':'tick')},true);
 {const x=document.getElementById('sxb');if(x){x.classList.toggle('off',!SFX.on());x.onclick=()=>SFX.set(!SFX.on())}}
 /* Centre pop-up that says what just happened when a trap fires / an action is cancelled (the small toast was easy to miss). Text only via textContent. */
+let LATK=null;
 function popEv(e,pop){const me=e.p===0,nm=e.card||'';
- if(e.t==='trap_fired')pop.push(['🪤',(me?'กับดักของคุณทำงาน!':'กับดักของศัตรูทำงาน!'),nm?'กับดัก: '+nm:'']);
+ if(e.t==='attack')LATK=e;
+ if(e.t==='trap_fired'){const im=[],cd=n=>DEFS.find(x=>x.name===n),tc=cd(nm),ac=LATK&&LATK.p!==e.p&&LATK.card?cd(LATK.card):null;   // show the attacking card and the trap that answered it
+  if(ac&&ac.img)im.push({src:ac.img,cap:'ผู้โจมตี: '+ac.name});if(tc&&tc.img)im.push({src:tc.img,cap:'กับดัก: '+tc.name});
+  pop.push(['🪤',(me?'กับดักของคุณทำงาน!':'กับดักของศัตรูทำงาน!'),nm?'กับดัก: '+nm:'',im])}
  else if(e.t==='evolve_cancelled')pop.push(['⚡',me?'วิวัฒนาการของคุณถูกยกเลิก!':'วิวัฒนาการของศัตรูถูกยกเลิก!',(nm?nm+' ไม่เปลี่ยนร่าง · ':'')+'การ์ดอีโวที่ใช้ลงสุสาน · ไม่ต้องสังเวยตัวละคร (กับดักขัดขวางการเติบโต)'])
  else if(e.t==='attack_cancelled')pop.push(['🛡️',me?'การโจมตีของคุณถูกยกเลิก!':'การโจมตีของศัตรูถูกยกเลิก!',nm||''])}
 let POPT=0;
 function showPop(pop){if(!pop.length)return;let d=document.getElementById('bigpop');if(!d){d=document.createElement('div');d.id='bigpop';d.onclick=()=>d.remove();document.body.appendChild(d)}
- d.textContent='';pop.slice(-3).forEach(x=>{const r=document.createElement('div');r.className='bp';const a=document.createElement('b');a.textContent=x[0]+' '+x[1];r.appendChild(a);if(x[2]){const t=document.createElement('small');t.textContent=x[2];r.appendChild(t)}d.appendChild(r)});
+ d.textContent='';pop.slice(-3).forEach(x=>{const r=document.createElement('div');r.className='bp';const a=document.createElement('b');a.textContent=x[0]+' '+x[1];r.appendChild(a);if(x[2]){const t=document.createElement('small');t.textContent=x[2];r.appendChild(t)}if(x[3]&&x[3].length){const w=document.createElement('div');w.className='bpi';x[3].forEach(m=>{if(!/^\/(assets|media)\//.test(m.src||''))return;const c=document.createElement('div'),i=document.createElement('img');i.src=m.src;i.alt='';const q=document.createElement('span');q.textContent=m.cap;c.append(i,q);w.appendChild(c)});if(w.children.length)r.appendChild(w)}d.appendChild(r)});
  clearTimeout(POPT);POPT=setTimeout(()=>{const z=document.getElementById('bigpop');if(z)z.remove()},4200)}
 let SQ=0,SQK='',SW=false;
 function sfxEvents(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(SQK!==k){SQK=k;SQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));SW=G.winner!==null&&G.winner!==undefined;return}
