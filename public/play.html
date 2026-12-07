@@ -1415,7 +1415,7 @@ function tutFabSync(){const f=document.getElementById('tutfab'),inLobby=!G&&!doc
 /* Card test mode (opened from the Admin "ทดสอบการ์ด" page): /play?test=ID1,ID2,... starts a bot game with those cards already in hand (Lv.40+ forms go to the Evolution deck with their Lv.15 + an Evolution card). Bot game only: no profile, no rewards. */
 function startTest(ids,opt){REPLAY=()=>startTest(ids,opt);CHAL=null;HFK='';NC.reset('test'+Date.now(),0);const want=ids.map(id=>BY[id]).filter(Boolean),miss=ids.filter(id=>!BY[id]),mm=deck(),bm=deck(),hand=[],forms=[];
  const evo=DEFS.find(d=>d.type==='evolution');
- want.forEach(c=>{if(isForm(c)){forms.push({...c});const b=DEFS.find(d=>d.type==='character'&&d.chain===c.chain&&d.level===15);if(b&&!hand.some(h=>h.id===b.id))hand.push({...b});if(evo&&!hand.some(h=>h.type==='evolution'))hand.push({...evo})}else if(!hand.some(h=>h.id===c.id))hand.push({...c})});
+ want.forEach(c=>{if(isForm(c)){forms.push({...c});const b=DEFS.find(d=>d.type==='character'&&d.chain===c.chain&&d.level===15);if(b&&!hand.some(h=>h.id===b.id))hand.push({...b});if(evo&&!hand.some(h=>h.type==='evolution'))hand.push({...evo})}else if((opt&&opt.dups)||!hand.some(h=>h.id===c.id))hand.push({...c})});
  G=E.createGame([mm,bm],Date.now()%1e9,0,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[forms.concat(formsOf(chainsOf(mm),false)).slice(0,DK.evoMax),formsOf(chainsOf(bm),false)]});
  const me=G.players[0];hand.forEach(c=>{const i=me.deck.findIndex(d=>d.id===c.id);if(i>=0)me.deck.splice(i,1)});me.hand=hand.slice(0,5);me.deck.unshift(...hand.slice(5).map(c=>({...c})));
  loadCfg();mode=null;sel=null;snap=take();if(opt&&opt.hints)HINT.arm(G);render();drive();toast((opt&&opt.msg)||('🧪 โหมดทดสอบการ์ด'+(miss.length?' · ไม่พบ: '+miss.join(', '):'')))}
@@ -1429,7 +1429,7 @@ const BETAK=new URLSearchParams(location.search).get('beta')||'';let BETA_OK=fal
 async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?token='+encodeURIComponent(BETAK));ok=r.ok&&(await r.json()).ok===true}catch(e){}
  if(!ok){document.body.classList.remove('ingame');$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center"><h3>🧪 ลิงก์เบต้าเทสต์ปิดอยู่</h3><p style="color:#bba;font-size:12px">ลิงก์นี้ไม่ถูกต้องหรือถูกปิดแล้ว ติดต่อผู้ดูแลเพื่อขอลิงก์ใหม่</p><button id="bh">ไปหน้าเล่นปกติ</button></div>';$('#bh').onclick=()=>{location.href='/play'};return}
  BETA_OK=true;if(!BOTCFG){try{const r=await fetch('/api/play/config');if(r.ok){const c=await r.json();if(c&&c.lp)BOTCFG=c}}catch(e){}}
- const MAXP=12,EN={fire:'ไฟ',water:'น้ำ',lightning:'สายฟ้า',earth:'ดิน',nature:'ธรรมชาติ',holy:'ศักดิ์สิทธิ์',dark:'มืด',poison:'พิษ',physical:'กายภาพ',neutral:'กลาง'};
+ const MAXP=40,CPY=3,EN={fire:'ไฟ',water:'น้ำ',lightning:'สายฟ้า',earth:'ดิน',nature:'ธรรมชาติ',holy:'ศักดิ์สิทธิ์',dark:'มืด',poison:'พิษ',physical:'กายภาพ',neutral:'กลาง'};
  let picked=[];try{picked=JSON.parse(localStorage.getItem('vcz_betapick')||'[]').filter(id=>BY[id]).slice(0,MAXP)}catch(e){}
  const save=()=>{try{localStorage.setItem('vcz_betapick',JSON.stringify(picked))}catch(e){}};
  const chr=c=>c.type==='character',L15=ch=>DEFS.find(d=>chr(d)&&d.chain===ch&&d.level===15),fusC=DEFS.find(d=>d.type==='fusion');
@@ -1444,8 +1444,8 @@ async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?to
  const CG=[['evo','🧬 สายวิวัฒนาการ'],['fus','🔗 Fusion'],['sty','📖 Story'],['syn','🏷 Synergy'],['sig','✨ Signature (การ์ด + เจ้าของ)'],['elem','🌐 กระดานธาตุ (การ์ด + ตัวธาตุเดียวกัน)']];
  let tab='cards',cat=CATS[0]?CATS[0][0]:'',el='',q='';
  document.body.classList.remove('ingame');const m=$('#md');m.className='on';
- m.innerHTML='<div class="box bl"><h3 style="margin:2px 0">🧪 เบต้าเทสต์: เลือกการ์ดที่จะลอง</h3><p style="font-size:11px;color:#bba;margin:2px 0 6px">เล่นกับบอท ไม่ใช้โปรไฟล์ ไม่ได้/ไม่เสียแต้ม เลือกได้สูงสุด 12 ใบ: 5 ใบแรกอยู่ในมือ ที่เหลือจั่วในเทิร์นถัดไป (ตัว Lv.40+ ไปอยู่ชุดวิวัฒนาการ พร้อมตัว Lv.15 และการ์ดวิวัฒนาการให้)</p><div id="bm"></div><input id="bq" placeholder="ค้นหาชื่อหรือรหัสการ์ด" style="width:100%;box-sizing:border-box;margin:6px 0"><div id="bf"></div><div id="bg"></div><div class="blbar" id="bt"></div></div>';
- const nm=id=>esc(dn(BY[id])),has=id=>picked.includes(id);
+ m.innerHTML='<div class="box bl"><h3 style="margin:2px 0">🧪 เบต้าเทสต์: เลือกการ์ดที่จะลอง</h3><p style="font-size:11px;color:#bba;margin:2px 0 6px">เล่นกับบอท ไม่ใช้โปรไฟล์ ไม่ได้/ไม่เสียแต้ม จัดเด็คเองได้ทุกใบ สูงสุด 40 ใบ (ใบละไม่เกิน 3): 5 ใบแรกอยู่ในมือ ที่เหลือจั่วต่อตามลำดับ และเด็คเต็มเติมให้เอง (ตัว Lv.40+ ไปอยู่ชุดวิวัฒนาการ พร้อมตัว Lv.15 และการ์ดวิวัฒนาการให้)</p><div id="bm"></div><input id="bq" placeholder="ค้นหาชื่อหรือรหัสการ์ด" style="width:100%;box-sizing:border-box;margin:6px 0"><div id="bf"></div><div id="bg"></div><div class="blbar" id="bt"></div></div>';
+ const nm=id=>esc(dn(BY[id])),cnt=id=>picked.filter(x=>x===id).length,has=id=>cnt(id)>0;
  const drawTray=()=>{$('#bt').innerHTML='<div class="blch">'+(picked.map(id=>`<span class="bch" data-bx="${esc(id)}">${nm(id)} ✕</span>`).join('')||'<span style="color:#bba;font-size:11px">ยังไม่ได้เลือกการ์ด</span>')+'</div><span id="bn">'+esc(picked.length)+'/'+MAXP+'</span><button id="bk" class="g">ล้าง</button><button id="br" class="g">สุ่ม</button><button id="bs">เริ่มทดสอบ</button>'};
  const draw=()=>{const ql=q.toLowerCase();
   $('#bm').innerHTML=[['cards','🎴 เลือกการ์ด'],['combo','⚡ ชุด Combo']].map(x=>`<button data-bm="${esc(x[0])}" class="${x[0]===tab?'on':'g'}" style="margin:0 6px 4px 0">${esc(x[1])}</button>`).join('');
@@ -1453,22 +1453,22 @@ async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?to
    const base=DEFS.filter(cf[2]),els=[...new Set(base.map(c=>c.element).filter(Boolean))];
    $('#bf').innerHTML=CATS.map(x=>`<button data-bc="${esc(x[0])}" class="${x[0]===cat?'on':'g'}" style="margin:0 4px 4px 0">${esc(x[1])} (${esc(DEFS.filter(x[2]).length)})</button>`).join('')+(isC&&els.length?'<div style="margin-top:2px">'+['',...els].map(e=>`<button data-be="${esc(e)}" class="${e===el?'on':'g'}" style="margin:0 4px 4px 0;font-size:11px">${esc(e?(EN[e]||e):'ทุกธาตุ')}</button>`).join('')+'</div>':'');
    const L=base.filter(c=>(!isC||!el||c.element===el)&&(!ql||(dn(c)+' '+(c.name||'')+' '+c.id).toLowerCase().includes(ql)));
-   $('#bg').innerHTML='<div class="cgrid">'+(L.map(c=>`<div data-bp="${esc(c.id)}" style="${has(c.id)?'outline:3px solid #7CFC00;border-radius:10px':''}"><img src="${esc(c.img||'')}" alt="" loading="lazy"><br>${esc(dn(c))}${c.level?' Lv.'+esc(c.level):''}${c.element?' · '+esc(EN[c.element]||c.element):''}</div>`).join('')||'<p style="color:#bba">ไม่พบการ์ด</p>')+'</div>'}
+   $('#bg').innerHTML='<div class="cgrid">'+(L.map(c=>`<div data-bp="${esc(c.id)}" style="${has(c.id)?'outline:3px solid #7CFC00;border-radius:10px':''}"><img src="${esc(c.img||'')}" alt="" loading="lazy"><br>${has(c.id)?'<b style="color:#7CFC00">× '+esc(cnt(c.id))+'</b> ':''}${esc(dn(c))}${c.level?' Lv.'+esc(c.level):''}${c.element?' · '+esc(EN[c.element]||c.element):''}</div>`).join('')||'<p style="color:#bba">ไม่พบการ์ด</p>')+'</div>'}
   else{$('#bf').innerHTML='<p style="font-size:11px;color:#bba;margin:2px 0">เลือกชุดสำเร็จรูปที่ดึงจากข้อมูลเกมจริง กด "ใช้ชุดนี้" เพื่อแทนที่ที่เลือกไว้ หรือ "เพิ่ม" เพื่อต่อท้าย</p>';
    $('#bg').innerHTML=CG.map(([g,t])=>{const L=CB.map((c,i)=>[c,i]).filter(([c])=>c.g===g&&(!ql||(c.n+' '+c.d).toLowerCase().includes(ql)));return L.length?`<details open class="bcg"><summary>${esc(t)} (${esc(L.length)})</summary>`+L.map(([c,i])=>`<div class="bcb"><div><b>${esc(c.n)}</b><br><small>${esc(c.d)}</small><br><small style="color:#9a8">${esc(c.ids.map(id=>dn(BY[id])+(BY[id].level?' Lv.'+BY[id].level:'')).join(' · '))}</small></div><button data-bu="${esc(i)}">ใช้ชุดนี้</button><button data-ba="${esc(i)}" class="g">เพิ่ม</button></div>`).join('')+'</details>':''}).join('')||'<p style="color:#bba">ไม่พบชุด</p>'}
   drawTray()};
- const set=ids=>{picked=[...new Set(ids)].filter(id=>BY[id]).slice(0,MAXP);save()};
+ const set=ids=>{const n={};picked=ids.filter(id=>BY[id]&&(n[id]=(n[id]||0)+1)<=CPY).slice(0,MAXP);save()};
  m.onclick=ev=>{const T=ev.target,g=a=>{const e=T.closest('['+a+']');return e?e.getAttribute(a):null};let v;
   if((v=g('data-bm'))!==null){tab=v;q='';$('#bq').value='';draw();return}
   if((v=g('data-bc'))!==null){cat=v;el='';draw();return}
   if((v=g('data-be'))!==null){el=v;draw();return}
-  if((v=g('data-bp'))!==null){if(has(v))set(picked.filter(x=>x!==v));else if(picked.length<MAXP)set([...picked,v]);else toast('เลือกได้สูงสุด '+MAXP+' ใบ');draw();return}
-  if((v=g('data-bx'))!==null){set(picked.filter(x=>x!==v));draw();return}
+  if((v=g('data-bp'))!==null){if(cnt(v)>=CPY)set(picked.filter(x=>x!==v));else if(picked.length<MAXP)set([...picked,v]);else toast('เลือกได้สูงสุด '+MAXP+' ใบ');draw();return}
+  if((v=g('data-bx'))!==null){const k=picked.lastIndexOf(v);if(k>=0)set(picked.filter((x,i)=>i!==k));draw();return}
   if((v=g('data-bu'))!==null){set(CB[+v].ids);toast('ใช้ชุด: '+CB[+v].n);draw();return}
   if((v=g('data-ba'))!==null){set([...picked,...CB[+v].ids]);draw();return}
   if(T.id==='bk'){set([]);draw();return}
   if(T.id==='br'){const pool=DEFS.filter(d=>!isForm(d)),r=[];while(r.length<5&&pool.length)r.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);set(r);draw();return}
-  if(T.id==='bs'){if(!picked.length){toast('เลือกการ์ดอย่างน้อย 1 ใบ');return}m.className='';m.innerHTML='';startTest(picked.slice())}};
+  if(T.id==='bs'){if(!picked.length){toast('เลือกการ์ดอย่างน้อย 1 ใบ');return}m.className='';m.innerHTML='';startTest(picked.slice(),{dups:1})}};
  $('#bq').oninput=e=>{q=e.target.value.trim();draw()};draw()}
 const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearchParams(location.search).get('join');if(JN)joinRoom(JN.toUpperCase());else if(BETAK)betaLab();else if(TS)startTest(TS.split(',').map(x=>x.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'')).filter(Boolean).slice(0,10));else if(/demo/.test(location.search))start();else resumeRoom().then(r=>{if(r!==true)lobby(typeof r==='string'?r:'')});
 </script></body></html>
