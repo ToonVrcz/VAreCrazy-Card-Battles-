@@ -1254,11 +1254,11 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
 let driving=false;
 async function drive(){if(driving)return;driving=true;busy=true;render();let n=0;
  while(G.winner===null&&n++<80){const human=G.pending?G.pending.responder===0:G.active===0;if(human)break;await sleep(650);await NC.idle(1500);
-  try{G=E.act(G,(typeof TUT!=='undefined'&&TUT.active&&TUT.active())?{t:G.pending?'pass':'next'}:E.botPick(G))}catch(e){try{G=E.act(G,{t:G.pending?'pass':'next'})}catch(e2){break}}render()}
+  try{G=E.act(G,(typeof TUT!=='undefined'&&TUT.passive&&TUT.passive())?{t:G.pending?'pass':'next'}:E.botPick(G))}catch(e){try{G=E.act(G,{t:G.pending?'pass':'next'})}catch(e2){break}}render()}
  driving=false;busy=false;render()}
 /* ===== Interactive tutorial: a scripted real game vs the bot. One thing is lit at a time, a popup explains it, and every other tap is blocked until the step is done. "ข้ามการสอน" is always there. ===== */
-const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,lk=null,timer=0,cur=0,chDone=false;
- const CH=[['บทที่ 1 · หน้าจอและชีวิต',0,3],['บทที่ 2 · อัญเชิญตัวละคร',4,6],['บทที่ 3 · เฟสและจบเทิร์น',7,10],['บทที่ 4 · โจมตีและชนะ',11,14]];   // each chapter teaches one thing; the enemy is a passive dummy (LP 30) so the player always wins
+const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,lk=null,timer=0,cur=0,chDone=false,sc={};
+ const CH=[['บทที่ 1 · หน้าจอและชีวิต',0,3],['บทที่ 2 · อัญเชิญตัวละคร',4,6],['บทที่ 3 · เฟสและจบเทิร์น',7,10],['บทที่ 4 · โจมตีและชนะ',11,14],['บทที่ 5 · วิวัฒนาการ',15,19],['บทที่ 6 · ฟิวชั่น',20,24],['บทที่ 7 · เวทมนตร์',25,29],['บทที่ 8 · กับดัก',30,36]];   // each chapter teaches one thing; the enemy is a passive dummy (LP 30) so the player always wins
  const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch(e){return true}},mark=()=>{try{localStorage.setItem(KEY,'1')}catch(e){}};
  const vis=q=>[...document.querySelectorAll(q)].filter(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2}),
   me=()=>G.players[0],hi=()=>me().hand.findIndex(c=>c.type==='character'&&c.level===15),ui=()=>me().field.findIndex(Boolean),
@@ -1279,7 +1279,34 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
  {t:'ตาของคุณอีกครั้ง',x:'ตัวละครที่อัญเชิญไว้โจมตีได้แล้ว กดไปเฟสต่อสู้',tg:()=>vis(NX),ok:()=>G.phase==='battle',skip:()=>ui()<0},
  {t:'เลือกตัวโจมตี',x:'แตะตัวละครของคุณในสนาม',tg:()=>vis('[data-z="f"][data-s="0"][data-i="'+ui()+'"]'),ok:()=>LANDING()?!!SELD&&SELD.z==='f':btn('โจมตี').length>0,skip:()=>ui()<0},
  {t:'สั่งโจมตี',x:'กด "โจมตี"',tg:()=>LANDING()?vis('#ac [data-ak="attack"]'):btn('โจมตี'),ok:()=>!!mode&&mode.k==='attack',skip:()=>ui()<0},
- {t:'เลือกเป้าหมาย',x:'เลือกตัวละครศัตรู หรือ LP ศัตรูโดยตรง (โจมตีผู้เล่นตรงๆ ลดได้สูงสุด 60 ต่อครั้ง) ความเสียหาย = ATK − DEF',tg:()=>vis('.tg'),ok:()=>acted,back:()=>!mode&&!acted}];
+ {t:'เลือกเป้าหมาย',x:'เลือกตัวละครศัตรู หรือ LP ศัตรูโดยตรง (โจมตีผู้เล่นตรงๆ ลดได้สูงสุด 60 ต่อครั้ง) ความเสียหาย = ATK − DEF',tg:()=>vis('.tg'),ok:()=>acted,back:()=>!mode&&!acted},
+ /* ch5 Evolution (15-19) */
+ {t:'วิวัฒนาการคืออะไร',x:'เปลี่ยนตัวละครให้เป็นร่างที่แรงกว่า ต้องมี 3 อย่าง: การ์ดวิวัฒนาการบนมือ, ร่างใหม่ในเด็คอีโว และตัวละครอื่นในสนามให้สังเวย (Lv.40 สังเวย 1 ใบ) บทนี้จัดของไว้ให้ครบแล้ว',tg:()=>vis('.hand'),info:1},
+ {t:'เลือกตัวที่จะวิวัฒนาการ',x:'แตะตัวละครของคุณที่ไฟส่อง',tg:()=>vis('[data-z="f"][data-s="0"][data-i="'+sc.ia+'"]'),ok:()=>selU('f','วิวัฒนาการ')},
+ {t:'สั่งวิวัฒนาการ',x:'กด "วิวัฒนาการ"',tg:()=>AB('evo','วิวัฒนาการ'),ok:()=>!!mode&&mode.k==='evo'||me().evolved},
+ {t:'เลือกตัวสังเวย',x:'แตะตัวละครอีกตัวของคุณเพื่อสังเวย (มันจะลงสุสาน แล้วอีกตัวกลายเป็นร่างใหม่)',tg:()=>vis('.tg'),ok:()=>me().evolved,back:()=>!mode&&!me().evolved},
+ {t:'สำเร็จ! 🧬',x:'ตัวละครกลายเป็นร่าง Lv.40 แล้ว สถานะแรงขึ้นมาก วิวัฒนาการได้เทิร์นละ 1 ครั้ง (นับรวมกับฟิวชั่น)',tg:()=>vis('[data-z="f"][data-s="0"]'),info:1},
+ /* ch6 Fusion (20-24) */
+ {t:'ฟิวชั่นคืออะไร',x:'รวมตัวละคร Lv.15 สองตัวต่างสายเป็นตัวเดียวในช่องเดียว ได้โบนัสสถานะ ใช้การ์ดฟิวชั่น 1 ใบ และเป็น "อัญเชิญพิเศษ" แยกจากการลงตัวละครปกติ',tg:()=>vis('.hand'),info:1},
+ {t:'เลือกการ์ดฟิวชั่น',x:'แตะการ์ดฟิวชั่นบนมือ',tg:()=>vis('.hand .c[data-i="'+sc.fi+'"]'),ok:()=>selU('h','ฟิวชั่น')},
+ {t:'สั่งฟิวชั่น',x:'กด "ฟิวชั่น" (ในเกมจะเรียกว่า ผสาน ก็ได้)',tg:()=>AB('fuse','ฟิวชั่น'),ok:()=>!!mode&&mode.k==='fuse'||me().evolved},
+ {t:'เลือกตัวละครสองตัว',x:'แตะตัวละคร Lv.15 บนมือที่ไฟส่องทีละใบ ครบสองใบจะรวมกันเอง',tg:()=>vis('.tg'),ok:()=>me().evolved,back:()=>!mode&&!me().evolved},
+ {t:'สำเร็จ! 🔗',x:'ได้ตัวละครรวมร่าง HP/ATK สูงขึ้น และยังลงตัวละคร Lv.15 ได้อีก 1 ใบในเทิร์นนี้ เพราะฟิวชั่นเป็นอัญเชิญพิเศษ',tg:()=>vis('[data-z="f"][data-s="0"]'),info:1},
+ /* ch7 Spell (25-29) */
+ {t:'เวทมนตร์คืออะไร',x:'การ์ดเวทใช้ได้ในเฟสหลัก ใช้แล้วลงสุสาน ผลต่างกันไปแต่ละใบ ใบนี้ทำความเสียหาย 20 ใส่ตัวละครศัตรู 1 ตัว',tg:()=>vis('.hand'),info:1},
+ {t:'เลือกการ์ดเวท',x:'แตะการ์ดเวทบนมือ',tg:()=>vis('.hand .c[data-i="'+sc.si+'"]'),ok:()=>selU('h','ใช้เวทมนตร์')},
+ {t:'ใช้เวทมนตร์',x:'กด "ใช้เวทมนตร์"',tg:()=>AB('cast','ใช้เวทมนตร์'),ok:()=>!!mode&&mode.k==='cast'||me().grave.some(c=>c.id==='SPL-001')},
+ {t:'เลือกเป้าหมาย',x:'แตะตัวละครศัตรูที่ไฟส่อง',tg:()=>vis('.tg'),ok:()=>me().grave.some(c=>c.id==='SPL-001'),back:()=>!mode&&!me().grave.some(c=>c.id==='SPL-001')},
+ {t:'สำเร็จ! ✨',x:'เวทใช้แล้วลงสุสาน ตัวละครศัตรูโดนความเสียหายแล้ว',tg:()=>vis('[data-z="f"][data-s="1"]'),info:1},
+ /* ch8 Trap (30-36) */
+ {t:'กับดักคืออะไร',x:'กับดักวางคว่ำในแถวหลัง ศัตรูมองไม่เห็น จะทำงานเองเมื่อถึงจังหวะ ใบนี้ "หลุมพราง" ยกเลิกการโจมตีของศัตรู 1 ครั้ง',tg:()=>vis('.hand'),info:1},
+ {t:'เลือกการ์ดกับดัก',x:'แตะการ์ดกับดักบนมือ',tg:()=>vis('.hand .c[data-i="'+sc.ti+'"]'),ok:()=>selU('h','วางกับดัก')},
+ {t:'วางกับดัก',x:'กด "วางกับดัก" (ตั้งการ์ด)',tg:()=>AB('set','วางกับดัก'),ok:()=>me().back.some(Boolean)},
+ {t:'ตั้งไว้แล้ว',x:'กับดักคว่ำอยู่แถวหลังของคุณ ตอนนี้จบเทิร์นเพื่อรอให้ศัตรูโจมตี',tg:()=>vis('[data-z="b"][data-s="0"]'),info:1},
+ {t:'ไปเฟสต่อสู้',x:'กดไปเฟสต่อสู้ (ยังไม่ต้องโจมตี)',tg:()=>vis(NX),ok:()=>G.phase!=='main'||G.active!==0},
+ {t:'จบเทิร์น',x:'กดจบเทิร์น แล้วรอดูศัตรูโจมตี กับดักจะถามให้คุณเปิดใช้',tg:()=>vis(NX),ok:()=>G.active===1||G.turn>3},
+ {t:'เปิดกับดัก!',x:'ศัตรูโจมตี! กดตัวเลือกเปิดกับดักในกล่องที่ขึ้นมา (ถ้าไม่ขึ้นแปลว่าศัตรูไม่โจมตีรอบนี้ ก็ผ่านบทได้เลย)',tg:()=>vis('#md .resp'),wait:1,ok:()=>!me().back.some(Boolean)&&!G.pending||(G.turn>=6&&G.active===0&&!G.pending)}];
+ const selU=(z,lab)=>LANDING()?!!SELD&&SELD.z===z:btn(lab).length>0,AB=(key,lab)=>LANDING()?vis('#ac [data-ak="'+key+'"]'):btn(lab);
 
  const LA=()=>{try{return E.legalActions(G)||[]}catch(e){return[]}},selF=i=>LANDING()?!!SELD&&SELD.z==='f'&&SELD.i===i:btn('โจมตี').length>0;
  function coach(){const m=me();
@@ -1295,7 +1322,7 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
  const ov=()=>{let o=document.getElementById('tut');if(o)return o;o=document.createElement('div');o.id='tut';const d=document.createElement('div');d.id='tutd';const p=document.createElement('div');p.id='tutp';o.append(d,p);document.body.appendChild(o);return o};
  function block(e){const o=document.getElementById('tut');if(!on||(o&&o.contains(e.target))||(e.target.closest&&e.target.closest('#md .resp')))return;if(e.target.closest&&e.target.closest('.tut-hl'))return;e.preventDefault();e.stopImmediatePropagation()}
  const EV=['click','dblclick','pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','contextmenu'];
- function paint(){const st=chDone?{t:'จบ'+CH[cur][0].split(' · ')[0]+' ✅',x:'เก่งมาก! '+(cur<CH.length-1?'พร้อมเรียนบทต่อไปไหม หรือกลับไปเลือกหัวข้ออื่นก็ได้':''),chEnd:1}:k<S.length?S[k]:coach(),o=ov(),d=o.querySelector('#tutd'),p=o.querySelector('#tutp');document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
+ function paint(){const st=chDone?{t:'จบ'+CH[cur][0].split(' · ')[0]+' ✅',x:'เก่งมาก! '+(cur<CH.length-1?'พร้อมเรียนบทต่อไปไหม หรือกลับไปเลือกหัวข้ออื่นก็ได้':''),chEnd:1}:k<=CH[cur][2]?S[k]:coach(),o=ov(),d=o.querySelector('#tutd'),p=o.querySelector('#tutp');document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
   const els=st.tg?st.tg():[];els.forEach(e=>e.classList.add('tut-hl'));
   let r=null;if(els.length){r=els.reduce((a,e)=>{const b=e.getBoundingClientRect();return{l:Math.min(a.l,b.left),t:Math.min(a.t,b.top),r:Math.max(a.r,b.right),b:Math.max(a.b,b.bottom)}},{l:1e9,t:1e9,r:-1e9,b:-1e9})}
   const key=k+'|'+st.t+'|'+chDone+'|'+(r?[r.l,r.t,r.r,r.b].map(Math.round).join(','):'-')+'|'+innerWidth+'x'+innerHeight;if(key===lk)return;lk=key;
@@ -1311,16 +1338,24 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
   p.style.left=x+'px';p.style.top=y+'px'}
  function tick(){if(!on)return;if(!G){stop();return}
   if(G.active===1)seenBot=true;
-  let g=0;while(g++<20){const st=S[k];if(!st)break;if(k>CH[cur][2]){chDone=true;break}if(st.info||st.end)break;if(st.back&&st.back()){k--;lk=null;continue}if(st.ok&&st.ok()||st.skip&&st.skip()){k++;lk=null;continue}break}
-  if(k>CH[cur][2]&&cur<CH.length-1)chDone=true;if(k>=S.length&&G.winner!==null)mark();paint()}
+  let g=0;while(g++<20){const st=S[k];if(!st)break;if(k>CH[cur][2]){if(cur!==3)chDone=true;break}if(st.info||st.end)break;if(st.back&&st.back()){k--;lk=null;continue}if(st.ok&&st.ok()||st.skip&&st.skip()){k++;lk=null;continue}break}
+  if(k>CH[cur][2]&&cur!==3)chDone=true;if(cur===3&&k>CH[3][2]&&G.winner!==null)mark();paint()}
  function stop(){on=false;document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));const o=document.getElementById('tut');if(o)o.remove();EV.forEach(t=>removeEventListener(t,block,true));removeEventListener('resize',tick);mark();document.body.classList.remove('tutor');tutFabSync()}
  function begin(c=0){cur=Math.max(0,Math.min(CH.length-1,c|0));chDone=false;NC.reset('tut'+Date.now(),0);HFK='';const ch=[...new Set(DEFS.filter(c=>c.type==='character'&&c.level===15).map(c=>c.chain))].sort(),mk=o=>{const d=[];for(let r=0;r<3;r++)ch.forEach(q=>{const c=DEFS.find(x=>x.chain===q&&x.type==='character'&&x.level===15);if(c)d.push({...c})});return d.slice(o,o+40).length>=40?d.slice(o,o+40):d.slice(0,40)};
   G=E.createGame([mk(0),mk(1)],424242,0,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[[],[]]});loadCfg();G.players[1].lp=30;mode=null;sel=null;SELD=null;snap=take();
   const pre=n=>{try{for(let i=0;i<n;i++){const A=E.legalActions(G),sm=A.find(a=>a.t==='summon');if(i===0&&sm)G=E.act(G,sm);else G=E.act(G,{t:'next'})}let q=0;while(G.active===1&&G.winner===null&&q++<12)G=E.act(G,{t:'next'})}catch(e){}};   // fast-forward the setup for chapters 2-4 (a unit already on the field, turn 3 for the attack chapter)
-  if(cur===1)pre(0);if(cur===2)pre(1);if(cur===3)pre(4);
+  if(cur===2)pre(1);if(cur===3)pre(4);
+  if(cur>=4)try{   // scenario chapters: a rigged hand/field so the one thing being taught is always possible
+   const me0=G.players[0],ch=DEFS.filter(d=>d.type==='character'&&d.level===15),by=id=>DEFS.find(d=>d.id===id),act=a=>{G=E.act(G,a);let q=0;while(G.pending&&G.pending.responder===0&&q++<6)G=E.act(G,{t:'pass'})},bot=()=>{let q=0;while(G.active===1&&G.winner===null&&q++<14){const a=cur===7||cur===6?E.botPick(G):{t:G.pending?'pass':'next'};if(G.pending&&G.pending.responder===0)act({t:'pass'});else G=E.act(G,a)}},nextTurn=()=>{act({t:'next'});act({t:'next'});bot()};
+   const A=ch[0],B=ch.find(c=>c.chain!==A.chain)||ch[1],set=(h)=>{G.players[0].hand=h.map(c=>({...c}))};
+   if(cur===4){const f=DEFS.find(d=>d.type==='character'&&d.level===40&&d.chain===A.chain),ev=DEFS.find(d=>d.type==='evolution');G.players[0].extra=f?[{...f}]:G.players[0].extra;set([A,B,ev]);act({t:'summon',hand:0,slot:0});nextTurn();set([B,ev]);act({t:'summon',hand:0,slot:1});sc.ia=0}
+   if(cur===5){const pr=PAIRS[0],pa=pr&&ch.find(c=>c.chain===pr.a),pb=pr&&ch.find(c=>c.chain===pr.b),x=pa&&pb?pa:A,y=pa&&pb?pb:B,fu=DEFS.find(d=>d.type==='fusion');set([fu,x,y,ch.find(c=>c.chain!==x.chain&&c.chain!==y.chain)||A]);sc.fi=0}
+   if(cur===6){const sp=by('SPL-001')||DEFS.find(d=>d.type==='spell');G.players[1].hand=[{...A},{...B}].concat(G.players[1].hand.slice(2));set([sp,A]);nextTurn();sc.si=0}
+   if(cur===7){const tr=by('TRP-001')||DEFS.find(d=>d.type==='trap');G.players[1].lp=100;set([tr,A]);act({t:'summon',hand:1,slot:0});nextTurn();set([tr]);sc.ti=0}
+  }catch(e){console.error('tutorial setup',e)}
   closeM();on=true;k=CH[cur][1];seenBot=false;acted=false;lk=null;document.body.classList.add('tutor');EV.forEach(t=>addEventListener(t,block,true));addEventListener('resize',tick);render();drive();tick()}
  new MutationObserver(()=>{if(!on)return;clearTimeout(timer);timer=setTimeout(tick,40)}).observe(document.body,{childList:true,subtree:true});
- return{begin,stop,seen,act:a=>{if(on&&a&&a.t==='attack'){acted=true;setTimeout(tick,0)}},active:()=>on}})();
+ return{begin,stop,seen,passive:()=>on&&cur!==7,act:a=>{if(on&&a&&a.t==='attack'){acted=true;setTimeout(tick,0)}},active:()=>on}})();
 /* ===== Beginner hints: during the first 3 bot games (or a lesson practice game) a small bubble explains the next useful thing, each tip once per game. Non-blocking; "✕ ปิด" turns hints off (vcz_hints=0). ===== */
 const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='';
  const on=()=>{try{return localStorage.getItem('vcz_hints')!=='0'}catch(e){return false}},hide=()=>{if(el){el.remove();el=null}clearTimeout(tm);cur=''};
@@ -1348,8 +1383,8 @@ const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='';
 const LELN={fire:'🔥 ไฟ',water:'💧 น้ำ',lightning:'⚡ สายฟ้า',earth:'⛰ ดิน',nature:'🌿 ธรรมชาติ',poison:'☠ พิษ',alchemy:'⚗ เล่นแร่แปรธาตุ',dark:'🌑 มืด',holy:'✨ ศักดิ์สิทธิ์',physical:'👊 กายภาพ',neutral:'⚪ กลาง',wind:'🌪 ลม'};
 const ELM_SEED={fire:['nature','poison','alchemy'],water:['fire'],lightning:['water'],earth:['lightning','wind'],nature:['water','earth'],poison:['lightning','nature'],alchemy:['poison'],dark:['fire','water','lightning','earth','nature','poison','alchemy','physical','neutral','wind'],holy:['dark'],physical:['holy'],neutral:['holy'],wind:['poison']};
 const LES=[['basic','▶','สอนเล่นพื้นฐาน','เล่นจริงกับบอท: LP, อัญเชิญ, เฟสของเทิร์น, โจมตี (≈3 นาที)'],['elem','🌈','ธาตุ: ได้เปรียบ / เสียเปรียบ','ใครชนะธาตุไหน และเสียหายเพิ่ม/ลดเท่าไร'],['evo','🧬','วิวัฒนาการและฟิวชั่น','ทำให้ตัวละครแรงขึ้น วิธีใช้การ์ดอีโว'],['spell','🪄','เวทมนตร์และกับดัก','ใช้เมื่อไร ต่างกันอย่างไร'],['bonus','🤝','โบนัส Story และ Synergy','จัดตัวละครให้เสริมกันบนสนาม'],['gloss','📘','ศัพท์ในเกม','Fusion, Story, Synergy, Signature, สุสาน ฯลฯ สั้นๆ'],['chal','🎯','ท้าทายตามธาตุ','ลองเด็คสำเร็จรูปแต่ละธาตุกับบอทเต็มรูปแบบ ชนะได้ ⭐']];
-function tutMenu(){const C=[['1','หน้าจอและชีวิต','LP ของเรา/ศัตรู และการ์ดบนมือ'],['2','อัญเชิญตัวละคร','วางตัวละคร Lv.15 ลงสนามฟรี 1 ใบต่อเทิร์น'],['3','เฟสและจบเทิร์น','หลัก → ต่อสู้ → จบเทิร์น และตาของศัตรู'],['4','โจมตีและชนะ','เลือกตัวโจมตี เลือกเป้าหมาย ลด LP ศัตรูจนชนะ']];
- $('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">▶ สอนเล่นพื้นฐาน</h3><p style="text-align:center;font-size:12px;color:#bba;margin:2px 0">เรียนทีละบท สั้นๆ ศัตรูในโหมดสอนไม่สู้กลับ คุณชนะได้แน่นอน</p><div class="lsm">${C.map((l,i)=>`<button data-tc="${i}" class="${i?'':'g'}"><b>${l[0]}. ${esc(l[1])}</b><small>${esc(l[2])}</small></button>`).join('')}</div><div class="acts"><button id="tcx">กลับ</button></div></div>`;
+function tutMenu(){const C=[['1','หน้าจอและชีวิต','LP ของเรา/ศัตรู และการ์ดบนมือ'],['2','อัญเชิญตัวละคร','วางตัวละคร Lv.15 ลงสนามฟรี 1 ใบต่อเทิร์น'],['3','เฟสและจบเทิร์น','หลัก → ต่อสู้ → จบเทิร์น และตาของศัตรู'],['4','โจมตีและชนะ','เลือกตัวโจมตี เลือกเป้าหมาย ลด LP ศัตรูจนชนะ'],['5','วิวัฒนาการ','เปลี่ยนตัวละครเป็นร่างที่แรงกว่า'],['6','ฟิวชั่น','รวมตัวละครสองตัวเป็นหนึ่งเดียว'],['7','เวทมนตร์','ใช้การ์ดเวทโจมตีศัตรู'],['8','กับดัก','วางกับดักคว่ำ แล้วรอจังหวะเปิด']];
+ $('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">▶ สอนเล่นทีละบท</h3><p style="text-align:center;font-size:12px;color:#bba;margin:2px 0">บท 1-4 พื้นฐาน · บท 5-8 การ์ดพิเศษ จัดของให้ครบ ศัตรูไม่สู้กลับ ทำได้แน่นอน</p><div class="lsm">${C.map((l,i)=>`<button data-tc="${i}" class="${i?'':'g'}"><b>${l[0]}. ${esc(l[1])}</b><small>${esc(l[2])}</small></button>`).join('')}</div><div class="acts"><button id="tcx">กลับ</button></div></div>`;
  document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{closeM();TUT.begin(+b.dataset.tc)});$('#tcx').onclick=()=>learnMenu()}
 function learnMenu(){$('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">📖 เรียนวิธีเล่น</h3><p style="text-align:center;font-size:12px;color:#bba;margin:2px 0">เริ่มจากข้อ 1 แล้วเรียนต่อทีละหัวข้อตามที่อยากรู้</p><div class="lsm">${LES.map((l,i)=>`<button data-ls="${l[0]}" class="${i?'':'g'}"><b>${l[1]} ${i+1}. ${esc(l[2])}</b><small>${esc(l[3])}</small></button>`).join('')}</div><div class="acts"><button class="r" id="lsx">ปิด</button></div></div>`;
  document.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>b.dataset.ls==='basic'?tutMenu():b.dataset.ls==='chal'?chalMenu():lesson(b.dataset.ls));$('#lsx').onclick=()=>lobby()}
