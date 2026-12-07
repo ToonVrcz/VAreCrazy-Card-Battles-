@@ -44,6 +44,12 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-08)
+Deployed: main = a3addbe. Edge `api` v36 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s22` (commit 1012d9c); rollback refs, do not delete: `s21` (v35)..`s3`. Migrations through 052 applied (next new migration = 053; 051 is still only on `fix/lv15-no-heal`, NOT applied).
+- Built (all deployed): game-feel (damage preview, Lv.70/99 entrance, game-over replay, card-flip reveal, element challenges local only), **random draw** (migration 052: `cards.in_draw`, rule `draw_price` = 100 Point, 40 generic Spell/Trap cards SPL-052..071 + TRP-037..056 with `support.link ''`, `GET/POST /api/play/draw` x1/x10, shop tab "สุ่มการ์ด", max 3 copies, not sold in shop, placeholder art replaceable in CMS; generator `scripts/gen-draw-cards.py`), **card detail v2** (sectioned detail, HP/ATK/DEF icons, element badge + element popup/table, i buttons, tap-outside close), **phase change always asks for confirmation** (tutorial excepted), **tap own unit in battle phase = straight to target selection**.
+- Generic support cards: validator allows empty `link` when every unit-picking op names who (spell ally/enemy; trap attacker/victim/ally/other_ally or `link` for self_attacked/own_attack/self_destroyed/kill_by_attack/enemy_target).
+- Known: 4 tests fail on main (xss-allowlist-lint x3, game-config element_matrix).
+
 ## Status (2026-12-04)
 Deployed: main = 0f679c5 (PR #52). Edge `api` v35 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s21` (commit b76b212); rollback refs, do not delete: `s20` (v34)..`s3`. Migrations through 050 applied.
 - Built since 12-01 (all deployed): Lobby v2 + page frames, Point/Coin currency names, Beta test link `/play?beta=TOKEN` (card lab vs bot, Admin on/off switch), lobby share-game button + in-layout tutorial, Fusion any pair (rule `fusion_any_pair` + stat-fitted bonuses, migration 050), board-element pop-ups (trap fired / evolution cancelled / attack cancelled) and no flicker/watermark, **element board art**: 10 elements x landscape+portrait in `assets/board/<element>-land|port.jpg`, slot tint = element colour (`--bel` in play.html; missing file falls back to tint). Art kit/prompts: `docs/board-art/` (branch `docs/board-art-kit`, not on main).
