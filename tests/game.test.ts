@@ -192,6 +192,12 @@ describe('hand limit 10', () => {
 });
 
 describe('engine: full hand draw', () => {
+  it('a player whose deck is empty loses at their next draw, even with a full hand', () => {
+    let g = createGame([filler(), filler()], 3, 0);
+    g.players[1].deck = []; g.players[1].hand = Array.from({ length: RULES.handMax }, (_, i) => ch('F' + i + '-15', 15));
+    g = skipTurn(g);
+    expect(g.winner).toBe(0);
+  });
   it('a card drawn with a full hand (10) goes to the graveyard instead of staying in the deck', () => {
     let g = createGame([filler(), filler()], 3, 0);
     g.players[1].hand = Array.from({ length: RULES.handMax }, (_, i) => ch('H' + i + '-15', 15));
