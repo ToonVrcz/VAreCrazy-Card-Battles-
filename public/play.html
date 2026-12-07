@@ -10,6 +10,32 @@
 .c img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
 .c .st{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:8px;white-space:nowrap;letter-spacing:-.5px;font-weight:700;background:#000b;padding:0 2px;border-radius:0 0 4px 4px}
 .c .lv{position:absolute;top:0;left:0;background:#000b;font-size:8px;padding:0 2px;border-radius:4px 0 4px 0}
+/* ---- card detail v2 (owner 2026-12-08): stat icons, element badge, info button, sectioned detail ---- */
+.vi.vi-hp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5C12 2.5 5 10.2 5 15a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z' fill='%23e53935' stroke='%237f0d0d' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M8.6 14.5a3.4 3.4 0 0 0 2.4 3.3' fill='none' stroke='%23ffb3ad' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.vi.vi-atk{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 3.5l-1 5.5L9.5 19l-4.5-4.5L15 4.5z' fill='%23e8eef6' stroke='%23566' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M4 16l4 4M3 21l3.5-3.5M6.5 13.5l4 4' stroke='%23d9a62b' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.vi.vi-def{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z' fill='%234a8fe0' stroke='%231c3f7a' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M12 5.5v13c-3-1.2-5-3.9-5-7.3V8z' fill='%2389b9f2'/%3E%3C/svg%3E")}
+.c .st{align-items:center;font-size:9px;letter-spacing:0;padding:1px 2px;gap:1px}.c .st b{display:inline-flex;align-items:center;gap:1px}.c .st .vi{width:10px;height:10px;vertical-align:0}
+.hand .c .st{font-size:8px;padding:1px 1px;justify-content:space-evenly}.hand .c .st .vi{width:8px;height:8px}.hand .c .st b{gap:0}
+.c .el{position:absolute;top:13px;left:1px;width:17px;height:17px;border-radius:50%;background:#000c;border:1px solid var(--ec,#ffd54a);font-size:11px;line-height:15px;text-align:center;z-index:3;padding:0;cursor:pointer;color:#fff}
+.c .inf,.shc .inf,[data-cd] .inf{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#10061dcc;border:1.5px solid #ffd54a;color:#ffd54a;font:700 12px/17px serif;font-style:italic;text-align:center;padding:0;z-index:4;cursor:pointer}
+.c .inf::after,.shc .inf::after,[data-cd] .inf::after{content:"";position:absolute;inset:-9px}
+.shc,[data-cd]{position:relative}
+.dtl{max-width:440px}.dtl .dtc{display:flex;justify-content:center}.dtl .dtc svg{max-width:60%;height:auto}
+.dtl .dtn{margin:8px 0 2px;font-size:20px;line-height:1.3;text-align:center}.dtl .dtn small{display:block;font-size:12px;color:#bba;font-weight:400}
+.dtl .dtb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.dtl .dtb span,.dtl .dtb button{font-size:13px;padding:4px 10px;border-radius:999px;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;min-height:30px}
+.dtl .dtb button.elb{border-color:var(--ec,#ffd54a);color:#fff;font-weight:700}
+.dtl .dts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.dtl .dts div{background:#120720;border:1px solid #4a3270;border-radius:10px;padding:6px 2px;text-align:center}.dtl .dts .vi{width:26px;height:26px;display:block;margin:0 auto 2px}.dtl .dts small{display:block;font-size:11px;color:#bba}.dtl .dts b{font-size:22px}
+.dtl .dsc{background:#ffffff0d;border-left:4px solid #e2b440;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.6}
+.dtl .dsc h5{margin:0 0 4px;font-size:13px;color:#ffd54a;letter-spacing:.2px}.dtl .dsc p{margin:4px 0}
+.dtl .dsc.s-ab{border-color:#ffd54a}.dtl .dsc.s-evo{border-color:#8fd0ff}.dtl .dsc.s-st{border-color:#ff9ad5}.dtl .dsc.s-sy{border-color:#7dffa0}.dtl .dsc.s-fu{border-color:#c79bff}.dtl .dsc.s-fl{border-color:#8a7aa8;color:#cbbfe0;font-size:14px}
+.dtl .dsc.s-ab .fxn{display:block;margin:5px 0;padding-left:2px}
+.dtl .acts button{font-size:15px;padding:10px 14px}
+#eli{position:fixed;inset:0;z-index:120;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px}
+#eli .box{max-width:440px;width:100%}#eli .ech{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#eli .ech span{padding:4px 10px;border-radius:999px;font-size:14px;border:1px solid #6b4a9a;background:#2a1244}
+#eli .ech.win span{border-color:#4caf50;background:#12381a}#eli .ech.lose span{border-color:#e53935;background:#401414}
+#eli h5{margin:10px 0 2px;font-size:14px}#eli table.emx{border-collapse:collapse;margin:6px auto;font-size:13px}#eli .emx td,#eli .emx th{border:1px solid #3a2358;width:27px;height:27px;text-align:center;padding:0}#eli .emx td.w{background:#1b4d24;color:#7dffa0}#eli .emx td.l{background:#4d1b1b;color:#ff8a8a}#eli .emx td.me{outline:2px solid #ffd54a}
 .c.tg.adv{outline-color:#4caf50}.c.tg.dis{outline-color:#f44336}.c.adv::before,.c.dis::before{position:absolute;left:1px;top:1px;font-size:10px;font-weight:700;padding:0 3px;border-radius:3px;color:#fff;z-index:3}.c.adv::before{content:"▲ ได้เปรียบ";background:#2e7d32}.c.dis::before{content:"▼ เสียเปรียบ";background:#c62828}.rvl{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 45%,#2a1650fa,#07020ffc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;animation:rvin .3s ease-out}@keyframes rvin{from{opacity:0}to{opacity:1}}
 .rvc{position:relative;width:min(58vw,230px);aspect-ratio:5/7;perspective:900px}.rvc .in{position:absolute;inset:0;transform-style:preserve-3d;animation:rvfl 1.5s ease-out both}.rvc .f,.rvc .bk{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 2px #ffd54a,0 0 26px 4px var(--rc,#ffd54a)}.rvc .f{transform:rotateY(180deg)}.rvc img{width:100%;height:100%;object-fit:cover;display:block}
 @keyframes rvfl{0%{transform:rotateY(0) scale(.8)}20%{transform:rotateY(0) scale(1) rotate(-3deg)}32%{transform:rotateY(0) rotate(3deg)}44%{transform:rotateY(0) rotate(0)}100%{transform:rotateY(180deg) scale(1)}}
@@ -533,7 +559,12 @@ function floats(old){const n=take();document.querySelectorAll('[data-uid]').forE
 function fl(el,t,c){const s=document.createElement('span');s.className='fl';s.textContent=t;s.style.color=c;s.style.top=(30+el.querySelectorAll('.fl').length*20)+'%';el.appendChild(s);setTimeout(()=>s.remove(),1200)}
 function cell(u,side,i,extra=''){if(!u)return`<div class="c ${esc(extra)}" data-z="f" data-s="${+side}" data-i="${+i}"></div>`;
  const isSel=sel===i&&side===0,done=u.attacked||u.summonedTurn===G.turn,lock=G.turn<u.lockedUntil;
- return`<div class="c ${esc(extra)} ${isSel?'sel':''} ${side===G.active&&G.phase==='battle'&&done?'done':''} ${lock?'lock':''}" data-z="f" data-s="${+side}" data-i="${+i}" data-uid="${esc(u.uid)}"><img src="${img(u.card)}"><span class="lv">${esc(u.card.level||'')}${u.fused?' ⛓':''}${u.storyNames&&u.storyNames.length?' 📖':''}</span>${/\btg\b/.test(extra)&&side===1?dmgPrev(u):''}<span class="st"><b>♥${esc(u.hp)}</b><b style="color:${u.bonusAtk+(u.auraAtk||0)>0?'#7dffa0':u.bonusAtk+(u.auraAtk||0)<0?'#ff8a80':'#fff'}">⚔${esc(u.atk+u.bonusAtk+(u.auraAtk||0))}</b><b style="color:${u.bonusDef+(u.auraDef||0)>0?'#7dffa0':u.bonusDef+(u.auraDef||0)<0?'#ff8a80':'#fff'}">◈${esc(u.def+u.bonusDef+(u.auraDef||0))}</b></span></div>`}
+ return`<div class="c ${esc(extra)} ${isSel?'sel':''} ${side===G.active&&G.phase==='battle'&&done?'done':''} ${lock?'lock':''}" data-z="f" data-s="${+side}" data-i="${+i}" data-uid="${esc(u.uid)}"><img src="${img(u.card)}"><span class="lv">${esc(u.card.level||'')}${u.fused?' ⛓':''}${u.storyNames&&u.storyNames.length?' 📖':''}</span>${elBadge(u.card.element)}${infoBtn()}${/\btg\b/.test(extra)&&side===1?dmgPrev(u):''}<span class="st"><b><i class="vi vi-hp"></i>${esc(u.hp)}</b><b style="color:${u.bonusAtk+(u.auraAtk||0)>0?'#7dffa0':u.bonusAtk+(u.auraAtk||0)<0?'#ff8a80':'#fff'}"><i class="vi vi-atk"></i>${esc(u.atk+u.bonusAtk+(u.auraAtk||0))}</b><b style="color:${u.bonusDef+(u.auraDef||0)>0?'#7dffa0':u.bonusDef+(u.auraDef||0)<0?'#ff8a80':'#fff'}"><i class="vi vi-def"></i>${esc(u.def+u.bonusDef+(u.auraDef||0))}</b></span></div>`}
+/** Small helpers for the card face: element badge (tap = what it beats / loses to), info button (tap = card details), stat strip with icons. */
+const ELI=k=>((typeof LELN!=='undefined'&&LELN[k])||FXE[k]&&FXE[k][0]+' '||'').split(' ')[0];
+const elBadge=k=>k&&k!=='none'&&ELI(k)?`<button class="el" data-el="${esc(k)}" style="--ec:${esc((FXE[k]||['','#ffd54a'])[1])}" aria-label="ธาตุ ${esc(ELN[k]||k)} — แตะดูแพ้/ชนะธาตุ">${ELI(k)}</button>`:'';
+const infoBtn=()=>'<button class="inf" data-info aria-label="ดูรายละเอียดการ์ด">i</button>';
+const statStrip=c=>c&&c.type==='character'&&c.hp!=null?`<span class="st"><b><i class="vi vi-hp"></i>${esc(c.hp)}</b><b><i class="vi vi-atk"></i>${esc(c.atk)}</b><b><i class="vi vi-def"></i>${esc(c.def??0)}</b></span>`:'';
 /** Attack preview: green = the attacker's element is strong against this target, red = weak (uses this game's element matrix). */
 function dmgPrev(u){if(!mode||mode.k!=='attack'||!u||!u.card)return'';const a=G.players[0].field[mode.from];if(!a)return'';
  const CF=BOTCFG||RL()||{},EM=CF.elements||{},st=+CF.strong||1.5,wk=+CF.weak||.75,ea=x=>x.atk+x.bonusAtk+(x.auraAtk||0),ed=x=>x.def+x.bonusDef+(x.auraDef||0),
@@ -587,10 +618,10 @@ function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(
  <div class="row b">${en.back.map((b,i)=>`<div class="c ${T.b1.includes(i)?'tg':''}" data-z="b" data-s="1" data-i="${i}">${b?`<img src="/assets/card-back.jpg">`:''}</div>`).join('')}</div>
  <div class="row f">${en.field.map((u,i)=>cell(u,1,i,T.f1.includes(i)?'tg'+advCls(u):'')).join('')}</div>
  <div class="row f">${me.field.map((u,i)=>cell(u,0,i,T.f0.includes(i)?'tg':'')).join('')}</div>
- <div class="row b">${me.back.map((b,i)=>`<div class="c" data-z="b" data-s="0" data-i="${i}">${b?`<img src="${SP?'/assets/card-back.jpg':img(b.card)}" style="opacity:.8">`:''}</div>`).join('')}</div>
+ <div class="row b">${me.back.map((b,i)=>`<div class="c" data-z="b" data-s="0" data-i="${i}">${b?`<img src="${SP?'/assets/card-back.jpg':img(b.card)}" style="opacity:.8">${SP?'':infoBtn()}`:''}</div>`).join('')}</div>
  ${piles(me,en,SP)}</div></div>
  <div class="bar hm"><span class="lp" data-z="lp" data-s="0" data-p="0" style="position:relative">${avImg(seatAv(0))}${SP?'ฝั่งล่าง':'🧑 คุณ'} LP ${esc(me.lp)}</span><span>เด็ค ${esc(me.deck.length)} · <button data-g="0" style="padding:2px 8px;font-size:12px">⚰ สุสาน ${esc(me.grave.length)}</button>${me.extra&&!SP?` · <button id="exb" style="padding:2px 8px;font-size:12px">🧬 อีโว ${esc(me.extra.length)}</button>`:''}</span><div class="lo lpbar blue"><i style="width:${lpw(me.lp)}%"></i></div></div>
- ${hint}<div class="hand">${me.hand.map((c,i)=>`<div class="c ${T.h.includes(i)?'tg':''}" data-z="h" data-s="0" data-i="${i}"><img src="${SP?'/assets/card-back.jpg':img(c)}"></div>`).join('')}</div>
+ ${hint}<div class="hand">${me.hand.map((c,i)=>`<div class="c ${T.h.includes(i)?'tg':''}" data-z="h" data-s="0" data-i="${i}"><img src="${SP?'/assets/card-back.jpg':img(c)}">${SP?'':`${c.type==='character'?`<span class="lv">${esc(c.level||'')}</span>${elBadge(c.element)}`:''}${infoBtn()}${statStrip(c)}`}</div>`).join('')}</div>
  <div class="bar nxb"><button id="nx" class="g" ${my&&!mode?'':'disabled'} style="flex:1">${G.phase==='main'?'ไปเฟสต่อสู้ ▶':'จบเทิร์น ⏭'}</button></div>
  ${showLog?`<div id="lg">${NC.history(8).map(esc).join('<br>')||'ยังไม่มีเหตุการณ์'}</div>`:''}${landUI(me,SP)}`;
  ntSync();
@@ -941,7 +972,7 @@ function collection(cat='c15',only=false,selId=null){$('#md').className='on';
  const W=lobbyWide(),CATS=[['c15','ตัวละคร Lv.15'],['e40','อีโว Lv.40'],['e70','อีโว Lv.70'],['e99','อีโว Lv.99'],['spell','เวท'],['trap','กับดัก'],['sig','✨ Signature'],['elem','🌐 ธาตุกระดาน'],['rare','💎 การ์ดหายาก']],isEvo=/^e\d+$/.test(cat),EL=isEvo?+cat.slice(1):0;
  let L=DEFS.filter(c=>isEvo?isForm(c)&&c.level===EL:cat==='c15'?c.type==='character'&&c.level===15:KL[cat]?KIND(c)===cat:c.type===cat&&!c.support).sort((a,b)=>(a.chain||'').localeCompare(b.chain||'')||(a.level||0)-(b.level||0)||a.id.localeCompare(b.id));
  const own=c=>ME.inv[c.id]||0,have=L.filter(c=>own(c)>0).length;if((isEvo||KL[cat])&&only)L=L.filter(c=>own(c)>0);
- const grid=`<div class="cgrid">${L.map(c=>{const t=(c,sg)=>`<div data-cd="${esc(c.id)}" class="${sg?'sgt':''}" style="${(isEvo||c.support)&&!own(c)?'opacity:.45':''}"><img src="${esc(c.img||'')}" alt="">${isEvo||c.support?`<span class="bd">${esc(own(c)?'×'+own(c):'ยังไม่มี')}</span>`:'<span class="bd">ฟรี</span>'}<br>${sg?'✨ ':''}${esc(dn(c))}${c.level?` Lv.${esc(c.level)}`:''}</div>`,sg=!W&&cat==='c15'?sigFor(c):null;return sg?`<div class="cgs">${t(c,0)}${t(sg,1)}</div>`:t(c,0)}).join('')||'<p style="grid-column:1/-1;text-align:center;color:#bba">ยังไม่มีการ์ดในหมวดนี้'+((isEvo||KL[cat])&&only?' — ซื้อได้ที่ร้านค้า':'')+'</p>'}</div>`;
+ const grid=`<div class="cgrid">${L.map(c=>{const t=(c,sg)=>`<div data-cd="${esc(c.id)}" class="${sg?'sgt':''}" style="${(isEvo||c.support)&&!own(c)?'opacity:.45':''}"><img src="${esc(c.img||'')}" alt="">${infoBtn()}${isEvo||c.support?`<span class="bd">${esc(own(c)?'×'+own(c):'ยังไม่มี')}</span>`:'<span class="bd">ฟรี</span>'}<br>${sg?'✨ ':''}${esc(dn(c))}${c.level?` Lv.${esc(c.level)}`:''}</div>`,sg=!W&&cat==='c15'?sigFor(c):null;return sg?`<div class="cgs">${t(c,0)}${t(sg,1)}</div>`:t(c,0)}).join('')||'<p style="grid-column:1/-1;text-align:center;color:#bba">ยังไม่มีการ์ดในหมวดนี้'+((isEvo||KL[cat])&&only?' — ซื้อได้ที่ร้านค้า':'')+'</p>'}</div>`;
  $('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">📚 คลังการ์ด</h3><div class="cgp"><span>ความคืบหน้าคลังการ์ด</span><b>${esc(DEFS.filter(c=>own(c)>0).length)} / ${esc(DEFS.length)}</b><u><i style="width:${esc(Math.round(DEFS.filter(c=>own(c)>0).length*100/Math.max(1,DEFS.length)))}%"></i></u></div><div class="chips">${CATS.map(x=>`<button class="chip ${x[0]===cat?'on':''}" data-cat="${x[0]}">${x[1]}</button>`).join('')}</div>
  ${W?'':`<div class="chips">${SETG.map(x=>`<button class="chip" data-sg="${esc(x[0])}">เซ็ท ${x[1]}</button>`).join('')}</div>`}
  ${isEvo||KL[cat]?`<p style="text-align:center;margin:2px 0;font-size:12px">มี ${have}/${L.length&&only?DEFS.filter(c=>isEvo?isForm(c)&&c.level===EL:!!c.support).length:L.length} ชนิด ${ME.ok?'':'<span style="color:#f99">(โปรไฟล์ยังไม่พร้อม)</span>'} <label style="margin-left:6px"><input type="checkbox" id="conly" ${only?'checked':''}> เฉพาะที่มี</label></p>`:`<p style="text-align:center;margin:2px 0;font-size:12px;color:#7dffa0">การ์ดพื้นฐาน ใช้ได้ฟรีทุกคน (${L.length} ใบ)${cat==='c15'?(W?' · แตะการ์ดเพื่อดูรายละเอียดและ ✨ Signature ที่ใช้คู่กัน (ซื้อได้ที่ร้านค้า)':' · ✨ Signature อยู่ใต้ตัวละครที่ใช้คู่กัน ซื้อได้ที่ร้านค้า'):''}</p>`}
@@ -977,6 +1008,33 @@ function cardInfo(d){if(!d||d.type!=='character')return[];const o=[],el=d.elemen
  (VCZE.story||[]).filter(x=>x.b===d.chain).forEach(x=>o.push(`📖 Story ที่เกี่ยวข้อง: ${x.name||''} — สาย ${chName(x.a)} ได้ ${mod(x)} เมื่อการ์ดสายนี้อยู่ในสนาม`));
  {const S=CF.synergy||{},gs=(S.members||{})[d.id]||[];if(gs.length)o.push(`🎮 Game Synergy: ${gs.map(k=>`${k} (${((S.groups||{})[k]||[]).map(x=>`${x.stat==='hp'?'Max HP':'DEF'} +${x.amount}`).join(', ')})`).join(' · ')} — เมื่อมีตัวกลุ่มเดียวกันอย่างน้อย 2 ใบอยู่ในสนาม`)}
  return o}
+const tutNext=()=>{if(typeof TUT!=='undefined'&&TUT.active&&TUT.active())go({t:'next'});else askNext()};
+/** Phase change always asks first (owner 2026-12-08). */
+function askNext(){if(busy||!G||G.winner!==null||G.active!==0)return;const inMain=G.phase==='main',o=document.createElement('div');o.id='eli';
+ o.innerHTML=`<div class="box" style="text-align:center"><h3 style="margin:2px 0">${inMain?'⚔ ไปเฟสต่อสู้?':'⏭ จบเทิร์นนี้?'}</h3><p style="font-size:15px;line-height:1.6">${inMain?'หลังเข้าเฟสต่อสู้จะเรียกตัวละคร ใช้เวท หรือวางกับดักไม่ได้แล้ว':'จบเทิร์นแล้วจะถึงตาศัตรู ย้อนกลับไม่ได้'}</p><div class="acts"><button class="r" id="cfn">ยังก่อน</button><button class="g" id="cfy">${inMain?'ไปเฟสต่อสู้':'จบเทิร์น'}</button></div></div>`;
+ document.body.appendChild(o);const c=()=>o.remove();o.onclick=e=>{if(e.target===o)c()};o.querySelector('#cfn').onclick=c;o.querySelector('#cfy').onclick=()=>{c();if(G&&G.active===0&&!busy&&G.winner===null)go({t:'next'})}}
+/** Can this own field unit attack right now? (mirrors the engine's checks, so tapping it can go straight to choosing a target) */
+const canAtk=u=>!!u&&G.phase==='battle'&&G.active===0&&!G.winner&&!busy&&!G.pending&&!(ON&&ON.spec)&&!u.attacked&&u.summonedTurn!==G.turn&&G.turn>=u.lockedUntil&&G.turn>=G.players[0].noAttackUntil&&true;
+/** Element popup: what this element beats / loses to (from this game's rules), plus the full element table. */
+function elemInfo(el,full){const CF=BOTCFG||RL()||{},EM=CF.elements&&Object.keys(CF.elements).length?CF.elements:ELM_SEED,st=+CF.strong||1.5,wk=+CF.weak||.75,nm=k=>ELN[k]||k,ic=k=>ELI(k)||'•',
+  chip=k=>`<span>${esc(ic(k))} ${esc(nm(k))}</span>`,beats=EM[el]||[],loses=Object.keys(EM).filter(k=>(EM[k]||[]).includes(el));
+ let o=document.getElementById('eli');if(!o){o=document.createElement('div');o.id='eli';document.body.appendChild(o)}
+ const ks=Object.keys(EM),tbl=`<table class="emx"><tr><th title="ผู้โจมตี ↓ / ผู้ถูกโจมตี →">⚔\\🛡</th>${ks.map(k=>`<th>${esc(ic(k))}</th>`).join('')}</tr>${ks.map(r=>`<tr><th>${esc(ic(r))}</th>${ks.map(c=>{const w=(EM[r]||[]).includes(c),l=(EM[c]||[]).includes(r);return`<td class="${w?'w':l?'l':''}${r===el||c===el?' me':''}">${w?'▲':l?'▼':'·'}</td>`}).join('')}</tr>`).join('')}</table>
+  <p style="font-size:12px;color:#bba;text-align:center;margin:2px 0">แถว = ผู้โจมตี · คอลัมน์ = ผู้ถูกโจมตี · <b style="color:#7dffa0">▲ ชนะธาตุ ×${esc(st)}</b> · <b style="color:#ff8a8a">▼ แพ้ธาตุ ×${esc(wk)}</b> · · = ×1</p>`;
+ o.innerHTML=`<div class="box">${full||!el?`<h3 style="margin:2px 0;text-align:center">📊 ตารางแพ้ชนะธาตุ</h3>${tbl}<div class="acts">${el?'<button id="eb">‹ กลับ</button>':''}<button class="r" id="ex">✕ ปิด</button></div>`
+  :`<h3 style="margin:2px 0;text-align:center">${esc(ic(el))} ธาตุ${esc(nm(el))}</h3>
+  <h5 style="color:#7dffa0">▲ ชนะธาตุ (โจมตีแล้วแรงขึ้น ×${esc(st)})</h5><div class="ech win">${beats.length?beats.map(chip).join(''):'<span style="opacity:.7">ไม่มีธาตุที่ชนะเป็นพิเศษ</span>'}</div>
+  <h5 style="color:#ff8a8a">▼ แพ้ธาตุ (ถูกโจมตีแล้วเจ็บขึ้น ถูกลดตัวคูณเป็น ×${esc(wk)} ตอนโจมตี)</h5><div class="ech lose">${loses.length?loses.map(chip).join(''):'<span style="opacity:.7">ไม่มีธาตุที่แพ้</span>'}</div>
+  <p style="font-size:12px;color:#bba;margin:4px 0">ธาตุอื่น ๆ = ไม่ได้เปรียบ/เสียเปรียบ (×1)</p><div class="acts"><button id="et">📊 ดูตารางธาตุทั้งหมด</button><button class="r" id="ex">✕ ปิด</button></div>`}</div>`;
+ const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close()};o.querySelector('#ex').onclick=close;const et=o.querySelector('#et');if(et)et.onclick=()=>elemInfo(el,1);const eb=o.querySelector('#eb');if(eb)eb.onclick=()=>elemInfo(el)}
+/* Capture-phase: element badge and info button never trigger the card's own tap action. */
+document.addEventListener('click',ev=>{const eb=ev.target.closest&&ev.target.closest('[data-el]');if(eb){ev.stopPropagation();ev.preventDefault();elemInfo(eb.dataset.el);return}
+ const ib=ev.target.closest&&ev.target.closest('.inf[data-info]');if(ib){ev.stopPropagation();ev.preventDefault();const p=ib.parentElement;
+  if(p&&p.dataset&&p.dataset.z){const z=p.dataset.z,s=+p.dataset.s,i=+p.dataset.i;let c=null,zz=z;if(z==='h')c=G.players[0].hand[i];else if(z==='f'){const u=G.players[s].field[i];c=u&&u.card;zz=s===0?'f':'x'}else if(z==='b'){const x=G.players[0].back[i];c=x&&x.card;zz='x'}if(c)detail(c,zz,i,true);return}
+  const im=p&&p.querySelector('img[data-pv]');(im||p).click()}},true);
+/* Detail windows close when you tap outside the card box (or press Esc). */
+document.getElementById('md').addEventListener('click',e=>{const m=$('#md');if(e.target.closest('.dtl')||!m.querySelector('.dtl'))return;if(e.target.closest('#eli'))return;const c=$('#cl');if(c)c.click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const x=document.getElementById('eli');if(x){x.remove();return}const m=$('#md');if(m&&m.querySelector('.dtl')){const c=$('#cl');if(c)c.click()}});
 let FPREV=null;
 function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[],back:[]}:G.players[0],can=z!=='shop'&&z!=='col'&&z!=='p'&&!(ON&&ON.spec)&&G.active===0&&!busy&&!G.winner,main=z!=='shop'&&z!=='col'&&z!=='p'&&G.phase==='main',bt=z!=='shop'&&z!=='col'&&z!=='p'&&G.phase==='battle',b=[];
  if(can&&z==='h'){if(d.type==='character'&&d.level===15&&main)b.push(['เรียก',()=>go({t:'summon',hand:i,slot:Math.max(0,me.field.findIndex(x=>!x))}),'summon']);
@@ -991,8 +1049,24 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
 function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
  if(!full&&LANDING()&&(z==='h'||z==='f'||z==='x')){closeM();SELD={z,i,id:c.id};render();return}
  const b=acts(d,z,i);
- $('#md').className='on';$('#md').innerHTML=`<div class="box">${VCZ.svg(card,{})}<p><b>${esc(dn(d))}</b>${d.chainName&&dn(d)!==d.name?` <small style="color:#bba">(${esc(d.name)})</small>`:''} ${d.type!=='character'?'· '+esc(d.type):''}</p><p>${esc(d.text||'')}</p>${z==='f'||z==='x'?(()=>{const u=(G.players[z==='f'?0:1]).field[i];return (u&&u.fused?`<p>⛓ ฟิวชั่น: ${esc(u.fused.map(x=>x.name).join(' + '))}</p>`:'')+buffHtml(u)})():''}${cardInfo(d).map(t=>`<p>${esc(t)}</p>`).join('')}${fusionBlock(d)}${(d.fx||[]).map(x=>`<p>• ${esc(x.t)}${x.ok?'':' <span style="color:#f3e2b0;font-size:11px">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</span>'}</p>`).join('')}${d.flavor?`<p style="color:#bba"><i>${esc(d.flavor)}</i></p>`:''}
- <div class="acts">${b.map((x,k)=>`<button data-k="${k}">${esc(x[0])}</button>`).join('')}<button class="r" id="cl">ปิด</button></div></div>`;
+ const u0=z==='f'||z==='x'?(G.players[z==='f'?0:1]).field[i]:null,chr=d.type==='character',sec=(k,ic,t,h)=>h?`<section class="dsc s-${k}"><h5>${ic} ${esc(t)}</h5>${h}</section>`:'',
+  ci=cardInfo(d),pick=ch=>ci.filter(t=>t.startsWith(ch)).map(t=>t.replace(/^\S+\s*/,'')),
+  fxs=(d.fx||[]).map(x=>`<span class="fxn">• ${esc(x.t)}${x.ok?'':' <small style="color:#f3e2b0">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</small>'}</span>`).join(''),
+  sv=u0?{hp:u0.hp+'/'+u0.maxHp,atk:u0.atk+u0.bonusAtk+(u0.auraAtk||0),def:u0.def+u0.bonusDef+(u0.auraDef||0)}:{hp:d.hp??'-',atk:d.atk??'-',def:d.def??0},
+  gm=ci.filter(t=>t.startsWith('📖')),sy=pick('🎮'),evo=pick('⚡'),fu=fusionBlock(d).replace(/<p>⛓/g,'<p>⛓'),
+  html=`<div class="box dtl"><div class="dtc">${VCZ.svg(card,{})}</div>
+ <h4 class="dtn">${esc(dn(d))}${d.chainName&&dn(d)!==d.name?`<small>${esc(d.name)}</small>`:''}</h4>
+ <div class="dtb"><span>${esc(TN[d.type]||d.type)}</span>${chr?`<span>Lv.${esc(d.level)}</span>${d.chain?`<span>สาย ${esc(chName(d.chain))}</span>`:''}`:''}${chr&&d.element?`<button class="elb" data-el="${esc(d.element)}" style="--ec:${esc((FXE[d.element]||['','#ffd54a'])[1])}">${ELI(d.element)} ธาตุ${esc(ELN[d.element]||d.element)} · ดูแพ้/ชนะ ›</button>`:''}</div>
+ ${chr?`<div class="dts"><div><i class="vi vi-hp"></i><small>HP เลือด</small><b>${esc(sv.hp)}</b></div><div><i class="vi vi-atk"></i><small>ATK โจมตี</small><b>${esc(sv.atk)}</b></div><div><i class="vi vi-def"></i><small>DEF ป้องกัน</small><b>${esc(sv.def)}</b></div></div>`:''}
+ ${sec('ab','📜',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อความการ์ด',(d.text?`<p>${esc(d.text)}</p>`:'')+fxs)}
+ ${sec('evo','⚡','วิวัฒนาการ',evo.map(t=>`<p>${esc(t)}</p>`).join(''))}
+ ${sec('st','📖','Story (คู่เนื้อเรื่อง)',gm.map(t=>`<p>${esc(t.replace(/^\S+\s*/,''))}</p>`).join(''))}
+ ${sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(t=>`<p>${esc(t)}</p>`).join(''))}
+ ${sec('fu','⛓','Fusion',fu)}
+ ${u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ ฟิวชั่น: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`:'')+buffHtml(u0)):''}
+ ${d.flavor?sec('fl','💬','เรื่องราวของการ์ด',`<p><i>${esc(d.flavor)}</i></p>`):''}
+ <div class="acts">${b.map((x,k)=>`<button data-k="${k}">${esc(x[0])}</button>`).join('')}<button class="r" id="cl">✕ ปิด</button></div><p style="text-align:center;font-size:11px;color:#9a8cb0;margin:2px 0">แตะพื้นที่ว่างด้านนอกเพื่อปิด</p></div>`;
+ $('#md').className='on';$('#md').innerHTML=html;
  $('#cl').onclick=z==='p'?()=>{const q=FPREV;FPREV=null;q?detail(...q):closeM()}:z==='shop'?()=>shop(d.level>15?d.level:KIND(d)||'sig'):z==='col'?()=>collection():z[0]==='g'?()=>graveView(+z[1]):z==='e'?extraView:closeM;document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{closeM();b[el.dataset.k][1]()});document.querySelectorAll('[data-fp]').forEach(el=>el.onclick=()=>{const c=BY[el.dataset.fp];if(c){FPREV=[d,z,i];detail(c,'p',0)}})}
 const TN={character:'ตัวละคร',evolution:'Evolution',fusion:'Fusion',spell:'เวทมนตร์',trap:'กับดัก',item:'ไอเทม'},TORD={character:0,evolution:1,fusion:2,spell:3,trap:4,item:5};
 function summ(cards){const n={};cards.forEach(id=>{const t=BY[id].type;n[t]=(n[t]||0)+1});return Object.keys(n).sort((x,y)=>(TORD[x]??9)-(TORD[y]??9)).map(t=>`${esc(TN[t]||t)} ${esc(n[t])}`).join(' · ')||'ยังไม่มีการ์ด'}
@@ -1077,7 +1151,7 @@ async function shop(lv=40,msg=''){$('#md').className='on';$('#md').innerHTML='<d
  <div class="acts" style="margin:4px 0">${[40,70,'sig','elem','rare'].map(l=>`<button data-l="${l}" style="${l===lv?'outline:2px solid #ffd54a':''}">${KL[l]||'Lv.'+l}</button>`).join('')}</div>
  <p style="text-align:center;color:#ffd54a">${esc(msg)}</p>
  <div class="shg">${(KL[lv]?[...items].sort((a,b)=>((charOf(BY[a.id])||{}).name||'').localeCompare((charOf(BY[b.id])||{}).name||'')||a.id.localeCompare(b.id)):items).map(i=>{const d=BY[i.id]||{},co=lv==='sig'?charOf(d):null,full=i.owned>=cap,have=i.price?(i.price.currency==='points'?ME.points:ME.vrcoin):0,lack=i.price?Math.max(0,i.price.amount-have):0,why=!i.price?'ยังไม่เปิดขาย':full?`มีครบ ${esc(cap)} ใบแล้ว`:lack?`${i.price.currency==='points'?'Point':'Coin'}ไม่พอ ขาดอีก ${lack}`:'';
-  return`<div class="shc"><img class="shi" src="${esc(d.img||'')}" data-pv="${esc(i.id)}" alt=""><b>${esc(dn(BY[i.id]||i))}</b>${co?`<small style="color:#ffe9a0">✨ ใช้คู่กับ ${esc(dn(co))}</small>`:''}<small style="color:#bba">${i.type==='character'?esc(d.chainName||'')+' · ♥'+esc(d.hp??'-')+' ⚔'+esc(d.atk??'-')+' ◈'+esc(d.def??0):esc((d.type==='trap'?'กับดัก':'เวทมนตร์')+(d.text?' · '+d.text:''))}</small><small>มีแล้ว ${esc(i.owned)}/${esc(cap)}</small>${why?`<small style="color:#f99">${esc(why)}</small>`:''}
+  return`<div class="shc"><img class="shi" src="${esc(d.img||'')}" data-pv="${esc(i.id)}" alt="">${infoBtn()}<b>${esc(dn(BY[i.id]||i))}</b>${co?`<small style="color:#ffe9a0">✨ ใช้คู่กับ ${esc(dn(co))}</small>`:''}<small style="color:#bba">${i.type==='character'?esc(d.chainName||'')+' · ♥'+esc(d.hp??'-')+' ⚔'+esc(d.atk??'-')+' ◈'+esc(d.def??0):esc((d.type==='trap'?'กับดัก':'เวทมนตร์')+(d.text?' · '+d.text:''))}</small><small>มีแล้ว ${esc(i.owned)}/${esc(cap)}</small>${why?`<small style="color:#f99">${esc(why)}</small>`:''}
   ${i.price?`<button data-b="${esc(i.id)}" class="${why?'':'g'}" style="padding:6px 10px;font-size:13px" ${why?'disabled':''}>${esc(i.price.amount)} ${i.price.currency==='points'?'Ⓟ':'🪙'}</button>`:''}</div>`}).join('')||'<p style="grid-column:1/-1;text-align:center;color:#bba">ยังไม่มีการ์ดเลเวลนี้ในร้าน</p>'}</div>
  <div class="acts"><button id="shph" style="background:#2a1244">🧾 ประวัติการซื้อ</button></div>${NAV('shop')}</div>`;
  wireNav();$('#drw').onclick=()=>drawView();$('#shph').onclick=purchases;document.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>shop(KL[el.dataset.l]?el.dataset.l:+el.dataset.l));
@@ -1094,7 +1168,7 @@ async function drawView(msg=''){$('#md').className='on';$('#md').innerHTML='<div
  <p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
  <div class="acts"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
  ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">คุณมีการ์ดในพูลครบทุกใบแล้ว 🎉</p>'}
- <div class="shg" style="margin-top:8px">${d.pool.map(c=>{const x=BY[c.id]||{};return`<div class="shc" style="${c.owned?'':'opacity:.5'}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt=""><b>${esc(c.name)}</b><small style="color:#bba">${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(cap)}</small></div>`}).join('')}</div>
+ <div class="shg" style="margin-top:8px">${d.pool.map(c=>{const x=BY[c.id]||{};return`<div class="shc" style="${c.owned?'':'opacity:.5'}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt="">${infoBtn()}<b>${esc(c.name)}</b><small style="color:#bba">${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(cap)}</small></div>`}).join('')}</div>
  <div class="acts"><button id="drb">⬅ กลับร้านค้า</button></div>${NAV('shop')}</div>`;
  wireNav();$('#drb').onclick=()=>shop(40);
  document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{const t=scGet();detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=async()=>{await drawView();scSet(t)}});
@@ -1152,7 +1226,7 @@ function castStart(h,id){if(id==='SPL-006'){reviveChoose(h);return}
  if(!need){go({t:'cast',hand:h});return}mode={k:'cast',hand:h,id};render()}
 document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if(gb){graveView(+gb.dataset.g);return}
  const ak=ev.target.closest('[data-ak]');if(ak){const f=AKF[ak.dataset.ak];SELD=null;if(f)f();return}
- if(ev.target.closest('[data-ph]')){const n=$('#nx');if(n&&!n.disabled)go({t:'next'});return}
+ if(ev.target.closest('[data-ph]')){const n=$('#nx');if(n&&!n.disabled)tutNext();return}
  if(ev.target.closest('.dtx[data-full]')){const s=selCard();if(s)detail(s.c,SELD.z,SELD.i,true);return}
  if(ev.target.closest('.pile.exp')){extraView();return}
  const mb=ev.target.closest('#mnu button');if(mb){const id=mb.id;
@@ -1164,10 +1238,10 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
   else if(id==='mlv'||id==='mhome'){const sp=ON&&ON.spec;if(!confirm(sp?'ออกจากห้อง?':id==='mlv'?'ยอมแพ้และกลับหน้าหลัก?':'กลับหน้าหลัก? (ถ้าเล่นออนไลน์อยู่จะนับเป็นแพ้)'))return;
    if(sp){leaveRoom();return}if(ON&&G.winner===null)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{}).finally(()=>{clearRoom();location.href=HOMEURL()});else{clearRoom();location.href=HOMEURL()}}
   return}const el=ev.target.closest('[data-z]');
- if(ev.target.id==='cx'){mode=null;render();return}if(ev.target.id==='nx'){go({t:'next'});return}if(ev.target.id==='lgb'){showLog=!showLog;render();return}if(ev.target.id==='exb'){extraView();return}if(ev.target.id==='lv'){if(ON&&ON.spec){leaveRoom();return}if(confirm('ยอมแพ้และออกจากห้อง?'))OA('/'+ON.code+'/leave',{method:'POST'}).then(pollNow).catch(e=>toast(e.message));return}
+ if(ev.target.id==='cx'){mode=null;render();return}if(ev.target.id==='nx'){tutNext();return}if(ev.target.id==='lgb'){showLog=!showLog;render();return}if(ev.target.id==='exb'){extraView();return}if(ev.target.id==='lv'){if(ON&&ON.spec){leaveRoom();return}if(confirm('ยอมแพ้และออกจากห้อง?'))OA('/'+ON.code+'/leave',{method:'POST'}).then(pollNow).catch(e=>toast(e.message));return}
  if(!el||busy||G.pending)return;const z=el.dataset.z,s=+el.dataset.s,i=+el.dataset.i;
  if(mode){const T=targets(),k=mode.k;
-  if(k==='attack'){if(z==='f'&&s===1&&T.f1.includes(i))go({t:'attack',from:mode.from,to:i});else if(z==='lp'&&s===1&&T.lp1)go({t:'attack',from:mode.from,to:'player'});return}
+  if(k==='attack'){if(z==='f'&&s===0&&i===mode.from){mode=null;render();return}if(z==='f'&&s===1&&T.f1.includes(i))go({t:'attack',from:mode.from,to:i});else if(z==='lp'&&s===1&&T.lp1)go({t:'attack',from:mode.from,to:'player'});return}
   if(k==='fuse'){const ok=s===0&&((z==='h'&&T.h.includes(i))||(z==='f'&&T.f0.includes(i)));if(!ok&&s===0&&(z==='h'||z==='f')){const me=G.players[0],u=z==='f'?me.field[i]:null,c=z==='h'?me.hand[i]:u&&u.card,pk=mode.picks[0];
    if(c)toast(z==='h'&&i===mode.f?'นี่คือการ์ดฟิวชัน เลือกตัวละคร Lv.15 สองตัว':u&&u.fused?'ตัวนี้ฟิวชันไปแล้ว ฟิวชันซ้ำไม่ได้':c.type!=='character'||c.level!==15?'ฟิวชันได้เฉพาะตัวละคร Lv.15':mode.picks.some(p=>p.s===z&&p.i===i)?'เลือกใบนี้ไปแล้ว':pk&&pk.c.chain===c.chain?'ต้องเป็นตัวละครต่างสายกัน':'คู่นี้ฟิวชันกันไม่ได้')}
   if(ok){const me=G.players[0],c=z==='h'?me.hand[i]:me.field[i].card;mode.picks.push({s:z,i,c});if(mode.picks.length===2){const [p,q]=mode.picks,em=me.field.findIndex(x=>!x),fs=mode.picks.filter(x=>x.s==='f').map(x=>x.i);go({t:'fuse',fusion:mode.f,top:p.i,bottom:q.i,topField:p.s==='f',bottomField:q.s==='f',slot:em>=0?em:fs[0]})}else render()}return}
@@ -1175,7 +1249,7 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
   if(k==='cast'){const id=mode.id;if(id==='SPL-007'){if(mode.a===undefined){if(z==='f'&&s===0&&T.f0.includes(i)){mode.a=i;render()}}else if(z==='f'&&s===1&&T.f1.includes(i))go({t:'cast',hand:mode.hand,target:{slot:mode.a,slot2:i}});return}
    if((z==='f'&&((s===1&&T.f1.includes(i))||(s===0&&T.f0.includes(i))))||(z==='b'&&s===1&&T.b1.includes(i)))go({t:'cast',hand:mode.hand,target:{slot:i}});return}}
  if(z==='h'){detail(G.players[0].hand[i],'h',i)}
- else if(z==='f'){const u=G.players[s].field[i];if(u)detail(u.card,s===0?'f':'x',i)}
+ else if(z==='f'){const u=G.players[s].field[i];if(u&&s===0&&canAtk(u)&&!(TUT.active&&TUT.active())){SELD=null;mode={k:'attack',from:i};render();toast('เลือกเป้าหมายที่จะโจมตี (แตะการ์ดศัตรู หรือผู้เล่น) · ดูรายละเอียดกดปุ่ม i')}else if(u)detail(u.card,s===0?'f':'x',i)}
  else if(z==='b'&&s===0){const b=G.players[0].back[i];if(b)detail(b.card,'x',i)}});
 let driving=false;
 async function drive(){if(driving)return;driving=true;busy=true;render();let n=0;
