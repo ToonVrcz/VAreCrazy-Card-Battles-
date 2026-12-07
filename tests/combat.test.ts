@@ -8,7 +8,10 @@ describe('combat v0', () => {
     expect(damage(u({ atk: 10 }), u({ def: 20 }))).toBe(0);
     expect(damage(u({ atk: 40, element: 'water' }), u({ element: 'fire' }))).toBe(60);   // strong x1.5
     expect(damage(u({ atk: 40, element: 'fire' }), u({ element: 'water' }))).toBe(30);   // weak x0.75
-    expect(elementMultiplier('dark', 'holy')).toBe(1.5); expect(elementMultiplier('holy', 'dark')).toBe(1.5);
+    expect(elementMultiplier('holy', 'dark')).toBe(1.5); expect(elementMultiplier('dark', 'holy')).toBe(0.75);   // Holy beats Dark (2026-12-08)
+    for (const e of ['fire', 'water', 'lightning', 'earth', 'nature', 'poison', 'alchemy', 'wind', 'physical', 'neutral']) { expect(elementMultiplier('dark', e)).toBe(1.5); expect(elementMultiplier(e, 'dark')).toBe(0.75); }   // Dark beats every element except Holy
+    expect(elementMultiplier('neutral', 'holy')).toBe(1.5); expect(elementMultiplier('physical', 'holy')).toBe(1.5); expect(elementMultiplier('holy', 'neutral')).toBe(0.75); expect(elementMultiplier('holy', 'physical')).toBe(0.75);
+    expect(elementMultiplier('earth', 'wind')).toBe(1.5); expect(elementMultiplier('wind', 'earth')).toBe(0.75);
     expect(elementMultiplier('physical', 'fire')).toBe(1);
   });
   it('attack unit destroys at 0 and leaves LP alone', () => {

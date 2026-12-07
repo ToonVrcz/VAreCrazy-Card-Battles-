@@ -22,7 +22,7 @@ describe('Fusion pieces can come from the hand or the field', () => {
     g = act(g, { t: 'fuse', fusion: idx(g, 'FUS-001'), top: 0, topField: true, bottom: idx(g, 'B-15'), slot: 1 });
     expect(g.players[0].field[0]).toBeNull(); expect(g.players[0].field[1]?.fused?.map(c => c.id)).toEqual(['A-15', 'B-15']);
     expect(g.players[0].hand.some(c => c.id === 'B-15' || c.id === 'FUS-001')).toBe(false);
-    expect(g.players[0].summoned).toBe(true);
+    expect(g.players[0].evolved).toBe(true);   // Fusion = special summon (shares the Evolution flag)
   });
   it('both pieces on the field: the result may reuse one of their slots', () => {
     let g = setup(['A-15', 'B-15'], []);

@@ -449,7 +449,7 @@ function step(g: Game, a: Action): Game {
       return g;
     }
     case 'evolve': {
-      main(); if (me.evolved) fail('วิวัฒนาการได้ 1 ครั้งต่อเทิร์น');
+      main(); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น');
       const ex = me.extra, u = mine(a.slot), evo = card(a.evo), form = ex ? (ex[a.form] ?? fail('ไม่พบร่างนี้ในเด็คอีโว')) : card(a.form); if (u.fused) fail('ตัวละครที่ฟิวชั่นแล้ววิวัฒนาการไม่ได้');
       if (evo.type !== 'evolution') fail('ต้องใช้การ์ดวิวัฒนาการ');
       const next = ({ 15: 40, 40: 70, 70: 99 } as Record<number, number>)[u.card.level ?? 0];
@@ -475,7 +475,7 @@ function step(g: Game, a: Action): Game {
         return fu.card;
       };
       const top = piece(a.top, a.topField), bot = piece(a.bottom, a.bottomField);
-      if (fc.type !== 'fusion') fail('ต้องใช้การ์ดฟิวชั่น'); if (me.summoned) fail('ฟิวชั่นนับเป็นการเรียก 1 ใบต่อเทิร์น');
+      if (fc.type !== 'fusion') fail('ต้องใช้การ์ดฟิวชั่น'); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น');
       const handIdx = [a.fusion, ...(a.topField ? [] : [a.top]), ...(a.bottomField ? [] : [a.bottom])], fieldIdx = [...(a.topField ? [a.top] : []), ...(a.bottomField ? [a.bottom] : [])];
       if (new Set(handIdx).size !== handIdx.length || new Set(fieldIdx).size !== fieldIdx.length) fail('ต้องเลือกการ์ดคนละใบ');
       const b = fusionBonus(g, top, bot) ?? fail('การ์ดสองใบนี้ไม่ได้ติ๊กเป็นคู่ Fusion กัน');
@@ -483,7 +483,7 @@ function step(g: Game, a: Action): Game {
       const f = g.fusion, mix = (k: 'hp' | 'atk' | 'def') => Math.floor((top[k] ?? 0) * f.topPct / 100) + Math.floor((bot[k] ?? 0) * f.bottomPct / 100) + b[k];
       handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
       const u = mk(g, top, Math.max(1, mix('hp'))); u.maxHp = u.hp; u.atk = mix('atk'); u.def = mix('def'); u.fused = [top, bot];
-      me.field[a.slot] = u; me.summoned = true; active(g, pi, 'fuse'); log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
+      me.field[a.slot] = u; me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
       if (fire(g, opp, 'on_summon')) u.lockedUntil = g.turn + 3;
       runEffects(g, pi, u, 'on_summon');
       return g;
@@ -559,7 +559,7 @@ function legalActions0(g: Game): Action[] {
     me.hand.forEach((c, h) => {
       if (c.type === 'character' && c.level === 15 && !me.summoned && slot >= 0) out.push({ t: 'summon', hand: h, slot });
       if (c.type === 'trap' && me.back.some(x => !x)) out.push({ t: 'set', hand: h });
-      if (c.type === 'fusion' && !me.summoned && slot >= 0) { let best: Action | null = null, bs = -1; me.hand.forEach((x, i) => me.hand.forEach((y, j) => { if (i === j || i === h || j === h || !fusionBonus(g, x, y)) return; const sc = (x.atk ?? 0) * 2 + (x.hp ?? 0) + (y.atk ?? 0) + (y.hp ?? 0) / 2; if (sc > bs) { bs = sc; best = { t: 'fuse', fusion: h, top: i, bottom: j, slot }; } })); if (best) out.push(best); }
+      if (c.type === 'fusion' && !me.evolved && slot >= 0) { let best: Action | null = null, bs = -1; me.hand.forEach((x, i) => me.hand.forEach((y, j) => { if (i === j || i === h || j === h || !fusionBonus(g, x, y)) return; const sc = (x.atk ?? 0) * 2 + (x.hp ?? 0) + (y.atk ?? 0) + (y.hp ?? 0) / 2; if (sc > bs) { bs = sc; best = { t: 'fuse', fusion: h, top: i, bottom: j, slot }; } })); if (best) out.push(best); }
       if (c.type === 'spell' && c.support) {
         const sp = c.support, lu = sp.link ? linkUnit(g, g.active, sp.link) : undefined; if (sp.link && !lu) return;
         const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;

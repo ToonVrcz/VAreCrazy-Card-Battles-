@@ -1,5 +1,5 @@
 {
- "_note": "ตารางรวม: รวมความได้เปรียบจากไฟล์ seed เดิม และ card-data-export (Toon สั่งใช้ตารางที่ครอบคลุมทุกการ์ด 2026-11-25) — แก้ได้ที่ไฟล์นี้ที่เดียว",
+ "_note": "ตารางรวม: รวมความได้เปรียบจากไฟล์ seed เดิม และ card-data-export (Toon สั่งใช้ตารางที่ครอบคลุมทุกการ์ด 2026-11-25) — แก้ได้ที่ไฟล์นี้ที่เดียว · 2026-12-08 (Toon): มืดชนะทุกธาตุยกเว้นศักดิ์สิทธิ์, ศักดิ์สิทธิ์ชนะมืดแต่แพ้กลาง/กายภาพ, ดินชนะลมเพิ่ม",
  "multiplier_strong": 1.5,
  "multiplier_weak": 0.75,
  "elements": {
@@ -30,7 +30,8 @@
    "th": "ดิน",
    "icon": "rock_mp",
    "strong": [
-    "lightning"
+    "lightning",
+    "wind"
    ]
   },
   "nature": {
@@ -60,7 +61,16 @@
    "th": "มืด",
    "icon": "moon",
    "strong": [
-    "holy"
+    "fire",
+    "water",
+    "lightning",
+    "earth",
+    "nature",
+    "poison",
+    "alchemy",
+    "physical",
+    "neutral",
+    "wind"
    ]
   },
   "holy": {
@@ -73,12 +83,16 @@
   "physical": {
    "th": "กายภาพ",
    "icon": "swords",
-   "strong": []
+   "strong": [
+    "holy"
+   ]
   },
   "neutral": {
    "th": "กลาง",
    "icon": "coin",
-   "strong": []
+   "strong": [
+    "holy"
+   ]
   },
   "wind": {
    "th": "ลม",

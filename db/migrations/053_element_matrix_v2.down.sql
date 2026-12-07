@@ -1,0 +1,1 @@
+UPDATE game_rules SET value='{"fire": ["nature", "poison", "alchemy"], "water": ["fire"], "lightning": ["water"], "earth": ["lightning"], "nature": ["water", "earth"], "poison": ["lightning", "nature"], "alchemy": ["poison"], "dark": ["holy"], "holy": ["dark"], "physical": [], "neutral": [], "wind": ["poison"]}'::jsonb WHERE key='element_matrix';

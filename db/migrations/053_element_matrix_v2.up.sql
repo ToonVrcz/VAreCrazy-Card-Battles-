@@ -1,0 +1,3 @@
+-- Element matrix update (owner 2026-12-08): Dark beats every element except Holy; Holy beats Dark but loses to Neutral and Physical; Earth also beats Wind.
+-- New games only (the matrix is snapshotted at game creation). Value = same content as db/seed/elements.json.
+UPDATE game_rules SET value='{"fire": ["nature", "poison", "alchemy"], "water": ["fire"], "lightning": ["water"], "earth": ["lightning", "wind"], "nature": ["water", "earth"], "poison": ["lightning", "nature"], "alchemy": ["poison"], "dark": ["fire", "water", "lightning", "earth", "nature", "poison", "alchemy", "physical", "neutral", "wind"], "holy": ["dark"], "physical": ["holy"], "neutral": ["holy"], "wind": ["poison"]}'::jsonb WHERE key='element_matrix';
