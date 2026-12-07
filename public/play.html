@@ -1033,7 +1033,7 @@ document.addEventListener('click',ev=>{const eb=ev.target.closest&&ev.target.clo
   if(p&&p.dataset&&p.dataset.z){const z=p.dataset.z,s=+p.dataset.s,i=+p.dataset.i;let c=null,zz=z;if(z==='h')c=G.players[0].hand[i];else if(z==='f'){const u=G.players[s].field[i];c=u&&u.card;zz=s===0?'f':'x'}else if(z==='b'){const x=G.players[0].back[i];c=x&&x.card;zz='x'}if(c)detail(c,zz,i,true);return}
   const im=p&&p.querySelector('img[data-pv]');(im||p).click()}},true);
 /* Detail windows close when you tap outside the card box (or press Esc). */
-document.getElementById('md').addEventListener('click',e=>{const m=$('#md');if(e.target.closest('.dtl')||!m.querySelector('.dtl'))return;if(e.target.closest('#eli'))return;const c=$('#cl');if(c)c.click()});
+document.getElementById('md').addEventListener('click',e=>{const m=$('#md');if(!e.target.isConnected||e.target.closest('.dtl')||!m.querySelector('.dtl'))return;   /* a click that itself opened the detail replaced the DOM (shop/collection thumbnails): its target is detached, so don't treat it as a tap outside */if(e.target.closest('#eli'))return;const c=$('#cl');if(c)c.click()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const x=document.getElementById('eli');if(x){x.remove();return}const m=$('#md');if(m&&m.querySelector('.dtl')){const c=$('#cl');if(c)c.click()}});
 let FPREV=null;
 function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[],back:[]}:G.players[0],can=z!=='shop'&&z!=='col'&&z!=='p'&&!(ON&&ON.spec)&&G.active===0&&!busy&&!G.winner,main=z!=='shop'&&z!=='col'&&z!=='p'&&G.phase==='main',bt=z!=='shop'&&z!=='col'&&z!=='p'&&G.phase==='battle',b=[];
