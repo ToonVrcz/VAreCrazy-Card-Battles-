@@ -208,3 +208,18 @@ describe('engine: full hand draw', () => {
     expect(g.players[1].grave.length).toBe(grave0 + 1); expect(g.players[1].grave[grave0].id).toBe(top);
   });
 });
+
+describe('engine: drawing the last card', () => {
+  it('drawing the last card of the deck loses immediately', () => {
+    let g = createGame([filler(), filler()], 3, 0);
+    g.players[1].deck = g.players[1].deck.slice(0, 1);
+    g = skipTurn(g);
+    expect(g.winner).toBe(0);
+  });
+  it('a deck with 2 cards left does not lose yet', () => {
+    let g = createGame([filler(), filler()], 3, 0);
+    g.players[1].deck = g.players[1].deck.slice(0, 2);
+    g = skipTurn(g);
+    expect(g.winner).toBeNull(); expect(g.players[1].deck.length).toBe(1);
+  });
+});

@@ -97,12 +97,14 @@ function createGame0(decks: [CardDef[], CardDef[]], seed: number, first: 0 | 1, 
   for (const p of g.players) { for (let i = p.deck.length - 1; i > 0; i--) { const j = Math.floor(rnd(g) * (i + 1)); [p.deck[i], p.deck[j]] = [p.deck[j], p.deck[i]]; } p.hand = p.deck.splice(0, RULES.startHand); }
   return g;
 }
+// Owner rule 2026-12-08: drawing the LAST card of the deck loses the game immediately (the deck is empty after that draw).
+function deckOut(g: Game, pi: 0 | 1) { if (g.winner === null && !g.players[pi].deck.length) { g.winner = other(pi); log(g, `ผู้เล่น ${pi + 1} จั่วใบสุดท้ายหมดเด็ค แพ้`); emit(g, { t: 'game_over', p: other(pi), why: 'deck' }); } }
 function draw(g: Game, pi: 0 | 1, loseIfEmpty = false) {
   const p = g.players[pi];
   if (!p.deck.length) { if (loseIfEmpty) { g.winner = other(pi); log(g, `ผู้เล่น ${pi + 1} จั่วไม่ได้ แพ้`); emit(g, { t: 'game_over', p: other(pi), why: 'deck' }); } return false; }
   const c = p.deck.shift()!;
-  if (p.hand.length >= RULES.handMax) { p.grave.push(c); log(g, `ผู้เล่น ${pi + 1} มือเต็ม การ์ดที่จั่วลงสุสาน: ${c.name}`); return true; }   // owner rule 2026-12-08: a card drawn with a full hand goes to the graveyard
-  p.hand.push(c); return true;
+  if (p.hand.length >= RULES.handMax) { p.grave.push(c); log(g, `ผู้เล่น ${pi + 1} มือเต็ม การ์ดที่จั่วลงสุสาน: ${c.name}`); deckOut(g, pi); return true; }   // owner rule 2026-12-08: a card drawn with a full hand goes to the graveyard
+  p.hand.push(c); deckOut(g, pi); return true;
 }
 const TRAP: Record<string, string> = { 'TRP-001': 'on_attack', 'TRP-002': 'on_attack', 'TRP-003': 'on_attack_direct', 'TRP-009': 'on_attack', 'TRP-004': 'on_summon', 'TRP-005': 'on_evolve', 'TRP-006': 'turn_end', 'TRP-007': 'turn_start', 'TRP-008': 'on_destroyed', 'TRP-010': 'to_graveyard' };
 class NeedAnswer extends Error { constructor(public responder: 0 | 1, public event: string, public options: number[], public info?: TargetInfo) { super('need answer'); } }
