@@ -1,6 +1,6 @@
 // Guest player profiles, wallet (points + Vrcoin), card inventory and the shop for Lv.40/70 cards.
 // Profiles are anonymous for now (a secret key kept in the browser); they are meant to be linked to Universe accounts later.
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { AppError, type CardService } from './service.ts';
 
 /** Daily missions (progress is counted from today's finished PvP matches, Asia/Bangkok day). Only matches that paid the normal match reward count (so instant resigns / farmed matches never progress a mission). Total 100 points/day max = 1/6 of the 600/day a player can earn from PvP (3 rewarded matches per pair); a Lv.40 card costs 500, so missions alone need ~5 days per card. Owner wants no point inflation: keep these small. */
@@ -139,6 +139,38 @@ export class Economy {
       await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, cardId]);
       await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'buy',$2,$3,$4)`, [pid, pr.currency === 'points' ? -pr.price : 0, pr.currency === 'vrcoin' ? -pr.price : 0, cardId]);
       return { ok: true, card: c.id, owned: have + 1, spent: { currency: pr.currency, amount: pr.price } };
+    });
+  }
+
+  /** Random draw (owner 2026-12-08): Point -> a random Spell/Trap from the pool (cards.in_draw). Price = game_rules.draw_price {"points":N}. */
+  async drawPrice(db: Db = this.db): Promise<number> {
+    const raw = (await db.query(`SELECT value FROM game_rules WHERE key='draw_price'`)).rows[0]?.value, v = typeof raw === 'string' ? JSON.parse(raw) : raw, x = Number(v?.points);
+    return Number.isInteger(x) && x >= 1 && x <= 100000 ? x : 100;
+  }
+  async drawInfo(key?: string) {
+    const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
+    const rows = (await this.db.query(`SELECT character_id id, name, card_type type FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`)).rows;
+    return { price: await this.drawPrice(), maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, owned: inv.get(c.id) ?? 0 })) };
+  }
+  /** times = 1 or 10. Cards you already own 3 of are skipped; if the pool runs out mid-way you only pay for the cards you got. */
+  async draw(key: string | undefined, times: unknown) {
+    const pid = await this.need(key), n = times === 10 ? 10 : times === 1 || times == null ? 1 : 0;
+    if (!n) throw new AppError(400, 'สุ่มได้ครั้งละ 1 หรือ 10 ใบ');
+    return this.db.transaction(async (tx: Db) => {
+      const price = await this.drawPrice(tx), p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
+      if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
+      const pool: { id: string; name: string; type: string }[] = (await tx.query(`SELECT character_id id, name, card_type type FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`)).rows;
+      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; owned: number }[] = [];
+      for (let i = 0; i < n; i++) {
+        const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
+        if (!ok.length) { if (!got.length) throw new AppError(409, `คุณมีการ์ดในพูลครบ ${ECONOMY.maxCopies} ใบทุกใบแล้ว`); break; }
+        const c = ok[randomInt(ok.length)], owned = (inv.get(c.id) ?? 0) + 1; inv.set(c.id, owned);
+        await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
+        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);
+        got.push({ ...c, owned });
+      }
+      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2 WHERE id=$1`, [pid, spent]);
+      return { ok: true, cards: got, spent, points: p.points - spent };
     });
   }
 

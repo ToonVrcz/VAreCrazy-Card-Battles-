@@ -9,6 +9,8 @@ export const SUPPORT_STAT = ['atk', 'def'] as const;
 export const SUPPORT_UNTIL = ['turn', 'opp_turn', 'battle', 'next_attack'] as const;
 export const SUPPORT_TRIGGERS = ['enemy_attack', 'self_attacked', 'own_attack', 'ally_grave', 'self_destroyed', 'kill_by_attack', 'ally_battle_damage', 'enemy_target', 'effect_destroy', 'enemy_trap'] as const;
 export const SUPPORT_KINDS = ['spell', 'trap'] as const;
+/** Triggers whose event names one of our units, so a generic trap may use who:"link" for it. */
+export const GENERIC_UNIT_TRIGGERS = ['self_attacked', 'own_attack', 'self_destroyed', 'kill_by_attack', 'enemy_target'] as const;
 
 /** Thai labels for the Admin dropdowns. */
 export const SUPPORT_LABELS = {
@@ -50,7 +52,14 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
   if (!has(SUPPORT_KINDS, s.kind)) errors.push('kind ต้องเป็น spell หรือ trap');
   if (opts.cardType && s.kind && opts.cardType !== s.kind) errors.push(`kind (${s.kind}) ไม่ตรงกับประเภทการ์ด (${opts.cardType})`);
   const globalOnly = Array.isArray(s.ops) && s.ops.length > 0 && s.ops.every((o: any) => (GLOBAL_OPS as readonly string[]).includes(o?.op));
-  if (globalOnly && (s.link == null || s.link === '')) { /* field-level card: no linked character */ }
+  // Generic card (any deck, no linked character): every op that picks a unit must say which one without relying on a linked character.
+  //   Spell: who = ally | enemy (chosen when cast). Trap: who = attacker | victim | ally | other_ally, or "link" (= the unit the event is about) for triggers that have one.
+  const genericOk = Array.isArray(s.ops) && s.ops.length > 0 && s.ops.every((o: any) => {
+    const p = OP_PARAMS[o?.op]; if (!p?.who) return true;
+    const w = o?.who || 'link';
+    return s.kind === 'spell' ? w === 'ally' || w === 'enemy' : w !== 'link' || (GENERIC_UNIT_TRIGGERS as readonly string[]).includes(s.trigger);
+  });
+  if ((globalOnly || genericOk) && (s.link == null || s.link === '')) { /* field-level or generic card: no linked character */ }
   else if (typeof s.link !== 'string' || !s.link.trim()) errors.push('ต้องระบุ link (chain key ของตัวละครที่ผูก)');
   else if (opts.chains && !opts.chains.includes(s.link)) errors.push(`ไม่พบสาย (chain) "${s.link}"`);
   const clean: any = { kind: s.kind, link: typeof s.link === 'string' ? s.link.trim() : globalOnly ? '' : s.link };

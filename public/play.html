@@ -1072,7 +1072,7 @@ async function shop(lv=40,msg=''){$('#md').className='on';$('#md').innerHTML='<d
  const SOON=[['เวท/กับดัก','เวทและกับดักพื้นฐานใช้ได้ฟรีอยู่แล้ว การขายชุดพิเศษด้วย Point/Coin จะเปิดในอนาคต'],['แพ็กการ์ด','ยังไม่เปิดขาย'],['กรอบการ์ด','ยังไม่เปิดขาย'],['สกิน','ยังไม่เปิดขาย'],['ของตกแต่งโปรไฟล์','ยังไม่เปิดขาย']];
  $('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">🛒 ร้านค้า</h3>
  <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>🪙 ${esc(ME.vrcoin)} Coin</b></div>
- <div class="chips"><button class="chip on">⚡ การ์ดอีโว</button>${SOON.map((x,k)=>`<button class="chip soon" data-soon="${k}">${x[0]}</button>`).join('')}</div>
+ <div class="chips"><button class="chip on">⚡ การ์ดอีโว</button><button class="chip" id="drw">🎲 สุ่มการ์ด</button>${SOON.map((x,k)=>`<button class="chip soon" data-soon="${k}">${x[0]}</button>`).join('')}</div>
  <p style="text-align:center;font-size:11px;color:#bba;margin:4px 0">เล่น PvP ชนะได้ ${esc(ME.rules?.winPoints||50)} Point · แพ้ได้ ${esc(ME.rules?.losePoints||10)} Point · ทุก ${esc(ME.rules?.vrcoinEvery||50)} แมตช์ได้ ${esc(ME.rules?.vrcoinBatch||10)} Coin (อีก ${esc(ME.matchesToVrcoin)} แมตช์) · ซื้อได้ไม่เกิน ${esc(cap)} ใบต่อการ์ด</p>
  <div class="acts" style="margin:4px 0">${[40,70,'sig','elem','rare'].map(l=>`<button data-l="${l}" style="${l===lv?'outline:2px solid #ffd54a':''}">${KL[l]||'Lv.'+l}</button>`).join('')}</div>
  <p style="text-align:center;color:#ffd54a">${esc(msg)}</p>
@@ -1080,10 +1080,33 @@ async function shop(lv=40,msg=''){$('#md').className='on';$('#md').innerHTML='<d
   return`<div class="shc"><img class="shi" src="${esc(d.img||'')}" data-pv="${esc(i.id)}" alt=""><b>${esc(dn(BY[i.id]||i))}</b>${co?`<small style="color:#ffe9a0">✨ ใช้คู่กับ ${esc(dn(co))}</small>`:''}<small style="color:#bba">${i.type==='character'?esc(d.chainName||'')+' · ♥'+esc(d.hp??'-')+' ⚔'+esc(d.atk??'-')+' ◈'+esc(d.def??0):esc((d.type==='trap'?'กับดัก':'เวทมนตร์')+(d.text?' · '+d.text:''))}</small><small>มีแล้ว ${esc(i.owned)}/${esc(cap)}</small>${why?`<small style="color:#f99">${esc(why)}</small>`:''}
   ${i.price?`<button data-b="${esc(i.id)}" class="${why?'':'g'}" style="padding:6px 10px;font-size:13px" ${why?'disabled':''}>${esc(i.price.amount)} ${i.price.currency==='points'?'Ⓟ':'🪙'}</button>`:''}</div>`}).join('')||'<p style="grid-column:1/-1;text-align:center;color:#bba">ยังไม่มีการ์ดเลเวลนี้ในร้าน</p>'}</div>
  <div class="acts"><button id="shph" style="background:#2a1244">🧾 ประวัติการซื้อ</button></div>${NAV('shop')}</div>`;
- wireNav();$('#shph').onclick=purchases;document.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>shop(KL[el.dataset.l]?el.dataset.l:+el.dataset.l));
+ wireNav();$('#drw').onclick=()=>drawView();$('#shph').onclick=purchases;document.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>shop(KL[el.dataset.l]?el.dataset.l:+el.dataset.l));
  document.querySelectorAll('[data-soon]').forEach(el=>el.onclick=()=>toast(SOON[+el.dataset.soon][1]));
  document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{const t=scGet();detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=async()=>{await shop(lv);scSet(t)}});
  document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>shopConfirm(items.find(x=>x.id===el.dataset.b),lv,cap))}
+/** Random draw (owner 2026-12-08): spend Point on 1 or 10 random Spell/Trap cards from the pool. */
+async function drawView(msg=''){$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center">กำลังโหลด…</div>';
+ let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
+ const P=d.price,cap=d.maxCopies,left=d.pool.filter(c=>c.owned<cap).length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
+ $('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ดเวท/กับดัก</h3>
+ <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>สะสมแล้ว ${got}/${d.pool.length} แบบ</b></div>
+ <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดใหม่ ${d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length}) ใช้ได้ในทุกเด็ค ไม่ผูกกับตัวละคร · ได้แบบสุ่ม มีได้ไม่เกิน ${esc(cap)} ใบต่อแบบ</p>
+ <p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
+ <div class="acts"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
+ ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">คุณมีการ์ดในพูลครบทุกใบแล้ว 🎉</p>'}
+ <div class="shg" style="margin-top:8px">${d.pool.map(c=>{const x=BY[c.id]||{};return`<div class="shc" style="${c.owned?'':'opacity:.5'}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt=""><b>${esc(c.name)}</b><small style="color:#bba">${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(cap)}</small></div>`}).join('')}</div>
+ <div class="acts"><button id="drb">⬅ กลับร้านค้า</button></div>${NAV('shop')}</div>`;
+ wireNav();$('#drb').onclick=()=>shop(40);
+ document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{const t=scGet();detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=async()=>{await drawView();scSet(t)}});
+ const go=async n=>{$('#dr1').disabled=$('#dr10').disabled=true;let r;try{r=await API('/draw',{method:'POST',body:JSON.stringify({times:n})})}catch(e){drawView('สุ่มไม่สำเร็จ: '+e.message);return}
+  await refreshMe();const L=r.cards.slice();
+  const next=()=>{const c=L.shift();if(!c){drawResult(r);return}reveal(BY[c.id]||c,next)};next()};
+ $('#dr1').onclick=()=>go(1);$('#dr10').onclick=()=>go(10)}
+function drawResult(r){const by={};r.cards.forEach(c=>{(by[c.id]=by[c.id]||{c,n:0}).n++});
+ $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🎲 ผลการสุ่ม</h3><p>ได้ ${r.cards.length} ใบ · ใช้ ${esc(r.spent)} Ⓟ · เหลือ ${esc(ME.points)} Ⓟ</p>
+ <div class="shg">${Object.values(by).map(({c,n})=>{const x=BY[c.id]||{};return`<div class="shc"><img class="shi" src="${esc(x.img||'')}" alt=""><b>${esc(c.name)}${n>1?' ×'+n:''}</b><small style="color:#bba">${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}</small></div>`}).join('')}</div>
+ <p style="font-size:12px;color:#bba">ใส่ในเด็คหลักได้เลย (ไม่ต้องมีตัวละครคู่)</p><div class="acts"><button id="dra" class="g">สุ่มต่อ</button><button id="drd">จัดเด็ค</button><button id="drs">ร้านค้า</button></div></div>`;
+ $('#dra').onclick=()=>drawView();$('#drd').onclick=()=>deckList();$('#drs').onclick=()=>shop(40)}
 /** Card reveal: face-down card shakes, flips, and shows the card with an element-coloured glow. Tap to continue. */
 function reveal(card,then){const old=document.getElementById('rvl');if(old)old.remove();const col=(FXE[card.element]||['','#ffd54a'])[1],lv=card.level,anim=fxOn(),o=document.createElement('div');o.id='rvl';o.className='rvl'+(anim?'':' eco rm');o.style.setProperty('--rc',col);
  o.innerHTML=`<div class="rvc"><div class="in"><div class="bk"><img src="/assets/card-back.jpg" alt=""></div><div class="f"><img src="${img(card)}" alt=""></div></div></div><div class="rvt">${esc(dn(card))}${lv?' · Lv.'+esc(lv):''}</div><div class="rvs">แตะเพื่อไปต่อ</div>`;

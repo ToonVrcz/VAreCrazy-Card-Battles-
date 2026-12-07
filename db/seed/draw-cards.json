@@ -1,0 +1,902 @@
+[
+ {
+  "character_id": "SPL-052",
+  "name": "พลังระเบิด",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: ATK +15 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-052.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "atk",
+     "amount": 15,
+     "until": "turn"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-053",
+  "name": "ดาบวิญญาณ",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: ATK +25 สำหรับการโจมตีครั้งถัดไปของมันเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-053.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "atk",
+     "amount": 25,
+     "until": "next_attack"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-054",
+  "name": "โล่เหล็กกล้า",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: DEF +10 จนจบเทิร์นของศัตรู",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-054.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "def",
+     "amount": 10,
+     "until": "opp_turn"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-055",
+  "name": "ปราการศักดิ์สิทธิ์",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: DEF +15 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-055.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "def",
+     "amount": 15,
+     "until": "turn"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-056",
+  "name": "สองแรงรวม",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: ATK +10 และ DEF +10 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-056.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "atk",
+     "amount": 10,
+     "until": "turn"
+    },
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "def",
+     "amount": 10,
+     "until": "turn"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-057",
+  "name": "ละอองฟื้นฟู",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: ฟื้น HP 20",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-057.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "ally",
+     "amount": 20
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-058",
+  "name": "น้ำพุบำบัด",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: ฟื้น HP 35",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-058.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "ally",
+     "amount": 35
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-059",
+  "name": "พรแห่งชีวิต",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝั่งเรา 1 ตัว: ฟื้น HP 50",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-059.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "ally",
+     "amount": 50
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-060",
+  "name": "ลูกศรเพลิง",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครศัตรู 1 ตัว: สร้างความเสียหาย 20",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-060.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage",
+     "who": "enemy",
+     "amount": 20
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-061",
+  "name": "สายฟ้าฟาด",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครศัตรู 1 ตัว: สร้างความเสียหาย 35",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-061.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage",
+     "who": "enemy",
+     "amount": 35
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-062",
+  "name": "ทัณฑ์สวรรค์",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครศัตรู 1 ตัว: สร้างความเสียหาย 50",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-062.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage",
+     "who": "enemy",
+     "amount": 50
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-063",
+  "name": "ตาสว่าง",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nจั่วการ์ด 1 ใบ",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-063.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "draw",
+     "amount": 1
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-064",
+  "name": "คลังความรู้",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nจั่วการ์ด 2 ใบ",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-064.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "draw",
+     "amount": 2
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-065",
+  "name": "ลมหายใจใหม่",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nฟื้น LP ของคุณ 15 (ไม่เกิน LP เริ่มต้น)",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-065.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal_lp",
+     "amount": 15
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-066",
+  "name": "น้ำตาแห่งนางฟ้า",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nฟื้น LP ของคุณ 30 (ไม่เกิน LP เริ่มต้น)",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-066.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal_lp",
+     "amount": 30
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-067",
+  "name": "เข็มลอบแทง",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nสร้างความเสียหายต่อ LP ของศัตรูโดยตรง 10",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-067.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage_lp",
+     "amount": 10
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-068",
+  "name": "คมดาบล้ำลึก",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nสร้างความเสียหายต่อ LP ของศัตรูโดยตรง 25",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-068.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage_lp",
+     "amount": 25
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-069",
+  "name": "ดูดกลืนพลัง",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครศัตรู 1 ตัว: สร้างความเสียหาย 25 และฟื้น LP ของคุณ 10",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-069.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "damage",
+     "who": "enemy",
+     "amount": 25
+    },
+    {
+     "op": "heal_lp",
+     "amount": 10
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-070",
+  "name": "คำสาปอ่อนแรง",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครศัตรู 1 ตัว: ATK −15 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-070.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "enemy",
+     "stat": "atk",
+     "amount": -15,
+     "until": "turn"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "SPL-071",
+  "name": "เกราะแตกร้าว",
+  "card_type": "spell",
+  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครศัตรู 1 ตัว: DEF −15 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/SPL-071.jpg",
+  "support": {
+   "kind": "spell",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "enemy",
+     "stat": "def",
+     "amount": -15,
+     "until": "turn"
+    }
+   ]
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-037",
+  "name": "เสียงเตือนภัย",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครศัตรูประกาศโจมตี: ATK ของมัน −10 จนจบการต่อสู้นั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-037.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "attacker",
+     "stat": "atk",
+     "amount": -10,
+     "until": "battle"
+    }
+   ],
+   "trigger": "enemy_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-038",
+  "name": "หมอกพรางตา",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครศัตรูประกาศโจมตี: ATK ของมัน −20 จนจบการต่อสู้นั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-038.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "attacker",
+     "stat": "atk",
+     "amount": -20,
+     "until": "battle"
+    }
+   ],
+   "trigger": "enemy_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-039",
+  "name": "พื้นลื่น",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครศัตรูประกาศโจมตี: DEF ของมัน −10 จนจบการต่อสู้นั้น (โดนสวนกลับแรงขึ้น)",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-039.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "attacker",
+     "stat": "def",
+     "amount": -10,
+     "until": "battle"
+    }
+   ],
+   "trigger": "enemy_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-040",
+  "name": "ตั้งรับมั่น",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราถูกเลือกเป็นเป้าโจมตี: DEF ของมัน +10 จนจบการต่อสู้นั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-040.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "victim",
+     "stat": "def",
+     "amount": 10,
+     "until": "battle"
+    }
+   ],
+   "trigger": "self_attacked"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-041",
+  "name": "ลุกขึ้นสู้",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราถูกเลือกเป็นเป้าโจมตี: ATK ของมัน +15 จนจบการต่อสู้นั้น (สวนกลับแรงขึ้น)",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-041.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "victim",
+     "stat": "atk",
+     "amount": 15,
+     "until": "battle"
+    }
+   ],
+   "trigger": "self_attacked"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-042",
+  "name": "ก้าวหลบ",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราถูกเลือกเป็นเป้าโจมตี: ผู้โจมตีต้องเลือกเป้าหมายใหม่ (ถ้าฝั่งเรามีตัวอื่น)",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-042.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "redirect_attack"
+    }
+   ],
+   "trigger": "self_attacked"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-043",
+  "name": "ตอบโต้ทันควัน",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราถูกเลือกเป็นเป้าโจมตี: ATK ผู้โจมตี −10 และ ATK ของมัน +10 จนจบการต่อสู้นั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-043.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "attacker",
+     "stat": "atk",
+     "amount": -10,
+     "until": "battle"
+    },
+    {
+     "op": "buff",
+     "who": "victim",
+     "stat": "atk",
+     "amount": 10,
+     "until": "battle"
+    }
+   ],
+   "trigger": "self_attacked"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-044",
+  "name": "เกราะซับแรง",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราจะได้รับความเสียหายจากการต่อสู้: ลดลง 10",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-044.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "reduce_battle_damage",
+     "amount": 10
+    }
+   ],
+   "trigger": "ally_battle_damage"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-045",
+  "name": "กำแพงสะท้านฟ้า",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราจะได้รับความเสียหายจากการต่อสู้: ลดลง 20",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-045.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "reduce_battle_damage",
+     "amount": 20
+    }
+   ],
+   "trigger": "ally_battle_damage"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-046",
+  "name": "วิญญาณปลอบใจ",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเรา 1 ตัวลงสุสาน: ตัวละครฝั่งเราที่เลือดน้อยที่สุดฟื้น HP 15",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-046.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "ally",
+     "amount": 15
+    }
+   ],
+   "trigger": "ally_grave"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-047",
+  "name": "ปณิธานล้างแค้น",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเรา 1 ตัวลงสุสาน: ตัวละครฝั่งเราที่เลือดน้อยที่สุด ATK +10 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-047.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "ally",
+     "stat": "atk",
+     "amount": 10,
+     "until": "turn"
+    }
+   ],
+   "trigger": "ally_grave"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-048",
+  "name": "ผู้สืบทอด",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราถูกทำลายและลงสุสาน: ตัวละครฝั่งเราตัวอื่นที่เลือดน้อยที่สุดฟื้น HP 20",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-048.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "other_ally",
+     "amount": 20
+    }
+   ],
+   "trigger": "self_destroyed"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-049",
+  "name": "ส่งต่อความแค้น",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราถูกทำลายและลงสุสาน: ตัวละครฝั่งเราตัวอื่นที่เลือดน้อยที่สุด ATK +10 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-049.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "other_ally",
+     "stat": "atk",
+     "amount": 10,
+     "until": "turn"
+    }
+   ],
+   "trigger": "self_destroyed"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-050",
+  "name": "ชัยชนะหวานฉ่ำ",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราทำลายตัวละครศัตรูด้วยการโจมตี: ตัวละครนั้นฟื้น HP 15",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-050.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "heal",
+     "who": "link",
+     "amount": 15
+    }
+   ],
+   "trigger": "kill_by_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-051",
+  "name": "เลือดนักล่า",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราทำลายตัวละครศัตรูด้วยการโจมตี: ตัวละครนั้น ATK +10 จนจบเทิร์นนี้",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-051.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "link",
+     "stat": "atk",
+     "amount": 10,
+     "until": "turn"
+    }
+   ],
+   "trigger": "kill_by_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-052",
+  "name": "จังหวะทอง",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราประกาศโจมตี: ATK ของมัน +10 สำหรับการโจมตีนั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-052.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "link",
+     "stat": "atk",
+     "amount": 10,
+     "until": "battle"
+    }
+   ],
+   "trigger": "own_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-053",
+  "name": "ฟาดฟันสุดแรง",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราประกาศโจมตี: ATK ของมัน +15 สำหรับการโจมตีนั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-053.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "buff",
+     "who": "link",
+     "stat": "atk",
+     "amount": 15,
+     "until": "battle"
+    }
+   ],
+   "trigger": "own_attack"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-054",
+  "name": "ปาฏิหาริย์",
+  "card_type": "trap",
+  "rules_text": "เมื่อตัวละครฝั่งเราจะถูกทำลายด้วยเอฟเฟกต์ของศัตรู: ป้องกันการทำลาย ตัวละครเหลือ HP 1",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-054.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "survive_at_1"
+    }
+   ],
+   "trigger": "effect_destroy"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-055",
+  "name": "ม่านพลังป้องกัน",
+  "card_type": "trap",
+  "rules_text": "เมื่อเอฟเฟกต์ของศัตรูเลือกตัวละครฝั่งเราเป็นเป้าหมาย: ยกเลิกผลต่อตัวละครนั้น",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-055.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "negate_target"
+    }
+   ],
+   "trigger": "enemy_target"
+  },
+  "in_draw": true
+ },
+ {
+  "character_id": "TRP-056",
+  "name": "เกราะต้านเวท",
+  "card_type": "trap",
+  "rules_text": "เมื่อเวทมนตร์ของศัตรูเลือกตัวละครฝั่งเราเป็นเป้าหมาย: ลดตัวเลขความเสียหาย/ผลลง 10",
+  "shop_price_points": null,
+  "status": "published",
+  "image_path": "assets/cards/TRP-056.jpg",
+  "support": {
+   "kind": "trap",
+   "link": "",
+   "ops": [
+    {
+     "op": "reduce_numeric",
+     "amount": 10
+    }
+   ],
+   "trigger": "enemy_target",
+   "source": "spell"
+  },
+  "in_draw": true
+ }
+]

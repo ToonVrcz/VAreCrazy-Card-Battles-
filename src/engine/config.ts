@@ -59,6 +59,7 @@ export function validateRuleValue(key: string, value: unknown): string | null {
       if (!o || typeof o !== 'object' || typeof o.enabled !== 'boolean') return 'ต้องเป็น {"enabled":true,"hp":20,"atk":10,"def":0}';
       return int(o.hp, 0, 200) !== null && int(o.atk, 0, 100) !== null && int(o.def, 0, 100) !== null ? null : 'HP 0–200, ATK 0–100, DEF 0–100 (จำนวนเต็ม)';
     }
+    case 'draw_price': return int((value as any)?.points, 1, 100000) === null ? 'ต้องเป็น {"points":100} (Point ต่อการสุ่ม 1 ครั้ง จำนวนเต็ม 1–100000)' : null;
     case 'synergy_cap': {
       const o = value as any;
       return int(o?.hp, 0, 100) !== null && int(o?.def, 0, 50) !== null ? null : 'ต้องเป็น {"hp":10,"def":4} (HP 0–100, DEF 0–50 ต่อใบ)';

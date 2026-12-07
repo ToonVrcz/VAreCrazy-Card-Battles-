@@ -175,7 +175,7 @@ function wipeBoard(g: Game, owner: 0 | 1, both: boolean, src: string) {
 function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attacker?: Unit; victim?: Unit }, mods?: BattleMods): Fx {
   const sp = card.support!, fx: Fx = {};
   for (const o of sp.ops) {
-    const link = ctx.unit && chainsOf(ctx.unit).includes(sp.link) ? ctx.unit : linkUnit(g, owner, sp.link);
+    const link = ctx.unit && (!sp.link || chainsOf(ctx.unit).includes(sp.link)) ? ctx.unit : linkUnit(g, owner, sp.link);   // generic card (no link): "link" = the unit the event is about
     const u = o.who === 'attacker' ? ctx.attacker : o.who === 'victim' ? ctx.victim : o.who === 'other_ally' ? mostHurt(g, owner, link) : o.who === 'ally' ? mostHurt(g, owner) : link;
     if (o.op === 'buff' && u && o.stat) addMod(g, owner, u, o.stat, o.amount ?? 0, o.until ?? 'turn', card.name, mods);
     else if (o.op === 'heal' && u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + (o.amount ?? 0)); if (u.hp > b) emit(g, { t: 'heal', p: owner, card: u.card.name, v: u.hp - b, src: card.name }); }
