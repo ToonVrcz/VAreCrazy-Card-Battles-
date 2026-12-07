@@ -3,6 +3,7 @@ import { GameData } from './gamedata.ts';
 import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { Beta } from './beta.ts';
+import { SharedDecks } from './shared-decks.ts';
 
 const need = (u: any, p: string) => { if (!can(u, p)) throw new AppError(403, 'ไม่มีสิทธิ์: ' + p); };
 export interface Rq { method: string; path: string; query: URLSearchParams; headers: Record<string, string | undefined>; body: () => Promise<Uint8Array | Buffer> }
@@ -30,6 +31,9 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/profile' && m === 'PUT') return send(res, 200, await new Economy(svc).rename(pkey, JSON.parse((await body(req)).toString() || '{}').name));
       if (path === '/api/play/images' && m === 'GET') return send(res, 200, await new Economy(svc).siteImages());
       if (path === '/api/play/beta' && m === 'GET') return send(res, 200, await new Beta(svc).check(String(url.searchParams.get('token') ?? '')));
+      if (path === '/api/play/decks/shared' && m === 'GET') return send(res, 200, await new SharedDecks(svc).list(pkey, String(url.searchParams.get('sort') ?? 'new')));
+      if (path === '/api/play/decks/shared' && m === 'POST') return send(res, 201, await new SharedDecks(svc).publish(pkey, JSON.parse((await body(req)).toString() || '{}')));
+      if ((a = path.match(/^\/api\/play\/decks\/shared\/([0-9a-f-]{36})(\/copy)?$/i))) { if (a[2] && m === 'POST') return send(res, 200, await new SharedDecks(svc).copied(a[1])); if (!a[2] && m === 'DELETE') return send(res, 200, await new SharedDecks(svc).remove(pkey, a[1])); }
       if (path === '/api/play/avatars' && m === 'GET') return send(res, 200, await new Economy(svc).avatars());
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
@@ -69,6 +73,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/admin/economy/price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetPrice(Number(b.level), String(b.currency), Number(b.price))); }
       if (path === '/api/admin/economy/signature-price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetSignaturePrice(String(b.id ?? ''), b.price === null || b.price === '' || b.price === undefined ? null : Number(b.price))); }
       if (path === '/api/admin/economy/price' && m === 'DELETE') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminRemovePrice(Number(b.level))); }
+      if (path === '/api/admin/shared-decks' && m === 'GET') return send(res, 200, await new SharedDecks(svc).adminList(u));
+      if ((a = path.match(/^\/api\/admin\/shared-decks\/([0-9a-f-]{36})$/i)) && m === 'PUT') return send(res, 200, await new SharedDecks(svc).moderate(u, a[1], JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/beta' && m === 'GET') return send(res, 200, await new Beta(svc).status(u));
       if (path === '/api/admin/beta' && m === 'PUT') return send(res, 200, await new Beta(svc).set(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);

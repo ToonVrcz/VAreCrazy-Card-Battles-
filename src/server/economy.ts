@@ -76,6 +76,8 @@ export class Economy {
     if (!r) throw new AppError(401, 'ไม่พบโปรไฟล์ผู้เล่น (คีย์ไม่ถูกต้อง)');
     return r.id;
   }
+  /** Public wrapper: the profile id for this key, or a 401 when there is no profile. */
+  async resolveRequired(key: string | undefined | null) { return this.need(key); }
   private async need(key: string | undefined | null) { const id = await this.resolve(key); if (!id) throw new AppError(401, 'ต้องมีโปรไฟล์ผู้เล่นก่อน'); return id; }
 
   async inventory(playerId: string, db: Db = this.db): Promise<Map<string, number>> {

@@ -1086,11 +1086,11 @@ function summ(cards){const n={};cards.forEach(id=>{const t=BY[id].type;n[t]=(n[t
 function deckList(msg=''){if(!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe().then(()=>deckList(msg));}const row=d=>{const pr=deckProblem(d.cards)||evoProblem(d.evo),on=DS.active===d.id&&!pr;
   return`<div style="border:1px solid ${on?'#7dffa0':'#4a3270'};border-radius:8px;padding:6px;margin:6px 0"><div class="dkrow">${deckFan(d)}<div class="dkin"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(d.name)}</b><span style="font-size:11px;color:${pr?'#f99':'#7dffa0'}">${on?'✅ กำลังใช้':pr?'⚠ ใช้เล่นไม่ได้':'พร้อมใช้'}</span></div>
   <div style="font-size:11px;color:#bba;margin:2px 0">${esc(d.cards.length)}/${DK.size} · ${summ(d.cards)} · 🧬 อีโว ${esc(d.evo?d.evo.length+'/'+DK.evoMax:'อัตโนมัติ')}${pr?`<br><span style="color:#f99">${pr}</span>`:''}</div></div></div>
-  <div class="acts" style="margin-top:4px"><button data-u="${esc(d.id)}" class="g" style="padding:4px 10px" ${pr?'disabled':''}>ใช้</button><button data-e="${esc(d.id)}" style="padding:4px 10px">แก้ไข</button><button data-c="${esc(d.id)}" style="padding:4px 10px">คัดลอก</button><button data-x="${esc(d.id)}" class="r" style="padding:4px 10px">ลบ</button></div></div>`};
+  <div class="acts" style="margin-top:4px"><button data-u="${esc(d.id)}" class="g" style="padding:4px 10px" ${pr?'disabled':''}>ใช้</button><button data-e="${esc(d.id)}" style="padding:4px 10px">แก้ไข</button><button data-c="${esc(d.id)}" style="padding:4px 10px">คัดลอก</button><button data-p="${esc(d.id)}" style="padding:4px 10px" ${pr?'disabled':''}>📣 แปะ</button><button data-x="${esc(d.id)}" class="r" style="padding:4px 10px">ลบ</button></div></div>`};
  $('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">🃏 เด็คของฉัน</h3><p style="text-align:center;color:#f99">${esc(msg)}</p>
  <div style="border:1px solid ${DS.active&&activeDeck()?'#4a3270':'#7dffa0'};border-radius:8px;padding:8px"><b>⭐ เด็คมือใหม่ (แนะนำ)</b> <span style="font-size:11px;color:#7dffa0">${!activeDeck()?'· ✅ กำลังใช้':''}</span><br><small style="color:#bba">เด็คสำเร็จ 40 ใบ สมดุล เล่นง่าย ไม่ต้องจัดเอง</small><div class="acts" style="margin-top:6px"><button id="dru" class="g">ใช้เด็คนี้</button><button id="dsv" ${DS.list.length>=DK.slots?'disabled':''}>บันทึกไว้แก้ไข</button></div></div>
  ${DS.list.map(row).join('')||'<p style="text-align:center;color:#bba">ยังไม่มีเด็คที่บันทึกไว้</p>'}
- <div class="acts"><button id="dnw" class="g" ${DS.list.length>=DK.slots?'disabled':''}>+ เด็คใหม่</button><button id="dim" ${DS.list.length>=DK.slots?'disabled':''}>นำเข้าโค้ด</button><button class="r" id="dcl">ปิด</button></div><p style="text-align:center;font-size:11px;color:#bba">เก็บได้ ${DK.slots} เด็ค (เก็บไว้ในเบราว์เซอร์นี้)</p>${NAV('deck')}</div>`;wireNav();
+ <div class="acts"><button id="dnw" class="g" ${DS.list.length>=DK.slots?'disabled':''}>+ เด็คใหม่</button><button id="dsd" class="g">⭐ Deck แนะนำ</button><button id="dim" ${DS.list.length>=DK.slots?'disabled':''}>นำเข้าโค้ด</button><button class="r" id="dcl">ปิด</button></div><p style="text-align:center;font-size:11px;color:#bba">เก็บได้ ${DK.slots} เด็ค (เก็บไว้ในเบราว์เซอร์นี้)</p>${NAV('deck')}</div>`;wireNav();
  const by=id=>DS.list.find(d=>d.id===id);
  document.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{DS.active=el.dataset.u;saveStore();deckList('ใช้เด็ค '+by(el.dataset.u).name+' แล้ว')});
  $('#dru').onclick=()=>{DS.active=null;saveStore();deckList('ใช้เด็คมือใหม่แล้ว')};
@@ -1101,7 +1101,24 @@ function deckList(msg=''){if(!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe
  $('#dnw').onclick=()=>deckEditor({id:null,name:'เด็คใหม่ '+(DS.list.length+1),cards:[],evo:null});
  $('#dim').onclick=()=>{const t=prompt('วางโค้ดเด็คที่เพื่อนส่งมา');if(!t)return;const r=decodeDeck(t.trim());if(!r){deckList('โค้ดไม่ถูกต้อง');return}
   DS.list.push({id:uid(),name:r.name,cards:r.cards,evo:r.evo});saveStore();deckList(r.dropped?`นำเข้าแล้ว (ข้ามการ์ดที่ไม่มี ${r.dropped} ใบ)`:'นำเข้าแล้ว')};
+ document.querySelectorAll('[data-p]').forEach(el=>el.onclick=async()=>{const d=by(el.dataset.p);if(!ME.ok){deckList('ต้องมีโปรไฟล์ผู้เล่นก่อนถึงจะแปะได้');return}if(!confirm('แปะเด็ค "'+d.name+'" ให้ทุกคนเห็นในหน้า Deck แนะนำ? (แปะได้สูงสุด 3 เด็ค)'))return;
+  try{await API('/decks/shared',{method:'POST',body:JSON.stringify({name:d.name,cards:d.cards,evo:d.evo})});sharedDecks('แปะเด็คแล้ว')}catch(e){deckList(e.message)}});
+ $('#dsd').onclick=()=>sharedDecks();
  $('#dcl').onclick=()=>lobby()}
+async function sharedDecks(msg='',sort='new'){let list=[];try{list=await API('/decks/shared?sort='+(sort==='popular'?'popular':'new'))}catch(e){msg=e.message}
+ const row=d=>`<div style="border:1px solid ${d.official?'#ffd54a':'#4a3270'};border-radius:8px;padding:6px;margin:6px 0"><div class="dkrow">${deckFan(d)}<div class="dkin"><div style="display:flex;justify-content:space-between;gap:6px"><b>${d.official?'⭐ ':''}${esc(d.name)}</b><span style="font-size:11px;color:#bba">${esc(d.author)}</span></div>
+  <div style="font-size:11px;color:#bba;margin:2px 0">${summ(d.cards.filter(id=>BY[id]))} · 🧬 อีโว ${esc(d.evo?d.evo.length+'/'+DK.evoMax:'อัตโนมัติ')} · 📥 ${+d.copies}</div></div></div>
+  <div class="acts" style="margin-top:4px"><button data-sc="${esc(d.id)}" class="g" style="padding:4px 10px">📥 ใช้เด็คนี้</button>${d.mine?`<button data-sx="${esc(d.id)}" class="r" style="padding:4px 10px">ลบของฉัน</button>`:''}</div></div>`;
+ $('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">⭐ Deck แนะนำ</h3><p style="text-align:center;color:#f99">${esc(msg)}</p>
+ <div class="acts"><button id="ssn" ${sort==='new'?'class="g"':''}>ใหม่สุด</button><button id="ssp" ${sort==='popular'?'class="g"':''}>ยอดนิยม</button></div>
+ ${list.map(row).join('')||'<p style="text-align:center;color:#bba">ยังไม่มีเด็คแนะนำ — กด "📣 แปะ" ที่เด็คของคุณในหน้าเด็คของฉัน</p>'}
+ <div class="acts"><button class="r" id="sbk">กลับไปเด็คของฉัน</button></div></div>`;
+ const by=id=>list.find(d=>d.id===id);
+ $('#ssn').onclick=()=>sharedDecks('','new');$('#ssp').onclick=()=>sharedDecks('','popular');$('#sbk').onclick=()=>deckList();
+ document.querySelectorAll('[data-sc]').forEach(el=>el.onclick=()=>{const d=by(el.dataset.sc);if(DS.list.length>=DK.slots){sharedDecks('เด็คเต็มแล้ว ลบเด็คเก่าก่อน',sort);return}
+  const cards=d.cards.filter(id=>BY[id]),evo=Array.isArray(d.evo)?d.evo.filter(id=>BY[id]):null;DS.list.push({id:uid(),name:String(d.name).slice(0,24),cards,evo});saveStore();API('/decks/shared/'+encodeURIComponent(d.id)+'/copy',{method:'POST'}).catch(()=>{});
+  sharedDecks(cards.length<d.cards.length?'คัดลอกแล้ว (ข้ามการ์ดที่ไม่มีแล้ว) — ไปที่เด็คของฉันเพื่อแก้ไข/ใช้':'คัดลอกเข้าเด็คของฉันแล้ว',sort)});
+ document.querySelectorAll('[data-sx]').forEach(el=>el.onclick=async()=>{if(!confirm('ลบเด็คนี้ออกจากหน้า Deck แนะนำ?'))return;try{await API('/decks/shared/'+encodeURIComponent(el.dataset.sx),{method:'DELETE'});sharedDecks('ลบแล้ว',sort)}catch(e){sharedDecks(e.message,sort)}})}
 function encodeDeck(name,cards,evo){const cnt=a=>{const n={};a.forEach(id=>n[id]=(n[id]||0)+1);return Object.entries(n)};return'VCZD1.'+btoa(unescape(encodeURIComponent(JSON.stringify({n:name,c:cnt(cards),e:evo?cnt(evo):null}))))}
 function decodeDeck(t){try{const o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/^VCZD1\./,'')))));if(!o||!Array.isArray(o.c))return null;const cards=[];let dropped=0;
  for(const[id,k]of o.c){if(!BY[id]){dropped+=+k||1;continue}for(let i=0;i<Math.min(+k||0,DK.max);i++)cards.push(id)}
