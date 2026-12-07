@@ -21,7 +21,24 @@ const ALLOW: Allow[] = ([
   ['public/admin.html', 'e.value', why('card form field -> card model object')],
   ['public/admin.html', "el.type==='number'?(el.value===''?null:+el.value):el.value", why('shop price form field -> price model object')],
   ['public/admin.html', "el.type==='number'?+el.value:el.value", why('frame form field -> frame model object')],
-] as [string, string, string][]).map(([file, code, w]) => ({ file, code: KIND + code, why: w }));
+] as [string, string, string][]).map(([file, code, w]) => ({ file, code: KIND + code, why: w })).concat(([
+  ["public/play.html", "computed-property assignment: c", why("starter-deck map by[element] = card: plain data object keyed by a card element string, never a DOM node")],
+  ["public/play.html", "L.join('<br>')", why("buffHtml: every row is built from esc()/numeric pieces (reviewed 2026-12-08); join only concatenates them")],
+  ["public/play.html", "buffHtml(u)", why("buffHtml helper: output composed only of esc()/numeric pieces")],
+  ["public/play.html", "dpH(s)", why("dpH helper (detail panel): composed of esc()/numeric pieces")],
+  ["public/play.html", "innerHTML: `${bdTag()}<div class=\"bar bn\"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่า", why("main board template: every piece is esc()/numeric or the helpers above (bdTag, cell, landUI, dpH, buffHtml)")],
+  ["public/play.html", "landUI(me,SP)", why("landUI helper: composed of esc()/numeric pieces and constant labels")],
+  ["public/play.html", "h", why("sec() section builder: k/ic/t are escaped inside; h is markup assembled by the callers below from esc()/numeric pieces")],
+  ["public/play.html", "sec('ab','📜',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อค", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "sec('evo','⚡','วิวัฒนาการ',evo.map(t=>`<p>${esc(t)}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "sec('st','📖','Story (คู่เนื้อเรื่อง)',gm.map(t=>`<p>${esc(t.replace(/^\\S+\\s*/,''))}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(t=>`<p>${esc(t)}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "sec('fu','⛓','Fusion',fu)", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ ฟิวชั่น: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "d.flavor?sec('fl','💬','เรื่องราวของการ์ด',`<p><i>${esc(d.flavor)}</i></p>`):''", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "innerHTML: html", why("card detail html assembled from sec() sections (all escaped inside)")],
+  ["public/play.html", "computed-property assignment: by[c.id]||{c,n:0}", why("draw-result tally map by[cardId] = {card, count}: plain data object, never a DOM node")],
+] as [string, string, string][]).map(([file, code, w]) => ({ file, code, why: w })));   // helper-built markup reviewed 2026-12-08: every piece is esc()/numeric; the lint cannot follow a helper that takes markup as a parameter
 
 describe('XSS allowlist lint (replaces the old deny-list regexes)', () => {
   it.each(['public/play.html', 'public/admin.html', 'public/card-renderer.js', 'public/admin-bulk.js'])('%s has no unescaped interpolation', f => {

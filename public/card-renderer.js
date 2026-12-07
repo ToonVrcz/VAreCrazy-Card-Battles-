@@ -44,16 +44,17 @@ const VCZ = (() => {
     const noStats = card.hp == null && card.atk == null;   // spell/trap frames: one big parchment panel, label sits in its middle
     const cfs = noStats ? fit(cls, thaiCls ? 70 : 60, 36, 640) : fit(cls, thaiCls ? 50 : 44, 30, 560);
     const lv = String(card.level), lfs = lv.length > 2 ? 46 : 56;
-    const pt = (x, y, sz, t, fill, stroke, sw, ls = 0, ff = F) => `<text x="${+x}" y="${+y}" text-anchor="middle" ${ff} font-size="${+sz}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${+sw}" paint-order="stroke" letter-spacing="${+ls}">${esc(t)}</text>`;
+    const FAMS = { F: F, N: FN, K: FK };   // font attribute sets by key (so no raw attribute string is passed around)
+    const pt = (x, y, sz, t, fill, stroke, sw, ls = 0, ff = 'F') => `<text x="${+x}" y="${+y}" text-anchor="middle" ${FAMS[ff]} font-size="${+sz}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${+sw}" paint-order="stroke" letter-spacing="${+ls}">${esc(t)}</text>`;
     const def = card.def > 0 ? `<g transform="translate(715 1040)"><rect width="190" height="84" rx="42" fill="#2a1244" stroke="#e2b440" stroke-width="6"/>${glyph('def', 16, 12, 60)}<text x="128" y="60" text-anchor="middle" ${F} font-size="50" fill="${card.def === base.def || base.def == null ? '#fff1c9' : card.def > base.def ? '#7dffa0' : '#ff8a80'}" stroke="#12061f" stroke-width="5" paint-order="stroke">${esc(card.def)}</text></g>` : '';
     return `<svg viewBox="0 0 1023 1538" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(nm)} ${esc(card.name)} Lv.${esc(lv)}">
       <rect x="20" y="20" width="983" height="1498" rx="30" fill="#120620"/>
       <image href="${esc(card.img)}" x="60" y="172" width="903" height="990" preserveAspectRatio="xMidYMid slice"/>
       <image href="${esc(card.frame||ref.frame)}" x="0" y="0" width="1023" height="1538"/>
-      ${pt(512, 128 + nfs * 0.3, nfs, nm, '#f6df9a', '#2a0f44', 8, thaiNm ? 0 : 3, /[0-9]/.test(nm) ? FK : FN)}
+      ${pt(512, 128 + nfs * 0.3, nfs, nm, '#f6df9a', '#2a0f44', 8, thaiNm ? 0 : 3, /[0-9]/.test(nm) ? 'K' : 'N')}
       <circle cx="122" cy="262" r="54" fill="#2a1244" stroke="#e2b440" stroke-width="7"/>
       ${pt(122, 262 + lfs * 0.35, lfs, lv, '#f6df9a', '#12061f', 4)}
-      ${pt(512, noStats ? 1322 + cfs * 0.1 : 1238, cfs, cls, '#3b2410', '#f3e2b0', 3, thaiCls ? 0 : 2, /[0-9]/.test(cls) ? FK : FN)}
+      ${pt(512, noStats ? 1322 + cfs * 0.1 : 1238, cfs, cls, '#3b2410', '#f3e2b0', 3, thaiCls ? 0 : 2, /[0-9]/.test(cls) ? 'K' : 'N')}
       ${card.hp==null?'':pt(372, 1385, 96, card.hp, col('hp'), '#f3e2b0', 4)}
       ${card.atk==null?'':pt(800, 1385, 96, card.atk, col('atk'), '#f3e2b0', 4)}
       ${def}

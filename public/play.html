@@ -566,7 +566,7 @@ function cell(u,side,i,extra=''){if(!u)return`<div class="c ${esc(extra)}" data-
  const isSel=sel===i&&side===0,done=u.attacked||u.summonedTurn===G.turn,lock=G.turn<u.lockedUntil;
  return`<div class="c ${esc(extra)} ${isSel?'sel':''} ${side===G.active&&G.phase==='battle'&&done?'done':''} ${lock?'lock':''}" data-z="f" data-s="${+side}" data-i="${+i}" data-uid="${esc(u.uid)}"><img src="${img(u.card)}"><span class="lv">${esc(u.card.level||'')}${u.fused?' ⛓':''}${u.storyNames&&u.storyNames.length?' 📖':''}</span>${elBadge(u.card.element)}${infoBtn()}${/\btg\b/.test(extra)&&side===1?dmgPrev(u):''}<span class="st"><b><i class="vi vi-hp"></i>${esc(u.hp)}</b><b style="color:${u.bonusAtk+(u.auraAtk||0)>0?'#7dffa0':u.bonusAtk+(u.auraAtk||0)<0?'#ff8a80':'#fff'}"><i class="vi vi-atk"></i>${esc(u.atk+u.bonusAtk+(u.auraAtk||0))}</b><b style="color:${u.bonusDef+(u.auraDef||0)>0?'#7dffa0':u.bonusDef+(u.auraDef||0)<0?'#ff8a80':'#fff'}"><i class="vi vi-def"></i>${esc(u.def+u.bonusDef+(u.auraDef||0))}</b></span></div>`}
 /** Small helpers for the card face: element badge (tap = what it beats / loses to), info button (tap = card details), stat strip with icons. */
-const ELI=k=>((typeof LELN!=='undefined'&&LELN[k])||FXE[k]&&FXE[k][0]+' '||'').split(' ')[0];
+const ELI=k=>esc(((typeof LELN!=='undefined'&&LELN[k])||FXE[k]&&FXE[k][0]+' '||'').split(' ')[0]);
 const elBadge=k=>k&&k!=='none'&&ELI(k)?`<button class="el" data-el="${esc(k)}" style="--ec:${esc((FXE[k]||['','#ffd54a'])[1])}" aria-label="ธาตุ ${esc(ELN[k]||k)} — แตะดูแพ้/ชนะธาตุ">${ELI(k)}</button>`:'';
 const infoBtn=()=>'<button class="inf" data-info aria-label="ดูรายละเอียดการ์ด">i</button>';
 const statStrip=c=>c&&c.type==='character'&&c.hp!=null?`<span class="st"><b><i class="vi vi-hp"></i>${esc(c.hp)}</b><b><i class="vi vi-atk"></i>${esc(c.atk)}</b><b><i class="vi vi-def"></i>${esc(c.def??0)}</b></span>`:'';
@@ -1062,7 +1062,7 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
 function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
  if(!full&&LANDING()&&(z==='h'||z==='f'||z==='x')){closeM();SELD={z,i,id:c.id};render();return}
  const b=acts(d,z,i);
- const u0=z==='f'||z==='x'?(G.players[z==='f'?0:1]).field[i]:null,chr=d.type==='character',sec=(k,ic,t,h)=>h?`<section class="dsc s-${k}"><h5>${ic} ${esc(t)}</h5>${h}</section>`:'',
+ const u0=z==='f'||z==='x'?(G.players[z==='f'?0:1]).field[i]:null,chr=d.type==='character',sec=(k,ic,t,h)=>h?`<section class="dsc s-${esc(k)}"><h5>${esc(ic)} ${esc(t)}</h5>${h}</section>`:'',
   ci=cardInfo(d),pick=ch=>ci.filter(t=>t.startsWith(ch)).map(t=>t.replace(/^\S+\s*/,'')),
   fxs=(d.fx||[]).map(x=>`<span class="fxn">• ${esc(x.t)}${x.ok?'':' <small style="color:#f3e2b0">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</small>'}</span>`).join(''),
   sv=u0?{hp:u0.hp+'/'+u0.maxHp,atk:u0.atk+u0.bonusAtk+(u0.auraAtk||0),def:u0.def+u0.bonusDef+(u0.auraDef||0)}:{hp:d.hp??'-',atk:d.atk??'-',def:d.def??0},
@@ -1176,8 +1176,8 @@ async function drawView(msg=''){$('#md').className='on';$('#md').innerHTML='<div
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
  const P=d.price,cap=d.maxCopies,left=d.pool.filter(c=>c.owned<cap).length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
  $('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ดเวท/กับดัก</h3>
- <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>สะสมแล้ว ${got}/${d.pool.length} แบบ</b></div>
- <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดใหม่ ${d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length}) ใช้ได้ในทุกเด็ค ไม่ผูกกับตัวละคร · ได้แบบสุ่ม มีได้ไม่เกิน ${esc(cap)} ใบต่อแบบ</p>
+ <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>สะสมแล้ว ${got}/${+d.pool.length} แบบ</b></div>
+ <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดใหม่ ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length}) ใช้ได้ในทุกเด็ค ไม่ผูกกับตัวละคร · ได้แบบสุ่ม มีได้ไม่เกิน ${esc(cap)} ใบต่อแบบ</p>
  <p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
  <div class="acts"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
  ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">คุณมีการ์ดในพูลครบทุกใบแล้ว 🎉</p>'}
@@ -1190,8 +1190,8 @@ async function drawView(msg=''){$('#md').className='on';$('#md').innerHTML='<div
   const next=()=>{const c=L.shift();if(!c){drawResult(r);return}reveal(BY[c.id]||c,next)};next()};
  $('#dr1').onclick=()=>go(1);$('#dr10').onclick=()=>go(10)}
 function drawResult(r){const by={};r.cards.forEach(c=>{(by[c.id]=by[c.id]||{c,n:0}).n++});
- $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🎲 ผลการสุ่ม</h3><p>ได้ ${r.cards.length} ใบ · ใช้ ${esc(r.spent)} Ⓟ · เหลือ ${esc(ME.points)} Ⓟ</p>
- <div class="shg">${Object.values(by).map(({c,n})=>{const x=BY[c.id]||{};return`<div class="shc"><img class="shi" src="${esc(x.img||'')}" alt=""><b>${esc(c.name)}${n>1?' ×'+n:''}</b><small style="color:#bba">${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}</small></div>`}).join('')}</div>
+ $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🎲 ผลการสุ่ม</h3><p>ได้ ${+r.cards.length} ใบ · ใช้ ${esc(r.spent)} Ⓟ · เหลือ ${esc(ME.points)} Ⓟ</p>
+ <div class="shg">${Object.values(by).map(({c,n})=>{const x=BY[c.id]||{};return`<div class="shc"><img class="shi" src="${esc(x.img||'')}" alt=""><b>${esc(c.name)}${n>1?' ×'+(+n):''}</b><small style="color:#bba">${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}</small></div>`}).join('')}</div>
  <p style="font-size:12px;color:#bba">ใส่ในเด็คหลักได้เลย (ไม่ต้องมีตัวละครคู่)</p><div class="acts"><button id="dra" class="g">สุ่มต่อ</button><button id="drd">จัดเด็ค</button><button id="drs">ร้านค้า</button></div></div>`;
  $('#dra').onclick=()=>drawView();$('#drd').onclick=()=>deckList();$('#drs').onclick=()=>shop(40)}
 /** Card reveal: face-down card shakes, flips, and shows the card with an element-coloured glow. Tap to continue. */
