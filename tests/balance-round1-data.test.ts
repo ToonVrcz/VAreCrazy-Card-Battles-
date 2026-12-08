@@ -21,12 +21,8 @@ describe('balance round 1 data', () => {
     const byChain: Record<string, any[]> = {}; for (const c of now) (byChain[c.chain_key] ??= []).push(c);
     for (const [k, v] of Object.entries(byChain)) { v.sort((a, b) => a.level - b.level); for (let i = 1; i < v.length; i++) expect(v[i].def ?? 0, `${k} Lv${v[i].level}`).toBeGreaterThanOrEqual(v[i - 1].def ?? 0); }
   });
-  it('every element that has characters has a matchup and net advantage stays within -3..+3 (Lv15 pool)', () => {
-    const n: Record<string, number> = {}; for (const c of now.filter(c => c.level === 15)) n[c.element] = (n[c.element] ?? 0) + 1;
-    for (const a of Object.keys(n)) {
-      const beats = (elements[a]?.strong ?? []).reduce((s, b) => s + (n[b] ?? 0), 0), beaten = Object.keys(n).filter(b => b !== 'dark' && elements[b]?.strong.includes(a)).reduce((s, b) => s + n[b], 0);
-      if (!['neutral', 'physical', 'dark'].includes(a)) {   // dark beats everything but Holy by owner decision (2026-12-08)
-      expect(beats + beaten, a).toBeGreaterThan(0); expect(Math.abs(beats - beaten), a).toBeLessThanOrEqual(3); }
-    }
+  it('matrix v3: every element with Lv15 characters beats 2 and loses to 2 (owner 2026-12-08)', () => {
+    const n = new Set(now.filter(c => c.level === 15).map(c => c.element));
+    for (const a of n) { expect(elements[a]?.strong, a).toHaveLength(2); expect(Object.keys(elements).filter(b => elements[b].strong.includes(a)), a).toHaveLength(2); }
   });
 });

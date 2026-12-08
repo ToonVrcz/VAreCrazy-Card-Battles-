@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { damage, attackUnit, attackPlayer, canAttack, evolveHp, elementMultiplier } from '../src/engine/combat';
 const u = (o: any = {}) => ({ hp: 100, atk: 50, def: 0, element: 'neutral' as const, ...o });
 
@@ -8,11 +9,6 @@ describe('combat v0', () => {
     expect(damage(u({ atk: 10 }), u({ def: 20 }))).toBe(0);
     expect(damage(u({ atk: 40, element: 'water' }), u({ element: 'fire' }))).toBe(60);   // strong x1.5
     expect(damage(u({ atk: 40, element: 'fire' }), u({ element: 'water' }))).toBe(30);   // weak x0.75
-    expect(elementMultiplier('holy', 'dark')).toBe(1.5); expect(elementMultiplier('dark', 'holy')).toBe(0.75);   // Holy beats Dark (2026-12-08)
-    for (const e of ['fire', 'water', 'lightning', 'earth', 'nature', 'poison', 'alchemy', 'wind', 'physical', 'neutral']) { expect(elementMultiplier('dark', e)).toBe(1.5); expect(elementMultiplier(e, 'dark')).toBe(0.75); }   // Dark beats every element except Holy
-    expect(elementMultiplier('neutral', 'holy')).toBe(1.5); expect(elementMultiplier('physical', 'holy')).toBe(1.5); expect(elementMultiplier('holy', 'neutral')).toBe(0.75); expect(elementMultiplier('holy', 'physical')).toBe(0.75);
-    expect(elementMultiplier('earth', 'wind')).toBe(1.5); expect(elementMultiplier('wind', 'earth')).toBe(0.75);
-    expect(elementMultiplier('physical', 'fire')).toBe(1);
   });
   it('attack unit destroys at 0 and leaves LP alone', () => {
     expect(attackUnit(u({ atk: 150 }), u({ hp: 100 }))).toEqual({ dmg: 150, hp: 0, destroyed: true });
@@ -31,10 +27,14 @@ describe('combat v0', () => {
 });
 
 describe('element table = union of seed and export (owner decision 2026-11-25)', () => {
-  it('fire beats alchemy; poison beats nature and lightning; nature beats water', () => {
-    expect(elementMultiplier('fire', 'alchemy')).toBe(1.5); expect(elementMultiplier('alchemy', 'fire')).toBe(0.75);
-    expect(elementMultiplier('poison', 'nature')).toBe(1.5); expect(elementMultiplier('poison', 'lightning')).toBe(1.5);
-    expect(elementMultiplier('nature', 'water')).toBe(1.5); expect(elementMultiplier('fire', 'poison')).toBe(1.5);
+  it('matrix v3 (2026-12-08): every element beats exactly 2 and loses to exactly 2, no mutual pairs; multipliers follow it', () => {
+    const E = JSON.parse(readFileSync('db/seed/elements.json', 'utf8')).elements as Record<string, { strong: string[] }>, ks = Object.keys(E);
+    for (const a of ks) {
+      expect(E[a].strong, a).toHaveLength(2); expect(ks.filter(b => E[b].strong.includes(a)), a).toHaveLength(2);
+      for (const b of ks) { if (a === b) { expect(elementMultiplier(a, b)).toBe(1); continue; }
+        const win = E[a].strong.includes(b), lose = E[b].strong.includes(a); expect(win && lose, a + b).toBe(false);
+        expect(elementMultiplier(a, b), a + '>' + b).toBe(win ? 1.5 : lose ? 0.75 : 1); }
+    }
+    expect(elementMultiplier('water', 'fire')).toBe(1.5); expect(elementMultiplier('holy', 'dark')).toBe(1.5); expect(elementMultiplier('fire', 'nature')).toBe(1.5);
   });
-  it('physical and neutral stay without advantages', () => { expect(elementMultiplier('physical', 'fire')).toBe(1); expect(elementMultiplier('neutral', 'neutral')).toBe(1); });
 });
