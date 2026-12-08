@@ -693,7 +693,9 @@ function render(){fit();const me=G.players[0],en=G.players[1],T=targets(),SP=!!(
 
 /* ===== Confirm-before-acting (owner 2026-12-08): evolve / fuse / sacrifice / spell lift the card and ask; attack shows an arrow, asks, then lunges ===== */
 let CONFIRM_ON=true;
-const needConfirm=a=>CONFIRM_ON&&!!a&&['attack','evolve','fuse','cast'].includes(a.t)&&!(typeof TUT!=='undefined'&&TUT.active&&TUT.active())&&!(ON&&ON.spec)&&!window.NOCONFIRM;
+/* Per-player confirm settings (tester feedback 2026-12-08): a=attack, s=evolve/fuse/spell, p=phase change. Default all ON. */
+const CFS=()=>{try{return{a:1,s:1,p:1,...JSON.parse(localStorage.getItem('vcz_cf')||'{}')}}catch(e){return{a:1,s:1,p:1}}},cfSet=(k,v)=>{try{const c=CFS();c[k]=v?1:0;localStorage.setItem('vcz_cf',JSON.stringify(c))}catch(e){}};
+const needConfirm=a=>CONFIRM_ON&&!!a&&['attack','evolve','fuse','cast'].includes(a.t)&&(a.t==='attack'?CFS().a:CFS().s)&&!(typeof TUT!=='undefined'&&TUT.active&&TUT.active())&&!(ON&&ON.spec)&&!window.NOCONFIRM;
 function lc(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r}}
 function atkEls(){if(!mode||mode.k!=='attack'||!mode.pv)return null;const f=document.querySelector(`[data-z="f"][data-s="0"][data-i="${+mode.from}"]`),t=mode.pv.to==='player'?document.querySelector('[data-z="lp"][data-s="1"]'):document.querySelector(`[data-z="f"][data-s="1"][data-i="${+mode.pv.to}"]`);return f&&t?{f,t}:null}
 function atkText(a){const me=G.players[0],en=G.players[1],u=me.field[a.from];if(!u)return'';const CF=BOTCFG||RL()||{},EM=CF.elements||{},st=+CF.strong||1.5,wk=+CF.weak||.75,ea=x=>x.atk+x.bonusAtk+(x.auraAtk||0),ed=x=>x.def+x.bonusDef+(x.auraDef||0),mu=(x,y)=>(EM[x]||[]).includes(y)?st:(EM[y]||[]).includes(x)?wk:1;
@@ -1166,7 +1168,7 @@ function cardInfo(d){if(!d||d.type!=='character')return[];const o=[],el=d.elemen
  return o}
 const tutNext=()=>{if(typeof TUT!=='undefined'&&TUT.active&&TUT.active())go({t:'next'});else askNext()};
 /** Phase change always asks first (owner 2026-12-08). */
-function askNext(){if(busy||!G||G.winner!==null||G.active!==0)return;const inMain=G.phase==='main',o=document.createElement('div');o.id='eli';
+function askNext(){if(busy||!G||G.winner!==null||G.active!==0)return;if(!CFS().p){go({t:'next'});return}const inMain=G.phase==='main',o=document.createElement('div');o.id='eli';
  o.innerHTML=`<div class="box" style="text-align:center"><h3 style="margin:2px 0">${inMain?'⚔ ไปเฟสต่อสู้?':'⏭ จบเทิร์นนี้?'}</h3><p style="font-size:15px;line-height:1.6">${inMain?'หลังเข้าเฟสต่อสู้จะเรียกตัวละคร ใช้เวท หรือวางกับดักไม่ได้แล้ว':'จบเทิร์นแล้วจะถึงตาศัตรู ย้อนกลับไม่ได้'}</p><div class="acts"><button class="r" id="cfn">ยังก่อน</button><button class="g" id="cfy">${inMain?'ไปเฟสต่อสู้':'จบเทิร์น'}</button></div></div>`;
  document.body.appendChild(o);const c=()=>o.remove();o.onclick=e=>{if(e.target===o)c()};o.querySelector('#cfn').onclick=c;o.querySelector('#cfy').onclick=()=>{c();if(G&&G.active===0&&!busy&&G.winner===null)go({t:'next'})}}
 /** Can this own field unit attack right now? (mirrors the engine's checks, so tapping it can go straight to choosing a target) */
@@ -1415,6 +1417,7 @@ function castStart(h,id){if(id==='SPL-006'){reviveChoose(h);return}
  const sc=G.players[0].hand[h],so=sc&&sc.support&&sc.support.ops.find(o=>['ally','other_ally','enemy'].includes(o.who));
  if(sc&&sc.support){if(!so){go({t:'cast',hand:h});return}mode={k:'cast',hand:h,id,sup:so.who==='enemy'?'enemy':'ally'};render();return}const need=['SPL-001','SPL-002','SPL-003','SPL-004','SPL-007','SPL-009','SPL-010'].includes(id);
  if(!need){go({t:'cast',hand:h});return}mode={k:'cast',hand:h,id};render()}
+function settingsM(){const C=CFS();$('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">ตั้งค่า</h3><p style="font-size:12px;color:#b9a;margin:2px 0 6px">ถามยืนยันก่อนทำ (เลือกได้ตามที่ชอบ)</p><div class="acts"><button id="scfa">⚔ โจมตี: ${C.a?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="scfs">🃏 วิวัฒนาการ / ฟิวชั่น / ใช้เวท: ${C.s?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="scfp">⏭ เปลี่ยนเฟส / จบเทิร์น: ${C.p?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="seco">ประหยัดเครื่อง: ${document.body.classList.contains('eco')?'เปิด':'ปิด'}</button></div><div class="acts"><button class="r" id="scl">ปิด</button></div></div>`;$('#scl').onclick=closeM;$('#seco').onclick=()=>{toggleEco();closeM()};['a','s','p'].forEach(k=>{$('#scf'+k).onclick=()=>{cfSet(k,!CFS()[k]);settingsM()}})}
 document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if(gb){graveView(+gb.dataset.g);return}
  const ak=ev.target.closest('[data-ak]');if(ak){const f=AKF[ak.dataset.ak];SELD=null;if(f)f();return}
  if(ev.target.closest('[data-ph]')){const n=$('#nx');if(n&&!n.disabled)tutNext();return}
@@ -1422,7 +1425,7 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
  if(ev.target.closest('.pile.exp')){extraView();return}
  const mb=ev.target.closest('#mnu button');if(mb){const id=mb.id;
   if(id==='mlg'){showLog=!showLog;render()}
-  else if(id==='mst'){$('#md').className='on';$('#md').innerHTML='<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">ตั้งค่า</h3><div class="acts"><button id="seco">ประหยัดเครื่อง: '+(document.body.classList.contains('eco')?'เปิด':'ปิด')+'</button></div><div class="acts"><button class="r" id="scl">ปิด</button></div></div>';$('#scl').onclick=closeM;$('#seco').onclick=()=>{toggleEco();closeM()}}
+  else if(id==='mst')settingsM();
   else if(id==='memo')emoPick();
   else if(id==='meco')toggleEco();
   else if(id==='mfs')toggleFs();
