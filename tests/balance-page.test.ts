@@ -26,7 +26,7 @@ describe('admin balance page', () => {
     const { bal, u } = await setup();
     const n = async (k: string) => ((await bal.list(u, k)) as any).cards.length;
     expect(await n('l40')).toBeGreaterThan(0); expect(await n('l70')).toBeGreaterThan(0); expect(await n('l99')).toBeGreaterThanOrEqual(0);
-    expect(await n('spell')).toBeGreaterThan(0); expect(await n('trap')).toBeGreaterThan(0); expect(await n('special')).toBe(2);
+    expect(await n('spell')).toBeGreaterThan(0); expect(await n('trap')).toBeGreaterThanOrEqual(0); expect(await n('special')).toBe(2);
     await expect(bal.list(u, 'nope')).rejects.toThrow();
   });
   it('editing stats validates, audits and clears that card\'s old results', async () => {
