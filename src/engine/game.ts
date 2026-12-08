@@ -17,7 +17,7 @@ export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' |
 export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[] }
-export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: true, directCap: 60, poison: { dmg: 5, turns: 3 } };
+export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: false, directCap: 60, poison: { dmg: 5, turns: 3 } };
 /** Run `fn` with this game's rules snapshot active (RULES + element matrix are module state; the engine is synchronous so this is safe). */
 let CFG_ON = false;
 function withCfg<T>(cfg: GameConfig | undefined, fn: () => T): T {
@@ -590,7 +590,7 @@ function legalActions0(g: Game): Action[] {
     if (!me.evolved && !me.sigUsed) me.field.forEach((u, s) => {
       if (!u) return; const nx = ({ 15: 40, 40: 70, 70: 99 } as Record<number, number>)[u.card.level ?? 0];
       const e = me.hand.findIndex(c => c.type === 'evolution'), f = (me.extra ?? me.hand).findIndex(c => c.type === 'character' && c.chain === u.card.chain && c.level === nx);
-      const sac = me.field.map((x, i) => x && i !== s && (!RULES.sacrificeSameLevel || x.card.level === u.card.level) ? i : -1).filter(i => i >= 0).slice(0, RULES.sacrifice[nx] ?? 9);
+      const sac = me.field.map((x, i) => x && i !== s && (!RULES.sacrificeSameLevel || x.card.level === u.card.level) ? i : -1).filter(i => i >= 0).sort((i, j) => (me.field[i]!.card.level ?? 0) - (me.field[j]!.card.level ?? 0) || (me.field[i]!.card.atk ?? 0) - (me.field[j]!.card.atk ?? 0)).slice(0, RULES.sacrifice[nx] ?? 9);
       if (e >= 0 && f >= 0 && sac.length === RULES.sacrifice[nx]) out.push({ t: 'evolve', slot: s, evo: e, form: f, sacrifice: sac });
     });
   } else {

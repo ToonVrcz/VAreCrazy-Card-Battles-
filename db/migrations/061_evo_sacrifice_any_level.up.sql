@@ -1,0 +1,2 @@
+-- Owner decision 2026-12-09: evolution sacrifices do NOT have to share the evolving card's level (Lv70 needs 2 other characters, Lv99 needs 3).
+UPDATE game_rules SET value='false'::jsonb, label='สังเวยไม่ต้องเป็นเลเวลเดียวกับตัวที่วิวัฒนาการ', note='เจ้าของสั่ง 2026-12-09: สังเวยตัวละครอื่นในสนามกี่ใบก็ได้ตามจำนวนที่ต้องใช้ (Lv40: 1 · Lv70: 2 · Lv99: 3) เลเวลอะไรก็ได้', updated_at=now() WHERE key='evolution_sacrifice_same_level' AND value='true'::jsonb;

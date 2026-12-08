@@ -19,17 +19,27 @@ const mkUnit = (g: any, i: number, c: CardDef) => { const base = g.players[0].fi
 const evolve = (g: any, sacrifice: number[]) => act(structuredClone(g), { t: 'evolve', slot: 0, evo: 0, form: 0, sacrifice } as any);
 
 describe('evolution sacrifice must match the evolving card level', () => {
-  it('rule constants', () => { expect(RULES.sacrifice).toEqual({ 40: 1, 70: 2, 99: 3 }); expect(RULES.sacrificeSameLevel).toBe(true); });
-  it('Lv15 -> Lv40: a Lv40 on the field cannot be the sacrifice, a Lv15 can', () => {
+  it('rule constants', () => { expect(RULES.sacrifice).toEqual({ 40: 1, 70: 2, 99: 3 }); expect(RULES.sacrificeSameLevel).toBe(false); });   // owner 2026-12-09: sacrifices may be any level
+  it('[same-level toggle ON] Lv15 -> Lv40: a Lv40 on the field cannot be the sacrifice, a Lv15 can', () => {
+    RULES.sacrificeSameLevel = true; try {
     const g = setup([ch('A15', 15)], ch('A40', 40)); mkUnit(g, 1, ch('B40', 40, 'y')); mkUnit(g, 2, ch('C15', 15, 'z'));
     expect(() => evolve(g, [1])).toThrow(/เลเวล 15/);
     expect(evolve(g, [2]).players[0].field[0]!.card.id).toBe('A40');
     expect(legalActions(g).filter(a => a.t === 'evolve').every(a => (a as any).sacrifice.every((s: number) => g.players[0].field[s]!.card.level === 15))).toBe(true);
+    } finally { RULES.sacrificeSameLevel = false; }
   });
-  it('Lv40 -> Lv70 needs exactly 2 Lv40 sacrifices (Lv15 ones are refused)', () => {
+  it('[same-level toggle ON] Lv40 -> Lv70 needs exactly 2 Lv40 sacrifices (Lv15 ones are refused)', () => {
+    RULES.sacrificeSameLevel = true; try {
     const g = setup([ch('A40', 40)], ch('A70', 70)); mkUnit(g, 1, ch('B40', 40, 'y')); mkUnit(g, 2, ch('C40', 40, 'z')); mkUnit(g, 3, ch('D15', 15, 'w'));
     expect(() => evolve(g, [1, 3])).toThrow(); expect(() => evolve(g, [1])).toThrow();
     expect(evolve(g, [1, 2]).players[0].field[0]!.card.id).toBe('A70');
+    } finally { RULES.sacrificeSameLevel = false; }
+  });
+  it('default (owner 2026-12-09): sacrifices of any level are accepted', () => {
+    const g = setup([ch('A40', 40)], ch('A70', 70)); mkUnit(g, 1, ch('B40', 40, 'y')); mkUnit(g, 2, ch('D15', 15, 'w'));
+    const r = evolve(g, [1, 2]).players[0];
+    expect(r.field[0]!.card.id).toBe('A70'); expect(r.grave.map(c => c.id)).toContain('D15'); expect(r.extra!.map(c => c.id)).toContain('B40');
+    expect(() => evolve(g, [1])).toThrow();   // still needs exactly 2
   });
 });
 
@@ -41,7 +51,7 @@ describe('migration 027 (game_rules sync)', () => {
     await db.exec(up);
     const v = async (k: string) => (await db.query<any>(`SELECT value FROM game_rules WHERE key=$1`, [k])).rows[0]?.value;
     expect(await v('evolution_sacrifice')).toEqual({ '40': 1, '70': 2, '99': 3 }); expect(await v('starting_lp')).toBe(50);
-    expect(await v('evolution_in_main_deck')).toBe(false); expect(await v('evolution_sacrifice_same_level')).toBe(true);
+    expect(await v('evolution_in_main_deck')).toBe(false); expect(await v('evolution_sacrifice_same_level')).toBe(false);   // 061 (applied by migrateUp) flips it
     await db.exec(down); expect(await v('evolution_sacrifice')).toEqual({ '15': 1, '40': 2, '70': 3 }); expect(await v('evolution_sacrifice_same_level')).toBeUndefined();
   }, 60000);
 });

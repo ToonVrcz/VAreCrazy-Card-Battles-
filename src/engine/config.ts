@@ -16,7 +16,7 @@ export interface SynergyTier { min: number; stat: 'hp' | 'def'; amount: number; 
 export interface SynergyConfig { cap: { hp: number; def: number }; groups: Record<string, SynergyTier[]>; members: Record<string, string[]> }
 export const DEFAULT_SYNERGY: SynergyConfig = { cap: { hp: 10, def: 4 }, groups: {}, members: {} };
 export const DEFAULT_CONFIG: GameConfig = {
-  lp: 100, handMax: 10, sacrifice: { 40: 1, 70: 2, 99: 3 }, sacrificeSameLevel: true,
+  lp: 100, handMax: 10, sacrifice: { 40: 1, 70: 2, 99: 3 }, sacrificeSameLevel: false,
   strong: elementsJson.multiplier_strong, weak: elementsJson.multiplier_weak,
   elements: Object.fromEntries(Object.entries(elementsJson.elements as Record<string, { strong: string[] }>).map(([k, v]) => [k, [...v.strong]])),
   synergy: DEFAULT_SYNERGY,
