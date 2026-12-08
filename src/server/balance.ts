@@ -12,19 +12,28 @@ export class Balance {
   private get db() { return this.svc.db; }
   private need(u: any) { if (!can(u, 'write')) throw new AppError(403, 'ไม่มีสิทธิ์: write'); }
 
-  async list(u: any) {
+  /** kind: l15 | l40 | l70 | l99 (characters), spell | trap (Signature + generic draw cards), special (Evolution / Fusion cards). */
+  async list(u: any, kind = 'l15') {
     this.need(u);
-    const r = await this.db.query<any>(`SELECT c.id, c.character_id AS code, c.name, c.hp, c.atk, c.def, c.status, c.chain_id,
-        e.name AS element, b.games, b.wins, b.sig_games, b.sig_wins, b.turns_sum, b.tested_at,
-        (SELECT count(*)::int FROM cards s WHERE s.support->>'link' = c.chain_id::text AND s.status<>'archived') AS sigs
-      FROM cards c LEFT JOIN taxonomy_values e ON e.id=c.element_id LEFT JOIN card_balance b ON b.card_code=c.character_id
-      WHERE c.card_type='character' AND c.level=15 AND c.status<>'archived' ORDER BY c.character_id`);
-    return { cards: r.rows };
+    const lv = /^l(15|40|70|99)$/.exec(kind);
+    if (lv) {
+      const r = await this.db.query<any>(`SELECT c.id, c.character_id AS code, c.name, c.hp, c.atk, c.def, c.level, c.status, c.chain_id,
+          e.name AS element, b.games, b.wins, b.sig_games, b.sig_wins, b.turns_sum, b.tested_at
+        FROM cards c LEFT JOIN taxonomy_values e ON e.id=c.element_id LEFT JOIN card_balance b ON b.card_code=c.character_id
+        WHERE c.card_type='character' AND c.level=$1 AND c.status<>'archived' ORDER BY c.character_id`, [+lv[1]]);
+      return { kind, cards: r.rows };
+    }
+    const t = kind === 'special' ? ['evolution', 'fusion'] : kind === 'trap' ? ['trap'] : kind === 'spell' ? ['spell'] : null;
+    if (!t) throw new AppError(422, 'kind ไม่ถูกต้อง');
+    const r = await this.db.query<any>(`SELECT id, character_id AS code, name, card_type, status, rules_text, support, in_draw, shop_price_points
+      FROM cards WHERE card_type = ANY($1::text[]) AND status<>'archived' ORDER BY character_id`, [t]);
+    const fx = (await this.db.query<any>(`SELECT card_id, action_text FROM card_effects WHERE card_id = ANY($1::uuid[]) ORDER BY sort_order`, [r.rows.map((x: any) => x.id)])).rows;
+    return { kind, cards: r.rows.map((c: any) => ({ ...c, fx: fx.filter((f: any) => f.card_id === c.id).map((f: any) => f.action_text) })) };
   }
 
   async setStats(u: any, code: string, b: { hp?: unknown; atk?: unknown; def?: unknown }) {
     this.need(u);
-    const cur = (await this.db.query<any>(`SELECT id, hp, atk, def FROM cards WHERE character_id=$1 AND card_type='character' AND level=15 AND status<>'archived'`, [code])).rows[0];
+    const cur = (await this.db.query<any>(`SELECT id, hp, atk, def FROM cards WHERE character_id=$1 AND card_type='character' AND status<>'archived'`, [code])).rows[0];
     if (!cur) throw new AppError(404, 'ไม่พบการ์ด');
     const nv: Record<string, number> = {};
     for (const k of ['hp', 'atk', 'def'] as const) {

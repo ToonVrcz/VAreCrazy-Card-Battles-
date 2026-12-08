@@ -76,7 +76,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/admin/economy/price' && m === 'DELETE') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminRemovePrice(Number(b.level))); }
       if (path === '/api/admin/shared-decks' && m === 'GET') return send(res, 200, await new SharedDecks(svc).adminList(u));
       if ((a = path.match(/^\/api\/admin\/shared-decks\/([0-9a-f-]{36})$/i)) && m === 'PUT') return send(res, 200, await new SharedDecks(svc).moderate(u, a[1], JSON.parse((await body(req)).toString() || '{}')));
-      if (path === '/api/admin/balance' && m === 'GET') return send(res, 200, await new Balance(svc).list(u));
+      if (path === '/api/admin/balance' && m === 'GET') return send(res, 200, await new Balance(svc).list(u, String(url.searchParams.get('kind') || 'l15')));
       if ((a = path.match(/^\/api\/admin\/balance\/([\w-]+)\/stats$/)) && m === 'PUT') return send(res, 200, await new Balance(svc).setStats(u, a[1], JSON.parse((await body(req)).toString() || '{}')));
       if ((a = path.match(/^\/api\/admin\/balance\/([\w-]+)\/simulate$/)) && m === 'POST') return send(res, 200, await new Balance(svc).simulate(u, a[1], Number(JSON.parse((await body(req)).toString() || '{}').games)));
       if (path === '/api/admin/beta' && m === 'GET') return send(res, 200, await new Beta(svc).status(u));

@@ -22,6 +22,13 @@ describe('admin balance page', () => {
     const c = cards.find((x: any) => x.code === 'BADGUY-015');
     expect(c).toMatchObject({ code: 'BADGUY-015', games: 60 });   // baseline seeded by migration 057
   });
+  it('every card type has its own list', async () => {
+    const { bal, u } = await setup();
+    const n = async (k: string) => ((await bal.list(u, k)) as any).cards.length;
+    expect(await n('l40')).toBeGreaterThan(0); expect(await n('l70')).toBeGreaterThan(0); expect(await n('l99')).toBeGreaterThanOrEqual(0);
+    expect(await n('spell')).toBeGreaterThan(0); expect(await n('trap')).toBeGreaterThan(0); expect(await n('special')).toBe(2);
+    await expect(bal.list(u, 'nope')).rejects.toThrow();
+  });
   it('editing stats validates, audits and clears that card\'s old results', async () => {
     const { bal, u, db } = await setup();
     await expect(bal.setStats(u, 'BADGUY-015', { atk: -1 })).rejects.toThrow();
