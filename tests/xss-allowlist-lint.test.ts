@@ -29,7 +29,7 @@ const ALLOW: Allow[] = ([
   ["public/play.html", "innerHTML: `${bdTag()}<div class=\"bar bn\"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่า", why("main board template: every piece is esc()/numeric or the helpers above (bdTag, cell, landUI, dpH, buffHtml)")],
   ["public/play.html", "landUI(me,SP)", why("landUI helper: composed of esc()/numeric pieces and constant labels")],
   ["public/play.html", "h", why("sec() section builder: k/ic/t are escaped inside; h is markup assembled by the callers below from esc()/numeric pieces")],
-  ["public/play.html", "sec('ab','📜',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อค", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "sec('ab','❗',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อคว", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "sec('evo','⚡','วิวัฒนาการ',evo.map(t=>`<p>${esc(t)}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "sec('st','📖','Story (คู่เนื้อเรื่อง)',gm.map(t=>`<p>${esc(t.replace(/^\\S+\\s*/,''))}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(t=>`<p>${esc(t)}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
