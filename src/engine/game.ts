@@ -231,8 +231,11 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
     }
   }
 }
+/** Owner rule (2026-12-09): a Lv40/70/99 form always returns to its owner's Evolution deck instead of the graveyard or the hand. Legacy games without an Evolution deck keep the old behaviour. */
+const isForm = (c: CardDef) => c.type === 'character' && (c.level ?? 15) > 15;
 function toGrave(g: Game, pi: 0 | 1, u: Unit) {
-  g.players[pi].grave.push(...(u.fused ?? [u.card]));
+  const p = g.players[pi];
+  for (const c of (u.fused ?? [u.card])) { if (p.extra && isForm(c)) p.extra.push(c); else p.grave.push(c); }
   g.players[pi].field.forEach(s => { if (s && s !== u && s.hp > 0) runEffects(g, pi, s, 'to_graveyard'); });   // "when a character of mine goes to the graveyard"
   if (fire(g, pi, 'ally_grave', u) && FIRED) runOps(g, pi, FIRED, { unit: u });
 }
@@ -535,7 +538,7 @@ function step(g: Game, a: Action): Game {
       if (u.nextAtk) { if (u.nextAtk.turn === g.turn) addMod(g, pi, u, 'atk', u.nextAtk.amount, 'battle', 'ATK', mods); u.nextAtk = undefined; }   // "for its next attack this turn"
       const t = fire(g, opp, direct ? 'on_attack_direct' : 'on_attack');
       if (t === 'TRP-001') { log(g, 'การโจมตีถูกยกเลิก'); emit(g, { t: 'attack_cancelled', p: pi, card: u.card.name }); return done(); }
-      if (t === 'TRP-009') { emit(g, { t: 'attack_returned', p: pi, card: u.card.name }); me.field[a.from] = null; for (const c of u.fused ?? [u.card]) { if (me.hand.length < RULES.handMax) me.hand.push(c); else me.grave.push(c); } return done(); }
+      if (t === 'TRP-009') { emit(g, { t: 'attack_returned', p: pi, card: u.card.name }); me.field[a.from] = null; for (const c of u.fused ?? [u.card]) { if (me.extra && isForm(c)) me.extra.push(c); else if (me.hand.length < RULES.handMax) me.hand.push(c); else me.grave.push(c); } return done(); }
       // Signature traps: own attack declared / enemy attack declared / my linked character is attacked (may redirect the attack)
       if (fire(g, pi, 'own_attack', u) && FIRED) runOps(g, pi, FIRED, { unit: u }, mods);
       if (fire(g, opp, 'enemy_attack') && FIRED) runOps(g, opp, FIRED, { attacker: u }, mods);
