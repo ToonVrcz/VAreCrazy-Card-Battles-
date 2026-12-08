@@ -430,6 +430,16 @@ body #md.on:has(.dtl){padding:50px 6px 6px!important}
 @media(max-width:560px) and (orientation:portrait){#lft .lfc{flex-direction:column;align-items:stretch}#lft .lfk{flex:none;width:52%;margin:0 auto}}
 
 .resp .rsl{width:min(150px,38vw);margin:0 auto 6px;animation:lfu .45s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 0 14px #ffd54acc)}.resp .rsl svg{width:100%;height:auto;display:block}
+
+#lft.vs .vsw{flex-direction:column;align-items:stretch;gap:8px;max-width:min(860px,98vw);overflow:auto}#lft .vsw h3 small{display:block;font-size:11px;color:#bba;font-weight:400}
+#lft .vsr{display:flex;gap:6px;align-items:flex-start;justify-content:center}#lft .vv{align-self:center;font:900 26px serif;color:#ff6b6b;text-shadow:0 0 10px #f00}
+#lft .vc{flex:1;min-width:0;max-width:300px;background:#120720;border:1px solid #6b4a9a;border-radius:12px;padding:6px;text-align:center}#lft .vh{font-size:12px;color:#ffd54a}
+#lft .vk{width:min(120px,30vw);margin:4px auto;filter:drop-shadow(0 0 10px #ffd54a99);animation:lfu .45s cubic-bezier(.2,.9,.3,1.2)}#lft .vk svg{width:100%;height:auto;display:block}#lft .vk.vp{font-size:60px;line-height:1.3;filter:none}
+#lft .vn{font-size:14px;font-weight:700;margin:2px 0}#lft .vb{height:7px;background:#3a1a1a;border-radius:4px;overflow:hidden;margin:2px 0 4px}#lft .vbf{height:100%;background:linear-gradient(90deg,#e04040,#ff8a5a)}
+#lft .vr{display:flex;align-items:baseline;justify-content:center;gap:5px;font-size:13px}#lft .vr b{font-size:17px}#lft .vr small{color:#bba;font-size:11px}#lft .vr i{font-style:normal;font-size:11px}
+#lft .up{color:#7dffa0}#lft .dn{color:#ff8a80}#lft .vf{margin-top:4px;text-align:left;font-size:11px;line-height:1.4;background:#ffffff0a;border-radius:8px;padding:4px 6px}#lft .vf small{display:block;color:#bba}#lft .vf i{display:block;font-style:normal}
+#lft .vx{background:#0d0618;border:1px solid #6b4a9a;border-radius:10px;padding:6px 10px}#lft .vx p{margin:3px 0;font-size:13px;line-height:1.45}#lft .vx .fxl{color:#ffd54a}
+@media(max-width:560px){#lft .vc{padding:4px}#lft .vk{width:26vw}#lft .vr b{font-size:15px}#lft .vv{font-size:18px}}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -691,12 +701,12 @@ function arrowSync(){const ok=atkEls();let sv=document.getElementById('arw');con
  const A=lc(ok.f),B=lc(ok.t),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,x1=A.x+ux*Math.min(30,L/3),y1=A.y+uy*Math.min(30,L/3),x2=B.x-ux*Math.min(34,L/3),y2=B.y-uy*Math.min(34,L/3);
  if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='arw';sv.setAttribute('style','position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:41');document.body.appendChild(sv)}
  sv.innerHTML=`<line x1="${+x1}" y1="${+y1}" x2="${+x2}" y2="${+y2}" stroke="#000a" stroke-width="5" stroke-linecap="round"/><line class="arp" x1="${+x1}" y1="${+y1}" x2="${+x2}" y2="${+y2}" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 6"/><circle cx="${+x2}" cy="${+y2}" r="4" fill="#ff6b6b"/>`}
-function doAttack(a){const ok=atkEls();if(!ok){go0(a);return}const f=ok.f,t=ok.t,A=lc(f),B=lc(t),r=A.r,cl=f.cloneNode(true);
+function doAttack(a){const ok=atkEls();if(!ok){go0(a);return}let bf=null;try{const A=uInf(G.players[0].field[a.from]),dir=a.to==='player',T=dir?null:uInf(G.players[1].field[a.to]);if(A&&(dir||T))bf={A,T,dir,lp:G.players[1].lp,logLen:(G.log||[]).length}}catch(e){}const f=ok.f,t=ok.t,A=lc(f),B=lc(t),r=A.r,cl=f.cloneNode(true);
  const sv=document.getElementById('arw');if(sv)sv.remove();
  cl.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:30;pointer-events:none;transition:transform .22s cubic-bezier(.5,0,.9,.4);filter:drop-shadow(0 0 12px #ff4d4d)`;document.body.appendChild(cl);f.style.visibility='hidden';
  const dx=(B.x-A.x)*.88,dy=(B.y-A.y)*.88;requestAnimationFrame(()=>{cl.style.transform=`translate(${dx}px,${dy}px) scale(1.18) rotate(${dx>0?6:-6}deg)`});
  setTimeout(()=>{t.classList.add('hitshake');const fl=document.createElement('div');fl.className='hitfl';fl.style.cssText=`left:${B.x}px;top:${B.y}px`;document.body.appendChild(fl);setTimeout(()=>fl.remove(),400);
-  go0(a);cl.style.transition='transform .2s ease-out,opacity .2s';cl.style.transform='none';cl.style.opacity='0';setTimeout(()=>cl.remove(),230)},230)}
+  go0(a);if(bf)resWait(bf,0);cl.style.transition='transform .2s ease-out,opacity .2s';cl.style.transform='none';cl.style.opacity='0';setTimeout(()=>cl.remove(),230)},230)}
 function actInfo(a){const me=G.players[0],ln=[];let card=null,title='',ok='ทำเลย';
  if(a.t==='evolve'){const u=me.field[a.slot],form=(me.extra||me.hand)[a.form],sc=(a.sacrifice||[]).map(i=>me.field[i]).filter(Boolean);if(!u||!form)return null;card=form;title='🧬 วิวัฒนาการ?';
   const hpN=Math.max(1,form.hp-(u.maxHp-u.hp));
@@ -709,12 +719,51 @@ function actInfo(a){const me=G.players[0],ln=[];let card=null,title='',ok='ท�
   if(a.target){const t=a.target,en=G.players[1],nm=x=>x&&x.card?dn(x.card):'';const names=[];if(t.slot!=null){const u=en.field[t.slot]&&c.support&&c.support.ops&&c.support.ops.some(o=>o.who==='ally'||o.who==='other_ally')?me.field[t.slot]:en.field[t.slot]||me.field[t.slot];if(u)names.push(nm(u))}if(t.slot2!=null&&en.field[t.slot2])names.push(nm(en.field[t.slot2]));if(names.length)ln.push('🎯 เป้าหมาย: '+names.join(' ↔ '))}
   if(c.support&&c.support.link&&me.sigUsed)ln.push('⚠ ใช้ Signature ได้ 1 ใบต่อเทิร์น');ok='✨ ใช้เลย'}
  else return null;return{card,title,ln,ok}}
+
+/* ===== Head-to-head attack popup (before) and result popup (after) ===== */
+const BSL={atk:'ATK',def:'DEF',hp:'HP สูงสุด'};
+function buffLines(u){const LB={passive:n=>'ความสามารถ '+n,story:n=>'📖 Story '+n,syn:n=>'Synergy '+n,board:n=>'กระดานธาตุ'+(ELN[n]||n),timed:()=>'เวทมนตร์ชั่วคราว'},L=[];
+ (u.buffs||[]).forEach(b=>{if(+b.amt)L.push({t:`${(LB[b.k]||(x=>x))(b.n)}: ${BSL[b.stat]||b.stat} ${+b.amt>0?'+':''}${+b.amt}`,pos:+b.amt>0})});
+ if(+u.bonusAtk)L.push({t:`ผลจากเวทมนตร์/การ์ดอื่น: ATK ${+u.bonusAtk>0?'+':''}${+u.bonusAtk}`,pos:+u.bonusAtk>0});if(+u.bonusDef)L.push({t:`ผลจากเวทมนตร์/การ์ดอื่น: DEF ${+u.bonusDef>0?'+':''}${+u.bonusDef}`,pos:+u.bonusDef>0});
+ if(+u.auraAtk)L.push({t:`ออร่า: ATK ${+u.auraAtk>0?'+':''}${+u.auraAtk}`,pos:+u.auraAtk>0});if(+u.auraDef)L.push({t:`ออร่า: DEF ${+u.auraDef>0?'+':''}${+u.auraDef}`,pos:+u.auraDef>0});return L}
+const uInf=u=>u&&u.card?{uid:u.uid,card:u.card,hp:+u.hp,max:+u.maxHp,atk:u.atk+u.bonusAtk+(u.auraAtk||0),def:u.def+u.bonusDef+(u.auraDef||0),atkB:+u.atk,defB:+u.def,buffs:buffLines(u)}:null;
+function elMu(ea,ed){const CF=BOTCFG||RL()||{},EM=CF.elements||{},st=+CF.strong||1.5,wk=+CF.weak||.75;return(EM[ea]||[]).includes(ed)?st:(EM[ed]||[]).includes(ea)?wk:1}
+function vsCol(i,after,tag){const d=BY[i.card.id]||i.card,fr=frameOf(d);VCZ.ref.frame=fr;const dm=after&&after.dead,ha=after?after.hp:null,pc=Math.max(0,Math.min(100,100*(ha==null?i.hp:ha)/(i.max||1)));
+ const sd=(n,v,b)=>`<div class="vr"><small>${esc(n)}</small><b>${+v}</b>${b!==v?`<i class="${v>b?'up':'dn'}">(ฐาน ${+b} ${v>b?'+':'−'}${Math.abs(v-b)})</i>`:''}</div>`;
+ const aft=(n,bf,af)=>after?`<div class="vr"><small>${esc(n)}</small><b>${+bf}</b><span>→</span><b class="${af>bf?'up':af<bf?'dn':''}">${dm?'—':+af}</b></div>`:'';
+ return`<div class="vc"><div class="vh">${esc(tag)}</div><div class="vk">${VCZ.svg(view(i.card,{frame:fr}),{})}</div><div class="vn">${esc(dn(i.card))} ${i.card.element?ELI(i.card.element):''}</div>
+ <div class="vb"><div class="vbf" style="width:${+pc}%"></div></div>
+ ${after?`<div class="vr"><small>HP</small><b>${+i.hp}</b><span>→</span><b class="${dm?'dn':ha>i.hp?'up':ha<i.hp?'dn':''}">${dm?'💀 ล้ม':+ha}</b><small>/ ${+i.max}</small></div>${aft('ATK',i.atk,after.atk)}${aft('DEF',i.def,after.def)}`:`<div class="vr"><small>HP</small><b>${+i.hp}</b><small>/ ${+i.max}</small></div>${sd('ATK',i.atk,i.atkB)}${sd('DEF',i.def,i.defB)}`}
+ ${i.buffs.length?`<div class="vf"><small>บัฟ/ดีบัฟที่มีอยู่</small>${i.buffs.map(b=>`<i class="${b.pos?'up':'dn'}">${b.pos?'▲':'▼'} ${esc(b.t)}</i>`).join('')}</div>`:'<div class="vf"><small>ไม่มีบัฟ/ดีบัฟ</small></div>'}</div>`}
+function vsRows(a,t,dir){const CF=BOTCFG||RL()||{},hit=(x,y,m)=>Math.max(1,Math.floor(Math.max(1,x.atk-y.def)*m)),L=[];
+ if(dir){const cap=+CF.directCap||60,d=Math.min(cap,Math.max(1,a.atk));L.push(`โจมตีผู้เล่นตรง ๆ: ATK ${a.atk} (สูงสุด ${cap}) = LP ศัตรู −${d}`);return{L,d,c:0,kill:false}}
+ const m=elMu(a.card.element,t.card.element),m2=elMu(t.card.element,a.card.element),d=hit(a,t,m),kill=d>=t.hp,c=kill?0:hit(t,a,m2);
+ L.push(`ธาตุ ${ELN[a.card.element]||a.card.element||'-'} → ${ELN[t.card.element]||t.card.element||'-'}: ${m>1?'ได้เปรียบ ×'+m:m<1?'เสียเปรียบ ×'+m:'ไม่ได้เปรียบ/เสียเปรียบ ×1'}`,
+  `โจมตี: ATK ${a.atk} − DEF ${t.def} = ${Math.max(1,a.atk-t.def)}${m!==1?' × '+m:''} = ทำดาเมจ ${d}${kill?' (เป้าล้ม!)':''}`,
+  kill?'เป้าล้ม จึงไม่โดนสวนกลับ':`สวนกลับ: ATK ${t.atk} − DEF ${a.def} = ${Math.max(1,t.atk-a.def)}${m2!==1?' × '+m2+(m2>1?' (ธาตุเขาได้เปรียบ)':' (ธาตุเขาเสียเปรียบ)'):''} = โดน ${c}`);
+ return{L,d,c,kill}}
+function atkPop(a){const me=G.players[0],en=G.players[1],A=uInf(me.field[a.from]);if(!A)return;const dir=a.to==='player',T=dir?null:uInf(en.field[a.to]);if(!dir&&!T)return;
+ const R=vsRows(A,T,dir),fx=((BY[A.card.id]||A.card).fx||[]).filter(x=>/เมื่อโจมตี|ตอนโจมตี/.test(x.t||'')).map(x=>'⚡ '+x.t);
+ const tgt=dir?`<div class="vc"><div class="vh">เป้าหมาย</div><div class="vk vp">👾</div><div class="vn">ผู้เล่นศัตรู</div><div class="vr"><small>LP</small><b>${+en.lp}</b><span>→</span><b class="dn">${Math.max(0,en.lp-R.d)}</b></div></div>`:vsCol(T,{hp:Math.max(0,T.hp-R.d),atk:T.atk,def:T.def,dead:R.kill},'เป้าหมาย');
+ const mine=vsCol(A,{hp:Math.max(0,A.hp-R.c),atk:A.atk,def:A.def,dead:A.hp-R.c<=0},'ผู้โจมตี');
+ document.getElementById('lft')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
+ e.innerHTML=`<div class="lfc vsw"><h3>⚔ โจมตี? <small>ตัวเลขด้านล่างเป็นการคาดการณ์ (ยังไม่นับกับดักที่ศัตรูอาจเปิด)</small></h3><div class="vsr">${mine}<div class="vv">VS</div>${tgt}</div>
+ <div class="vx">${R.L.map(x=>`<p>${esc(x)}</p>`).join('')}${fx.map(x=>`<p class="fxl">${esc(x)}</p>`).join('')}</div><div class="acts"><button id="lfn" class="r">✋ ไม่ทำ</button><button id="lfy" class="g">⚔ โจมตีเลย</button></div></div>`;
+ document.body.appendChild(e);document.getElementById('lfn').onclick=()=>{e.remove();if(mode&&mode.k==='attack')mode.pv=null;render()};document.getElementById('lfy').onclick=()=>{e.remove();doAttack(a)}}
+function resPop(b){const me=G.players[0],en=G.players[1],f=(pl,uid)=>{for(const u of pl.field)if(u&&u.uid===uid)return u;return null},
+  fa=f(me,b.A.uid),ia=fa?uInf(fa):null,aa=ia?{hp:ia.hp,atk:ia.atk,def:ia.def,dead:false}:{hp:0,atk:0,def:0,dead:true};
+ const ft=b.dir?null:f(en,b.T.uid),it=ft?uInf(ft):null,at=it?{hp:it.hp,atk:it.atk,def:it.def,dead:false}:{hp:0,atk:0,def:0,dead:true},
+  tgt=b.dir?`<div class="vc"><div class="vh">ผลลัพธ์</div><div class="vk vp">👾</div><div class="vn">ผู้เล่นศัตรู</div><div class="vr"><small>LP</small><b>${+b.lp}</b><span>→</span><b class="dn">${+en.lp}</b></div></div>`:vsCol(b.T,at,'เป้าหมาย');
+ const logs=(G.log||[]).slice(b.logLen).slice(0,8);document.getElementById('lft')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
+ e.innerHTML=`<div class="lfc vsw"><h3>📊 ผลการต่อสู้ <small>ค่าก่อน → หลัง</small></h3><div class="vsr">${vsCol(b.A,aa,'ผู้โจมตี')}<div class="vv">VS</div>${tgt}</div>
+ ${logs.length?`<div class="vx">${logs.map(x=>`<p>${esc(String(x))}</p>`).join('')}</div>`:''}<div class="acts"><button id="lfy" class="g">ตกลง</button></div></div>`;
+ document.body.appendChild(e);document.getElementById('lfy').onclick=()=>e.remove()}
+function resWait(b,n){if(G&&G.pending&&n<40||(G&&G.log.length<=b.logLen&&n<14)){setTimeout(()=>resWait(b,n+1),350);return}if(G)resPop(b)}
 function liftPop(o){document.getElementById('lft')?.remove();const d=BY[o.card.id]||o.card,fr=frameOf(d);VCZ.ref.frame=fr;
  const e=document.createElement('div');e.id='lft';e.innerHTML=`<div class="lfc"><div class="lfk">${VCZ.svg(view(o.card,{frame:fr}),{})}</div><div class="lft"><h3>${esc(o.title)}</h3>${o.ln.map(x=>`<p>${esc(x)}</p>`).join('')}<div class="acts">${o.no===false?'':'<button id="lfn" class="r">✋ ไม่ทำ</button>'}<button id="lfy" class="g">${esc(o.ok||'ทำเลย')}</button></div></div></div>`;
  document.body.appendChild(e);const done=()=>e.remove();
  const n=document.getElementById('lfn');if(n)n.onclick=()=>{done();if(o.onNo)o.onNo()};document.getElementById('lfy').onclick=()=>{done();o.onOk()}}
-function askAct(a){if(a.t==='attack'&&mode&&mode.k==='attack'){const u=G.players[0].field[a.from];mode.pv={to:a.to};render();if(!u)return;
-  liftPop({card:u.card,title:'⚔ โจมตี?',ln:[atkText(a)],ok:'⚔ โจมตีเลย',onNo:()=>{if(mode&&mode.k==='attack')mode.pv=null;render()},onOk:()=>doAttack(a)});return}
+function askAct(a){if(a.t==='attack'&&mode&&mode.k==='attack'){mode.pv={to:a.to};render();atkPop(a);return}
  const I=actInfo(a);if(!I){go0(a);return}liftPop({card:I.card,title:I.title,ln:I.ln,ok:I.ok,onNo:()=>{mode=null;sel=null;render()},onOk:()=>go0(a)})}
 const EV={on_attack:'ศัตรูโจมตี',on_attack_direct:'ศัตรูโจมตีตรงที่ผู้เล่น',on_summon:'ศัตรูเรียกตัวละคร',on_evolve:'ศัตรูกำลังวิวัฒนาการ',turn_start:'เทิร์นของศัตรูเริ่ม',turn_end:'เทิร์นของศัตรูกำลังจบ',on_destroyed:'ตัวละครของคุณกำลังจะถูกทำลาย',to_graveyard:'ตัวละครของคุณลงสุสาน',enemy_attack:'ศัตรูประกาศโจมตี',enemy_trap:'ศัตรูเปิดใช้กับดัก (สวนกลับเพื่อยกเลิก)',self_attacked:'ตัวละครของคุณถูกเลือกเป็นเป้าโจมตี',own_attack:'ตัวละครของคุณประกาศโจมตี',ally_grave:'ตัวละครพันธมิตรลงสุสาน',self_destroyed:'ตัวละครของคุณถูกทำลาย',kill_by_attack:'ตัวละครของคุณทำลายศัตรูด้วยการโจมตี',ally_battle_damage:'ตัวละครของคุณจะได้รับความเสียหายจากการต่อสู้',enemy_target:'ศัตรูเลือกตัวละครของคุณเป็นเป้าหมายของเอฟเฟกต์',effect_destroy:'เอฟเฟกต์ศัตรูกำลังจะทำลายตัวละครของคุณ'};
 function srcCard(name){if(!name||!G)return null;for(const pl of G.players){for(const u of pl.field){if(u&&u.card&&(u.card.name===name||dn(u.card)===name))return u.card}}return DEFS.find(c=>c.name===name||dn(c)===name)||null}
