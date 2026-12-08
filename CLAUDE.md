@@ -44,6 +44,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-08, deployed 09:20)
+Deployed: main = c4b502e. Edge `api` v38 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s24` (commit 26118d6); rollback refs, do not delete: `s23` (v37)..`s3`. Migrations through 054 applied (next new migration = 055; 051 still only on `fix/lv15-no-heal`).
+- New: **Deck แนะนำ** (shared decks: `shared_decks`, `/api/play/decks/shared`, "📣 แปะ" per deck + "⭐ Deck แนะนำ" page, max 3 per player, admin moderation API `/api/admin/shared-decks`, no Admin UI yet), Beta lab builds a full 40-card deck (3 copies each) vs the bot, the 4 known failing tests fixed (all tests pass).
+
 ## Status (2026-12-08, late)
 Deployed: main = see git log (branch `feat/special-summon-elements` merged). Edge `api` v37 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s23` (commit 697f61c); rollback refs, do not delete: `s22` (v36), `s21` (v35)..`s3`. Migrations through 053 applied (next new migration = 054; 051 still only on `fix/lv15-no-heal`).
 - Element matrix v2 (053), special summon (Evo/Fusion share 1 per turn; normal Lv.15 summon separate), tutorial 8 chapters (passive enemy, rigged scenarios), full hand (10) draws go to graveyard, drawing the LAST deck card loses immediately, phase guide hint line, trap pop-up shows attacker + trap card, deck builder tiles show HP, fix: card detail from shop closed instantly.
