@@ -52,7 +52,8 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
   const stats: Record<string, { w: number; n: number; ws: number; ns: number; t: number }> = {};
   for (const c of l15) stats[c.id] = { w: 0, n: 0, ws: 0, ns: 0, t: 0 };
   const t0 = Date.now();
-  for (const c of l15) {
+  const ONLY = (process.env.ONLY ?? '').split(',').filter(Boolean); // e.g. ONLY=BADGUY,SMILE tests only those cards (opponents stay the full Lv15 pool)
+  for (const c of l15.filter((x: CardDef) => !ONLY.length || ONLY.some(p => x.id.startsWith(p)))) {
     for (let k = 0; k < N; k++) {
       const withSig = k % 2 === 0, first = (k % 4 < 2 ? 0 : 1) as 0 | 1;
       const pickO = () => shuffle(l15.filter((x: CardDef) => x.chain !== c.chain)).slice(0, 10);
@@ -62,7 +63,7 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
       const s = stats[c.id]; s.n++; s.w += win; s.t += r.turns; if (withSig) { s.ns++; s.ws += win; }
     }
   }
-  const rows = l15.map((c: CardDef) => ({ id: c.id, el: c.element, hp: c.hp, atk: c.atk, def: c.def, wr: stats[c.id].w / stats[c.id].n, wrSig: stats[c.id].ws / Math.max(1, stats[c.id].ns), wrNo: (stats[c.id].w - stats[c.id].ws) / Math.max(1, stats[c.id].n - stats[c.id].ns), n: stats[c.id].n, turns: stats[c.id].t / stats[c.id].n }));
+  const rows = l15.filter((c: CardDef) => stats[c.id].n > 0).map((c: CardDef) => ({ id: c.id, el: c.element, hp: c.hp, atk: c.atk, def: c.def, wr: stats[c.id].w / stats[c.id].n, wrSig: stats[c.id].ws / Math.max(1, stats[c.id].ns), wrNo: (stats[c.id].w - stats[c.id].ws) / Math.max(1, stats[c.id].n - stats[c.id].ns), n: stats[c.id].n, turns: stats[c.id].t / stats[c.id].n }));
   writeFileSync(`/tmp/sim/result-${process.env.SIM_V3 === '0' ? 'prod' : 'v3'}.json`, JSON.stringify(rows));
   console.log('done', ((Date.now() - t0) / 1000).toFixed(0) + 's', 'games', rows.length * N);
 })().catch(e => { console.error(e); process.exit(1); });
