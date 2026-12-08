@@ -443,6 +443,7 @@ body #md.on:has(.dtl){padding:50px 6px 6px!important}
 @media(orientation:portrait),(max-width:560px){#lft.vs .vsw h3{order:-2}#lft.vs .vsw .acts{order:-1;position:sticky;top:0;z-index:2;background:#1a0d2e;padding:4px 0}}
 @media(max-width:640px) and (orientation:portrait){.dtl .dtr{display:contents}.dtl .dth{order:-3}.dtl .dtc{order:-2}.dtl .dtf{order:-1;margin:0}.dtl .dtbd{order:0}}
 #lft .ex{font-size:11px;line-height:1.35;margin:2px 0 4px;text-align:center}#lft .vr b.up,#lft .vr b.dn{font-size:20px}
+@media(orientation:portrait){.c .st{font-size:8px;padding:1px 0;gap:0 2px;flex-wrap:wrap;justify-content:center;line-height:1.15}.c .st .vi{width:8px;height:8px}.c .st b{gap:0}}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -699,8 +700,8 @@ function atkText(a){const me=G.players[0],en=G.players[1],u=me.field[a.from];if(
  if(a.to==='player'){const d=Math.min(+(CF.directCap||60),Math.max(1,ea(u)));return`${dn(u.card)} โจมตีผู้เล่นตรง ๆ → LP ศัตรูลดประมาณ ${d}`}
  const t=en.field[a.to];if(!t)return'';const m=mu(u.card.element,t.card.element),d=Math.max(1,Math.floor(Math.max(1,ea(u)-ed(t))*m)),kill=d>=t.hp,c=kill?0:Math.max(1,Math.floor(Math.max(1,ea(t)-ed(u))*mu(t.card.element,u.card.element)));
  return`${dn(u.card)} → ${dn(t.card)}: ${kill?'💀 ล้มเป้าหมาย (ไม่โดนสวน)':'ทำดาเมจ ~'+d+' · โดนสวนกลับ ~'+c}${m>1?' · ธาตุได้เปรียบ':m<1?' · ธาตุเสียเปรียบ':''}`}
-function arrowSync(){const ok=atkEls();let sv=document.getElementById('arw');const old=document.getElementById('acf');if(old)old.remove();
- if(!ok){if(sv)sv.remove();return}
+function arrowSync(){const sv=document.getElementById('arw'),old=document.getElementById('acf');if(old)old.remove();if(sv)sv.remove();return;/* dashed attack line removed (owner 2026-12-08) */
+ const ok=atkEls();
  const A=lc(ok.f),B=lc(ok.t),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,x1=A.x+ux*Math.min(30,L/3),y1=A.y+uy*Math.min(30,L/3),x2=B.x-ux*Math.min(34,L/3),y2=B.y-uy*Math.min(34,L/3);
  if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='arw';sv.setAttribute('style','position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:41');document.body.appendChild(sv)}
  sv.innerHTML=`<line x1="${+x1}" y1="${+y1}" x2="${+x2}" y2="${+y2}" stroke="#000a" stroke-width="5" stroke-linecap="round"/><line class="arp" x1="${+x1}" y1="${+y1}" x2="${+x2}" y2="${+y2}" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 6"/><circle cx="${+x2}" cy="${+y2}" r="4" fill="#ff6b6b"/>`}
