@@ -45,9 +45,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
 ## Status (2026-12-09, deployed)
-Deployed: main = see git log. Edge `api` v41 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s27` (commit 30c08bc); rollback refs, do not delete: `s26` (v40)..`s3`. Migrations through 061 applied (next new migration = 062; 051 still only on `fix/lv15-no-heal`).
+Deployed: main = see git log. Edge `api` v42 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s28` (commit f3f4105); rollback refs, do not delete: `s27` (v41), `s26` (v40)..`s3`. Migrations through 062 applied (next new migration = 063; 051 still only on `fix/lv15-no-heal`).
 - New: Collection sorts by card name then element + element filter chips; tutorial skip button fixed top-right; "วิวัฒนาการไม่ได้: <reason>" button on field units; **Lv40/70/99 forms always return to the Evolution deck** (death, sacrifice, replaced on evolve, bounced by TRP-009; `isForm` in game.ts; used Evolution card still goes to the graveyard); **evolution sacrifices may be any level** (owner 2026-12-09, migration 061 `evolution_sacrifice_same_level` = false, engine default false; Admin can flip it back; bot sacrifices the weakest first).
-- Still pending owner answers: Fusion nerf (HP +10 / ATK +5), "bot bug" report details, whether unusable cards should be non-tappable.
+- Also deployed 2026-12-09: gray unusable cards are not tappable (info button stays; own field units stay tappable in main phase); `drive()` bot loop is exception-safe + 2.5 s watchdog; **Beta link v2** `/play?beta=TOKEN` = the real game (lobby, shop, PvP rooms) with every published card x3 unlocked: `players.beta` (migration 062) set by `POST /api/play/beta/join` (valid token + switch ON), `Economy.inventory` returns all cards for beta players while the switch is ON; the beta link keeps its own profile key `vcz_pk_beta` and deck store `vcz_decks_beta`; old card lab at `/play?beta=TOKEN&lab=1`.
+- Owner answers 2026-12-09: NO Fusion nerf; unusable gray cards not tappable (done); tutorial 'bot freezes after tapping other buttons' not reproduced, hardened only.
 
 ## Status (2026-12-08, evening)
 Deployed: main = see git log. Edge `api` v40 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s26` (commit 640048d); rollback refs, do not delete: `s25` (v39)..`s3`. Migrations through 060 applied (next new migration = 061; 051 still only on `fix/lv15-no-heal`).
