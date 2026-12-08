@@ -1207,6 +1207,10 @@ function handDim(c){if((ON&&ON.spec)||G.winner||G.active!==0||!c||c.type==='hidd
  if(c.type==='fusion')return !(main&&!me.evolved);
  if(c.type==='evolution')return !(main&&!me.evolved&&me.field.some(u=>u&&nx[u.card.level]));
  return false}
+function evoWhy(u,i){const me=G.players[0],nx={15:40,40:70,70:99}[u.card.level];if(!nx)return 'ตัวละครนี้อยู่ขั้นสูงสุดแล้ว';if(u.fused)return 'ตัวละครที่ฟิวชั่นแล้ววิวัฒนาการไม่ได้';if(me.evolved)return 'เทิร์นนี้อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ไปแล้ว';
+ if(!me.hand.some(x=>x.type==='evolution'))return 'ไม่มีการ์ดวิวัฒนาการบนมือ';
+ if(!(me.extra||me.hand).some(x=>x.type==='character'&&x.chain===u.card.chain&&x.level===nx))return 'ไม่มีร่าง Lv.'+nx+' ของสายนี้ในเด็คอีโว';
+ const need=RL().sacrifice[nx],have=me.field.filter((x,j)=>x&&j!==i&&(!RL().sacrificeSameLevel||x.card.level===u.card.level)).length;if(have<need)return 'ต้องสังเวย Lv.'+u.card.level+' อีก '+need+' ตัว (ตอนนี้มี '+have+')';return ''}
 function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[],back:[]}:G.players[0],can=z!=='shop'&&z!=='col'&&z!=='p'&&!(ON&&ON.spec)&&G.active===0&&!busy&&!G.winner,main=z!=='shop'&&z!=='col'&&z!=='p'&&G.phase==='main',bt=z!=='shop'&&z!=='col'&&z!=='p'&&G.phase==='battle',b=[];
  if(can&&z==='h'){if(d.type==='character'&&d.level===15&&main&&!me.summoned)b.push(['เรียก',()=>go({t:'summon',hand:i,slot:Math.max(0,me.field.findIndex(x=>!x))}),'summon']);
   if(d.type==='trap'&&main)b.push(['วางกับดัก',()=>go({t:'set',hand:i}),'set']);
@@ -1214,7 +1218,7 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
   if(d.type==='fusion'&&main&&me.evolved)b.push(['ฟิวชั่น (เทิร์นนี้อัญเชิญพิเศษไปแล้ว)',()=>{closeM();toast('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น เทิร์นนี้ใช้ไปแล้ว ลองใหม่เทิร์นหน้า')},'fuse']);
   if(d.type==='fusion'&&main&&!me.evolved)b.push(['ฟิวชั่น',()=>{mode={k:'fuse',f:i,picks:[]};closeM();render();{const t=targets();if(!t.h.length&&!t.f0.length)toast('ยังไม่มีคู่ Fusion บนมือหรือในสนาม')}},'fuse'])}
  if(can&&z==='f'){if(main){const u=me.field[i],nx={15:40,40:70,70:99}[u.card.level],e=me.hand.findIndex(x=>x.type==='evolution'),f=(me.extra||me.hand).findIndex(x=>x.type==='character'&&x.chain===u.card.chain&&x.level===nx);
-   if(e>=0&&f>=0&&!me.evolved)b.push(['วิวัฒนาการ',()=>{mode={k:'evo',slot:i,evo:e,form:f,need:RL().sacrifice[nx],sac:[]};closeM();render()},'evo'])}
+   const ew=evoWhy(u,i);if(ew&&(u.card.level>15||e>=0)&&!me.evolved)b.push(['วิวัฒนาการไม่ได้: '+ew,()=>{closeM();toast(ew)},'evo']);else if(e>=0&&f>=0&&!me.evolved)b.push(['วิวัฒนาการ',()=>{mode={k:'evo',slot:i,evo:e,form:f,need:RL().sacrifice[nx],sac:[]};closeM();render()},'evo'])}
   if(bt){const why=atkWhy(me.field[i]);if(why)b.push(['โจมตีไม่ได้: '+why,()=>{closeM();toast(why)},'attack']);else b.push(['โจมตี',()=>{mode={k:'attack',from:i};closeM();render()},'attack'])}}
  return b}
 function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
