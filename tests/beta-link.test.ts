@@ -15,7 +15,12 @@ async function world() {
     const r = await dispatch(svc, { method, path: p, query: new URLSearchParams(q), headers: t ? { authorization: 'Bearer ' + t } : {}, body: async () => Buffer.from(JSON.stringify(body ?? {})) });
     return { status: r.status, data: r.data as any };
   };
-  return { db, call, admin: await tok('a@x.com'), viewer: await tok('v@x.com') };
+  const pcall = async (method: string, path: string, key?: string, body?: unknown) => {
+    const [p, q = ''] = path.split('?');
+    const r = await dispatch(svc, { method, path: p, query: new URLSearchParams(q), headers: key ? { 'x-player-key': key } : {}, body: async () => Buffer.from(JSON.stringify(body ?? {})) });
+    return { status: r.status, data: r.data as any };
+  };
+  return { db, call, pcall, admin: await tok('a@x.com'), viewer: await tok('v@x.com') };
 }
 
 describe('beta test link', () => {
@@ -50,4 +55,25 @@ describe('beta test link', () => {
     const log = JSON.stringify((await w.db.query<any>(`SELECT diff FROM audit_log WHERE action='beta.update'`)).rows);
     expect(log).not.toContain(t);
   });
+});
+
+describe('beta link v2: the real game with every card unlocked', () => {
+  it('joining needs a valid token; the flagged profile owns every published card only while the beta is ON', async () => {
+    const w = await world();
+    const published = Number((await w.db.query<any>(`SELECT count(*)::int n FROM cards WHERE status='published'`)).rows[0].n);
+    const st = (await w.call('GET', '/api/admin/beta', w.admin)).data; const token = st.token;
+    const key = (await w.pcall('POST', '/api/play/profile', undefined, {})).data.key;
+    const invOf = async () => Object.keys((await w.pcall('GET', '/api/play/me', key)).data.inventory).length;
+    const before = await invOf();
+    expect((await w.pcall('POST', '/api/play/beta/join', key, { token })).status).toBe(403);          // switched off
+    await w.call('PUT', '/api/admin/beta', w.admin, { enabled: true });
+    expect((await w.pcall('POST', '/api/play/beta/join', key, { token: 'wrong' })).status).toBe(403);
+    expect((await w.pcall('POST', '/api/play/beta/join', undefined, { token })).status).toBe(401);    // needs a profile
+    expect(await invOf()).toBe(before);                                                              // failed joins change nothing
+    expect((await w.pcall('POST', '/api/play/beta/join', key, { token })).data.ok).toBe(true);
+    const all = (await w.pcall('GET', '/api/play/me', key)).data.inventory as Record<string, number>;
+    expect(Object.keys(all).length).toBe(published); expect(Object.values(all).every(n => n === 3)).toBe(true);
+    await w.call('PUT', '/api/admin/beta', w.admin, { enabled: false });                              // switch off: real inventory again
+    expect(await invOf()).toBe(before);
+  }, 60000);
 });

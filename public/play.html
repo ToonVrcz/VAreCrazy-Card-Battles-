@@ -454,18 +454,18 @@ let PAIRS=VCZE.pairs.slice();if(!PAIRS.length&&/demo/.test(location.search)){con
 const PH={main:'เฟสหลัก',battle:'เฟสต่อสู้'};
 const img=c=>esc(BY[c.id]?.img||'');
 const DK={size:40,max:3,min15:3,slots:10,evoMax:15};
-const BETA_MODE=!!new URLSearchParams(location.search).get('beta'),DSK=BETA_MODE?'vcz_decks_beta':'vcz_decks';
+const BETA_MODE=!!new URLSearchParams(location.search).get('beta'),DSK=BETA_MODE?'vcz_decks_beta':'vcz_decks',PKK=BETA_MODE?'vcz_pk_beta':'vcz_pk';
 let ME={inv:{},points:0,vrcoin:0,matches:0,matchesToVrcoin:10,ok:false},PK=null;
-/* Beta lab: every card is unlocked (3 copies) and decks are kept in their own store, so real decks/inventory are never touched. */
-if(BETA_MODE)Object.defineProperty(ME,'inv',{get:()=>new Proxy({},{get:(t,k)=>typeof k==='string'?3:0}),set(){}});try{PK=localStorage.getItem('vcz_pk')}catch(e){}
+/* Beta link = the real game, only every card is unlocked (server side, per beta profile). The beta link keeps its own profile key and deck store, so the real profile/decks are never touched. */
+try{PK=localStorage.getItem(PKK)}catch(e){}
 const API=(p,o={},h={})=>fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j});
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('avs')||t.classList.contains('avp'))&&t.src!==DEF_AV)t.src=DEF_AV;else if(t&&t.tagName==='IMG'&&t.closest&&t.closest('#avg'))t.style.visibility='hidden'},true);
 const DEF_AV="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a1240"/><circle cx="32" cy="24" r="11" fill="#8a6bbd"/><path d="M10 58c2-14 12-20 22-20s20 6 22 20z" fill="#8a6bbd"/></svg>');
 const avOk=u=>typeof u==='string'&&/^\/(media|assets)\/[\w./-]+$/.test(u)?u:DEF_AV;
 const avImg=u=>`<img class="avs" src="${esc(avOk(u))}" alt="" referrerpolicy="no-referrer">`;
 function seatAv(i){if(ON&&ON.av){const s=typeof ON.seatV==='number'?ON.seatV:0;return ON.av[(s+i)%2]}return i===0?(ME.avatar&&ME.avatar.path):null}
-async function refreshMe(){try{if(!PK){const p=await API('/profile',{method:'POST',body:'{}'});PK=p.key;try{localStorage.setItem('vcz_pk',PK)}catch(e){}}
- const m=await API('/me');ME={...m,inv:m.inventory||{},ok:true}}catch(e){if(/คีย์|โปรไฟล์/.test(e.message)&&PK){PK=null;try{localStorage.removeItem('vcz_pk')}catch(x){}}ME.ok=false}return ME}
+async function refreshMe(){try{if(!PK){const p=await API('/profile',{method:'POST',body:'{}'});PK=p.key;try{localStorage.setItem(PKK,PK)}catch(e){}}
+ const m=await API('/me');ME={...m,inv:m.inventory||{},ok:true}}catch(e){if(/คีย์|โปรไฟล์/.test(e.message)&&PK){PK=null;try{localStorage.removeItem(PKK)}catch(x){}}ME.ok=false}return ME}
 const uid=()=>Math.random().toString(36).slice(2,8);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function loadStore(){try{const x=JSON.parse(localStorage.getItem(DSK)||'null');if(x&&Array.isArray(x.list))return{active:x.active||null,list:x.list.map(d=>({id:d.id||uid(),name:String(d.name||'เด็ค').slice(0,24),cards:(d.cards||[]).filter(id=>BY[id]),evo:Array.isArray(d.evo)?d.evo.filter(id=>BY[id]):null}))}}catch(e){}
@@ -1058,7 +1058,7 @@ function rcvInit(){const w=$('#rcv');if(!w)return;const t=document.createElement
  go.onclick=async()=>{const k=inp.value.trim();if(!/^[0-9a-f]{32,64}$/i.test(k)){toast('รหัสไม่ถูกต้อง');return}
   if(k===PK){toast('นี่คือบัญชีที่ใช้อยู่แล้ว');return}
   if(!confirm('เปลี่ยนไปใช้บัญชีตามรหัสนี้? บัญชีปัจจุบันจะหลุดจากเครื่องนี้ (เก็บรหัสกู้คืนของบัญชีปัจจุบันไว้ก่อนถ้ายังต้องการ)'))return;
-  go.disabled=true;try{const m=await fetch('/api/play/me',{headers:{'x-player-key':k}});if(!m.ok)throw new Error('ไม่พบบัญชีตามรหัสนี้');PK=k;try{localStorage.setItem('vcz_pk',k)}catch(e){}ME.ok=false;await refreshMe();toast('กู้คืนบัญชีแล้ว ✅');profile()}catch(e){toast(e.message);go.disabled=false}};
+  go.disabled=true;try{const m=await fetch('/api/play/me',{headers:{'x-player-key':k}});if(!m.ok)throw new Error('ไม่พบบัญชีตามรหัสนี้');PK=k;try{localStorage.setItem(PKK,k)}catch(e){}ME.ok=false;await refreshMe();toast('กู้คืนบัญชีแล้ว ✅');profile()}catch(e){toast(e.message);go.disabled=false}};
  t.append(hd,n,row,out,hd2,inp,go);w.appendChild(t)}
 async function loadAvatars(){const g=$('#avg');if(!g)return;try{const l=await API('/avatars'),cur=ME.avatar&&ME.avatar.id;
  g.innerHTML=l.items.filter(a=>avOk(a.path)!==DEF_AV).map(a=>`<img data-av="${esc(a.id)}" class="${a.id===cur?'on':''}" src="${esc(a.path)}" alt="${esc(a.label)}" title="${esc(a.label)}" loading="lazy">`).join('')+`<button data-av="" style="grid-column:1/-1;font-size:12px;padding:3px">ใช้รูปเริ่มต้น</button>`;
@@ -1262,14 +1262,14 @@ function relatedCards(d){const out=[],add=(t,list)=>{const seen=new Set(),l=list
  return out}
 const TN={character:'ตัวละคร',evolution:'Evolution',fusion:'Fusion',spell:'เวทมนตร์',trap:'กับดัก',item:'ไอเทม'},TORD={character:0,evolution:1,fusion:2,spell:3,trap:4,item:5};
 function summ(cards){const n={};cards.forEach(id=>{const t=BY[id].type;n[t]=(n[t]||0)+1});return Object.keys(n).sort((x,y)=>(TORD[x]??9)-(TORD[y]??9)).map(t=>`${esc(TN[t]||t)} ${esc(n[t])}`).join(' · ')||'ยังไม่มีการ์ด'}
-function deckList(msg=''){if(!BETA_MODE&&!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe().then(()=>deckList(msg));}const row=d=>{const pr=deckProblem(d.cards)||evoProblem(d.evo),on=DS.active===d.id&&!pr;
+function deckList(msg=''){if(!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe().then(()=>deckList(msg));}const row=d=>{const pr=deckProblem(d.cards)||evoProblem(d.evo),on=DS.active===d.id&&!pr;
   return`<div style="border:1px solid ${on?'#7dffa0':'#4a3270'};border-radius:8px;padding:6px;margin:6px 0"><div class="dkrow">${deckFan(d)}<div class="dkin"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(d.name)}</b><span style="font-size:11px;color:${pr?'#f99':'#7dffa0'}">${on?'✅ กำลังใช้':pr?'⚠ ใช้เล่นไม่ได้':'พร้อมใช้'}</span></div>
   <div style="font-size:11px;color:#bba;margin:2px 0">${esc(d.cards.length)}/${DK.size} · ${summ(d.cards)} · 🧬 อีโว ${esc(d.evo?d.evo.length+'/'+DK.evoMax:'อัตโนมัติ')}${pr?`<br><span style="color:#f99">${pr}</span>`:''}</div></div></div>
-  <div class="acts" style="margin-top:4px"><button data-u="${esc(d.id)}" class="g" style="padding:4px 10px" ${pr?'disabled':''}>ใช้</button><button data-e="${esc(d.id)}" style="padding:4px 10px">แก้ไข</button><button data-c="${esc(d.id)}" style="padding:4px 10px">คัดลอก</button>${BETA_MODE?'':`<button data-p="${esc(d.id)}" style="padding:4px 10px" ${pr?'disabled':''}>📣 แปะ</button>`}<button data-x="${esc(d.id)}" class="r" style="padding:4px 10px">ลบ</button></div></div>`};
+  <div class="acts" style="margin-top:4px"><button data-u="${esc(d.id)}" class="g" style="padding:4px 10px" ${pr?'disabled':''}>ใช้</button><button data-e="${esc(d.id)}" style="padding:4px 10px">แก้ไข</button><button data-c="${esc(d.id)}" style="padding:4px 10px">คัดลอก</button><button data-p="${esc(d.id)}" style="padding:4px 10px" ${pr?'disabled':''}>📣 แปะ</button><button data-x="${esc(d.id)}" class="r" style="padding:4px 10px">ลบ</button></div></div>`};
  $('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">🃏 เด็คของฉัน</h3><p style="text-align:center;color:#f99">${esc(msg)}</p>
  <div style="border:1px solid ${DS.active&&activeDeck()?'#4a3270':'#7dffa0'};border-radius:8px;padding:8px"><b>⭐ เด็คมือใหม่ (แนะนำ)</b> <span style="font-size:11px;color:#7dffa0">${!activeDeck()?'· ✅ กำลังใช้':''}</span><br><small style="color:#bba">เด็คสำเร็จ 40 ใบ สมดุล เล่นง่าย ไม่ต้องจัดเอง</small><div class="acts" style="margin-top:6px"><button id="dru" class="g">ใช้เด็คนี้</button><button id="dsv" ${DS.list.length>=DK.slots?'disabled':''}>บันทึกไว้แก้ไข</button></div></div>
  ${DS.list.map(row).join('')||'<p style="text-align:center;color:#bba">ยังไม่มีเด็คที่บันทึกไว้</p>'}
- <div class="acts"><button id="dnw" class="g" ${DS.list.length>=DK.slots?'disabled':''}>+ เด็คใหม่</button>${BETA_MODE?'<button id="dbt" class="g">⚔ สู้บอทด้วยเด็คนี้</button>':'<button id="dsd" class="g">⭐ Deck แนะนำ</button>'}<button id="dim" ${DS.list.length>=DK.slots?'disabled':''}>นำเข้าโค้ด</button><button class="r" id="dcl">ปิด</button></div><p style="text-align:center;font-size:11px;color:#bba">เก็บได้ ${DK.slots} เด็ค (เก็บไว้ในเบราว์เซอร์นี้)</p>${BETA_MODE?'':NAV('deck')}</div>`;wireNav();
+ <div class="acts"><button id="dnw" class="g" ${DS.list.length>=DK.slots?'disabled':''}>+ เด็คใหม่</button><button id="dsd" class="g">⭐ Deck แนะนำ</button><button id="dim" ${DS.list.length>=DK.slots?'disabled':''}>นำเข้าโค้ด</button><button class="r" id="dcl">ปิด</button></div><p style="text-align:center;font-size:11px;color:#bba">เก็บได้ ${DK.slots} เด็ค (เก็บไว้ในเบราว์เซอร์นี้)</p>${NAV('deck')}</div>`;wireNav();
  const by=id=>DS.list.find(d=>d.id===id);
  document.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{DS.active=el.dataset.u;saveStore();deckList('ใช้เด็ค '+by(el.dataset.u).name+' แล้ว')});
  $('#dru').onclick=()=>{DS.active=null;saveStore();deckList('ใช้เด็คมือใหม่แล้ว')};
@@ -1284,7 +1284,7 @@ function deckList(msg=''){if(!BETA_MODE&&!ME.ok&&!deckList.tried){deckList.tried
   try{await API('/decks/shared',{method:'POST',body:JSON.stringify({name:d.name,cards:d.cards,evo:d.evo})});sharedDecks('แปะเด็คแล้ว')}catch(e){deckList(e.message)}});
  if($('#dsd'))$('#dsd').onclick=()=>sharedDecks();
  if($('#dbt'))$('#dbt').onclick=()=>{$('#md').className='';$('#md').innerHTML='';start()};
- $('#dcl').onclick=()=>BETA_MODE?betaLab():lobby()}
+ $('#dcl').onclick=()=>lobby()}
 async function sharedDecks(msg='',sort='new'){let list=[];try{list=await API('/decks/shared?sort='+(sort==='popular'?'popular':'new'))}catch(e){msg=e.message}
  const row=d=>`<div style="border:1px solid ${d.official?'#ffd54a':'#4a3270'};border-radius:8px;padding:6px;margin:6px 0"><div class="dkrow">${deckFan(d)}<div class="dkin"><div style="display:flex;justify-content:space-between;gap:6px"><b>${d.official?'⭐ ':''}${esc(d.name)}</b><span style="font-size:11px;color:#bba">${esc(d.author)}</span></div>
   <div style="font-size:11px;color:#bba;margin:2px 0">${summ(d.cards.filter(id=>BY[id]))} · 🧬 อีโว ${esc(d.evo?d.evo.length+'/'+DK.evoMax:'อัตโนมัติ')} · 📥 ${+d.copies}</div></div></div>
@@ -1639,6 +1639,10 @@ async function shareGame(){const url=location.origin+'/play',text='มาเล�
 document.addEventListener('click',e=>{if(e.target.closest('[data-share]')){e.preventDefault();shareGame()}});document.addEventListener('click',e=>{if(e.target.closest('[data-mis]')){e.preventDefault();missions()}});document.addEventListener('click',e=>{const a=e.target.closest('.eva');if(!a)return;const sc=a.parentNode.querySelector('.evs');if(sc)sc.scrollBy({left:(a.classList.contains('l')?-1:1)*sc.clientWidth,behavior:'smooth'})});document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.evx')){e.preventDefault();e.target.click()}});document.addEventListener('click',e=>{if(e.target.closest('[data-tut]')){e.preventDefault();learnMenu()}});
 /* Beta lab (opened from a link the owner switches on/off in Admin): /play?beta=TOKEN. The server only says yes/no for the token; the lab itself is the same client-side bot test game as ?test= (any card, no profile, no rewards, nothing saved). */
 const BETAK=new URLSearchParams(location.search).get('beta')||'';let BETA_OK=false;const HOMEURL=()=>BETA_OK?'/play?beta='+encodeURIComponent(BETAK):'/play';
+async function betaBoot(){let ok=false;try{const r=await fetch('/api/play/beta?token='+encodeURIComponent(BETAK));ok=r.ok&&(await r.json()).ok===true}catch(e){}
+ if(!ok){document.body.classList.remove('ingame');$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center"><h3>🧪 ลิงก์เบต้าเทสต์ปิดอยู่</h3><p style="color:#bba;font-size:12px">ลิงก์นี้ไม่ถูกต้องหรือถูกปิดแล้ว ติดต่อผู้ดูแลเพื่อขอลิงก์ใหม่</p><button id="bh">ไปหน้าเล่นปกติ</button></div>';$('#bh').onclick=()=>{location.href='/play'};return}
+ BETA_OK=true;await refreshMe();if(ME.ok){try{await API('/beta/join',{method:'POST',body:JSON.stringify({token:BETAK})});await refreshMe()}catch(e){}}
+ resumeRoom().then(r=>{if(r!==true)lobby(typeof r==='string'?r:'')})}
 async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?token='+encodeURIComponent(BETAK));ok=r.ok&&(await r.json()).ok===true}catch(e){}
  if(!ok){document.body.classList.remove('ingame');$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center"><h3>🧪 ลิงก์เบต้าเทสต์ปิดอยู่</h3><p style="color:#bba;font-size:12px">ลิงก์นี้ไม่ถูกต้องหรือถูกปิดแล้ว ติดต่อผู้ดูแลเพื่อขอลิงก์ใหม่</p><button id="bh">ไปหน้าเล่นปกติ</button></div>';$('#bh').onclick=()=>{location.href='/play'};return}
  BETA_OK=true;if(!BOTCFG){try{const r=await fetch('/api/play/config');if(r.ok){const c=await r.json();if(c&&c.lp)BOTCFG=c}}catch(e){}}
@@ -1684,5 +1688,5 @@ async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?to
   if(T.id==='br'){const pool=DEFS.filter(d=>!isForm(d)),r=[];while(r.length<5&&pool.length)r.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);set(r);draw();return}
   if(T.id==='bs'){if(!picked.length){toast('เลือกการ์ดอย่างน้อย 1 ใบ');return}m.className='';m.innerHTML='';startTest(picked.slice(),{dups:1})}};
  $('#bq').oninput=e=>{q=e.target.value.trim();draw()};draw()}
-const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearchParams(location.search).get('join');if(JN)joinRoom(JN.toUpperCase());else if(BETAK)betaLab();else if(TS)startTest(TS.split(',').map(x=>x.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'')).filter(Boolean).slice(0,10));else if(/demo/.test(location.search))start();else resumeRoom().then(r=>{if(r!==true)lobby(typeof r==='string'?r:'')});
+const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearchParams(location.search).get('join');if(JN)joinRoom(JN.toUpperCase());else if(BETAK)(new URLSearchParams(location.search).get('lab')?betaLab():betaBoot());else if(TS)startTest(TS.split(',').map(x=>x.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'')).filter(Boolean).slice(0,10));else if(/demo/.test(location.search))start();else resumeRoom().then(r=>{if(r!==true)lobby(typeof r==='string'?r:'')});
 </script></body></html>

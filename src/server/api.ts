@@ -31,6 +31,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/me' && m === 'GET') return send(res, 200, await new Economy(svc).me(pkey));
       if (path === '/api/play/profile' && m === 'PUT') return send(res, 200, await new Economy(svc).rename(pkey, JSON.parse((await body(req)).toString() || '{}').name));
       if (path === '/api/play/images' && m === 'GET') return send(res, 200, await new Economy(svc).siteImages());
+      if (path === '/api/play/beta/join' && m === 'POST') return send(res, 200, await new Beta(svc).join(pkey, JSON.parse((await body(req)).toString() || '{}').token));
       if (path === '/api/play/beta' && m === 'GET') return send(res, 200, await new Beta(svc).check(String(url.searchParams.get('token') ?? '')));
       if (path === '/api/play/decks/shared' && m === 'GET') return send(res, 200, await new SharedDecks(svc).list(pkey, String(url.searchParams.get('sort') ?? 'new')));
       if (path === '/api/play/decks/shared' && m === 'POST') return send(res, 201, await new SharedDecks(svc).publish(pkey, JSON.parse((await body(req)).toString() || '{}')));

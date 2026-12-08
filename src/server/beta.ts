@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { CardService, AppError, can } from './service.ts';
+import { Economy } from './economy.ts';
 
 /** Beta test link: an on/off switch + a secret token. Only super_admin ('users') can read the token or change anything. */
 export class Beta {
@@ -12,6 +13,13 @@ export class Beta {
     const r = await this.row(), a = Buffer.from(String(token ?? '')), b = Buffer.from(r?.token ?? '');
     const ok = !!r && r.enabled && a.length === b.length && a.length > 0 && timingSafeEqual(a, b);
     return { ok };
+  }
+  /** A player opens the beta link: with a valid token + the switch ON their profile is flagged as a beta tester (all cards unlocked). */
+  async join(key: string | undefined, token: unknown) {
+    if (!(await this.check(String(token ?? ''))).ok) throw new AppError(403, 'ลิงก์เบต้าไม่ถูกต้องหรือปิดอยู่');
+    const pid = await new Economy(this.svc).resolveRequired(key);
+    await this.db.query(`UPDATE players SET beta=true WHERE id=$1`, [pid]);
+    return { ok: true };
   }
   async status(u: any) { this.need(u); const r = await this.row(); return { enabled: !!r?.enabled, token: r?.token ?? null }; }
   async set(u: any, b: { enabled?: unknown; regenerate?: unknown }) {
