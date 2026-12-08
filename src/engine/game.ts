@@ -14,7 +14,7 @@ import { emit, type GameEvent } from './events';
 /** Data-driven Spell/Trap (Signature cards). Everything a card does is described here, never by card id. */
 export type TrapTrigger = 'enemy_attack' | 'self_attacked' | 'own_attack' | 'ally_grave' | 'self_destroyed' | 'kill_by_attack' | 'ally_battle_damage' | 'enemy_target' | 'effect_destroy' | 'enemy_trap';
 export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' | 'victim';
-export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack' }
+export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[] }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: true, directCap: 60, poison: { dmg: 5, turns: 3 } };
@@ -33,7 +33,7 @@ export class EngineError extends Error {}
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
 export interface Unit { nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
-export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; noAttackUntil: number }
+export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
 export interface Game { interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
@@ -91,7 +91,7 @@ export function createGame(decks: [CardDef[], CardDef[]], seed = 1, first: 0 | 1
 }
 function createGame0(decks: [CardDef[], CardDef[]], seed: number, first: 0 | 1, opts: { storyLinks?: StoryLink[]; fusionPairs?: FusionPair[]; topPct?: number; bottomPct?: number; interactive?: boolean; extras?: [CardDef[], CardDef[]] }): Game {
   // extras = each player's separate Evolution deck (Lv40/70/99 forms). Without it, forms live in the hand (legacy rules).
-  const g: Game = { players: [0, 1].map(i => ({ lp: RULES.lp, deck: [...decks[i]], hand: [], field: Array(RULES.fieldSlots).fill(null), back: Array(RULES.backSlots).fill(null), grave: [], summoned: false, evolved: false, noAttackUntil: 0 })) as unknown as [Player, Player], turn: 1, active: first, phase: 'main', winner: null, log: [], seed, uid: 0, interactive: !!opts.interactive, fusion: { pairs: opts.fusionPairs ?? [], topPct: opts.topPct ?? 100, bottomPct: opts.bottomPct ?? 50 }, stats: [newStats(), newStats()] };
+  const g: Game = { players: [0, 1].map(i => ({ lp: RULES.lp, deck: [...decks[i]], hand: [], field: Array(RULES.fieldSlots).fill(null), back: Array(RULES.backSlots).fill(null), grave: [], summoned: false, evolved: false, sigUsed: false, noAttackUntil: 0 })) as unknown as [Player, Player], turn: 1, active: first, phase: 'main', winner: null, log: [], seed, uid: 0, interactive: !!opts.interactive, fusion: { pairs: opts.fusionPairs ?? [], topPct: opts.topPct ?? 100, bottomPct: opts.bottomPct ?? 50 }, stats: [newStats(), newStats()] };
   if (opts.storyLinks?.length) g.story = opts.storyLinks.map(l => ({ a: l.a, b: l.b, name: l.name, mods: l.mods.map(m => ({ ...m })) }));
   if (opts.extras) g.players.forEach((p, i) => { p.extra = [...opts.extras![i]]; });
   for (const p of g.players) { for (let i = p.deck.length - 1; i > 0; i--) { const j = Math.floor(rnd(g) * (i + 1)); [p.deck[i], p.deck[j]] = [p.deck[j], p.deck[i]]; } p.hand = p.deck.splice(0, RULES.startHand); }
@@ -176,13 +176,15 @@ function wipeBoard(g: Game, owner: 0 | 1, both: boolean, src: string) {
   for (const side of sides) g.players[side].field.forEach((u, i) => { if (u) damageUnit(g, side, i, u.hp + 99999, owner, false, src); });
   if (both && g.boardEl) { g.boardEl = null; log(g, 'กระดานถูกทำลาย ธาตุของกระดานหายไป'); }
 }
+/** `to` = "raise the weak stat up to N" (buff) / "heal up to N HP" (heal): the amount is whatever is missing, 0 when the unit is already there. */
+const opAmt = (o: SupportOp, u: Unit | undefined) => (o.to != null && u ? Math.max(0, o.to - (o.op === 'heal' ? u.hp : o.stat === 'def' ? effDef(u) : effAtk(u))) : o.amount ?? 0);
 function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attacker?: Unit; victim?: Unit }, mods?: BattleMods): Fx {
   const sp = card.support!, fx: Fx = {};
   for (const o of sp.ops) {
     const link = ctx.unit && (!sp.link || chainsOf(ctx.unit).includes(sp.link)) ? ctx.unit : linkUnit(g, owner, sp.link);   // generic card (no link): "link" = the unit the event is about
     const u = o.who === 'attacker' ? ctx.attacker : o.who === 'victim' ? ctx.victim : o.who === 'other_ally' ? mostHurt(g, owner, link) : o.who === 'ally' ? mostHurt(g, owner) : link;
-    if (o.op === 'buff' && u && o.stat) addMod(g, owner, u, o.stat, o.amount ?? 0, o.until ?? 'turn', card.name, mods);
-    else if (o.op === 'heal' && u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + (o.amount ?? 0)); if (u.hp > b) emit(g, { t: 'heal', p: owner, card: u.card.name, v: u.hp - b, src: card.name }); }
+    if (o.op === 'buff' && u && o.stat) addMod(g, owner, u, o.stat, opAmt(o, u), o.until ?? 'turn', card.name, mods);
+    else if (o.op === 'heal' && u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + opAmt(o, u)); if (u.hp > b) emit(g, { t: 'heal', p: owner, card: u.card.name, v: u.hp - b, src: card.name }); }
     else if (o.op === 'negate_target') fx.negate = true;
     else if (o.op === 'negate_trap') { /* handled in fire(): the trap it answers never takes effect */ }
     else if (o.op === 'reduce_numeric') fx.reduce = o.amount ?? 0;
@@ -209,12 +211,13 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
     if (w === 'enemy') { tu = en.field[t.slot!] ?? fail('ไม่มีตัวละครในช่องนั้น'); if (!targetable(g, tu)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); }
     else { tu = me.field[t.slot!] ?? fail('ไม่มีตัวละครของคุณในช่องนั้น'); if (w === 'other_ally' && tu === lu) fail('ต้องเลือกตัวละครตัวอื่น'); }
   }
+  if (sp.link) { if (me.sigUsed) fail('ใช้การ์ด Signature ได้ 1 ใบต่อเทิร์น'); if (me.evolved) fail('เทิร์นที่อัญเชิญพิเศษ (อีโว/ฟิวชั่น) แล้ว ใช้ Signature ไม่ได้'); me.sigUsed = true; }
   emit(g, { t: 'cast', p: pi, card: c.name });
   const fx: Fx = w === 'enemy' && tu ? targetTrap(g, opp, tu, 'spell') : {};
   for (const o of sp.ops) {
     const u = o.who === 'link' || !o.who ? lu : tu;
-    if (o.op === 'buff' && u && o.stat && !(u !== lu && w === 'enemy' && fx.negate)) addMod(g, pi, u, o.stat, w === 'enemy' && u === tu ? cut(o.amount ?? 0, fx) : o.amount ?? 0, o.until ?? 'turn', c.name);
-    else if (o.op === 'heal' && u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + (o.amount ?? 0)); if (u.hp > b) emit(g, { t: 'heal', p: pi, card: u.card.name, v: u.hp - b, src: c.name }); }
+    if (o.op === 'buff' && u && o.stat && !(u !== lu && w === 'enemy' && fx.negate)) addMod(g, pi, u, o.stat, w === 'enemy' && u === tu ? cut(o.amount ?? 0, fx) : opAmt(o, u), o.until ?? 'turn', c.name);
+    else if (o.op === 'heal' && u) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + opAmt(o, u)); if (u.hp > b) emit(g, { t: 'heal', p: pi, card: u.card.name, v: u.hp - b, src: c.name }); }
     else if (o.op === 'damage' && u && !fx.negate) { const side = u === tu && w === 'enemy' ? opp : pi, slot = g.players[side].field.indexOf(u); if (slot >= 0) damageUnit(g, side, slot, cut(o.amount ?? 0, fx), pi, false, c.name); }
     else if (o.op === 'board_element') setBoardElement(g, pi, c, o);
     else if (o.op === 'heal_lp') healLp(g, pi, o.amount ?? 0, c.name);
@@ -368,7 +371,7 @@ export function refreshAuras(g: Game) {
 }
 
 function startTurn(g: Game) {
-  const pi = g.active, p = g.players[pi]; p.summoned = false; p.evolved = false; emit(g, { t: 'turn_start', p: pi });
+  const pi = g.active, p = g.players[pi]; p.summoned = false; p.evolved = false; p.sigUsed = false; emit(g, { t: 'turn_start', p: pi });
   p.field.forEach(u => { if (u) u.attacked = false; });
   p.field.forEach((u, i) => { if (u?.poison) { u.poison--; damageUnit(g, pi, i, RULES.poison.dmg, other(pi), true, 'พิษ'); } });
   if (fire(g, other(pi), 'turn_start')) p.field.forEach((u, i) => { if (u) damageUnit(g, pi, i, 5, other(pi), true, 'กับดัก'); });
@@ -453,7 +456,7 @@ function step(g: Game, a: Action): Game {
       return g;
     }
     case 'evolve': {
-      main(); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น');
+      main(); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น'); if (me.sigUsed) fail('เทิร์นที่ใช้ Signature แล้ว อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ไม่ได้');
       const ex = me.extra, u = mine(a.slot), evo = card(a.evo), form = ex ? (ex[a.form] ?? fail('ไม่พบร่างนี้ในเด็คอีโว')) : card(a.form); if (u.fused) fail('ตัวละครที่ฟิวชั่นแล้ววิวัฒนาการไม่ได้');
       if (evo.type !== 'evolution') fail('ต้องใช้การ์ดวิวัฒนาการ');
       const next = ({ 15: 40, 40: 70, 70: 99 } as Record<number, number>)[u.card.level ?? 0];
@@ -479,7 +482,7 @@ function step(g: Game, a: Action): Game {
         return fu.card;
       };
       const top = piece(a.top, a.topField), bot = piece(a.bottom, a.bottomField);
-      if (fc.type !== 'fusion') fail('ต้องใช้การ์ดฟิวชั่น'); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น');
+      if (fc.type !== 'fusion') fail('ต้องใช้การ์ดฟิวชั่น'); if (me.sigUsed) fail('เทิร์นที่ใช้ Signature แล้ว อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ไม่ได้'); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น');
       const handIdx = [a.fusion, ...(a.topField ? [] : [a.top]), ...(a.bottomField ? [] : [a.bottom])], fieldIdx = [...(a.topField ? [a.top] : []), ...(a.bottomField ? [a.bottom] : [])];
       if (new Set(handIdx).size !== handIdx.length || new Set(fieldIdx).size !== fieldIdx.length) fail('ต้องเลือกการ์ดคนละใบ');
       const b = fusionBonus(g, top, bot) ?? fail('การ์ดสองใบนี้ไม่ได้ติ๊กเป็นคู่ Fusion กัน');
@@ -563,9 +566,9 @@ function legalActions0(g: Game): Action[] {
     me.hand.forEach((c, h) => {
       if (c.type === 'character' && c.level === 15 && !me.summoned && slot >= 0) out.push({ t: 'summon', hand: h, slot });
       if (c.type === 'trap' && me.back.some(x => !x)) out.push({ t: 'set', hand: h });
-      if (c.type === 'fusion' && !me.evolved && slot >= 0) { let best: Action | null = null, bs = -1; me.hand.forEach((x, i) => me.hand.forEach((y, j) => { if (i === j || i === h || j === h || !fusionBonus(g, x, y)) return; const sc = (x.atk ?? 0) * 2 + (x.hp ?? 0) + (y.atk ?? 0) + (y.hp ?? 0) / 2; if (sc > bs) { bs = sc; best = { t: 'fuse', fusion: h, top: i, bottom: j, slot }; } })); if (best) out.push(best); }
+      if (c.type === 'fusion' && !me.evolved && !me.sigUsed && slot >= 0) { let best: Action | null = null, bs = -1; me.hand.forEach((x, i) => me.hand.forEach((y, j) => { if (i === j || i === h || j === h || !fusionBonus(g, x, y)) return; const sc = (x.atk ?? 0) * 2 + (x.hp ?? 0) + (y.atk ?? 0) + (y.hp ?? 0) / 2; if (sc > bs) { bs = sc; best = { t: 'fuse', fusion: h, top: i, bottom: j, slot }; } })); if (best) out.push(best); }
       if (c.type === 'spell' && c.support) {
-        const sp = c.support, lu = sp.link ? linkUnit(g, g.active, sp.link) : undefined; if (sp.link && !lu) return;
+        const sp = c.support, lu = sp.link ? linkUnit(g, g.active, sp.link) : undefined; if (sp.link && (!lu || me.sigUsed || me.evolved)) return;
         const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;
         if (!w) out.push({ t: 'cast', hand: h });
         else if (w === 'enemy') en.field.forEach((u, i) => { if (targetable(g, u)) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
@@ -581,7 +584,7 @@ function legalActions0(g: Game): Action[] {
         else out.push({ t: 'cast', hand: h });
       }
     });
-    if (!me.evolved) me.field.forEach((u, s) => {
+    if (!me.evolved && !me.sigUsed) me.field.forEach((u, s) => {
       if (!u) return; const nx = ({ 15: 40, 40: 70, 70: 99 } as Record<number, number>)[u.card.level ?? 0];
       const e = me.hand.findIndex(c => c.type === 'evolution'), f = (me.extra ?? me.hand).findIndex(c => c.type === 'character' && c.chain === u.card.chain && c.level === nx);
       const sac = me.field.map((x, i) => x && i !== s && (!RULES.sacrificeSameLevel || x.card.level === u.card.level) ? i : -1).filter(i => i >= 0).slice(0, RULES.sacrifice[nx] ?? 9);

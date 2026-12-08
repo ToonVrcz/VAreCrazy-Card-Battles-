@@ -126,6 +126,7 @@ function renderSupport(sp,id,ro){const box=$('#sup');if(!box)return;if(typeof VC
   +(p.who?`<div><label>เป้า</label><select data-f="who" ${dis}>${opt(X.SUPPORT_WHO,L.who,o.who,'(ตัวละครที่ผูก)')}</select></div>`:'')
   +(p.stat?`<div><label>ค่า</label><select data-f="stat" ${dis}>${opt(X.SUPPORT_STAT,L.stat,o.stat)}</select></div>`:'')
   +(p.element?`<div><label>ธาตุ</label><select data-f="element" ${dis}>${opt(X.SUPPORT_ELEMENTS,L.element,o.element,'(เลือกธาตุ)')}</select></div>`:'')
+  +(p.to?`<div><label>ยกขึ้นให้ถึง (ว่าง=บวกตามจำนวน)</label><input data-f="to" type="number" step="1" min="1" value="${esc(o.to==null?'':o.to)}" style="width:90px" ${dis}></div>`:'')
   +(p.amount?`<div><label>${esc(o.op==='board_element'?'ATK +/−':'จำนวน')}</label><input data-f="amount" type="number" step="1" value="${esc(o.amount)}" style="width:80px" ${dis}></div>`:'')
   +(p.def?`<div><label>DEF +/−</label><input data-f="def" type="number" step="1" min="0" value="${esc(o.def)}" style="width:80px" ${dis}></div>`:'')
   +(p.until?`<div><label>ระยะเวลา</label><select data-f="until" ${dis}>${opt(X.SUPPORT_UNTIL,L.until,o.until,'(จนจบเทิร์น)')}</select></div>`:'')
@@ -139,7 +140,7 @@ function renderSupport(sp,id,ro){const box=$('#sup');if(!box)return;if(typeof VC
   if(!row){sp[f]=el.value;if(f==='trigger'&&sp.trigger!=='enemy_target')delete sp.source;renderSupport(sp,id,ro);return}
   const o=sp.ops[+row.dataset.i];
   if(f==='op'){for(const k of Object.keys(o))delete o[k];o.op=el.value;renderSupport(sp,id,ro);return}
-  if(f==='amount'||f==='def'){if(el.value==='')delete o[f];else o[f]=+el.value}else if(el.value==='')delete o[f];else o[f]=el.value});
+  if(f==='amount'||f==='def'||f==='to'){if(el.value==='')delete o[f];else o[f]=+el.value}else if(el.value==='')delete o[f];else o[f]=el.value});
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sp.ops.splice(+b.dataset.del,1);renderSupport(sp,id,ro)});
  $('#supadd').onclick=()=>{if(sp.ops.length>=6)return toast('ได้ไม่เกิน 6 การกระทำ');sp.ops.push({op:'buff',who:'link',stat:'atk',amount:0,until:'turn'});renderSupport(sp,id,ro)};
  $('#supsave').onclick=async()=>{try{await api('/cards/'+id+'/support',J('PUT',{support:sp}));toast('บันทึกการตั้งค่าแล้ว',1);edit(id)}catch(e){toast(e.message)}};}

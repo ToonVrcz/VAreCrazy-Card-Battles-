@@ -23,9 +23,9 @@ export const SUPPORT_LABELS = {
 } as const;
 
 /** Which parameters each op takes. */
-export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?: 'req' | 'opt'; until?: boolean; element?: boolean; def?: boolean }> = {
-  buff: { who: true, stat: true, amount: 'req', until: true },
-  heal: { who: true, amount: 'req' },
+export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?: 'req' | 'opt'; until?: boolean; element?: boolean; def?: boolean; to?: boolean }> = {
+  buff: { who: true, stat: true, amount: 'req', until: true, to: true },
+  heal: { who: true, amount: 'req', to: true },
   damage: { who: true, amount: 'req' },
   draw: { amount: 'opt' },
   search_evo_top3: {},
@@ -84,12 +84,13 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
       }
       if (p.stat) { if (!has(SUPPORT_STAT, o.stat)) errors.push(`op #${n}: ต้องเลือก ATK หรือ DEF`); else out.stat = o.stat; }
       if (p.amount) {
-        if (o.amount == null || o.amount === '') { if (p.amount === 'req') errors.push(`op #${n}: ต้องมีจำนวน`); }
+        if (o.amount == null || o.amount === '') { if (p.amount === 'req' && !(p.to && o.to != null && o.to !== '')) errors.push(`op #${n}: ต้องมีจำนวน`); }
         else if (!Number.isInteger(o.amount) || o.amount < -999 || o.amount > 999) errors.push(`op #${n}: จำนวนต้องเป็นจำนวนเต็ม -999..999`);
         else out.amount = o.amount;
       }
       if (p.element) { if (!has(SUPPORT_ELEMENTS, o.element)) errors.push(`op #${n}: ต้องเลือกธาตุ`); else out.element = o.element; }
       if (p.def) { if (o.def != null && o.def !== '') { if (!Number.isInteger(o.def) || o.def < 0 || o.def > 999) errors.push(`op #${n}: DEF ต้องเป็นจำนวนเต็ม 0..999`); else out.def = o.def; } }
+      if (p.to && o.to != null && o.to !== '') { if (!Number.isInteger(o.to) || o.to < 1 || o.to > 999) errors.push(`op #${n}: to ต้องเป็นจำนวนเต็ม 1..999`); else out.to = o.to; }
       if (p.until && o.until != null && o.until !== '') { if (!has(SUPPORT_UNTIL, o.until)) errors.push(`op #${n}: until ไม่ถูกต้อง`); else out.until = o.until; }
       return out;
     }).filter(Boolean);
