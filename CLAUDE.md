@@ -44,6 +44,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-09, deployed)
+Deployed: main = see git log. Edge `api` v41 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s27` (commit 30c08bc); rollback refs, do not delete: `s26` (v40)..`s3`. Migrations through 061 applied (next new migration = 062; 051 still only on `fix/lv15-no-heal`).
+- New: Collection sorts by card name then element + element filter chips; tutorial skip button fixed top-right; "วิวัฒนาการไม่ได้: <reason>" button on field units; **Lv40/70/99 forms always return to the Evolution deck** (death, sacrifice, replaced on evolve, bounced by TRP-009; `isForm` in game.ts; used Evolution card still goes to the graveyard); **evolution sacrifices may be any level** (owner 2026-12-09, migration 061 `evolution_sacrifice_same_level` = false, engine default false; Admin can flip it back; bot sacrifices the weakest first).
+- Still pending owner answers: Fusion nerf (HP +10 / ATK +5), "bot bug" report details, whether unusable cards should be non-tappable.
+
 ## Status (2026-12-08, evening)
 Deployed: main = see git log. Edge `api` v40 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s26` (commit 640048d); rollback refs, do not delete: `s25` (v39)..`s3`. Migrations through 060 applied (next new migration = 061; 051 still only on `fix/lv15-no-heal`).
 - New since noon: Discord webhook for in-game bug reports (stored in DB table `integrations`, migration 058), per-player confirm toggles (Settings: attack / evolve-fuse-spell / phase change), gray units that cannot attack, net damage numbers in the attack popup, hand cards that cannot be used are gray, in-game Settings button (portrait top bar), DEF tweaks 059/060 (SATOSHI-015 11, BADGUY-015 12, BACKJI-015 16; HP/ATK untouched by owner order), client seed `db/seed/*.json` + `public/engine.js` now mirror production (Lv15 DEF, Signature v2).
