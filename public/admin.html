@@ -346,12 +346,48 @@ async function dashboard(){app.textContent='กำลังโหลด…';let 
  const h2=document.createElement('h4');h2.textContent='กิจกรรมล่าสุด';
  const nt=document.createElement('p');nt.style.cssText='color:#9a8bb8;font-size:12px';nt.textContent='ตัวเลขทั้งหมดคำนวณจากข้อมูลจริงในระบบ ส่วน "ความเข้ากันได้กับเอนจินเกม" และ "เอฟเฟกต์ที่ยังไม่รองรับ" ยังไม่แสดง (เร็ว ๆ นี้)';
  app.append(h,g,h2,tbl(au.slice(0,10).map(r=>[new Date(r.at).toLocaleString('th-TH'),String(r.actor??''),String(r.action??'')])),nt)}
+
+const TIERS=[['S',58,'#e8b923'],['A',53,'#4fc36a'],['B',47,'#5aa9e6'],['C',42,'#b9a'],['D',-1,'#e66']];
+const tierOf=wr=>wr==null?null:TIERS.find(t=>wr*100>=t[1]);
+let BAL=[],BSORT='wr',BTIER='';
+async function balancePage(){const d=await api('/admin/balance');BAL=d.cards.map(c=>({...c,hp0:+c.hp,atk0:+c.atk,def0:+c.def,hp:+c.hp,atk:+c.atk,def:+c.def}));balRender()}
+function balRender(){
+ const wrOf=c=>c.games>0?c.wins/c.games:null,list=BAL.filter(c=>!BTIER||(tierOf(wrOf(c))||['-'])[0]===BTIER);
+ list.sort((a,b)=>BSORT==='wr'?(wrOf(b)??-1)-(wrOf(a)??-1):BSORT==='name'?String(a.code).localeCompare(b.code):(+b[BSORT])-(+a[BSORT]));
+ const cnt=Object.fromEntries(TIERS.map(t=>[t[0],0]));let nt=0;BAL.forEach(c=>{const t=tierOf(wrOf(c));if(t)cnt[t[0]]++;else nt++});
+ const stp=(c,k,st)=>`<span style="white-space:nowrap"><button data-b="${esc(c.code)}|${esc(k)}|${-st}" style="padding:2px 7px">−</button><input data-bi="${esc(c.code)}|${esc(k)}" type="number" value="${+c[k]}" style="width:56px;text-align:center${c[k]!==c[k+'0']?';background:#4a3a10':''}"><button data-b="${esc(c.code)}|${esc(k)}|${+st}" style="padding:2px 7px">+</button></span>`;
+ const rows=list.map(c=>{const wr=wrOf(c),t=tierOf(wr),n=+c.games,se=n?Math.round(100*Math.sqrt(.25/n)):0,dirty=c.hp!==c.hp0||c.atk!==c.atk0||c.def!==c.def0;
+  const sw=c.sig_games>0?Math.round(100*c.sig_wins/c.sig_games):null,nw=n-c.sig_games>0?Math.round(100*(c.wins-c.sig_wins)/(n-c.sig_games)):null;
+  return`<tr><td style="text-align:center"><b style="color:${t?esc(t[2]):'#888'};font-size:18px">${t?esc(t[0]):'–'}</b></td><td><b>${esc(String(c.code).replace('-015',''))}</b><br><small style="color:#b9a">${esc(c.name)} · ${esc(c.element||'')}</small></td>
+  <td style="text-align:center">${wr==null?'<small style="color:#b9a">ยังไม่ทดสอบ</small>':`<b>${Math.round(wr*100)}%</b><br><small style="color:#b9a">±${+se} (${+n})</small>`}</td>
+  <td>${stp(c,'hp',5)}</td><td>${stp(c,'atk',5)}</td><td>${stp(c,'def',1)}</td>
+  <td style="text-align:center"><small>${sw==null?'–':+sw}% / ${nw==null?'–':+nw}%</small></td>
+  <td style="white-space:nowrap">${dirty?`<button class="pri" data-bs="${esc(c.code)}">💾 บันทึก</button> <button data-br="${esc(c.code)}">↩</button>`:`<button data-bt="${esc(c.code)}">🧪 ทดสอบ</button>`}</td></tr>`}).join('');
+ app.innerHTML=`<h3>⚖️ บาลานซ์ตัวละคร Lv.15</h3><p style="font-size:12px;color:#b9a">เทียร์จาก win rate ในการจำลองบอทสู้บอท (เด็คที่มีตัวนี้เป็นแกนหลัก + Evo/Fusion + Signature ของตัวเอง ฝ่ายตรงข้ามสุ่ม) · S ≥58% · A ≥53% · B ≥47% · C ≥42% · D ต่ำกว่า · ค่าคลาดเคลื่อน ±6–7% ที่ 60 เกม ทดสอบซ้ำเพื่อให้แม่นขึ้น · แก้ HP/ATK/DEF แล้วกด 💾 = มีผลกับเกมใหม่ทันที (ผลทดสอบเก่าของใบนั้นจะถูกล้าง) · บอทเล่นไม่เก่งเท่าคน ใช้เป็นแนวทาง</p>
+ <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><button data-bf="" ${BTIER===''?'class="pri"':''}>ทั้งหมด (${+BAL.length})</button>${TIERS.map(t=>`<button data-bf="${esc(t[0])}" ${BTIER===t[0]?'class="pri"':''} style="color:${esc(t[2])}">${esc(t[0])} (${+cnt[t[0]]})</button>`).join('')}<small style="color:#b9a">ยังไม่ทดสอบ ${+nt}</small>
+ <span style="flex:1"></span><label>เรียง <select id="bso">${[['wr','เทียร์ (win rate)'],['hp','HP'],['atk','ATK'],['def','DEF'],['name','ชื่อ']].map(([k,l])=>`<option value="${esc(k)}" ${BSORT===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label><button id="bta">🧪 ทดสอบที่ยังไม่มีผล</button></div>
+ <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#b9a"><th>เทียร์</th><th>การ์ด</th><th>Win rate</th><th>HP</th><th>ATK</th><th>DEF</th><th title="เด็คมี Signature / ไม่มี"><small>Sig / ไม่ Sig</small></th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ const by=code=>BAL.find(c=>c.code===code);
+ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const[code,k,st]=b.dataset.b.split('|'),c=by(code);c[k]=Math.max(0,+c[k]+ +st);balRender()});
+ document.querySelectorAll('[data-bi]').forEach(i=>i.onchange=()=>{const[code,k]=i.dataset.bi.split('|'),v=parseInt(i.value,10);if(!isNaN(v))by(code)[k]=Math.max(0,v);balRender()});
+ document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{const c=by(b.dataset.br);c.hp=c.hp0;c.atk=c.atk0;c.def=c.def0;balRender()});
+ document.querySelectorAll('[data-bs]').forEach(b=>b.onclick=async()=>{const c=by(b.dataset.bs);try{await api('/admin/balance/'+encodeURIComponent(c.code)+'/stats',J('PUT',{hp:c.hp,atk:c.atk,def:c.def}));toast('บันทึกแล้ว — กด 🧪 ทดสอบเพื่อดูเทียร์ใหม่',1);balPage0()}catch(x){toast(x.message)}});
+ document.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>balTest([b.dataset.bt]));
+ document.querySelectorAll('[data-bf]').forEach(b=>b.onclick=()=>{BTIER=b.dataset.bf;balRender()});
+ $('#bso').onchange=e=>{BSORT=e.target.value;balRender()};
+ $('#bta').onclick=()=>balTest(BAL.filter(c=>!(c.games>0)).map(c=>c.code))}
+async function balPage0(){const d=await api('/admin/balance');BAL=d.cards.map(c=>({...c,hp0:+c.hp,atk0:+c.atk,def0:+c.def,hp:+c.hp,atk:+c.atk,def:+c.def}));balRender()}
+async function balTest(codes){if(!codes.length){toast('ไม่มีใบที่ต้องทดสอบ',1);return}
+ for(let i=0;i<codes.length;i++){toast(`🧪 ทดสอบ ${esc(codes[i])} (${+(i+1)}/${+codes.length})…`,1);
+  try{for(let k=0;k<5;k++)await api('/admin/balance/'+encodeURIComponent(codes[i])+'/simulate',J('POST',{games:4}))}catch(x){toast(x.message);break}
+  const d=await api('/admin/balance'),c=d.cards.find(z=>z.code===codes[i]),o=BAL.find(z=>z.code===codes[i]);if(c&&o)Object.assign(o,{games:c.games,wins:c.wins,sig_games:c.sig_games,sig_wins:c.sig_wins,turns_sum:c.turns_sum});balRender()}
+ toast('ทดสอบเสร็จ',1)}
 function nav(){const N=$('#nav');N.textContent='';const W=can('write'),U=can('users');
  const G=[
   ['🧭 ภาพรวม (Overview)',[['dash',null,'📊 Dashboard',dashboard],['recent',null,'🕘 กิจกรรมล่าสุด',auditPage],['review',null,'📝 รอตรวจสอบ',()=>openList('in_review')],['health',null,'🩺 สถานะระบบ / ความเข้ากันได้',()=>soon('สถานะระบบ / ความเข้ากันได้','จะบอกว่าข้อมูลใดเอนจินเกมใช้จริง เมื่อตรวจสอบกับเอนจินครบแล้ว'),1]]],
   ['🃏 การ์ด (Card Studio)',[['n1','n1','🃏 ทุกการ์ด',()=>openList('')],...(W?[['create',null,'➕ สร้างการ์ด',async()=>{await openList('');const n=$('#new');if(n)n.click()}]]:[]),['types',null,'🗂 ประเภทการ์ด / เทมเพลต',()=>soon('ประเภทการ์ด / เทมเพลต','การเพิ่มประเภทการ์ดใหม่ต้องแก้เอนจินเกมด้วย ยังไม่เปิดให้ทำจากหน้านี้'),1],['fxb',null,'⚡ Effect Builder',async()=>{await openList('');toast('Effect Builder อยู่ในหน้าแก้ไขการ์ด: เลือกการ์ด แล้วดูส่วน "ความสามารถ"',true)}],['n5','n5','🖼 กรอบการ์ด',frames],['n8','n8','🧑‍🎤 อวาตาร์',avatars],['n9','n9','🖼 รูปในเกม',siteImgs],['n10','n10','🎉 กิจกรรม / ประกาศ',eventsAdmin],['n11','n11','🧪 ทดสอบการ์ดในเกม',testGame],['n12','n12','🐞 รายงานปัญหา',feedbackAdmin],['media',null,'📁 คลังสื่อ',()=>soon('คลังสื่อ','ตอนนี้อัปโหลดรูปได้ในหน้าแก้ไขการ์ด กรอบ อวาตาร์ และรูปในเกม ยังไม่มีคลังรวม'),1],['ie',null,'⇅ นำเข้า / ส่งออก',()=>openList('','s-ie')]]],
   ['🧬 ระบบเกม (Game Systems)',[['evo',null,'🧬 Evolution Chains',()=>soon('Evolution Chains','ยังไม่มีหน้าแก้ไขสายวิวัฒนาการ (ดูได้ผ่านการ์ดแต่ละใบ)'),1],['n7','n7','🧩 ตั้งค่าละเอียด (Fusion / Story / สังกัด ต่อการ์ด)',bulkMeta],['fus',null,'🔗 สูตร Fusion',()=>openSys('s-fusion')],['story',null,'📖 Story',()=>openSys('s-story')],['aff',null,'🏷 สังกัด & Synergy',()=>openSys('s-aff')],['elem',null,'🔥 ธาตุ (Elements)',()=>soon('ธาตุ (Elements)','ตารางธาตุต้องแก้ในโค้ดและ build ใหม่ ยังแก้จากหน้านี้ไม่ได้'),1],['cls',null,'👤 Class / Race / Gender',()=>soon('Class / Race / Gender','ตอนนี้ตั้งค่า Gender ได้ในหน้า "ตั้งค่าละเอียด" ส่วน Class / Race ยังไม่มีระบบ'),1]]],
-  ['⚙ กติกา (Game Rules)',[['n4','n4','⚙ กติกา (Rules overview)',()=>openSys('s-rules')],['deck',null,'✅ ตรวจเด็ค',()=>openSys('s-deck')],...(U?[['n6','n6','🛒 Economy / Shop / ผู้เล่น',economy]]:[]),...(U?[['beta','beta','🧪 เบต้าเทสต์ (ลิงก์)',betaPage]]:[])]],
+  ['⚙ กติกา (Game Rules)',[['n4','n4','⚙ กติกา (Rules overview)',()=>openSys('s-rules')],...(W?[['bal',null,'⚖️ บาลานซ์ / เทียร์',balancePage]]:[]),['deck',null,'✅ ตรวจเด็ค',()=>openSys('s-deck')],...(U?[['n6','n6','🛒 Economy / Shop / ผู้เล่น',economy]]:[]),...(U?[['beta','beta','🧪 เบต้าเทสต์ (ลิงก์)',betaPage]]:[])]],
   ['🚀 การเผยแพร่ (Publishing)',[...[['draft','Draft'],['in_review','Review'],['approved','Approved'],['published','Published'],['archived','Archived']].map(([s,l])=>['pub-'+s,null,'• '+l,()=>openList(s)]),['audit',null,'📜 Audit History',auditPage]]],
   ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
  ];

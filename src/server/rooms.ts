@@ -42,7 +42,7 @@ export class Rooms {
     }
     return out;
   }
-  private async loadPool() {
+  async loadPool() {
     const rows = (await this.db.query<any>(`SELECT c.character_id id, c.name, c.card_type type, c.level, ch.key chain, c.hp, c.atk, c.def, el.key element, c.support
       FROM cards c LEFT JOIN evolution_chains ch ON ch.id=c.chain_id LEFT JOIN taxonomy_values el ON el.id=c.element_id WHERE c.status<>'archived'`)).rows;
     const fxRows = (await this.db.query<any>(`SELECT c.character_id id, e.trigger, e.target_text, e.action_text, e.condition_text, e.cost_text, e.duration, e.use_limit, e.description
