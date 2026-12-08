@@ -294,6 +294,14 @@ export class Economy {
     if (Number((await this.db.query(`SELECT count(*)::int n FROM bug_reports WHERE created_at > now() - interval '10 minutes'`)).rows[0].n) >= 40) throw tooMany;
     if (pid && Number((await this.db.query(`SELECT count(*)::int n FROM bug_reports WHERE player_id=$1 AND created_at > now() - interval '1 hour'`, [pid])).rows[0].n) >= 5) throw tooMany;
     await this.db.query(`INSERT INTO bug_reports(player_id, category, message, page) VALUES ($1,$2,$3,$4)`, [pid, cat, msg, page]);
+    // Optional Discord notification: the edge entry sets globalThis.__feedbackHook when DISCORD_WEBHOOK_URL is configured. Never blocks or fails the report.
+    const hook = (globalThis as any).__feedbackHook as undefined | ((r: { category: string; message: string; page: string; player: string }) => Promise<void>);
+    if (hook) {
+      try {
+        const player = pid ? String((await this.db.query(`SELECT name FROM players WHERE id=$1`, [pid])).rows[0]?.name ?? 'ผู้เล่น') : 'ไม่ล็อกอิน';
+        await Promise.race([hook({ category: cat, message: msg, page, player }), new Promise(r => setTimeout(r, 3000))]);
+      } catch { /* ignore */ }
+    }
     return { ok: true };
   }
 

@@ -19,6 +19,17 @@ const wrap = (q: any): any => ({
   transaction: (fn: (tx: any) => Promise<unknown>) => q.begin((t: any) => fn(wrap(t))),
 });
 const svc = new CardService(wrap(sql), '/tmp/storage');
+// Player reports -> Discord (optional): set the DISCORD_WEBHOOK_URL secret on the function; without it nothing is sent.
+const DISCORD = env('DISCORD_WEBHOOK_URL');
+if (DISCORD && /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(DISCORD)) {
+  const CAT: Record<string, string> = { bug: '🐞 บั๊ก', card: '🃏 การ์ด', idea: '💡 ข้อเสนอ', other: '📝 อื่น ๆ' };
+  (globalThis as any).__feedbackHook = async (r: { category: string; message: string; page: string; player: string }) => {
+    await fetch(DISCORD, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+      username: 'VAreCrazy รายงานปัญหา', allowed_mentions: { parse: [] },
+      embeds: [{ title: CAT[r.category] ?? r.category, description: r.message.slice(0, 1000), color: r.category === 'bug' ? 0xe04040 : 0x8e5bd8,
+        fields: [{ name: 'ผู้ส่ง', value: r.player.slice(0, 60) || '-', inline: true }, { name: 'หน้า', value: r.page || '-', inline: true }], timestamp: new Date().toISOString() }] }) });
+  };
+}
 const SB = env('SUPABASE_URL'), KEY = env('SUPABASE_SERVICE_ROLE_KEY');
 svc.put = async (path, data, mime) => {
   const r = await fetch(`${SB}/storage/v1/object/card-media/${path}`, {

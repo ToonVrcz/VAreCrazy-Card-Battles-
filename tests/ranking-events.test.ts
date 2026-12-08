@@ -70,3 +70,16 @@ describe('in-game feedback', () => {
     expect((await svc.listFeedback(u)).items.length).toBe(5);
   });
 });
+
+describe('feedback -> Discord hook', () => {
+  it('calls the optional hook with the report and survives a failing hook', async () => {
+    const { eco } = await setup();
+    const p = await eco.createProfile('Hooky'); const got: any[] = [];
+    (globalThis as any).__feedbackHook = async (r: any) => { got.push(r) };
+    await eco.submitFeedback(p.key, { category: 'bug', message: 'ปุ่มโจมตีไม่ทำงาน', page: 'game' });
+    expect(got).toEqual([{ category: 'bug', message: 'ปุ่มโจมตีไม่ทำงาน', page: 'game', player: 'Hooky' }]);
+    (globalThis as any).__feedbackHook = async () => { throw new Error('discord down') };
+    await expect(eco.submitFeedback(p.key, { category: 'idea', message: 'ข้อเสนอทดสอบ ok' })).resolves.toEqual({ ok: true });
+    delete (globalThis as any).__feedbackHook;
+  });
+});
