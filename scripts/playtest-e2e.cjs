@@ -29,6 +29,7 @@ async function playBot(page, tag, maxMs = 240000) {
     if (await page.locator('.resp [data-r="-1"]').count()) { await page.click('.resp [data-r="-1"]'); continue; }
     if (await page.locator('.resp [data-r]').count()) { await page.locator('.resp [data-r]').first().click(); continue; }   // an ability asks for a target: take the first
     const nx = page.locator('#nx');
+    if (await page.locator('#lfy').count()) { await page.click('#lfy'); continue; }   // lift-confirm (evolve/fuse/spell)
     if (await page.locator('#cx').count()) { await page.click('#cx'); continue; }   // leave a half-finished targeting mode
     if (!(await nx.count()) || !(await nx.isEnabled())) { await page.waitForTimeout(250); continue; }
     const turn = await turnOf(page), main = /ไปเฟสต่อสู้/.test(await nx.innerText());
@@ -56,7 +57,7 @@ async function playBot(page, tag, maxMs = 240000) {
         if (await a.count()) {
           await a.first().click();
           const tgt = page.locator('.c.tg, .lp.tg').first();
-          if (await tgt.count()) await tgt.click(); else if (await page.locator('#cx').count()) await page.click('#cx');
+          if (await tgt.count()) { await tgt.click(); await page.waitForTimeout(120); if (await page.locator('#aco').count()) await page.click('#aco'); } else if (await page.locator('#cx').count()) await page.click('#cx');   // v3: arrow + confirm bar before the attack
           await page.waitForTimeout(150); break;
         }
         await page.click('#cl').catch(() => {});
