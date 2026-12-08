@@ -44,6 +44,12 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-08, evening)
+Deployed: main = see git log. Edge `api` v40 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s26` (commit 640048d); rollback refs, do not delete: `s25` (v39)..`s3`. Migrations through 060 applied (next new migration = 061; 051 still only on `fix/lv15-no-heal`).
+- New since noon: Discord webhook for in-game bug reports (stored in DB table `integrations`, migration 058), per-player confirm toggles (Settings: attack / evolve-fuse-spell / phase change), gray units that cannot attack, net damage numbers in the attack popup, hand cards that cannot be used are gray, in-game Settings button (portrait top bar), DEF tweaks 059/060 (SATOSHI-015 11, BADGUY-015 12, BACKJI-015 16; HP/ATK untouched by owner order), client seed `db/seed/*.json` + `public/engine.js` now mirror production (Lv15 DEF, Signature v2).
+- Balance: all 42 Lv15 characters 38-59% win rate (150 games each, `scripts/balance-sim.ts`). Archetype test `scripts/archetype-sim.ts` (branch `feat/synergy-story-balance`): Fusion 78% overall (too strong), Story 50%, Synergy 42%, Evo 42%, plain 39%. Owner wants Synergy/Story to be competitive ("สูสีพอสู้ได้"); proposal pending his answer: nerf Fusion bonus (HP +10 / ATK +5) first, then re-measure.
+- Known: Discord delivery of bug reports not yet confirmed end to end; owner reports a unit that cannot attack sometimes not gray in a bot game + cards vanishing after pressing attack (not reproduced locally).
+
 ## Status (2026-12-08, noon)
 Deployed: main = a33d246. Edge `api` v39 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s25` (commit caa95f6); rollback refs, do not delete: `s24` (v38)..`s3`. Migrations through 057 applied (next new migration = 058; 051 still only on `fix/lv15-no-heal`).
 - New: element matrix v3 (055), Signature v2 (056, raise-to baselines), CMS "⚖️ บาลานซ์" page (057 `card_balance`, tiers + stat tuning + bot-sim per card type, `src/server/balance.ts`, `scripts/balance-sim.ts`), card detail v3 (related cards + back), lifted-card confirm for evolve/fuse/sacrifice/spell, attack = dashed line + head-to-head comparison popup (buffs, element, predicted result) + result popup after the fight.
