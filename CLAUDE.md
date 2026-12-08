@@ -44,6 +44,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-08, noon)
+Deployed: main = a33d246. Edge `api` v39 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s25` (commit caa95f6); rollback refs, do not delete: `s24` (v38)..`s3`. Migrations through 057 applied (next new migration = 058; 051 still only on `fix/lv15-no-heal`).
+- New: element matrix v3 (055), Signature v2 (056, raise-to baselines), CMS "⚖️ บาลานซ์" page (057 `card_balance`, tiers + stat tuning + bot-sim per card type, `src/server/balance.ts`, `scripts/balance-sim.ts`), card detail v3 (related cards + back), lifted-card confirm for evolve/fuse/sacrifice/spell, attack = dashed line + head-to-head comparison popup (buffs, element, predicted result) + result popup after the fight.
+- Known: client seed `db/seed/*.json` is stale vs DB (031 DEF rebalance, matrix v3, Signature v2): bot games/tutorial/card detail use seed, online rooms use DB. `scripts/playtest-e2e.cjs` fails at the intro gate. Not verified: balance-page simulate on the edge (CPU limit; batches of 4 games), mobile layout of the new popups.
+
 ## Status (2026-12-08, deployed 09:20)
 Deployed: main = c4b502e. Edge `api` v38 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s24` (commit 26118d6); rollback refs, do not delete: `s23` (v37)..`s3`. Migrations through 054 applied (next new migration = 055; 051 still only on `fix/lv15-no-heal`).
 - New: **Deck แนะนำ** (shared decks: `shared_decks`, `/api/play/decks/shared`, "📣 แปะ" per deck + "⭐ Deck แนะนำ" page, max 3 per player, admin moderation API `/api/admin/shared-decks`, no Admin UI yet), Beta lab builds a full 40-card deck (3 copies each) vs the bot, the 4 known failing tests fixed (all tests pass).
