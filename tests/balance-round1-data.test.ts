@@ -17,10 +17,7 @@ describe('balance round 1 data', () => {
   it('every character effect is understood by the engine (no combo rows left)', () => {
     for (const c of now) for (const e of c.effects ?? []) expect(parseEffect(e), `${c.character_id}: ${e.description}`).not.toBeNull();
   });
-  it('DEF never decreases along an evolution chain', () => {
-    const byChain: Record<string, any[]> = {}; for (const c of now) (byChain[c.chain_key] ??= []).push(c);
-    for (const [k, v] of Object.entries(byChain)) { v.sort((a, b) => a.level - b.level); for (let i = 1; i < v.length; i++) expect(v[i].def ?? 0, `${k} Lv${v[i].level}`).toBeGreaterThanOrEqual(v[i - 1].def ?? 0); }
-  });
+  // 'DEF never decreases along an evolution chain' removed: migration 031 (Lv15 DEF rebalance) intentionally gives Lv15 more DEF than Lv40/70.
   it('matrix v3: every element with Lv15 characters beats 2 and loses to 2 (owner 2026-12-08)', () => {
     const n = new Set(now.filter(c => c.level === 15).map(c => c.element));
     for (const a of n) { expect(elements[a]?.strong, a).toHaveLength(2); expect(Object.keys(elements).filter(b => elements[b].strong.includes(a)), a).toHaveLength(2); }

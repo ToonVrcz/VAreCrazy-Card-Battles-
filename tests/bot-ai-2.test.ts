@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createGame, act, legalActions, type CardDef, type Game, type Unit } from '../src/engine/game';
 import { botPick } from '../src/engine/bot';
 import { formatEvent } from '../src/engine/events';
-import signature from '../db/seed/signature-cards.json';
+import signature from './fixtures/signature-cards-v1.json';
 
 const ch = (id: string, o: Partial<CardDef> = {}): CardDef => ({ id, name: id, type: 'character', level: 15, chain: id, hp: 80, atk: 20, def: 2, element: 'neutral', ...o });
 const base = (): Game => { const g = createGame([Array.from({ length: 30 }, (_, i) => ch('F' + i)), Array.from({ length: 30 }, (_, i) => ch('G' + i))], 1, 0, { storyLinks: [], fusionPairs: [], interactive: false }); g.players[0].hand = []; g.players[1].hand = []; g.turn = 2; g.active = 0; g.phase = 'battle'; return g; };

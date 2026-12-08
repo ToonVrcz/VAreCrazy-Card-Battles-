@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createGame, act, legalActions, type CardDef, type Game } from '../src/engine/game.ts';
 
-const sig: any[] = JSON.parse(readFileSync('db/seed/signature-cards.json', 'utf8'));
+// Engine-mechanics tests use a frozen copy of the v1 Signature numbers (+N buffs). Production/seed now run Signature v2 (raise-to baselines, migration 056).
+const sig: any[] = JSON.parse(readFileSync('tests/fixtures/signature-cards-v1.json', 'utf8'));
 const def = (id: string, chain: string, hp = 100, atk = 20, d = 0): CardDef => ({ id, name: id, type: 'character', level: 15, chain, hp, atk, def: d, element: null });
 const card = (s: any): CardDef => ({ id: s.character_id, name: s.name, type: s.card_type, level: null, chain: null, hp: null, atk: null, def: 0, element: null, support: s.support });
 const filler = (n: number) => Array.from({ length: n }, (_, i) => def('F' + i, 'fill' + i));
