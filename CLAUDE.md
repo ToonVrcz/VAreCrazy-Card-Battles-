@@ -44,6 +44,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-09, night 3, deployed)
+Web only (no migration, edge v46). Play button medallion is the ORIGINAL art again (the `.c-pov` text plate was removed by owner request); fullscreen/music/sound corner buttons are stacked vertically in the right margin in landscape lobby/pages (media query near `#md.pvf~#fsb`).
+
 ## Status (2026-12-09, late evening, deployed)
 Deployed: main = see git log (branch `feat/lobby-real-text`). Web only: no migration (next = 066), edge stays v46 (`tmp-edge-bundle-s32`).
 - Owner wants REAL TEXT everywhere (no text baked into art showing through): landscape lobby + page frames (`pgWrap`) now overlay opaque plates with real text: nav bar + tabs (`nvBar`/`nvPlate`, `NVL`), page titles, NPC nameplates, speech bubbles, collection caption (`PGT` coords in canvas px, `pgText()`). Tab 'Rank' -> 'สุ่มการ์ด' (draw); ranking still under เพิ่มเติม. The Play button medallion text is covered by `.c-pov`. Logo stays as art. If the art files are replaced by text-free versions the plates can be removed.
