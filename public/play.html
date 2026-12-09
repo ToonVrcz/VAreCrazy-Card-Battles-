@@ -364,8 +364,8 @@ body.ingame.land .pile em{display:block;font-style:normal;margin-top:8px;font-si
 body.ingame.land #phs{left:22px;top:300px;width:240px;height:262px;padding:12px}
 body.ingame.land #phs h4{margin:0 0 8px;text-align:center;font-size:24px;color:#ffe9a0;letter-spacing:1px}
 body.ingame.land .ph{cursor:default}body.ingame.land .ph[data-ph]{cursor:pointer}
-body.ingame.land #mnu{right:24px;top:330px;width:212px;display:flex;flex-direction:column;gap:10px;z-index:6}
-body.ingame.land #mnu .gb{height:62px;font-size:21px;justify-content:flex-start;padding:0 16px;width:100%}
+body.ingame.land #mnu{right:24px;top:296px;width:212px;height:452px;display:flex;flex-direction:column;gap:8px;z-index:6}
+body.ingame.land #mnu .gb{flex:1 1 0;min-height:0;font-size:21px;justify-content:flex-start;padding:0 14px;width:100%;gap:10px}body.ingame.land #mnu .gb .ic{width:26px;height:26px}
 body.ingame.land #dp{left:22px;top:738px;width:436px;height:184px;padding:12px;overflow:hidden}
 body.ingame.land #dp .dart{position:absolute;left:12px;top:12px;bottom:12px;width:112px;border-radius:8px;border:2px solid #d8aa3f;background:#000;overflow:hidden}
 body.ingame.land #dp .dart svg{display:block;width:100%;height:100%}
@@ -375,7 +375,7 @@ body.ingame.land #dp .dlv{color:#ffd54a;font-size:20px;font-weight:800;margin:1p
 body.ingame.land #dp .dst{display:flex;gap:14px;font-size:22px;font-weight:800;margin:2px 0}
 body.ingame.land #dp .dtx p{margin:4px 0 0;font-size:15px;line-height:1.3;color:#dccdf5}
 body.ingame.land #ac{left:1124px;top:748px;width:344px;display:grid;grid-template-columns:1fr 1fr;gap:12px;z-index:6;background:none}
-body.ingame.land #ac .gb{height:70px;font-size:23px;padding:0 6px;white-space:nowrap}
+body.ingame.land #ac .gb{height:84px;font-size:23px;padding:0 6px;white-space:nowrap}
 body.ingame.land .gb[disabled]{opacity:.38;filter:grayscale(.6);cursor:default}
 body.ingame.land .nxb{left:1486px;top:766px;width:164px;height:152px;padding:0;border:0;background:none;box-shadow:none}
 body.ingame.land #nx{width:100%;height:100%;font-size:30px;line-height:1.15;font-weight:900;border-radius:14px;color:#ffe9a0;white-space:normal;text-shadow:0 3px 6px #000;
@@ -661,12 +661,12 @@ function buffHtml(u){if(!u||u.card.type!=='character')return'';const L=[],SL={at
 function dpH(s,b){if(!s)return'<div class="lo gp" id="dp"><div class="dtx" style="left:12px;cursor:default"><p style="font-size:20px">แตะการ์ดเพื่อดูรายละเอียด</p></div></div>';
  const c=s.c,d=BY[c.id]||c,fr=frameOf(d),u=s.u;VCZ.ref.frame=fr;const hp=u?u.hp:d.hp,atk=u?u.atk+u.bonusAtk+(u.auraAtk||0):d.atk,df=u?u.def+u.bonusDef+(u.auraDef||0):d.def;
  return`<div class="lo gp" id="dp"><div class="dart">${VCZ.svg(view(c,{frame:fr}),{})}</div><div class="dtx" data-full="1"><h3>${esc(dn(d))}</h3><div class="dlv">${d.level?'Lv.'+esc(d.level)+' · ':''}${esc(TN[d.type]||d.type)}${d.element?' · '+esc(d.element):''}</div>${d.type==='character'?`<div class="dst"><b>♥${esc(hp)}</b><b>⚔${esc(atk)}</b><b>◈${esc(df)}</b></div>`:''}${buffHtml(u)}<p>${esc((d.text||'').slice(0,120))}</p></div></div>`}
-function slotH(key,lab,ic){return`<button class="gb" ${AKF[key]?`data-ak="${esc(key)}"`:'disabled'}><span class="vi vi-${esc(ic)}"></span>${esc(lab)}</button>`}
+function slotH(key,lab,ic){return`<button class="gb" ${AKF[key]?`data-ak="${esc(key)}"`:'disabled'}><span class="ic ic-${esc(ic)}"></span>${esc(lab)}</button>`}
 function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending&&!mode,s=selCard(),d=s?(BY[s.c.id]||s.c):null,b=s?acts(d,SELD.z,SELD.i):[];
  AKF=Object.fromEntries(b.map(x=>[x[2],x[1]]));
  const a0=AKF.attack?['attack','โจมตี','battle']:AKF.cast?['cast','ใช้เวทมนตร์','summon']:['summon','อัญเชิญ','summon'];
  return`<div class="lo gp" id="phs"><h4>TURN PHASE</h4>${PHR.map((r,k)=>`<div class="ph ${k===cur?'on':''}" ${mine&&k===cur+1?'data-ph="nx"':''}><span class="vi vi-${esc(r[0])}"></span>${esc(r[1])}</div>`).join('')}</div>
- <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="vi vi-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="vi vi-gear"></span>ตั้งค่า</button>${ON&&!SP?'<button class="gb" id="memo"><span class="vi vi-help"></span>💬 อีโมจิ</button>':''}${SP?'':'<button class="gb" id="mlv"><span class="vi vi-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="vi vi-home"></span>กลับหน้าหลัก</button><button class="gb" id="mfs"><span class="vi vi-fs"></span>เต็มจอ</button><button class="gb" id="meco"><span class="vi vi-end"></span>ประหยัดเครื่อง</button></div>
+ <div class="lo" id="mnu"><button class="gb" id="mlg"><span class="ic ic-book"></span>ดูการ์ด/ข้อมูล</button><button class="gb" id="mst"><span class="ic ic-gear"></span>ตั้งค่า</button>${ON&&!SP?'<button class="gb" id="memo"><span class="vi vi-help"></span>💬 อีโมจิ</button>':''}${SP?'':'<button class="gb" id="mlv"><span class="ic ic-flag"></span>ยอมแพ้</button>'}<button class="gb" id="mhome"><span class="vi vi-home"></span>กลับหน้าหลัก</button><button class="gb" id="mfs"><span class="ic ic-fs"></span>เต็มจอ</button><button class="gb" id="meco"><span class="ic ic-end"></span>ประหยัดเครื่อง</button></div>
  ${dpH(s)}<div class="lo" id="ac">${slotH(a0[0],a0[1],a0[2])}${slotH('set','ตั้งการ์ด','set')}${slotH('evo','วิวัฒนาการ','evo')}${slotH('fuse','ผสาน','fuse')}</div>`}
 function bdTag(){const B=G&&G.boardEl;if(!B)return'';const n=ELN[B.element]||B.element;return`<div id="bde" class="bde-${esc(B.element)}" title="ตัวละครธาตุ${esc(n)}ได้ ATK +${esc(B.atk)} / DEF +${esc(B.def)} ตัวที่แพ้ธาตุนี้ถูกลดเท่ากัน">🌐 กระดานธาตุ${esc(n)} · +${esc(B.atk)}/+${esc(B.def)}</div>`}
 /* Tells the player what to do in the current phase (shown in the hint line when no action is in progress). */
