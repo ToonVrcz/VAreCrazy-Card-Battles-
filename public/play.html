@@ -619,7 +619,25 @@ function bigShake(){const b=document.querySelector('.pln');if(!b)return;b.classL
 function fxLevel(lv,name,col){fxFlash(col);const d=document.createElement('div');d.className='fxlv';d.style.setProperty('--fc',col);d.innerHTML=`<b>Lv.${esc(lv)}</b><i>${esc(name)}</i>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);bigShake()}
 function fxFlash(col){const pl=document.querySelector('.pln');if(!pl)return;const r=pl.getBoundingClientRect();if(!r.width)return;const s=fxMk('fxf',r.left,r.top,col,'',800);s.style.width=r.width+'px';s.style.height=r.height+'px'}
 function fxUnitById(uid){return[...G.players[0].field,...G.players[1].field].find(x=>x&&x.uid===uid)}
+/* Optional "new graphics" (CSS Graphic Engine, /gfx/*): presentation only, OFF by default (Settings). Same event stream as the old effects; the server/engine are untouched.
+   Loaded lazily, so players who keep it off download nothing extra. If it is off or not loaded yet, the old effects run. */
+const gfxOn=()=>{try{return localStorage.getItem('vcz_gfx')==='1'}catch(e){return false}};
+let GFXL=0;
+function gfxLoad(){if(GFXL||!gfxOn())return;GFXL=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/gfx/gfx.css';document.head.appendChild(l);const sc=document.createElement('script');sc.src='/gfx/gfx.js';sc.onload=()=>{try{VGFX.auto()}catch(e){}};document.head.appendChild(sc)}
+gfxLoad();
+function gfxRun(e){if(!gfxOn()||!window.VGFX)return false;
+ const P=(el,type,elm)=>{if(!el||!el.getBoundingClientRect().width)return false;VGFX.play(el,type,{el:elm||'neutral',fixed:true,nolabel:true});return true};
+ const un=(side,name)=>G.players[side]&&G.players[side].field.find(x=>x&&x.card.name===name),elOf=u=>(u&&u.card.element)||'neutral';
+ if(e.t==='hit_detail'){const h=e.hit;
+  if(h){const au=fxUnitById(h.au),t=fxEl(h.tu);return P(t,e.v<=0?'shield':e.v>=30?'crit':'hit',e.v<=0?'holy':elOf(au))}
+  return P(document.querySelector('.lp[data-p="'+(1-e.p)+'"]'),e.v>=30?'crit':'hit',elOf(un(e.p,e.card)))}
+ if(e.t==='cast'){const d=DEFS.find(x=>x.name===e.card);return P(document.querySelector('.lp[data-p="'+e.p+'"]'),d&&d.type==='trap'?'trap':'magic',(d&&d.element)||'neutral')}
+ if(e.t==='buff'){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'buff',elOf(u))}
+ if(e.t==='heal'&&e.card){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'heal','nature')}
+ if(e.t==='summon'||e.t==='evolve'||e.t==='fuse'){const u=un(e.p,e.card);if(!P(fxEl(u&&u.uid),e.t==='summon'?'summon':'evolve',elOf(u)))return false;if(u&&(u.card.level||0)>=70)fxLevel(u.card.level,u.card.name,(FXE[u.card.element]||['','#ffe98a'])[1]);return true}
+ return false}
 function fxRun(e){
+ if(gfxRun(e))return;
  if(e.t==='hit_detail'){const h=e.hit;
   if(h){const A=fxPt(fxEl(h.au)),B=fxPt(fxEl(h.tu)),au=fxUnitById(h.au),f=FXE[au&&au.card.element]||['💥','#fff'];if(!B)return;
    const land=()=>{if(e.v<=0){fxBurst(B,'🛡','#9ad0ff')}else fxBurst(B,f[0],f[1],h.m>1||e.v>=30);fxShake(fxEl(h.tu));if(e.v>=30)bigShake()};
@@ -1488,7 +1506,7 @@ function castStart(h,id){if(id==='SPL-006'){reviveChoose(h);return}
  const sc=G.players[0].hand[h],so=sc&&sc.support&&sc.support.ops.find(o=>['ally','other_ally','enemy'].includes(o.who));
  if(sc&&sc.support){if(!so){go({t:'cast',hand:h});return}mode={k:'cast',hand:h,id,sup:so.who==='enemy'?'enemy':'ally'};render();return}const need=['SPL-001','SPL-002','SPL-003','SPL-004','SPL-007','SPL-009','SPL-010'].includes(id);
  if(!need){go({t:'cast',hand:h});return}mode={k:'cast',hand:h,id};render()}
-function settingsM(){const C=CFS();$('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">ตั้งค่า</h3><p style="font-size:12px;color:#b9a;margin:2px 0 6px">ถามยืนยันก่อนทำ (เลือกได้ตามที่ชอบ)</p><div class="acts"><button id="scfa">⚔ โจมตี: ${C.a?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="scfs">🃏 วิวัฒนาการ / Fusion / ใช้เวท: ${C.s?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="scfp">⏭ เปลี่ยนเฟส / จบเทิร์น: ${C.p?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="seco">ประหยัดเครื่อง: ${document.body.classList.contains('eco')?'เปิด':'ปิด'}</button></div><div class="acts"><button class="r" id="scl">ปิด</button></div></div>`;$('#scl').onclick=closeM;$('#seco').onclick=()=>{toggleEco();closeM()};['a','s','p'].forEach(k=>{$('#scf'+k).onclick=()=>{cfSet(k,!CFS()[k]);settingsM()}})}
+function settingsM(){const C=CFS();$('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">ตั้งค่า</h3><p style="font-size:12px;color:#b9a;margin:2px 0 6px">ถามยืนยันก่อนทำ (เลือกได้ตามที่ชอบ)</p><div class="acts"><button id="scfa">⚔ โจมตี: ${C.a?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="scfs">🃏 วิวัฒนาการ / Fusion / ใช้เวท: ${C.s?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="scfp">⏭ เปลี่ยนเฟส / จบเทิร์น: ${C.p?'ถาม':'ไม่ถาม'}</button></div><div class="acts"><button id="sgfx">✨ กราฟิกใหม่ (เอฟเฟกต์ต่อสู้): ${gfxOn()?'เปิด':'ปิด'}</button></div><div class="acts"><button id="seco">ประหยัดเครื่อง: ${document.body.classList.contains('eco')?'เปิด':'ปิด'}</button></div><div class="acts"><button class="r" id="scl">ปิด</button></div></div>`;$('#scl').onclick=closeM;$('#sgfx').onclick=()=>{try{localStorage.setItem('vcz_gfx',gfxOn()?'0':'1')}catch(e){}gfxLoad();settingsM()};$('#seco').onclick=()=>{toggleEco();closeM()};['a','s','p'].forEach(k=>{$('#scf'+k).onclick=()=>{cfSet(k,!CFS()[k]);settingsM()}})}
 document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if(gb){graveView(+gb.dataset.g);return}
  const ak=ev.target.closest('[data-ak]');if(ak){const f=AKF[ak.dataset.ak];SELD=null;if(f)f();return}
  if(ev.target.closest('[data-ph]')){const n=$('#nx');if(n&&!n.disabled)tutNext();return}

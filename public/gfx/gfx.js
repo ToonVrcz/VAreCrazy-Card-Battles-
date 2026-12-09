@@ -107,21 +107,22 @@
     const tier = document.documentElement.dataset.gfx;
     if (tier === 'off') return Promise.resolve();
     const el = safeId(opt.el) ? opt.el : (target.dataset.el || 'neutral');
-    const host = target.classList.contains('vg-card') ? target.parentElement : target;
-    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const fixed = !!opt.fixed;   // fixed = overlay on <body> in viewport coords (safe inside clipped/overflow:hidden game cells)
+    const host = fixed ? document.body : (target.classList.contains('vg-card') ? target.parentElement : target);
+    if (!fixed && getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const fx = document.createElement('div');
-    fx.className = 'vg-fx'; fx.dataset.fx = type; fx.dataset.el = el;
+    fx.className = 'vg-fx' + (fixed ? ' fixed' : ''); fx.dataset.fx = type; fx.dataset.el = el;
     fx.style.setProperty('--d', (DUR[type] / 1000) + 's');
     if (tier !== 'low') fx.innerHTML = '<i class="vg-sig"></i>';
     // centre the overlay on the target even when the host is bigger than the target
-    const t = target.getBoundingClientRect(), h = host.getBoundingClientRect();
+    const t = target.getBoundingClientRect(), h = fixed ? { left: 0, top: 0 } : host.getBoundingClientRect();
     fx.style.cssText += `;inset:auto;left:${t.left - h.left - t.width * .18}px;top:${t.top - h.top - t.height * .18}px;width:${t.width * 1.36}px;height:${t.height * 1.36}px`;
     host.appendChild(fx); fxCount++;
     if (type === 'hit' || type === 'crit') {
       target.classList.remove('vg-shake', 'vg-flashred'); void target.offsetWidth;
       target.classList.add('vg-shake', 'vg-flashred');
       if (opt.dmg != null) floatNum(target, '-' + opt.dmg, false);
-      if (type === 'crit') { const c = document.createElement('div'); c.className = 'vg-crit'; c.textContent = 'CRITICAL'; c.style.left = (t.left - h.left + t.width / 2) + 'px'; c.style.top = (t.top - h.top) + 'px'; c.style.containerType = 'inline-size'; host.appendChild(c); setTimeout(() => c.remove(), 1150); }
+      if (type === 'crit' && !opt.nolabel) { const c = document.createElement('div'); c.className = 'vg-crit'; c.textContent = 'CRITICAL'; c.style.left = (t.left - h.left + t.width / 2) + 'px'; c.style.top = (t.top - h.top) + 'px'; c.style.containerType = 'inline-size'; host.appendChild(c); setTimeout(() => c.remove(), 1150); }
       if (opt.screen && tier !== 'low') { document.body.classList.remove('vg-screenshake'); void document.body.offsetWidth; document.body.classList.add('vg-screenshake'); }
     }
     if (type === 'heal' && opt.dmg != null) floatNum(target, '+' + opt.dmg, true);
