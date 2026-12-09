@@ -2,10 +2,10 @@
    Loaded only when "กราฟิกใหม่" is on; every rule is scoped by body.vg-ng so nothing changes otherwise.
    Reads data-vglv (15/40/70/99), data-vgr (board/rare), data-vgel (element) that play.html adds to card cells.
    Uses only border/box-shadow/::after (the game's own .c::before is left alone). Presentation only. */
-body.vg-ng .c[data-vglv],body.vg-ng .c[data-vgr]{border-width:2px;border-color:var(--vgc,#4a3270);box-shadow:0 0 0 1px #000a,0 0 7px var(--vgg,transparent)}
-body.vg-ng .c[data-vglv="15"]{--vgc:#c58a43;--vgg:#c58a4366}
-body.vg-ng .c[data-vglv="40"]{--vgc:#d4deee;--vgg:color-mix(in srgb,var(--el,#9fb4d0) 65%,transparent)}
-body.vg-ng .c[data-vglv="70"]{--vgc:#f3cc62;--vgg:color-mix(in srgb,var(--el,#f0c75a) 85%,transparent)}
+body.vg-ng .c[data-vglv],body.vg-ng .c[data-vgr]{border-width:3px;border-style:solid;border-color:var(--vgc,#4a3270);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #fff6,inset 0 0 8px 1px var(--vgc),0 0 10px 2px var(--vgg,transparent)}
+body.vg-ng .c[data-vglv="15"]{--vgc:#e09a4a;--vgg:#e09a4a99}
+body.vg-ng .c[data-vglv="40"]{--vgc:#e4ecfa;--vgg:color-mix(in srgb,var(--el,#9fb4d0) 90%,transparent)}
+body.vg-ng .c[data-vglv="70"]{--vgc:#ffd54a;--vgg:color-mix(in srgb,var(--el,#f0c75a) 95%,transparent)}
 body.vg-ng .c[data-vglv="99"]{--vgc:#ffe9a0;--vgg:#ffe9a0aa}
 body.vg-ng .c[data-vgr=board]{--vgc:#c9d6e8;--vgg:#9fc8ff66}
 body.vg-ng .c[data-vgr=rare]{--vgc:#f3cc62;--vgg:color-mix(in srgb,var(--el,#f0c75a) 80%,transparent)}
@@ -21,3 +21,18 @@ body.vg-ng .c.sel{outline-color:#fff0b8;box-shadow:0 0 0 1px #000,0 0 18px 3px v
 html[data-gfx=low] body.vg-ng .c::after,html[data-gfx=off] body.vg-ng .c::after,body.eco.vg-ng .c::after{animation:none}
 html[data-gfx=low] body.vg-ng .c[data-vglv="70"]::after,html[data-gfx=low] body.vg-ng .c[data-vgr]::after,html[data-gfx=off] body.vg-ng .c[data-vglv="70"]::after,html[data-gfx=off] body.vg-ng .c[data-vgr]::after,body.eco.vg-ng .c[data-vglv="70"]::after,body.eco.vg-ng .c[data-vgr]::after{display:none}
 @media (prefers-reduced-motion:reduce){body.vg-ng .c::after{animation:none!important}}
+
+/* card detail popup: glow ring + sweep around the big card */
+body.vg-ng .dtc[data-vglv],body.vg-ng .dtc[data-vgr]{position:relative;--vgc:#e09a4a;filter:drop-shadow(0 0 10px var(--vgg,#e09a4a88))}
+body.vg-ng .dtc[data-vglv="15"]{--vgg:#e09a4a99}
+body.vg-ng .dtc[data-vglv="40"]{--vgc:#e4ecfa;--vgg:color-mix(in srgb,var(--el,#9fb4d0) 90%,transparent)}
+body.vg-ng .dtc[data-vglv="70"]{--vgc:#ffd54a;--vgg:color-mix(in srgb,var(--el,#f0c75a) 95%,transparent)}
+body.vg-ng .dtc[data-vglv="99"]{--vgc:#ffe9a0;--vgg:#ffe9a0cc}
+body.vg-ng .dtc[data-vgr=board]{--vgc:#c9d6e8;--vgg:#9fc8ffaa}
+body.vg-ng .dtc[data-vgr=rare]{--vgc:#ffd54a;--vgg:color-mix(in srgb,var(--el,#f0c75a) 90%,transparent)}
+body.vg-ng .dtc[data-vglv]::after,body.vg-ng .dtc[data-vgr]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6%/4%;z-index:2;box-shadow:inset 0 0 0 2px var(--vgc),inset 0 0 14px 2px var(--vgc)}
+body.vg-ng .dtc[data-vglv="70"]::before,body.vg-ng .dtc[data-vglv="99"]::before,body.vg-ng .dtc[data-vgr]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:6%/4%;
+  background:linear-gradient(115deg,transparent 40%,#fff6 50%,transparent 60%) 0 0/300% 100%;animation:vg-sweep 4.5s ease-in-out infinite}
+body.vg-ng .dtc[data-vglv="99"]::after{box-shadow:none;inset:-4px;padding:3px;border-radius:7%/5%;background:conic-gradient(from var(--vg-ang),#ffe9a0,#ff9ad8,#9ad0ff,#9affc8,#ffe9a0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:vg-ang 6s linear infinite}
+html[data-gfx=low] body.vg-ng .dtc::before,html[data-gfx=off] body.vg-ng .dtc::before,body.eco.vg-ng .dtc::before{display:none}
+@media (prefers-reduced-motion:reduce){body.vg-ng .dtc::before,body.vg-ng .dtc::after{animation:none!important}}
