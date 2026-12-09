@@ -44,6 +44,12 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-09, night, deployed)
+Deployed: main = see git log (branch `feat/ux-zero-confusion`). Edge `api` v44 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s30` (commit bf11fef); rollback refs, do not delete: `s29` (v43), `s28` (v42)..`s3`. Migrations through 064 applied (next new migration = 065; 051 still only on `fix/lv15-no-heal`).
+- New: Zero-Confusion UX round (ChatGPT audit `docs/ux-ui/UX_ZERO_CONFUSION_AUDIT_2026-12-09.md`): draw confirm dialog, deck checklist button + sticky header, room step bar, base-vs-field stats in card popup, loading/error/retry pattern, target counts in the hint, keyboard access + pinch zoom + global reduced-motion + 12px min small text, Thai term unification (คู่ต่อสู้/สังเวย/Fusion/กับดัก/Point), CMS status stepper (Draft -> Review -> Approved -> Published).
+- **7-day login bonus** (migration 063 `players.login_streak/login_day`, rewards 20/20/30/30/40/40/100 Point, `/api/play/login-bonus[/claim]`, in the Missions page). **Random draw tiers** (migration 064 `cards.draw_tier`): board cards (20) + rare cards (5) are DRAW-ONLY (no shop price); rates board 6% / rare 2% / common 92% (`DRAW_RATES` in economy.ts), pity: 30 draws without board/rare -> next is guaranteed board/rare (`draw_pity`). Down migration restores 700/1000 shop prices.
+- Not done: usability test with real new players; deeper contrast audit; single-sentence ability event (existing events already carry the source).
+
 ## Status (2026-12-09, late, deployed)
 Deployed: main = d12fa8f. Edge `api` v43 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s29` (commit dbced31); rollback refs, do not delete: `s28` (v42)..`s3`. Migrations through 062 applied (next new migration = 063; 051 still only on `fix/lv15-no-heal`).
 - New: bot difficulty chips (lobby, both orientations), attack/trap events carry `cid` (correct art in pop-ups), portrait/landscape parity (no scrolling to reach buttons; icon buttons; collapsible Collection filter), card-art image retry. Not merged: `feat/ui-collection-shop` (owner rejected that look). Pending owner approval: 7-day login, pity draw, emotes.
