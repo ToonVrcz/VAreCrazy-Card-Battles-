@@ -141,7 +141,7 @@ function fire(g: Game, owner: 0 | 1, ev: string, ctx?: Unit): string | null {
     if (!opts.includes(ans)) fail('เลือกกับดักไม่ถูกต้อง'); pick = ans;
   }
   const p = g.players[owner], t = p.back[pick]!;
-  p.back[pick] = null; p.grave.push(t.card); FIRED = t.card; log(g, `กับดัก ${t.card.name} ทำงาน`); emit(g, { t: 'trap_fired', p: owner, card: t.card.name }); bump(g, owner, 'trap');
+  p.back[pick] = null; p.grave.push(t.card); FIRED = t.card; log(g, `กับดัก ${t.card.name} ทำงาน`); emit(g, { t: 'trap_fired', p: owner, card: t.card.name, cid: t.card.id }); bump(g, owner, 'trap');
   if (ev !== 'enemy_trap' && !CHAINING) {          // chain: the opponent may answer this trap with a counter-trap (one level); a negated trap has no effect
     CHAINING = true;
     try {
@@ -533,7 +533,7 @@ function step(g: Game, a: Action): Game {
       const direct = a.to === 'player';
       if (direct && units(en).length) fail('โจมตีผู้เล่นได้เมื่อฝั่งตรงข้ามไม่มีตัวละคร');
       const tgt = direct ? null : theirs(a.to as number); u.attacked = true; active(g, pi, 'attack'); if (direct) bump(g, pi, 'attackDirect');
-      emit(g, { t: 'attack', p: pi, card: u.card.name, to: tgt ? tgt.card.name : null });
+      emit(g, { t: 'attack', p: pi, card: u.card.name, cid: u.card.id, to: tgt ? tgt.card.name : null });
       const mods: BattleMods = [], done = () => { for (const [x, st, n] of mods) { if (st === 'atk') x.bonusAtk -= n; else x.bonusDef -= n; } return g; };   // battle-long Signature buffs end with the battle
       if (u.nextAtk) { if (u.nextAtk.turn === g.turn) addMod(g, pi, u, 'atk', u.nextAtk.amount, 'battle', 'ATK', mods); u.nextAtk = undefined; }   // "for its next attack this turn"
       const t = fire(g, opp, direct ? 'on_attack_direct' : 'on_attack');
