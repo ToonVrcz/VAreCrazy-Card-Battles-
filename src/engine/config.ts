@@ -60,6 +60,11 @@ export function validateRuleValue(key: string, value: unknown): string | null {
       return int(o.hp, 0, 200) !== null && int(o.atk, 0, 100) !== null && int(o.def, 0, 100) !== null ? null : 'HP 0–200, ATK 0–100, DEF 0–100 (จำนวนเต็ม)';
     }
     case 'draw_price': return int((value as any)?.points, 1, 100000) === null ? 'ต้องเป็น {"points":100} (Point ต่อการสุ่ม 1 ครั้ง จำนวนเต็ม 1–100000)' : null;
+    case 'draw_rates': {
+      const o = value as any, ks = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+      if (!o || typeof o !== 'object' || ks.some(k => typeof o[k] !== 'number' || !(o[k] >= 0) || o[k] > 100)) return 'ต้องเป็น {"common":58,"uncommon":24,"rare":12,"epic":4.5,"legendary":1.5} (เปอร์เซ็นต์ 0–100)';
+      return Math.abs(ks.reduce((a, k) => a + o[k], 0) - 100) < 0.001 ? null : 'เปอร์เซ็นต์ทุกระดับรวมกันต้องได้ 100';
+    }
     case 'synergy_cap': {
       const o = value as any;
       return int(o?.hp, 0, 100) !== null && int(o?.def, 0, 50) !== null ? null : 'ต้องเป็น {"hp":10,"def":4} (HP 0–100, DEF 0–50 ต่อใบ)';

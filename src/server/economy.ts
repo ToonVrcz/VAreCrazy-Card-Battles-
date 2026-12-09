@@ -11,10 +11,19 @@ export const MISSIONS = [
 ] as const;
 /** 7-day login bonus (owner 2026-12-09): one claim per Asia/Bangkok day; missing a day restarts at day 1; after day 7 the cycle restarts. */
 export const LOGIN_REWARDS = [20, 20, 30, 30, 40, 40, 100] as const;
-/** Draw pity (owner 2026-12-09): after this many draws in a row without a NEW card, the next draw is guaranteed to be a card the player does not own yet. */
+/** Draw pity (owner 2026-12-10): after PITY_AT-1 draws in a row without an epic or legendary card, the next draw is guaranteed epic or legendary. */
 export const PITY_AT = 30;
-/** Draw drop rates in % per draw (owner 2026-12-09: board/rare cards also drop from the draw, but hard): board-element cards 6%, other field-level rare cards 2%, the rest (92%) the generic pool. Pity: PITY_AT draws in a row without a board card forces the next draw to be a random board card. Rates are NOT shown to players. Board/rare cards are also sold in the shop (700/1000 Point, migration 065). */
-export const DRAW_RATES = { board: 6, rare: 2 } as const;
+/** Draw tiers by power, weakest first (owner 2026-12-10). Higher tier = rarer. Percent per draw lives in game_rules.draw_rates (editable in Admin); DRAW_RATES is the default and must sum to 100. Rates are NOT shown to players. */
+export const DRAW_TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
+export type DrawTier = typeof DRAW_TIERS[number];
+export const DRAW_RATES: Record<DrawTier, number> = { common: 58, uncommon: 24, rare: 12, epic: 4.5, legendary: 1.5 };
+/** Picks a tier weighted by rate among the tiers in `avail`; roll01 in [0,1). Pure, so the odds can be unit-tested. */
+export function weightedTier(rates: Record<DrawTier, number>, avail: readonly DrawTier[], roll01: number): DrawTier {
+  if (!avail.length) return 'common';
+  const tot = avail.reduce((a, t) => a + rates[t], 0); let roll = roll01 * (tot || avail.length);
+  for (const t of avail) { roll -= tot ? rates[t] : 1; if (roll < 0) return t; }
+  return avail[avail.length - 1];
+}
 const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`;
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
@@ -178,6 +187,12 @@ export class Economy {
     const raw = (await db.query(`SELECT value FROM game_rules WHERE key='draw_price'`)).rows[0]?.value, v = typeof raw === 'string' ? JSON.parse(raw) : raw, x = Number(v?.points);
     return Number.isInteger(x) && x >= 1 && x <= 100000 ? x : 100;
   }
+  async drawRates(db: Db = this.db): Promise<Record<DrawTier, number>> {
+    const raw = (await db.query(`SELECT value FROM game_rules WHERE key='draw_rates'`)).rows[0]?.value, v = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const r: any = {}; let sum = 0;
+    for (const t of DRAW_TIERS) { const x = Number(v?.[t]); if (!Number.isFinite(x) || x < 0) return { ...DRAW_RATES }; r[t] = x; sum += x; }
+    return sum > 0 ? r : { ...DRAW_RATES };
+  }
   async drawInfo(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
@@ -192,15 +207,16 @@ export class Economy {
       const price = await this.drawPrice(tx), p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
       const pool: { id: string; name: string; type: string; tier: string }[] = (await tx.query(DRAW_POOL_SQL)).rows;
-      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number }[] = []; let pity: number = p.draw_pity ?? 0;
+      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number }[] = []; let pity: number = p.draw_pity ?? 0; const rates = await this.drawRates(tx);
       for (let i = 0; i < n; i++) {
         const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
         if (!ok.length) { if (!got.length) throw new AppError(409, `คุณมีการ์ดในพูลครบ ${ECONOMY.maxCopies} ใบทุกใบแล้ว`); break; }
-        const bd = ok.filter(c => c.tier === 'board'), forced = pity >= PITY_AT - 1 && bd.length > 0;
+        const epicUp = ok.filter(c => c.tier === 'epic' || c.tier === 'legendary'), forced = pity >= PITY_AT - 1 && epicUp.length > 0;
+        const pick = (tiers: readonly DrawTier[]): DrawTier => weightedTier(rates, tiers.filter(t => ok.some(c => c.tier === t)), randomInt(1_000_000) / 1_000_000);
         let from = ok;
-        if (forced) from = bd;
-        else { const roll = randomInt(100), want = roll < DRAW_RATES.rare ? 'rare' : roll < DRAW_RATES.rare + DRAW_RATES.board ? 'board' : 'common', t = ok.filter(c => c.tier === want); if (t.length) from = t; }
-        const c = from[randomInt(from.length)]; pity = c.tier === 'board' ? 0 : pity + 1;
+        if (forced) from = epicUp.filter(c => c.tier === pick(['epic', 'legendary']));
+        else { const want = pick(DRAW_TIERS), t = ok.filter(c => c.tier === want); if (t.length) from = t; }
+        const c = from[randomInt(from.length)]; pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
         const owned = (inv.get(c.id) ?? 0) + 1; inv.set(c.id, owned);
         await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);
