@@ -25,8 +25,6 @@
       dark:      { c: '#7c4fc0', hi: '#cdb3ff', lo: '#1a0b33', glyph: 'M15 3a9 9 0 1 0 6 14A8 8 0 0 1 15 3z' },
       holy:      { c: '#fff3c4', hi: '#ffffff', lo: '#8a7430', glyph: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z' },
       wind:      { c: '#4fd6c4', hi: '#c2fff4', lo: '#0a403a', glyph: 'M3 7h11a3 3 0 1 0-3-3v1H9V4a5 5 0 1 1 5 5H3zM3 12h15a4 4 0 1 1-4 4h2a2 2 0 1 0 2-2H3zM3 17h7v2H3z' },
-      physical:  { c: '#c9ced8', hi: '#ffffff', lo: '#3c4252', glyph: 'M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z' },
-      neutral:   { c: '#b8a68a', hi: '#f0e4cc', lo: '#473d2b', glyph: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' }
     },
     rarities: ['common', 'board', 'rare', 'mythic'],
     environments: {
@@ -77,7 +75,7 @@
   const ELS = () => Object.keys(config.elements);
   /** o: {id,name,el,kind('char'|'spell'|'trap'),lv,hp,atk,def,rarity,art,text,title,ribbon,back} */
   function card(o) {
-    const el = safeId(o.el) ? o.el : 'neutral';
+    const el = safeId(o.el) && config.elements[o.el] ? o.el : 'none';
     const rar = config.rarities.includes(o.rarity) ? o.rarity : 'common';
     const kind = ['char', 'spell', 'trap'].includes(o.kind) ? o.kind : 'char';
     const art = /^\/?assets\/[\w\-./]+$/.test(o.art || '') ? (o.art[0] === '/' ? o.art : '/' + o.art) : '';
@@ -106,7 +104,7 @@
     if (!target || !FX_TYPES.includes(type)) return Promise.resolve();
     const tier = document.documentElement.dataset.gfx;
     if (tier === 'off') return Promise.resolve();
-    const el = safeId(opt.el) ? opt.el : (target.dataset.el || 'neutral');
+    const el = safeId(opt.el) ? opt.el : (target.dataset.el || 'none');
     const fixed = !!opt.fixed;   // fixed = overlay on <body> in viewport coords (safe inside clipped/overflow:hidden game cells)
     const host = fixed ? document.body : (target.classList.contains('vg-card') ? target.parentElement : target);
     if (!fixed && getComputedStyle(host).position === 'static') host.style.position = 'relative';

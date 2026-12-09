@@ -35,7 +35,7 @@
 .vg-gold-text{background:var(--vg-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vg-ring{position:absolute;inset:0;border-radius:inherit;padding:var(--w,3px);background:var(--bg,var(--vg-gold));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 
-/* ───────── 2 · ELEMENTS (12 = 10 board elements + physical/neutral from the card registry) ───────── */
+/* ───────── 2 · ELEMENTS (10 elements; Neutral/Physical are special cards without an element effect, per owner spec) ───────── */
 [data-el=fire]{--el:#ff6a2a;--el-hi:#ffd08a;--el-lo:#6a1a05;--el-glow:#ff6a2a99}
 [data-el=water]{--el:#2f8fff;--el-hi:#a8dcff;--el-lo:#08265a;--el-glow:#2f8fff99}
 [data-el=lightning]{--el:#ffd62a;--el-hi:#fffbc2;--el-lo:#5a4600;--el-glow:#ffd62a99}
@@ -46,8 +46,6 @@
 [data-el=dark]{--el:#7c4fc0;--el-hi:#cdb3ff;--el-lo:#1a0b33;--el-glow:#7c4fc0aa}
 [data-el=holy]{--el:#fff3c4;--el-hi:#ffffff;--el-lo:#8a7430;--el-glow:#fff3c4cc}
 [data-el=wind]{--el:#4fd6c4;--el-hi:#c2fff4;--el-lo:#0a403a;--el-glow:#4fd6c488}
-[data-el=physical]{--el:#c9ced8;--el-hi:#ffffff;--el-lo:#3c4252;--el-glow:#c9ced877}
-[data-el=neutral]{--el:#b8a68a;--el-hi:#f0e4cc;--el-lo:#473d2b;--el-glow:#b8a68a77}
 .vg-gem{--g:var(--gs,1.6em);width:var(--g);height:var(--g);display:inline-grid;place-items:center;border-radius:50%;position:relative;
   background:radial-gradient(circle at 35% 30%,var(--el-hi),var(--el) 45%,var(--el-lo));box-shadow:0 0 0 .12em #1b1306,0 0 0 .2em #d9a93b,0 0 .8em var(--el-glow)}
 .vg-gem::after{content:"";width:62%;height:62%;background:#17100a;opacity:.82;-webkit-mask:var(--glyph,var(--ic-diamond)) center/contain no-repeat;mask:var(--glyph,var(--ic-diamond)) center/contain no-repeat}
@@ -207,8 +205,6 @@
 [data-el=dark] .vg-sig{background:radial-gradient(circle,#000 0 25%,var(--el) 40%,transparent 62%);animation-name:vg-sig-in}
 [data-el=holy] .vg-sig{background:repeating-conic-gradient(var(--el-hi) 0 6deg,transparent 6deg 24deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 70%);mask:radial-gradient(circle,#000 10%,transparent 70%);animation-name:vg-sig-spin}
 [data-el=wind] .vg-sig{background:linear-gradient(90deg,transparent,var(--el-hi),transparent) 0 30%/100% 3% no-repeat,linear-gradient(90deg,transparent,var(--el),transparent) 0 50%/100% 3% no-repeat,linear-gradient(90deg,transparent,var(--el-hi),transparent) 0 70%/100% 3% no-repeat;animation-name:vg-sig-x}
-[data-el=physical] .vg-sig{background:linear-gradient(45deg,transparent 46%,#fff 48% 52%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--el-hi) 48% 52%,transparent 54%)}
-[data-el=neutral] .vg-sig{background:radial-gradient(closest-side,var(--el-hi),transparent);border-radius:50%}
 @keyframes vg-sig-spin{0%{opacity:0;transform:scale(.5) rotate(0)}25%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(200deg)}}
 @keyframes vg-sig-in{0%{opacity:0;transform:scale(1.4)}40%{opacity:1}100%{opacity:0;transform:scale(.3)}}
 @keyframes vg-sig-x{0%{opacity:0;transform:translateX(-30%)}30%{opacity:1}100%{opacity:0;transform:translateX(40%)}}

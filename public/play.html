@@ -591,7 +591,7 @@ let SQ=0,SQK='',SW=false;
 function sfxEvents(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(SQK!==k){SQK=k;SQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));SW=G.winner!==null&&G.winner!==undefined;return}
  const M={draw:'draw',summon:'summon',set:'set',set_trap:'set',cast:'cast',attack:'attack',hit_detail:'hit',destroyed:'destroyed',heal:'heal',evolve:'evolve',fuse:'fuse',trap_fired:'trap',revive:'heal',turn_start:'turn'},seen=new Set(),pop=[];
  evs.filter(e=>(e.id||0)>SQ).forEach(e=>{popEv(e,pop);const n=M[e.t];if(n&&!seen.has(n)){seen.add(n);SFX(n)}});showPop(pop);SQ=Math.max(SQ,...evs.map(e=>e.id||0));
- if(!SW&&G.winner!==null&&G.winner!==undefined){SW=true;SFX(G.winner===0?'win':'lose')}}
+ if(!SW&&G.winner!==null&&G.winner!==undefined){SW=true;SFX(G.winner===0?'win':'lose');gfxEnd(G.winner===0)}}
 let HF=0,HFK='';
 /** Battle numbers: every hit_detail event shows the damage on the target, green = element advantage, red = disadvantage, with how much the element changed it and the ATK/DEF buffs/debuffs behind it. */
 function placeHf(sp){const hit=(a,b)=>!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom);
@@ -633,16 +633,22 @@ const gfxBody=()=>{document.body.classList.toggle('vg-ng',gfxOn());let a=documen
 let VGIM=null;function vgScan(){if(!gfxOn()||typeof BY==='undefined')return;if(!VGIM){VGIM={};for(const k in BY){const c=BY[k];if(c&&c.img)VGIM[c.img]=c}}
  document.querySelectorAll('#app img[src],#md img[src]').forEach(im=>{const t=im.parentElement;if(!t||t.hasAttribute('data-vgs')||t.closest('.c,.dtc'))return;const c=VGIM[im.getAttribute('src')];if(!c)return;
   t.setAttribute('data-vgs','1');const lv=c.type==='character'&&[15,40,70,99].includes(+c.level)?+c.level:0,r=FEAT.rare.includes(c.id)?'rare':FEAT.board.includes(c.id)?'board':'';
-  if(lv)t.setAttribute('data-vglv',lv);if(r)t.setAttribute('data-vgr',r);if(c.element&&c.element!=='none'&&/^[a-z]+$/.test(c.element))t.setAttribute('data-vgel',c.element)})}
+  if(/^(spell|trap|evolution|fusion)$/.test(c.type))t.setAttribute('data-vgt',c.type);if(lv)t.setAttribute('data-vglv',lv);if(r)t.setAttribute('data-vgr',r);if(c.element&&!/^(none|neutral|physical)$/.test(c.element)&&/^[a-z]+$/.test(c.element))t.setAttribute('data-vgel',c.element)})}
 {let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{vgScan()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}
 /** Pin the light layer onto the playfield (.pln) instead of the page background. */
+/** Victory / Defeat banner over the game-over screen (presentation only). */
+function gfxEnd(win){if(!gfxOn()||!window.VGFX)return;try{document.getElementById('vgend')?.remove();const h=document.createElement('div');h.id='vgend';h.style.cssText='position:fixed;inset:0;z-index:70;pointer-events:none';document.body.appendChild(h);VGFX.banner(h,win?'victory':'defeat');setTimeout(()=>h.remove(),3200)}catch(e){}}
 function vgPlace(){const a=document.getElementById('vgamb');if(!a)return;const b=document.querySelector('.pers'),ing=!!b&&document.body.classList.contains('ingame');a.classList.toggle('full',!ing);
  if(!ing){a.style.display='';a.style.left=a.style.top='0';a.style.width=a.style.height='100%';return}
+ const m=(document.body.className.match(/bel-([a-z]+)/)||[])[1]||'';a.dataset.env=({fire:'ember',water:'tide',lightning:'storm',nature:'grove',dark:'void',holy:'holy',earth:'earth',poison:'toxic',alchemy:'arcane',wind:'wind'})[m]||'obsidian';
  const r=b.getBoundingClientRect();a.style.display='';a.style.left=r.left+'px';a.style.top=r.top+'px';a.style.width=r.width+'px';a.style.height=r.height+'px'}
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
+let VGSEEN=null;function vgEnter(){if(!gfxOn())return;const els=[...document.querySelectorAll('.pln .c[data-uid]')],ids=els.map(e=>e.getAttribute('data-uid'));
+ if(!VGSEEN||!ids.length){VGSEEN=new Set(ids);return}
+ els.forEach(e=>{const u=e.getAttribute('data-uid');if(!VGSEEN.has(u)){e.classList.add('vg-enter');e.addEventListener('animationend',()=>e.classList.remove('vg-enter'),{once:true})}});VGSEEN=new Set(ids)}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
 /** Attributes the overlay CSS reads (level frame / rarity / element). Empty when new graphics are off. */
 const vgA=c=>{if(!gfxOn()||!c)return'';const lv=c.type==='character'&&[15,40,70,99].includes(+c.level)?+c.level:0,r=FEAT.rare.includes(c.id)?'rare':FEAT.board.includes(c.id)?'board':'';
- return(lv?` data-vglv="${lv}"`:'')+(r?` data-vgr="${esc(r)}"`:'')+(c.element&&c.element!=='none'?` data-vgel="${esc(c.element)}"`:'')};
+ return(/^(spell|trap|evolution|fusion)$/.test(c.type)?` data-vgt="${esc(c.type)}"`:'')+(lv?` data-vglv="${lv}"`:'')+(r?` data-vgr="${esc(r)}"`:'')+(c.element&&!/^(none|neutral|physical)$/.test(c.element)?` data-vgel="${esc(c.element)}"`:'')};
 gfxLoad();gfxBody();
 function gfxRun(e){if(!gfxOn()||!window.VGFX)return false;
  const P=(el,type,elm)=>{if(!el||!el.getBoundingClientRect().width)return false;VGFX.play(el,type,{el:elm||'neutral',fixed:true,nolabel:true});return true};

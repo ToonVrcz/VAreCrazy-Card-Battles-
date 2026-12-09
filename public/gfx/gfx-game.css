@@ -74,3 +74,48 @@ body.vg-ng:not(.ingame) .vg-ambient.full{display:block;position:fixed;inset:0;z-
 /* panels / dialogs on every page */
 body.vg-ng #md .box,body.vg-ng .box{border:2px solid #b98a2e;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #5a3d12,0 4px 18px #000a}
 body.vg-ng .shc{border:2px solid #b98a2e;box-shadow:inset 0 0 0 1px #000,0 2px 10px #0008}
+
+/* ---- card types: Spell / Trap / Evolution / Fusion get their own frame colours + motion ---- */
+body.vg-ng [data-vgt=spell]{--vgc:#8fb4ff;--vgg:#6a8cff99}
+body.vg-ng [data-vgt=trap]{--vgc:#e2495b;--vgg:#e2495b99}
+body.vg-ng [data-vgt=evolution]{--vgc:#43f0c4;--vgg:#43f0c499}
+body.vg-ng [data-vgt=fusion]{--vgc:#ffd54a;--vgg:#ff6bd699}
+body.vg-ng .c[data-vgt]{border-width:3px;border-style:solid;border-color:var(--vgc);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #fff6,inset 0 0 8px 1px var(--vgc),0 0 10px 2px var(--vgg)}
+body.vg-ng .c[data-vgt]::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 40%,#fff6 50%,transparent 60%) 0 0/300% 100%;animation:vg-sweep 5s ease-in-out infinite}
+body.vg-ng .c[data-vgt=trap]{animation:vg-trapglow 2.6s ease-in-out infinite alternate}
+body.vg-ng .c[data-vgt=trap]::after{background:repeating-linear-gradient(135deg,transparent 0 6px,#e2495b22 6px 8px)}
+body.vg-ng .c[data-vgt=evolution]::after{background:linear-gradient(0deg,#43f0c455,transparent 40%),linear-gradient(115deg,transparent 40%,#fff6 50%,transparent 60%) 0 0/300% 100%}
+body.vg-ng .c[data-vgt=fusion]{border-image:linear-gradient(135deg,#ffd54a,#ff6bd6 50%,#ffd54a) 1}
+@keyframes vg-trapglow{from{box-shadow:0 0 0 1px #000,inset 0 0 6px 1px var(--vgc),0 0 6px 1px var(--vgg)}to{box-shadow:0 0 0 1px #000,inset 0 0 10px 2px var(--vgc),0 0 16px 4px var(--vgg)}}
+body.vg-ng .dtc[data-vgt]{position:relative;filter:drop-shadow(0 0 10px var(--vgg))}
+body.vg-ng .dtc[data-vgt]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6%/4%;z-index:2;box-shadow:inset 0 0 0 2px var(--vgc),inset 0 0 14px 2px var(--vgc)}
+body.vg-ng [data-vgs][data-vgt]{position:relative;outline:3px solid var(--vgc);outline-offset:-3px;border-radius:8px;box-shadow:0 0 10px 1px var(--vgg)}
+html[data-gfx=low] body.vg-ng .c[data-vgt],html[data-gfx=off] body.vg-ng .c[data-vgt],body.eco.vg-ng .c[data-vgt]{animation:none}
+html[data-gfx=low] body.vg-ng .c[data-vgt]::after,html[data-gfx=off] body.vg-ng .c[data-vgt]::after,body.eco.vg-ng .c[data-vgt]::after{display:none}
+@media (prefers-reduced-motion:reduce){body.vg-ng .c[data-vgt],body.vg-ng .c[data-vgt]::after{animation:none!important}}
+
+/* ---- card flip / entrance ---- */
+body.vg-ng .c.vg-enter{animation:vg-flipin .6s cubic-bezier(.2,.8,.2,1) both;z-index:3}
+body.vg-ng #md .dtc{animation:vg-flipin .55s cubic-bezier(.2,.8,.2,1) both}
+html[data-gfx=low] body.vg-ng .c.vg-enter,html[data-gfx=off] body.vg-ng .c.vg-enter,body.eco.vg-ng .c.vg-enter{animation:none}
+@media (prefers-reduced-motion:reduce){body.vg-ng .c.vg-enter,body.vg-ng #md .dtc{animation:none!important}}
+
+/* ---- environment per board element (battle) ---- */
+body.vg-ng.ingame .vg-ambient[data-env=ember] .vg-env__parts i{animation-duration:calc(var(--t) * .55)}
+body.vg-ng.ingame .vg-ambient[data-env=tide] .vg-env__parts i{--s:7px;animation-duration:calc(var(--t) * 1.4);border-radius:50%;background:#bfe6ff55;box-shadow:0 0 8px 2px #8fd0ff}
+body.vg-ng.ingame .vg-ambient[data-env=grove] .vg-env__parts i{border-radius:60% 0;animation-duration:calc(var(--t) * 1.2);--dx:60px}
+body.vg-ng.ingame .vg-ambient[data-env=void] .vg-env__parts i{--e3:#cdb3ff;animation-duration:calc(var(--t) * 1.6)}
+body.vg-ng.ingame .vg-ambient[data-env=holy] .vg-env__parts i{--e3:#fff3c4;animation-duration:calc(var(--t) * 1.8)}
+body.vg-ng.ingame .vg-ambient[data-env=toxic] .vg-env__parts i{border-radius:50%;--s:6px;animation-duration:calc(var(--t) * 1.3)}
+body.vg-ng.ingame .vg-ambient[data-env=wind] .vg-env__parts i{height:2px;width:18px;border-radius:2px;--dx:120px;animation-duration:calc(var(--t) * .5)}
+body.vg-ng.ingame .vg-ambient[data-env=storm]::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 30%,#fff8,transparent 70%);opacity:0;animation:vg-bolt 6s linear infinite}
+@keyframes vg-bolt{0%,90%,94%,100%{opacity:0}91%{opacity:.9}92%{opacity:.1}93%{opacity:.7}}
+html[data-gfx=low] .vg-ambient[data-env=storm]::after,html[data-gfx=off] .vg-ambient[data-env=storm]::after,body.eco .vg-ambient[data-env=storm]::after{display:none}
+@media (prefers-reduced-motion:reduce){.vg-ambient[data-env=storm]::after{animation:none;opacity:0}}
+/* ---- UI: tabs, loading, hover/active across the game ---- */
+body.vg-ng .chip,body.vg-ng [data-t]{border:2px solid #7a5a1e;border-radius:10px;background:linear-gradient(#34194f,#1d0d30);transition:transform .12s,box-shadow .12s,filter .12s}
+body.vg-ng .chip.on,body.vg-ng [data-t].on{background:linear-gradient(#8a4fd0,#4a2488);border-color:#ffd54a;box-shadow:inset 0 1px 0 #fff5,0 0 12px #ffd54a66}
+body.vg-ng .ldg .spn{width:22px;height:22px;border-width:3px;box-shadow:0 0 12px #ffd54a88}
+@media (hover:hover){body.vg-ng button:not(:disabled):hover{filter:brightness(1.15)}body.vg-ng .chip:hover,body.vg-ng .shc:hover,body.vg-ng [data-cd]:hover{filter:brightness(1.15);transform:translateY(-1px)}}
+body.vg-ng button:not(:disabled):active{filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){body.vg-ng .chip:hover,body.vg-ng .shc:hover,body.vg-ng [data-cd]:hover{transform:none}}
