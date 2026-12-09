@@ -1,0 +1,23 @@
+/* VAreCrazy CSS Graphic Engine — overlay for the EXISTING game cards (play.html `.c` cells).
+   Loaded only when "กราฟิกใหม่" is on; every rule is scoped by body.vg-ng so nothing changes otherwise.
+   Reads data-vglv (15/40/70/99), data-vgr (board/rare), data-vgel (element) that play.html adds to card cells.
+   Uses only border/box-shadow/::after (the game's own .c::before is left alone). Presentation only. */
+body.vg-ng .c[data-vglv],body.vg-ng .c[data-vgr]{border-width:2px;border-color:var(--vgc,#4a3270);box-shadow:0 0 0 1px #000a,0 0 7px var(--vgg,transparent)}
+body.vg-ng .c[data-vglv="15"]{--vgc:#c58a43;--vgg:#c58a4366}
+body.vg-ng .c[data-vglv="40"]{--vgc:#d4deee;--vgg:color-mix(in srgb,var(--el,#9fb4d0) 65%,transparent)}
+body.vg-ng .c[data-vglv="70"]{--vgc:#f3cc62;--vgg:color-mix(in srgb,var(--el,#f0c75a) 85%,transparent)}
+body.vg-ng .c[data-vglv="99"]{--vgc:#ffe9a0;--vgg:#ffe9a0aa}
+body.vg-ng .c[data-vgr=board]{--vgc:#c9d6e8;--vgg:#9fc8ff66}
+body.vg-ng .c[data-vgr=rare]{--vgc:#f3cc62;--vgg:color-mix(in srgb,var(--el,#f0c75a) 80%,transparent)}
+body.vg-ng .c[data-vglv="70"]::after,body.vg-ng .c[data-vgr]::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;z-index:2;
+  background:linear-gradient(115deg,transparent 40%,#fff7 50%,transparent 60%) 0 0/300% 100%;animation:vg-sweep 4.5s ease-in-out infinite}
+body.vg-ng .c[data-vgr=rare]::after{background:linear-gradient(115deg,transparent 30%,#ff6bd666 42%,#ffe46b66 50%,#6bffb366 58%,transparent 70%) 0 0/300% 100%;mix-blend-mode:screen}
+body.vg-ng .c[data-vglv="99"]::after{content:"";position:absolute;inset:-3px;border-radius:7px;padding:2px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--vg-ang),#ffe9a0,#ff9ad8,#9ad0ff,#9affc8,#ffe9a0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:vg-ang 6s linear infinite}
+/* selected / hover: element-coloured glow instead of the plain yellow one */
+body.vg-ng .c.sel{outline-color:#fff0b8;box-shadow:0 0 0 1px #000,0 0 18px 3px var(--el,#ffd54a)}
+@media (hover:hover){body.vg-ng .c:not(.done):hover{filter:brightness(1.1)}}
+/* quality + comfort gates */
+html[data-gfx=low] body.vg-ng .c::after,html[data-gfx=off] body.vg-ng .c::after,body.eco.vg-ng .c::after{animation:none}
+html[data-gfx=low] body.vg-ng .c[data-vglv="70"]::after,html[data-gfx=low] body.vg-ng .c[data-vgr]::after,html[data-gfx=off] body.vg-ng .c[data-vglv="70"]::after,html[data-gfx=off] body.vg-ng .c[data-vgr]::after,body.eco.vg-ng .c[data-vglv="70"]::after,body.eco.vg-ng .c[data-vgr]::after{display:none}
+@media (prefers-reduced-motion:reduce){body.vg-ng .c::after{animation:none!important}}

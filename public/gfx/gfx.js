@@ -61,7 +61,7 @@
     }
     config = next;
     for (const [id, e] of Object.entries(config.elements))
-      css += `[data-el=${id}]{--el:${e.c};--el-hi:${e.hi};--el-lo:${e.lo};--el-glow:${e.c}99}` +
+      css += `[data-el=${id}],[data-vgel=${id}]{--el:${e.c};--el-hi:${e.hi};--el-lo:${e.lo};--el-glow:${e.c}99}` +
              `[data-el=${id}] .vg-gem,.vg-gem[data-el=${id}]{--glyph:${glyphURL(e.glyph)}}`;
     for (const [id, e] of Object.entries(config.environments))
       css += `.vg-env[data-env=${id}]{--e1:${e.e1};--e2:${e.e2};--e3:${e.e3}}`;
