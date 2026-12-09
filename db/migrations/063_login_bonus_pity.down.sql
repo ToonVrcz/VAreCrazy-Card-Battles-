@@ -1,0 +1,3 @@
+ALTER TABLE players DROP COLUMN IF EXISTS login_streak;
+ALTER TABLE players DROP COLUMN IF EXISTS login_day;
+ALTER TABLE players DROP COLUMN IF EXISTS draw_pity;

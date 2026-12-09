@@ -9,6 +9,10 @@ export const MISSIONS = [
   { id: 'win1', th: 'ชนะ PvP 1 แมตช์', kind: 'wins', goal: 1, points: 30 },
   { id: 'play3', th: 'เล่น PvP 3 แมตช์', kind: 'played', goal: 3, points: 50 },
 ] as const;
+/** 7-day login bonus (owner 2026-12-09): one claim per Asia/Bangkok day; missing a day restarts at day 1; after day 7 the cycle restarts. */
+export const LOGIN_REWARDS = [20, 20, 30, 30, 40, 40, 100] as const;
+/** Draw pity (owner 2026-12-09): after this many draws in a row without a NEW card, the next draw is guaranteed to be a card the player does not own yet. */
+export const PITY_AT = 30;
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
 export const ECONOMY = {
@@ -118,6 +122,25 @@ export class Economy {
     });
   }
 
+  /** 7-day login bonus state. `next` = which day (1..7) a claim today would be, null when already claimed today. */
+  async loginBonus(key: string | undefined) {
+    const id = await this.need(key), r = (await this.db.query(`SELECT login_streak, login_day::text AS login_day, (now() AT TIME ZONE 'Asia/Bangkok')::date::text AS today, ((now() AT TIME ZONE 'Asia/Bangkok')::date - 1)::text AS yday FROM players WHERE id=$1`, [id])).rows[0];
+    const claimedToday = r.login_day === r.today, streak = r.login_day === r.today || r.login_day === r.yday ? r.login_streak : 0;
+    const next = claimedToday ? null : (streak >= 7 ? 1 : streak + 1);
+    return { rewards: [...LOGIN_REWARDS], streak: claimedToday ? streak : (streak >= 7 ? 0 : streak), claimedToday, next, nextPoints: next ? LOGIN_REWARDS[next - 1] : null };
+  }
+  async claimLogin(key: string | undefined) {
+    const id = await this.need(key);
+    return this.db.transaction(async (tx: any) => {
+      const r = (await tx.query(`SELECT login_streak, login_day::text AS login_day, (now() AT TIME ZONE 'Asia/Bangkok')::date::text AS today, ((now() AT TIME ZONE 'Asia/Bangkok')::date - 1)::text AS yday FROM players WHERE id=$1 FOR UPDATE`, [id])).rows[0];
+      if (r.login_day === r.today) throw new AppError(409, 'วันนี้รับของล็อกอินไปแล้ว');
+      const prev = r.login_day === r.yday ? r.login_streak : 0, day = prev >= 7 ? 1 : prev + 1, pts = LOGIN_REWARDS[day - 1];
+      await tx.query(`UPDATE players SET points=points+$2, login_streak=$3, login_day=(now() AT TIME ZONE 'Asia/Bangkok')::date WHERE id=$1`, [id, pts, day]);
+      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'login',$2,0,$3)`, [id, pts, 'day' + day]);
+      return { ok: true, day, points: pts };
+    });
+  }
+
   async prices() { return (await this.db.query(`SELECT level, currency, price FROM shop_prices ORDER BY level`)).rows; }
 
   /** Cards on sale: every non-archived character above Lv.15, with its price (null = not for sale yet) and how many the player owns. */
@@ -155,7 +178,8 @@ export class Economy {
   async drawInfo(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const rows = (await this.db.query(`SELECT character_id id, name, card_type type FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`)).rows;
-    return { price: await this.drawPrice(), maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, owned: inv.get(c.id) ?? 0 })) };
+    const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, owned: inv.get(c.id) ?? 0 })) };
   }
   /** times = 1 or 10. Cards you already own 3 of are skipped; if the pool runs out mid-way you only pay for the cards you got. */
   async draw(key: string | undefined, times: unknown) {
@@ -165,17 +189,19 @@ export class Economy {
       const price = await this.drawPrice(tx), p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
       const pool: { id: string; name: string; type: string }[] = (await tx.query(`SELECT character_id id, name, card_type type FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`)).rows;
-      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; owned: number }[] = [];
+      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; owned: number }[] = []; let pity: number = p.draw_pity ?? 0;
       for (let i = 0; i < n; i++) {
         const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
         if (!ok.length) { if (!got.length) throw new AppError(409, `คุณมีการ์ดในพูลครบ ${ECONOMY.maxCopies} ใบทุกใบแล้ว`); break; }
-        const c = ok[randomInt(ok.length)], owned = (inv.get(c.id) ?? 0) + 1; inv.set(c.id, owned);
+        const fresh = ok.filter(c => (inv.get(c.id) ?? 0) === 0), forced = pity >= PITY_AT - 1 && fresh.length > 0, from = forced ? fresh : ok;
+        const c = from[randomInt(from.length)], isNew = (inv.get(c.id) ?? 0) === 0; pity = isNew ? 0 : pity + 1;
+        const owned = (inv.get(c.id) ?? 0) + 1; inv.set(c.id, owned);
         await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);
         got.push({ ...c, owned });
       }
-      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2 WHERE id=$1`, [pid, spent]);
-      return { ok: true, cards: got, spent, points: p.points - spent };
+      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2, draw_pity=$3 WHERE id=$1`, [pid, spent, pity]);
+      return { ok: true, cards: got, spent, points: p.points - spent, pity, pityAt: PITY_AT };
     });
   }
 
