@@ -103,7 +103,7 @@ function draw(g: Game, pi: 0 | 1, loseIfEmpty = false) {
   const p = g.players[pi];
   if (!p.deck.length) { if (loseIfEmpty) { g.winner = other(pi); log(g, `ผู้เล่น ${pi + 1} จั่วไม่ได้ แพ้`); emit(g, { t: 'game_over', p: other(pi), why: 'deck' }); } return false; }
   const c = p.deck.shift()!;
-  if (p.hand.length >= RULES.handMax) { p.grave.push(c); log(g, `ผู้เล่น ${pi + 1} มือเต็ม การ์ดที่จั่วลงสุสาน: ${c.name}`); deckOut(g, pi); return true; }   // owner rule 2026-12-08: a card drawn with a full hand goes to the graveyard
+  if (p.hand.length >= RULES.handMax) { p.grave.push(c); log(g, `ผู้เล่น ${pi + 1} มือเต็ม การ์ดที่จั่วลงสุสาน: ${c.name}`); emit(g, { t: 'hand_full', p: pi, card: c.name }); deckOut(g, pi); return true; }   // owner rule 2026-12-08: a card drawn with a full hand goes to the graveyard
   p.hand.push(c); deckOut(g, pi); return true;
 }
 const TRAP: Record<string, string> = { 'TRP-001': 'on_attack', 'TRP-002': 'on_attack', 'TRP-003': 'on_attack_direct', 'TRP-009': 'on_attack', 'TRP-004': 'on_summon', 'TRP-005': 'on_evolve', 'TRP-006': 'turn_end', 'TRP-007': 'turn_start', 'TRP-008': 'on_destroyed', 'TRP-010': 'to_graveyard' };
@@ -145,7 +145,7 @@ function fire(g: Game, owner: 0 | 1, ev: string, ctx?: Unit): string | null {
   if (ev !== 'enemy_trap' && !CHAINING) {          // chain: the opponent may answer this trap with a counter-trap (one level); a negated trap has no effect
     CHAINING = true;
     try {
-      if (fire(g, other(owner), 'enemy_trap') && FIRED?.support?.ops.some(o => o.op === 'negate_trap')) { log(g, `กับดัก ${t.card.name} ถูกยกเลิก`); FIRED = null; return null; }
+      if (fire(g, other(owner), 'enemy_trap') && FIRED?.support?.ops.some(o => o.op === 'negate_trap')) { log(g, `กับดัก ${t.card.name} ถูกยกเลิก`); emit(g, { t: 'trap_negated', p: owner, card: t.card.name }); FIRED = null; return null; }
     } finally { CHAINING = false; }
     FIRED = t.card;
   }
@@ -174,7 +174,7 @@ function healLp(g: Game, pi: 0 | 1, n: number, src: string) { const p = g.player
 function wipeBoard(g: Game, owner: 0 | 1, both: boolean, src: string) {
   const sides: (0 | 1)[] = both ? [other(owner), owner] : [other(owner)];
   for (const side of sides) g.players[side].field.forEach((u, i) => { if (u) damageUnit(g, side, i, u.hp + 99999, owner, false, src); });
-  if (both && g.boardEl) { g.boardEl = null; log(g, 'กระดานถูกทำลาย ธาตุของกระดานหายไป'); }
+  if (both && g.boardEl) { g.boardEl = null; log(g, 'กระดานถูกทำลาย ธาตุของกระดานหายไป'); emit(g, { t: 'board_cleared', p: owner }); }
 }
 /** `to` = "raise the weak stat up to N" (buff) / "heal up to N HP" (heal): the amount is whatever is missing, 0 when the unit is already there. */
 const opAmt = (o: SupportOp, u: Unit | undefined) => (o.to != null && u ? Math.max(0, o.to - (o.op === 'heal' ? u.hp : o.stat === 'def' ? effDef(u) : effAtk(u))) : o.amount ?? 0);
@@ -308,6 +308,7 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     else if (e.target === 'deck') ts = [];
     else { const t = chooseTarget(g, pi, e, u); if (!t) return; ts = [t]; }   // nothing to target: the ability does not fire and is not used up
     if (e.cost === 'discard1') { const idx = chooseDiscard(g, pi, e, u); if (idx === null) return; const c = g.players[pi].hand.splice(idx, 1)[0]; g.players[pi].grave.push(c); log(g, `${u.card.name}: ทิ้ง ${c.name}`); emit(g, { t: 'discard', p: pi, card: u.card.name, to: c.name }); }
+    emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     if (e.kind === 'search_evo') {
       const p = g.players[pi], di = p.deck.findIndex(c => c.type === 'evolution');
       if (di < 0 || p.hand.length >= RULES.handMax) return;                       // nothing to find / hand is full: not used up
