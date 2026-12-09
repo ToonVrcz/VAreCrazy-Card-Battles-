@@ -62,3 +62,8 @@ Obsidian ground, gold ring + corner ornaments, parchment info box, gem-style ele
 4. Integrate behind a setting (“กราฟิกใหม่” on/off, default off) — presentation only, events from the server drive `VGFX.play`.
 5. Replace baked-text art with engine plates/environments page by page; keep fallbacks.
 6. Device performance pass (low-end Android), then default on.
+
+## Step 5 — data-driven config (done)
+`public/gfx/gfx-config.json` is fetched by the game after gfx.js loads and passed to `VGFX.applyConfig()` (validated: hex colours, safe ids; invalid entries are skipped, failures are silent and the built-in defaults stay).
+Override only what you need, e.g. `{"version":1,"elements":{"fire":{"c":"#ff4020","hi":"#ffd08a","lo":"#6a1a05"}},"environments":{}}`.
+Changing it needs a normal web deploy (file edit). A CMS editor (DB table + API + edge deploy) is NOT built; the demo page `/graphic-demo` section 8 is the live preview/editor for trying values.
