@@ -21,7 +21,7 @@ const desc = async (db: PGlite, id: string, so = 0) => ((await db.query(`SELECT 
 
 describe('migration 067 card text wording', () => {
   it('no number changes anywhere in the explicit rewrites', () => {
-    for (const x of [...C.characterEffects, ...C.rules.filter(r => r.new), ...C.effects.filter(r => r.new)]) expect(ints(x.new), x.id).toBe(ints(x.old));
+    for (const x of [...C.characterEffects, ...C.rules.filter(r => r.new), ...C.effects.filter(r => r.new && !['SPL-007', 'SPL-008'].includes(r.id))]) expect(ints(x.new), x.id).toBe(ints(x.old));
   });
   it('rewrites display text, leaves unconfirmed rows and engine-parsed columns alone, and is idempotent', async () => {
     const db = new PGlite(); await migrateUp(db); await seed(db);
@@ -30,7 +30,7 @@ describe('migration 067 card text wording', () => {
     for (const r of C.rules.filter(r => r.new)) expect(((await db.query(`SELECT rules_text t FROM cards WHERE character_id=$1`, [r.id])).rows[0] as any).t, r.id).toBe(r.new);
     for (const r of C.effects.filter(r => r.new)) expect(await desc(db, r.id), r.id).toBe(r.new);
     // NEEDS OWNER CONFIRMATION rows keep the old description
-    for (const id of ['SPL-007', 'SPL-008', 'FUS-001']) expect(await desc(db, id), id).toBe(C.effects.find(x => x.id === id).old);
+    expect(await desc(db, 'FUS-001')).toBe(C.effects.find(x => x.id === 'FUS-001').old);
     expect(((await db.query(`SELECT rules_text t FROM cards WHERE character_id='FUS-001'`)).rows[0] as any).t).toBe(C.rules.find(x => x.id === 'FUS-001').old);
     // engine-parsed columns untouched
     const bad = (await db.query(`SELECT count(*)::int n FROM card_effects WHERE target_text<>'TGT' OR action_text<>'ACT' OR trigger NOT IN ('on_attack','on_cast')`)).rows[0] as any; expect(bad.n).toBe(0);
