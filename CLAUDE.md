@@ -44,6 +44,13 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-10, late, deployed)
+Deployed: main = e8e35e3. Web + migrations 066 and 067 (applied); edge `api` stays v47 (stub -> `edge-bundle.js` on `tmp-edge-bundle-s33`, commit 041149a; rollback ref v46 = `s32`). Next new migration = 068 (051 still only on `fix/lv15-no-heal`).
+- Draw cards: art-only crops (spell art mapping is a thematic guess, owner may swap in CMS); 5 power tiers common/uncommon/rare/epic/legendary (`cards.draw_tier`, rates in `game_rules.draw_rates` 58/24/12/4.5/1.5, epic+ pity at 30); filters on Shop/Draw/Deck builder.
+- Card text wording pass (migration 067, display text only: `cards.rules_text` + `card_effects.description`; engine-parsed `action_text/target_text/...` untouched): ฝ่ายตรงข้าม / ส่งลงสุสาน / ฟื้นฟู HP / อัญเชิญ...ลงสนาม, "ใบ"->"ตัว" for field units. SPL-007/008 descriptions follow the rules (owner), SPL-001 keeps "(คิดตัวคูณธาตุ)", FUS-001 untouched. Audit data: `docs/card-text/changes-2026-12-10.json`. Not changed: UI strings in play.html, effect-registry/support-registry wording (parse keys), flavor texts.
+- UI: landscape nav has อันดับ again (Draw no longer in the top bar); Shop lists "⭐ หมวดเด่น: สุ่มการ์ด" first; "ซ่อนตัวกรอง" button (`fltHide`) on Shop, Draw, Deck builder and landscape Collection.
+- Full vitest run was not completed this session (runs hung/killed); targeted tests (card-text-wording, xss lint, vercel routes, login-bonus-pity) pass.
+
 ## Status (2026-12-10, deployed)
 Web only (no migration, edge v46). Also: while choosing a target (attack/spell/evolve) the card info (i) and element buttons ignore taps (`body.ingame .c.tg .inf,.el{pointer-events:none}`) so phone taps pick the card. Draw page (สุ่มการ์ด): top "‹ กลับ" button (to lobby), result page has "กลับหน้าหลัก", and it uses the shared page frame (`PGK/PGD/PGT` kind `draw`, reuses `pg-shop.jpg`; portrait `PVK/PVH` draw). Gap-closing graphic round is DEPLOYED (main a5440c2). Owner REJECTED (not merged; branches left on GitHub): UI reference skin `feat/ui-ref-skin`, new lobby backgrounds `feat/lobby-bg-v2` and `feat/lobby-bg-v3` - keep the original lobby art.
 
