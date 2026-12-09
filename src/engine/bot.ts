@@ -17,7 +17,20 @@ export function synergyGain(g: Game, field: (Unit | null)[], card: { id: string 
   }
   return gain;
 }
-export function botPick(g: Game): Action {
+/** Bot difficulty (owner approved 2026-12-09). `normal` is the original Bot, unchanged. `easy` makes deliberate mistakes (skips attacks, ends the main phase early, hits a random target). `hard` plays like `normal`; the client gives it one extra opening card. Pending responses are never degraded, so a game can never get stuck. */
+export type BotLevel = 'easy' | 'normal' | 'hard';
+export const BOT_LEVELS: BotLevel[] = ['easy', 'normal', 'hard'];
+export function botPick(g: Game, level: BotLevel = 'normal', rnd: () => number = Math.random): Action {
+  const best = botPickBase(g);
+  if (level !== 'easy' || g.pending || best.t === 'respond' || best.t === 'pass') return best;
+  if (g.phase === 'main') return best.t !== 'next' && rnd() < 0.3 ? { t: 'next' } : best;      // easy: sometimes ends the main phase without using the hand
+  if (best.t === 'attack') {
+    if (rnd() < 0.35) return { t: 'next' };                                                       // easy: sometimes skips a good attack
+    if (rnd() < 0.25) { const o = legalActions(g).filter(a => a.t === 'attack'); if (o.length) return o[Math.floor(rnd() * o.length)]; }   // easy: or picks any legal attack
+  }
+  return best;
+}
+function botPickBase(g: Game): Action {
   if (g.pending?.event === 'effect_target') {   // choose the ability's target: hit the strongest enemy, heal the most hurt ally, buff the strongest ally
     const p = g.pending, cs = p.info?.choices ?? [], kind = p.info?.kind;
     if (kind === 'discard') return { t: 'respond', back: p.options[p.options.length - 1] };       // throw away the last card in hand
