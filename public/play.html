@@ -310,6 +310,8 @@ body.ingame .pln .c{background:radial-gradient(circle,#2a1448,#140826 72%);borde
 body.ingame .pln .row.b .c{border-color:#a77bd8}
 body.ingame .pln .c img{border-radius:5px}
 body.ingame .c.tg{outline:3px solid #ffe27a;outline-offset:1px;box-shadow:0 0 18px #ffd54a}
+/* While choosing a target, a tap anywhere on the card picks it: the small info (i) and element buttons stop catching taps (owner 2026-12-10, phone mis-taps). */
+body.ingame .c.tg .inf,body.ingame .c.tg .el{pointer-events:none}body.ingame .c.tg .inf::after{display:none}
 body.ingame .c.sel{outline:3px solid #ffe27a;box-shadow:0 0 22px #ffd54a}
 body.ingame .hand{width:min(100%,640px);margin:0 auto;gap:6px}
 body.ingame .hand .c{border:2px solid #e2b440;border-radius:8px;box-shadow:0 4px 12px #000b,0 0 10px #e2b44055;transition:transform .15s}
