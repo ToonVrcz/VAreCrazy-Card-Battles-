@@ -36,3 +36,27 @@ body.vg-ng .dtc[data-vglv="70"]::before,body.vg-ng .dtc[data-vglv="99"]::before,
 body.vg-ng .dtc[data-vglv="99"]::after{box-shadow:none;inset:-4px;padding:3px;border-radius:7%/5%;background:conic-gradient(from var(--vg-ang),#ffe9a0,#ff9ad8,#9ad0ff,#9affc8,#ffe9a0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:vg-ang 6s linear infinite}
 html[data-gfx=low] body.vg-ng .dtc::before,html[data-gfx=off] body.vg-ng .dtc::before,body.eco.vg-ng .dtc::before{display:none}
 @media (prefers-reduced-motion:reduce){body.vg-ng .dtc::before,body.vg-ng .dtc::after{animation:none!important}}
+
+/* ---- step 4: in-game UI + ambience (only with body.vg-ng; presentation only) ---- */
+.vg-ambient{display:none}
+body.vg-ng.ingame .vg-ambient{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;container-type:size;--e3:var(--bel,#d9a93b);
+  background:radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--bel,#7a4cd0) 22%,transparent),transparent 70%),radial-gradient(120% 100% at 50% 50%,transparent 50%,#000b 100%)}
+body.vg-ng.ingame .vg-ambient .vg-env__fog{opacity:.7}
+html[data-gfx=low] .vg-ambient .vg-env__fog,html[data-gfx=off] .vg-ambient .vg-env__fog,body.eco .vg-ambient .vg-env__fog{display:none}
+html[data-gfx=low] .vg-ambient .vg-env__parts i:nth-child(n+6),html[data-gfx=off] .vg-ambient .vg-env__parts,body.eco .vg-ambient .vg-env__parts{display:none}
+@media (prefers-reduced-motion:reduce){.vg-ambient .vg-env__parts{display:none}.vg-ambient .vg-env__fog{animation:none}}
+/* panels: obsidian + aged-gold double frame */
+body.vg-ng.ingame .bar,body.vg-ng #md .box{background:linear-gradient(180deg,#241238f5,#0f0719f5);border:2px solid #b98a2e;border-radius:12px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #5a3d12,inset 0 1px 0 4px #ffe9a022,0 4px 18px #000a}
+body.vg-ng.ingame .hint{background:linear-gradient(#2a1d0a,#1b1206);border:2px solid #d4a63c;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #5a3d12,0 0 14px #d4a63c44}
+/* 3D buttons */
+body.vg-ng.ingame #nx{background:linear-gradient(#3fbf55,#1d7a2e 55%,#165a22);border:2px solid #ffe9a0;border-bottom-width:5px;border-bottom-color:#0d3a15;border-radius:12px;
+  box-shadow:inset 0 2px 0 #fff6,0 0 16px #5bd36a66,0 4px 10px #000a;text-shadow:0 2px 0 #0a2a10;transition:transform .08s,box-shadow .08s}
+body.vg-ng.ingame #nx:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:inset 0 2px 0 #fff4,0 0 8px #5bd36a55}
+body.vg-ng #md .box button:not(.g):not(.r),body.vg-ng.ingame .acts button{background:linear-gradient(#7a46c8,#4a2488 60%,#3a1a70);border:2px solid #d4a63c;border-bottom-width:4px;border-bottom-color:#5a3d12;
+  border-radius:10px;box-shadow:inset 0 1px 0 #fff4;transition:transform .08s}
+body.vg-ng #md .box button:active,body.vg-ng.ingame .acts button:active{transform:translateY(2px);border-bottom-width:2px}
+body.vg-ng #md .box button:disabled,body.vg-ng.ingame .acts button:disabled{filter:grayscale(.6) brightness(.7)}
+/* LP bars: glossy */
+body.vg-ng.ingame .bar .lpb>i,body.vg-ng.ingame .bar [class*=lp] i{box-shadow:inset 0 2px 0 #fff5,inset 0 -2px 0 #0005}
+:focus-visible{outline-offset:2px}
