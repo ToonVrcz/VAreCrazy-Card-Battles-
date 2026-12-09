@@ -39,8 +39,9 @@ html[data-gfx=low] body.vg-ng .dtc::before,html[data-gfx=off] body.vg-ng .dtc::b
 
 /* ---- step 4: in-game UI + ambience (only with body.vg-ng; presentation only) ---- */
 .vg-ambient{display:none}
-body.vg-ng.ingame .vg-ambient{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;container-type:size;--e3:var(--bel,#d9a93b);
-  background:radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--bel,#7a4cd0) 22%,transparent),transparent 70%),radial-gradient(120% 100% at 50% 50%,transparent 50%,#000b 100%)}
+body.vg-ng.ingame .vg-ambient{display:block;position:fixed;z-index:2;pointer-events:none;overflow:hidden;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);container-type:size;--e3:var(--bel,#ffe27a);mix-blend-mode:screen;
+  background:radial-gradient(70% 60% at 50% 50%,color-mix(in srgb,var(--bel,#9a6cf0) 30%,transparent),transparent 80%),radial-gradient(110% 100% at 50% 50%,transparent 60%,#0007 100%)}
+body.vg-ng.ingame .vg-ambient .vg-env__parts i{box-shadow:0 0 12px 3px var(--e3);filter:brightness(1.4)}
 body.vg-ng.ingame .vg-ambient .vg-env__fog{opacity:.7}
 html[data-gfx=low] .vg-ambient .vg-env__fog,html[data-gfx=off] .vg-ambient .vg-env__fog,body.eco .vg-ambient .vg-env__fog{display:none}
 html[data-gfx=low] .vg-ambient .vg-env__parts i:nth-child(n+6),html[data-gfx=off] .vg-ambient .vg-env__parts,body.eco .vg-ambient .vg-env__parts{display:none}
