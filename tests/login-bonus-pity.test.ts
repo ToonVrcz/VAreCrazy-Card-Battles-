@@ -41,14 +41,14 @@ describe('7-day login bonus', () => {
 });
 
 const addTier = async (db: PGlite) => {
-  await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support) VALUES
-    ('TRP-BRD1','กระดานทดสอบ','trap','x',700,'published','{"kind":"trap","link":"","trigger":"enemy_attack","ops":[{"op":"board_element","element":"fire"}]}'::jsonb),
-    ('SPL-RARE1','หายากทดสอบ','spell','x',1000,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb),
-    ('SPL-SIG1','ซิกเนเจอร์','spell','x',300,'published','{"kind":"spell","link":"CHAR-15","ops":[{"op":"buff","who":"link","stat":"atk","amount":5,"until":"turn"}]}'::jsonb)`);
+  await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support,in_draw,draw_tier) VALUES
+    ('TRP-BRD1','กระดานทดสอบ','trap','x',NULL,'published','{"kind":"trap","link":"","trigger":"enemy_attack","ops":[{"op":"board_element","element":"fire"}]}'::jsonb,true,'board'),
+    ('SPL-RARE1','หายากทดสอบ','spell','x',NULL,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb,true,'rare'),
+    ('SPL-SIG1','ซิกเนเจอร์','spell','x',300,'published','{"kind":"spell","link":"CHAR-15","ops":[{"op":"buff","who":"link","stat":"atk","amount":5,"until":"turn"}]}'::jsonb,false,'common')`);
 };
 describe('draw tiers + pity', () => {
   it('rates are board 6% / rare 2%; pity threshold is 30', () => { expect(DRAW_RATES).toEqual({ board: 6, rare: 2 }); expect(PITY_AT).toBe(30); });
-  it('pool = 40 common + board + rare (never Signature); tiers and rates are exposed; cards stay purchasable', async () => {
+  it('pool = 40 common + board + rare (never Signature); tiers and rates are exposed; board/rare are draw-only (not in shop)', async () => {
     const { eco, key, db } = await setup(); await addTier(db);
     const info = await eco.drawInfo(key);
     expect(info.pool.map((c: any) => c.tier).reduce((a: any, t: string) => (a[t] = (a[t] || 0) + 1, a), {})).toEqual({ common: 40, board: 1, rare: 1 });
@@ -66,5 +66,19 @@ describe('draw tiers + pity', () => {
     let hi = 0; for (let i = 0; i < 12; i++) { const r = await eco.draw(key, 10); hi += r.cards.filter((c: any) => c.tier !== 'common').length; }
     expect(hi).toBeGreaterThanOrEqual(3);                                   // 120 draws: pity alone guarantees one every 30
     const inv = (await eco.me(key)).inventory as Record<string, number>; expect(Math.max(...Object.values(inv))).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('migration 064: board/rare become draw-only', () => {
+  it('moves 700/1000 Point field cards into the draw (tiered) and out of the shop; Signature (300) untouched', async () => {
+    const { db } = await setup();
+    await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support) VALUES
+      ('TRP-M1','b','trap','x',700,'published','{"kind":"trap","link":"","ops":[{"op":"board_element","element":"fire"}]}'::jsonb),
+      ('SPL-M2','r','spell','x',1000,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb),
+      ('SPL-M3','s','spell','x',300,'published','{"kind":"spell","link":"C-15","ops":[]}'::jsonb)`);
+    const sql = (await import('node:fs')).readFileSync('db/migrations/064_draw_only_tiers.up.sql', 'utf8');
+    await db.exec(sql);
+    const r = (await db.query(`SELECT character_id id,in_draw,draw_tier t,shop_price_points p FROM cards WHERE character_id IN ('TRP-M1','SPL-M2','SPL-M3') ORDER BY 1`)).rows as any[];
+    expect(r).toEqual([{ id: 'SPL-M2', in_draw: true, t: 'rare', p: null }, { id: 'SPL-M3', in_draw: false, t: 'common', p: 300 }, { id: 'TRP-M1', in_draw: true, t: 'board', p: null }]);
   });
 });

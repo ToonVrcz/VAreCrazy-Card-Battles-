@@ -13,10 +13,9 @@ export const MISSIONS = [
 export const LOGIN_REWARDS = [20, 20, 30, 30, 40, 40, 100] as const;
 /** Draw pity (owner 2026-12-09): after this many draws in a row without a NEW card, the next draw is guaranteed to be a card the player does not own yet. */
 export const PITY_AT = 30;
-/** Draw drop rates in % per draw (owner 2026-12-09: board/rare cards also drop from the draw, but hard): board-element cards 6%, other field-level rare cards 2%, the rest (92%) the generic pool. Pity (PITY_AT draws in a row without a board/rare card) forces the next draw into board/rare, weighted 6:2. These cards stay on sale in the shop too. */
+/** Draw drop rates in % per draw (owner 2026-12-09: board/rare cards also drop from the draw, but hard): board-element cards 6%, other field-level rare cards 2%, the rest (92%) the generic pool. Pity (PITY_AT draws in a row without a board/rare card) forces the next draw into board/rare, weighted 6:2. Board/rare cards are DRAW-ONLY (cards.draw_tier, migration 064; not sold in the shop). */
 export const DRAW_RATES = { board: 6, rare: 2 } as const;
-const DRAW_TIER_SQL = `CASE WHEN in_draw THEN 'common' WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(support->'ops','[]'::jsonb)) o WHERE o->>'op'='board_element') THEN 'board' ELSE 'rare' END`;
-const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, ${DRAW_TIER_SQL} tier FROM cards WHERE status='published' AND support IS NOT NULL AND card_type IN ('spell','trap') AND (in_draw OR (COALESCE(support->>'link','')='' AND shop_price_points IS NOT NULL)) ORDER BY character_id`;
+const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`;
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
 export const ECONOMY = {
