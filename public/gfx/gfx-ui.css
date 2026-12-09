@@ -1,0 +1,100 @@
+/* VAreCrazy CSS Graphic Engine — UI skin "obsidian + aged gold + parchment" (reference board, owner 2026-12-09).
+   Pure CSS + inline SVG (no image files). Presentation only. Active only with body.vg-ng.vg-skin
+   (set by play.html gfxBody together with "กราฟิกใหม่"). Naming: --ui-* tokens, .vg-ui-* helpers.
+   Tune colours here or via the tokens below. */
+body.vg-skin{
+  --ui-gold:#d4a63c;--ui-gold-hi:#ffe9a0;--ui-gold-mid:#b98a2e;--ui-gold-lo:#5a3d12;
+  --ui-stone:#0c0b0f;--ui-stone2:#17141b;
+  --ui-parch-hi:#e3cd96;--ui-parch-lo:#b99b5e;--ui-ink:#2a1a08;
+  --ui-crack:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .55 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='320' height='320' fill='%230c0b0f'/%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 70 L60 95 L95 80 L150 130 L205 118 L260 165 L320 150' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M95 80 L110 30 L150 0 M150 130 L140 190 L90 230 L95 320 M205 118 L230 60 L300 20' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M60 95 L40 150 L0 190 M260 165 L275 230 L320 270' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M150 130 L205 118 L260 165' stroke='%23d4a63c' stroke-opacity='.35' stroke-width='.9'/%3E%3Cpath d='M95 80 L150 130' stroke='%23d4a63c' stroke-opacity='.3' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --ui-circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23d4a63c' stroke-opacity='.16' stroke-width='1.2'%3E%3Ccircle cx='100' cy='100' r='94'/%3E%3Ccircle cx='100' cy='100' r='84' stroke-dasharray='2 5'/%3E%3Cpath d='M100 24 L166 138 H34 Z'/%3E%3Cpath d='M100 176 L34 62 H166 Z'/%3E%3Cpath d='M90 78h20v14l16 30a8 8 0 0 1-7 12H81a8 8 0 0 1-7-12l16-30z' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+
+/* ---------- panels: black stone, double gold frame, corner brackets, faint alchemy circle ---------- */
+body.vg-ng.vg-skin:not(.ingame) #md .box,body.vg-ng.vg-skin:not(.ingame) .box,body.vg-ng.vg-skin:not(.ingame) #md.on.pvn .pvmn>.box{
+  --g:linear-gradient(var(--ui-gold),var(--ui-gold));
+  background:
+    var(--g) top 7px left 7px/16px 2px no-repeat,var(--g) top 7px left 7px/2px 16px no-repeat,
+    var(--g) top 7px right 7px/16px 2px no-repeat,var(--g) top 7px right 7px/2px 16px no-repeat,
+    var(--g) bottom 7px left 7px/16px 2px no-repeat,var(--g) bottom 7px left 7px/2px 16px no-repeat,
+    var(--g) bottom 7px right 7px/16px 2px no-repeat,var(--g) bottom 7px right 7px/2px 16px no-repeat,
+    var(--ui-circle) right -30px bottom -30px/190px no-repeat,
+    radial-gradient(120% 80% at 50% 0,#2a2118 0,transparent 60%),
+    var(--ui-crack);
+  border:2px solid var(--ui-gold-mid);border-radius:6px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px var(--ui-gold-lo),inset 0 0 0 4px #000,inset 0 0 40px #000c,0 6px 26px #000d,0 0 0 1px #000;
+}
+body.vg-ng.vg-skin:not(.ingame) #md.on.pvf{background:var(--ui-crack)}
+body.vg-ng.vg-skin:not(.ingame) #md.on.pvn .pvmn>.box{padding:14px}
+/* title plate (like the SKILLS / INVENTORY / CHAT plates) */
+body.vg-ng.vg-skin:not(.ingame) #md .box h3,body.vg-ng.vg-skin .pg .pgbx h3{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(#1b160e,#0a0806);border:2px solid var(--ui-gold-mid);border-radius:4px;padding:6px 14px;margin:2px 2px 8px;
+  font-family:Cinzel,Kanit,serif;font-weight:700;letter-spacing:1.4px;color:var(--ui-gold-hi);text-shadow:0 1px 0 #000,0 0 12px #d4a63c66;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #3a2a0c,0 2px 8px #000a}
+body.vg-ng.vg-skin:not(.ingame) #md .box h3::before,body.vg-ng.vg-skin:not(.ingame) #md .box h3::after{
+  content:"";flex:0 0 auto;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,var(--ui-gold-hi),var(--ui-gold-mid));box-shadow:0 0 8px #d4a63caa}
+
+/* ---------- parchment strips: hints, currency row, info captions ---------- */
+body.vg-ng.vg-skin:not(.ingame) .hint,body.vg-ng.vg-skin:not(.ingame) .hsr{
+  background:repeating-linear-gradient(90deg,transparent 0 6px,#3a2a0c14 6px 8px) 0 3px/100% 2px no-repeat,
+             repeating-linear-gradient(90deg,transparent 0 6px,#3a2a0c14 6px 8px) 0 calc(100% - 3px)/100% 2px no-repeat,
+             linear-gradient(180deg,var(--ui-parch-hi),var(--ui-parch-lo));
+  color:var(--ui-ink);border:2px solid var(--ui-gold-mid);border-radius:4px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 14px #5a3d1299,0 2px 8px #000a}
+body.vg-ng.vg-skin:not(.ingame) .hint *,body.vg-ng.vg-skin:not(.ingame) .hsr *{color:inherit;text-shadow:none}
+
+/* ---------- buttons: stone slab with gold frame; green/red keep their meaning as gems ---------- */
+body.vg-ng.vg-skin:not(.ingame) #md .box button:not(.g):not(.r),body.vg-ng.vg-skin:not(.ingame) .box button:not(.g):not(.r){
+  background:linear-gradient(#2c2418,#120e08);color:var(--ui-gold-hi);border:2px solid var(--ui-gold-mid);border-bottom-width:4px;border-bottom-color:var(--ui-gold-lo);border-radius:6px;
+  box-shadow:inset 0 1px 0 #ffe9a022,inset 0 0 0 1px #000;text-shadow:0 1px 0 #000}
+body.vg-ng.vg-skin:not(.ingame) #md .box button.g,body.vg-ng.vg-skin:not(.ingame) .box button.g{background:linear-gradient(#3d9a4a,#1b5a26);border:2px solid var(--ui-gold-hi);border-bottom:4px solid #0d3a15;border-radius:6px}
+body.vg-ng.vg-skin:not(.ingame) #md .box button.r,body.vg-ng.vg-skin:not(.ingame) .box button.r{background:linear-gradient(#b8343c,#6a1219);border:2px solid #ffb0a0;border-bottom:4px solid #3a0a0e;border-radius:6px}
+/* chips / tabs: slot style, selected = lit gold */
+body.vg-ng.vg-skin:not(.ingame) .chip,body.vg-ng.vg-skin:not(.ingame) [data-t]{
+  background:linear-gradient(#1c1710,#0b0906);border:2px solid var(--ui-gold-lo);border-radius:4px;color:#d9c9a0;box-shadow:inset 0 0 0 1px #000}
+body.vg-ng.vg-skin:not(.ingame) .chip.on,body.vg-ng.vg-skin:not(.ingame) [data-t].on{
+  background:linear-gradient(#5a4313,#2a1d08);border-color:var(--ui-gold-hi);color:#fff6d0;box-shadow:inset 0 0 0 1px #000,0 0 12px #ffd54a88,inset 0 -3px 0 var(--ui-gold)}
+
+/* ---------- bottom navigation + top bars ---------- */
+body.vg-ng.vg-skin:not(.ingame) .nav{background:linear-gradient(180deg,#14110d,#08070a);border-top:2px solid var(--ui-gold-mid);box-shadow:0 -4px 14px #000a,inset 0 1px 0 #ffe9a033}
+body.vg-ng.vg-skin:not(.ingame) .nav button{background:transparent;border:0;border-bottom:3px solid transparent;color:#cdbb8c;border-radius:0;box-shadow:none}
+body.vg-ng.vg-skin:not(.ingame) .nav button.on,body.vg-ng.vg-skin:not(.ingame) .nav button.sel,body.vg-ng.vg-skin:not(.ingame) .nav button[aria-current]{color:var(--ui-gold-hi);border-bottom-color:var(--ui-gold);background:radial-gradient(80% 90% at 50% 100%,#d4a63c44,transparent)}
+
+/* ---------- ornaments / helpers for future pages ---------- */
+body.vg-skin hr{border:0;height:10px;background:linear-gradient(90deg,transparent,var(--ui-gold-mid) 20%,var(--ui-gold-mid) 80%,transparent) 0 50%/100% 1px no-repeat;position:relative;overflow:visible}
+body.vg-skin hr::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:var(--ui-gold);box-shadow:0 0 6px #d4a63c}
+.vg-ui-plate{display:flex;align-items:center;justify-content:center;background:linear-gradient(#1b160e,#0a0806);border:2px solid var(--ui-gold-mid,#b98a2e);border-radius:4px;color:var(--ui-gold-hi,#ffe9a0);font-family:Cinzel,Kanit,serif;font-weight:700;letter-spacing:1.4px}
+.vg-ui-ico{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;vertical-align:-.12em}
+.vg-ui-ico.heart{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.7-8 11-8 11z'/%3E%3C/svg%3E")}
+.vg-ui-ico.shield{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z'/%3E%3C/svg%3E")}
+.vg-ui-ico.sword{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 2l2 2-9.5 9.5-2-2zM8 12l4 4-2.5 2.5 1.5 1.5-1.5 1.5-3-3L4 22l-2-2 1.5-3-3-3L2 12.5 3.5 14 6 11.5z'/%3E%3C/svg%3E")}
+.vg-ui-ico.flask{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9z'/%3E%3C/svg%3E")}
+.vg-ui-ico.drop{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2s7 7.4 7 12.5A7 7 0 0 1 5 14.5C5 9.4 12 2 12 2z'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){body.vg-skin *{transition:none!important}}
+
+/* ---------- portrait page nav (.pvnav) + info bars inside page panels ---------- */
+body.vg-ng.vg-skin:not(.ingame) .pvnav{background:linear-gradient(180deg,#16120d,#07060a);border-top:2px solid var(--ui-gold-mid);box-shadow:0 -4px 14px #000a,inset 0 1px 0 #ffe9a033}
+body.vg-ng.vg-skin:not(.ingame) .pvnav button{color:#cdbb8c;border-radius:4px}
+body.vg-ng.vg-skin:not(.ingame) .pvnav button.on{background:linear-gradient(180deg,#5a4313,#241806);color:#fff6d0;box-shadow:inset 0 0 0 1px #000,0 0 0 1.5px var(--ui-gold-hi),0 0 12px #ffd54a88}
+body.vg-ng.vg-skin:not(.ingame) #md .box .bar{background:repeating-linear-gradient(90deg,transparent 0 6px,#3a2a0c14 6px 8px) 0 3px/100% 2px no-repeat,linear-gradient(180deg,var(--ui-parch-hi),var(--ui-parch-lo));color:var(--ui-ink);border:2px solid var(--ui-gold-mid);border-radius:4px;box-shadow:inset 0 0 0 1px #000,inset 0 0 14px #5a3d1299}
+body.vg-ng.vg-skin:not(.ingame) #md .box .bar *{color:inherit;text-shadow:none}
+
+/* ---------- landscape lobby panels (.cp), top bar, collection bars/tiles ---------- */
+body.vg-ng.vg-skin:not(.ingame) .cp{
+  --g:linear-gradient(var(--ui-gold),var(--ui-gold));
+  background:
+    var(--g) top 6px left 6px/14px 2px no-repeat,var(--g) top 6px left 6px/2px 14px no-repeat,
+    var(--g) top 6px right 6px/14px 2px no-repeat,var(--g) top 6px right 6px/2px 14px no-repeat,
+    var(--g) bottom 6px left 6px/14px 2px no-repeat,var(--g) bottom 6px left 6px/2px 14px no-repeat,
+    var(--g) bottom 6px right 6px/14px 2px no-repeat,var(--g) bottom 6px right 6px/2px 14px no-repeat,
+    var(--ui-circle) right -24px bottom -24px/150px no-repeat,
+    radial-gradient(120% 80% at 50% 0,#2a2118 0,transparent 60%),var(--ui-crack);
+  border:2px solid var(--ui-gold-mid);border-radius:6px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px var(--ui-gold-lo),inset 0 0 0 4px #000,inset 0 0 30px #000c,0 4px 18px #000c}
+body.vg-ng.vg-skin:not(.ingame) .cp>h4{font-family:Cinzel,Kanit,serif;color:var(--ui-gold-hi);letter-spacing:1.2px;text-shadow:0 1px 0 #000,0 0 10px #d4a63c66}
+body.vg-ng.vg-skin:not(.ingame) .c-bar{background:linear-gradient(180deg,#1b160e,#0a0806);border:2px solid var(--ui-gold-mid);border-radius:4px;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #3a2a0c,0 2px 8px #000a}
+body.vg-ng.vg-skin:not(.ingame) .cp button:not(.g):not(.r),body.vg-ng.vg-skin:not(.ingame) .evb{background:linear-gradient(#2c2418,#120e08);color:var(--ui-gold-hi);border:2px solid var(--ui-gold-mid);border-bottom:4px solid var(--ui-gold-lo);border-radius:6px;box-shadow:inset 0 1px 0 #ffe9a022,inset 0 0 0 1px #000;text-shadow:0 1px 0 #000}
+body.vg-ng.vg-skin:not(.ingame) .cgp,body.vg-ng.vg-skin:not(.ingame) .pvt{background:linear-gradient(180deg,#1b160e,#0a0806);border:2px solid var(--ui-gold-mid);border-radius:4px;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #3a2a0c}
+body.vg-ng.vg-skin:not(.ingame) .cgs{background:linear-gradient(180deg,#17141b,#08070a);border-radius:6px}
+body.vg-ng.vg-skin:not(.ingame) .pvti{font-family:Cinzel,Kanit,serif;color:var(--ui-gold-hi);letter-spacing:1.2px}

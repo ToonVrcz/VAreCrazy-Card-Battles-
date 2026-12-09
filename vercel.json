@@ -32,6 +32,10 @@
       "destination": "/public/gfx/gfx-game.css"
     },
     {
+      "source": "/gfx/gfx-ui.css",
+      "destination": "/public/gfx/gfx-ui.css"
+    },
+    {
       "source": "/gfx/gfx-config.json",
       "destination": "/public/gfx/gfx-config.json"
     },
