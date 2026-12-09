@@ -44,6 +44,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-09, evening, deployed)
+Deployed: main = see git log (branch `fix/draw-pool-shop-cards`). Edge `api` v46 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s32` (commit 4fe36ce); rollback refs, do not delete: `s31` (v45)..`s3`. Migrations through 065 applied (next new migration = 066; 051 still only on `fix/lv15-no-heal`).
+- Board cards (20) + rare cards (5) are sold in the shop again (700 / 1000 Point, migration 065) AND stay in the random draw (6% / 2%, rates NOT shown to players); pity: 30 draws without a board card -> next is a random board card. Landscape lobby: Rank tab -> "สุ่มการ์ด" (ranking still under เพิ่มเติม), Ranked panel -> featured cards (1 rare + 2 board, rotating daily). The lobby background art still says "Ranking" on that tab (CSS label covers it); owner finds the art too AI-looking, wants alternatives.
+
 ## Status (2026-12-09, night 2, deployed)
 Deployed: main = see git log (branch `feat/ux-audit-complete`). Edge `api` v45 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s31` (commit bf0f7f9); rollback refs, do not delete: `s30` (v44), `s29` (v43)..`s3`. No new migration (next = 065; 051 still only on `fix/lv15-no-heal`).
 - New: 4 engine events (`ability`, `hand_full`, `trap_negated`, `board_cleared`) so every visible effect has a log line; gray hand cards show "ใช้ไม่ได้: <reason>" in the card popup (`handWhy`, mirrors `handDim`); ledger names for draw/login; `#md` is role=dialog; board cells get aria-labels from game state. Contrast scan (WCAG AA) on lobby/shop/draw/missions/ledger found no failures. Verified portrait + landscape bot game locally.
