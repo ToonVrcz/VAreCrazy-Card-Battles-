@@ -461,6 +461,8 @@ let ME={inv:{},points:0,vrcoin:0,matches:0,matchesToVrcoin:10,ok:false},PK=null;
 /* Beta link = the real game, only every card is unlocked (server side, per beta profile). The beta link keeps its own profile key and deck store, so the real profile/decks are never touched. */
 try{PK=localStorage.getItem(PKK)}catch(e){}
 const API=(p,o={},h={})=>fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j});
+/* card art that fails to load (slow/dropped mobile connection) is retried instead of staying blank */
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.classList.contains('avs')||t.classList.contains('avp'))return;const u=t.getAttribute('src')||'';if(!/^\/(assets|media)\//.test(u))return;const n=+(t.dataset.rt||0);if(n>=3)return;t.dataset.rt=String(n+1);const b=u.replace(/[?&]r=\d+$/,'');setTimeout(()=>{if(t.isConnected)t.src=b+(b.indexOf('?')<0?'?':'&')+'r='+Date.now()},500*(n+1))},true);
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('avs')||t.classList.contains('avp'))&&t.src!==DEF_AV)t.src=DEF_AV;else if(t&&t.tagName==='IMG'&&t.closest&&t.closest('#avg'))t.style.visibility='hidden'},true);
 const DEF_AV="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a1240"/><circle cx="32" cy="24" r="11" fill="#8a6bbd"/><path d="M10 58c2-14 12-20 22-20s20 6 22 20z" fill="#8a6bbd"/></svg>');
 const avOk=u=>typeof u==='string'&&/^\/(media|assets)\/[\w./-]+$/.test(u)?u:DEF_AV;
