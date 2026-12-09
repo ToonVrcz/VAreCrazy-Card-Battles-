@@ -44,6 +44,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-09, night 2, deployed)
+Deployed: main = see git log (branch `feat/ux-audit-complete`). Edge `api` v45 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s31` (commit bf0f7f9); rollback refs, do not delete: `s30` (v44), `s29` (v43)..`s3`. No new migration (next = 065; 051 still only on `fix/lv15-no-heal`).
+- New: 4 engine events (`ability`, `hand_full`, `trap_negated`, `board_cleared`) so every visible effect has a log line; gray hand cards show "ใช้ไม่ได้: <reason>" in the card popup (`handWhy`, mirrors `handDim`); ledger names for draw/login; `#md` is role=dialog; board cells get aria-labels from game state. Contrast scan (WCAG AA) on lobby/shop/draw/missions/ledger found no failures. Verified portrait + landscape bot game locally.
+- Still not done: usability test with real new players, screen-reader test on a real device.
+
 ## Status (2026-12-09, night, deployed)
 Deployed: main = see git log (branch `feat/ux-zero-confusion`). Edge `api` v44 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s30` (commit bf11fef); rollback refs, do not delete: `s29` (v43), `s28` (v42)..`s3`. Migrations through 064 applied (next new migration = 065; 051 still only on `fix/lv15-no-heal`).
 - New: Zero-Confusion UX round (ChatGPT audit `docs/ux-ui/UX_ZERO_CONFUSION_AUDIT_2026-12-09.md`): draw confirm dialog, deck checklist button + sticky header, room step bar, base-vs-field stats in card popup, loading/error/retry pattern, target counts in the hint, keyboard access + pinch zoom + global reduced-motion + 12px min small text, Thai term unification (คู่ต่อสู้/สังเวย/Fusion/กับดัก/Point), CMS status stepper (Draft -> Review -> Approved -> Published).
