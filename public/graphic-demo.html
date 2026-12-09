@@ -78,7 +78,7 @@ textarea.json{width:100%;min-height:320px;background:#07050a;color:#e8d9a8;borde
  </section>
 
  <section id="s2">
-  <h2>2 · Element Graphic Engine <span class="tag">10 ธาตุ</span></h2>
+  <h2>2 · Element Graphic Engine <span class="tag">12 ธาตุ</span></h2>
   <p class="lead">10 ธาตุของกระดาน + กายภาพ/กลาง ที่มีในทะเบียนการ์ด. แต่ละธาตุมี 3 โทนสี + ไอคอน + ออร่า + เอฟเฟกต์ประจำธาตุ. กดธาตุเพื่อเปลี่ยนการ์ดตัวอย่างและดูเอฟเฟกต์โจมตี.</p>
   <div class="grid">
    <div class="elgrid" id="elgrid"></div>
@@ -183,8 +183,8 @@ const S={
  dnman:{name:'DNMAN',title:'Crusader',el:'lightning',lv:15,hp:80,atk:40,def:3,art:'assets/cards/DNMAN-015.jpg',text:'สายฟ้าฟาดเร็ว'},
  follow:{name:'FOLLOW YOU',title:'Demon Summoner',el:'dark',lv:15,hp:90,atk:20,def:14,art:'assets/cards/FOLLOW-YOU-015.jpg',text:'เรียกปีศาจจากเงา'},
  melon:{name:'MELON',title:'Warrior',el:'earth',lv:15,hp:90,atk:35,def:3,art:'assets/cards/MELON-015.jpg',text:'นักรบหินผา'},
- miki:{name:'MIKI',title:'Fighter',el:'wind',lv:15,hp:85,atk:24,def:12,art:'assets/cards/MIKI-015.jpg',text:'หมัดตรงไม่ใช้เวท'},
- chaem:{name:'CHAEM',title:'Merchant',el:'earth',lv:15,hp:85,atk:24,def:15,art:'assets/cards/CHAEM-015.jpg',text:'พ่อค้าสมดุล'},
+ miki:{name:'MIKI',title:'Fighter',el:'physical',lv:15,hp:85,atk:24,def:12,art:'assets/cards/MIKI-015.jpg',text:'หมัดตรงไม่ใช้เวท'},
+ chaem:{name:'CHAEM',title:'Merchant',el:'neutral',lv:15,hp:85,atk:24,def:15,art:'assets/cards/CHAEM-015.jpg',text:'พ่อค้าสมดุล'},
  asuna:{name:'ASUNA',title:'ตัวอย่างธาตุเล่นแร่',el:'alchemy',lv:15,hp:80,atk:22,def:10,art:'assets/cards/ASUNA-015.jpg',text:'ภาพตัวอย่างสำหรับธาตุเล่นแร่แปรธาตุ'},
  bam:{name:'BAM',title:'ตัวอย่างธาตุลม',el:'wind',lv:15,hp:95,atk:25,def:11,art:'assets/cards/BAM-015.jpg',text:'ภาพตัวอย่างสำหรับธาตุลม'},
  f70:{name:'FOLLOW YOU',title:'Demon Summoner',el:'dark',lv:70,hp:160,atk:55,def:22,art:'assets/cards/FOLLOW-YOU-070.jpg',text:'ร่างวิวัฒนาการ Lv.70',ribbon:'Lv.70'},
@@ -293,7 +293,7 @@ $('#sizes').innerHTML=[96,150,220,320].map(w=>`<div><div style="--cw:${w}px;disp
 /* 8 */
 const PRE={
  default:()=>VGFX.DEFAULT_CONFIG,
- neon:()=>{const c=JSON.parse(JSON.stringify(VGFX.DEFAULT_CONFIG));const n={fire:'#ff2e6a',water:'#18e0ff',lightning:'#f3ff2e',earth:'#ff9d2e',nature:'#2eff8a',poison:'#b6ff00',alchemy:'#ff2ee6',dark:'#8a2eff',holy:'#ffffff',wind:'#2effd0'};
+ neon:()=>{const c=JSON.parse(JSON.stringify(VGFX.DEFAULT_CONFIG));const n={fire:'#ff2e6a',water:'#18e0ff',lightning:'#f3ff2e',earth:'#ff9d2e',nature:'#2eff8a',poison:'#b6ff00',alchemy:'#ff2ee6',dark:'#8a2eff',holy:'#ffffff',wind:'#2effd0',physical:'#d0d6ff',neutral:'#ffd6a8'};
   for(const k in n){c.elements[k].c=n[k];c.elements[k].hi='#ffffff';c.elements[k].lo='#10051f'}c.environments.obsidian={e1:'#16002e',e2:'#05000b',e3:'#18e0ff',fog:true,flash:false,parts:22};return c},
  blood:()=>{const c=JSON.parse(JSON.stringify(VGFX.DEFAULT_CONFIG));for(const k in c.elements){c.elements[k].c='#b3121f';c.elements[k].hi='#ff9a8a';c.elements[k].lo='#2a0306'}
   c.environments.obsidian={e1:'#3a0a10',e2:'#0a0204',e3:'#ff3b30',fog:true,flash:true,parts:18};return c}
