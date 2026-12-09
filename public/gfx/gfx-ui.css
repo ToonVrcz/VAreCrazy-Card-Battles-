@@ -98,3 +98,23 @@ body.vg-ng.vg-skin:not(.ingame) .cp button:not(.g):not(.r),body.vg-ng.vg-skin:no
 body.vg-ng.vg-skin:not(.ingame) .cgp,body.vg-ng.vg-skin:not(.ingame) .pvt{background:linear-gradient(180deg,#1b160e,#0a0806);border:2px solid var(--ui-gold-mid);border-radius:4px;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #3a2a0c}
 body.vg-ng.vg-skin:not(.ingame) .cgs{background:linear-gradient(180deg,#17141b,#08070a);border-radius:6px}
 body.vg-ng.vg-skin:not(.ingame) .pvti{font-family:Cinzel,Kanit,serif;color:var(--ui-gold-hi);letter-spacing:1.2px}
+
+/* =====  v2: closer to the reference board — ornate frame (SVG 9-slice), top gem, parchment with runes  ===== */
+body.vg-ng.vg-skin:not(.ingame) #md .box,body.vg-ng.vg-skin:not(.ingame) .box,body.vg-ng.vg-skin:not(.ingame) #md.on.pvn .pvmn>.box,body.vg-ng.vg-skin:not(.ingame) section.cp{
+  background:url(/assets/ui/gem-top.svg) top -9px center/170px auto no-repeat,
+    var(--ui-circle) right -30px bottom -30px/190px no-repeat,
+    radial-gradient(120% 80% at 50% 0,#2a2118 0,transparent 60%),var(--ui-crack);
+  background-origin:border-box;
+  border:20px solid transparent;border-image:url(/assets/ui/frame.svg) 48/20px stretch;
+  border-radius:0;box-shadow:0 8px 28px #000d;padding:6px 8px}
+body.vg-ng.vg-skin:not(.ingame) #md.on.pvn .pvmn>.box{padding:6px 8px}
+/* border-image "fill" would paint the SVG centre; keep the stone background instead */
+body.vg-ng.vg-skin:not(.ingame) #md .box,body.vg-ng.vg-skin:not(.ingame) .box,body.vg-ng.vg-skin:not(.ingame) #md.on.pvn .pvmn>.box,body.vg-ng.vg-skin:not(.ingame) section.cp{border-image-slice:48}
+body.vg-ng.vg-skin:not(.ingame) #md .box h3{margin-top:10px}
+/* parchment strips with a rune band on top and bottom */
+body.vg-ng.vg-skin:not(.ingame) .hint,body.vg-ng.vg-skin:not(.ingame) .hsr,body.vg-ng.vg-skin:not(.ingame) #md .box .bar{
+  background:url(/assets/ui/runes.svg) center 2px/auto 9px repeat-x,url(/assets/ui/runes.svg) center calc(100% - 2px)/auto 9px repeat-x,url(/assets/ui/parchment.svg) center/cover;
+  padding-top:12px;padding-bottom:12px;border:2px solid var(--ui-gold-mid);border-radius:2px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 18px #4a300c99,0 2px 8px #000a}
+
+body.vg-ng.vg-skin:not(.ingame) section.cp{border-width:12px;border-image-width:12px;padding:2px 4px;background-size:120px auto,130px,auto,auto;background-position:top -6px center,right -20px bottom -20px,0 0,0 0}

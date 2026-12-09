@@ -7,7 +7,7 @@ import { CardService, AppError } from './service.ts';
 import { dispatch } from './api.ts';
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 export function makeHandler(svc: CardService, root = process.cwd()) {
   const body = (req: IncomingMessage) => new Promise<Buffer>((res, rej) => {
