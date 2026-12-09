@@ -170,3 +170,19 @@ body.vg-ng.vg-skin.ingame .gb::before,body.vg-ng.vg-skin.ingame .gb::after{conte
 body.vg-ng.vg-skin.ingame .gb::before{left:-3px}body.vg-ng.vg-skin.ingame .gb::after{right:-3px}
 body.vg-ng.vg-skin .chip,body.vg-ng.vg-skin #md .box .chips button{border-radius:3px}
 body.vg-ng.vg-skin .chip::before,body.vg-ng.vg-skin .chip::after,body.vg-ng.vg-skin .chips button::before,body.vg-ng.vg-skin .chips button::after{display:none}
+
+/* =====  v5: readability — beat the older page-level rules, brighter text with a dark halo  ===== */
+body.vg-ng.vg-skin:not(.ingame) #md .box button.g,body.vg-ng.vg-skin:not(.ingame) .box button.g{
+  background:var(--btn-gold);color:#2a1a05;text-shadow:0 1px 0 #fff8;border:1px solid #fff0b8;
+  box-shadow:inset 0 0 0 1px #5a3d12,inset 0 2px 0 #fff9,inset 0 -3px 6px #8a5a1088,0 3px 0 #3a2305,0 0 14px #ffd54a77,0 5px 10px #000b}
+body.vg-ng.vg-skin:not(.ingame) #md .box button.r,body.vg-ng.vg-skin:not(.ingame) .box button.r{
+  background:linear-gradient(#d24a52,#7a1620 60%,#4a0b12);color:#fff0ea;text-shadow:0 1px 0 #000,0 0 4px #000;border:1px solid #ffb0a0}
+body.vg-ng.vg-skin:not(.ingame) #md .box button:not(.g):not(.r),body.vg-ng.vg-skin:not(.ingame) .box button:not(.g):not(.r),body.vg-ng.vg-skin .cp button:not(.g):not(.r),body.vg-ng.vg-skin .evb,body.vg-ng.vg-skin.ingame .gb{
+  color:#fff3c8;text-shadow:0 0 4px #000,0 1px 0 #000}
+body.vg-ng.vg-skin:not(.ingame) .chip,body.vg-ng.vg-skin:not(.ingame) [data-t],body.vg-ng.vg-skin:not(.ingame) #md .box .chips button{color:#f6e7b8;text-shadow:0 0 4px #000,0 1px 0 #000;border-color:#8a6a22}
+body.vg-ng.vg-skin:not(.ingame) .chip.on,body.vg-ng.vg-skin:not(.ingame) [data-t].on{color:#fffbe6}
+body.vg-ng.vg-skin:not(.ingame) .nav button,body.vg-ng.vg-skin:not(.ingame) .pvnav button{color:#e9d9ac;text-shadow:0 1px 0 #000}
+/* body copy on the stone panels */
+body.vg-ng.vg-skin:not(.ingame) #md .box{color:#f3e9d0}
+body.vg-ng.vg-skin:not(.ingame) #md .box .sub,body.vg-ng.vg-skin:not(.ingame) #md .box small,body.vg-ng.vg-skin:not(.ingame) #md .box .hintl{color:#e6d9b8}
+body.vg-ng.vg-skin:not(.ingame) .chip:not(.on),body.vg-ng.vg-skin:not(.ingame) #md .box .chips button:not(.on){opacity:1;color:#fff3c8;background:linear-gradient(#332a1b,#15110a);border-color:#a8802c;font-weight:700}
