@@ -47,7 +47,7 @@ export function formatEvent(e: GameEvent): { text: string; level: Level; icon: s
     case 'turn_timeout': text = `${who}หมดเวลา ระบบจบเทิร์นให้`; break;
     case 'draw': text = `${who}จั่วการ์ด ${e.v ?? 1} ใบ${e.src ? ` (${e.src})` : ''}`; break;
     case 'summon': text = `${who}เรียก${ch(e.card)}`; break;
-    case 'fuse': text = `${who}ฟิวชั่น${c}${e.to ? ` + ${e.to}` : ''}`; break;
+    case 'fuse': text = `${who}ใช้ Fusion: ${c}${e.to ? ` + ${e.to}` : ''}`; break;
     case 'set_trap': text = e.card ? `${who}วางกับดัก ${e.card} ลงคว่ำ` : `${who}วางกับดักคว่ำ 1 ใบ`; break;
     case 'cast': text = `${who}ใช้เวทมนตร์${c}`; break;
     case 'trap_fired': text = `กับดัก${c} ${of}ทำงาน`; break;

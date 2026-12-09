@@ -34,7 +34,7 @@ const ALLOW: Allow[] = ([
   ["public/play.html", "sec('st','📖','Story (คู่เนื้อเรื่อง)',gm.map(t=>`<p>${esc(t.replace(/^\\S+\\s*/,''))}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(t=>`<p>${esc(t)}</p>`).join(''))", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "sec('fu','⛓','Fusion',fu)", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
-  ["public/play.html", "u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ ฟิวชั่น: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
+  ["public/play.html", "u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ Fusion: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`:", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "d.flavor?sec('fl','💬','เรื่องราวของการ์ด',`<p><i>${esc(d.flavor)}</i></p>`):''", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "innerHTML: html", why("card detail html assembled from sec() sections (all escaped inside)")],
   ["public/play.html", "computed-property assignment: by[c.id]||{c,n:0}", why("draw-result tally map by[cardId] = {card, count}: plain data object, never a DOM node")],
