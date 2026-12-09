@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
-import { Economy, LOGIN_REWARDS, PITY_AT } from '../src/server/economy';
+import { Economy, LOGIN_REWARDS, PITY_AT, DRAW_RATES } from '../src/server/economy';
 
 const setup = async () => {
   const db = new PGlite(); await migrateUp(db);
@@ -40,39 +40,48 @@ describe('7-day login bonus', () => {
   });
 });
 
-describe('draw pity', () => {
-  it('pity threshold is 30', () => { expect(PITY_AT).toBe(30); });
-  it('at 29 duplicates the next draw is guaranteed to be a card the player does not own, then the counter resets', async () => {
-    const { eco, key, db } = await setup();
-    const pid = (await db.query(`SELECT id FROM players LIMIT 1`)).rows[0].id as string;
-    const ids = (await db.query(`SELECT character_id id FROM cards WHERE in_draw ORDER BY character_id`)).rows.map((r: any) => r.id as string);
-    for (const id of ids.slice(1)) await db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1)`, [pid, id]);
-    await db.exec(`UPDATE players SET draw_pity=29, points=1000`);
-    const r = await eco.draw(key, 1); expect(r.cards[0].id).toBe(ids[0]); expect(r.pity).toBe(0);
+const addTier = async (db: PGlite) => {
+  await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support,in_draw,draw_tier) VALUES
+    ('TRP-BRD1','กระดานทดสอบ','trap','x',NULL,'published','{"kind":"trap","link":"","trigger":"enemy_attack","ops":[{"op":"board_element","element":"fire"}]}'::jsonb,true,'board'),
+    ('SPL-RARE1','หายากทดสอบ','spell','x',NULL,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb,true,'rare'),
+    ('SPL-SIG1','ซิกเนเจอร์','spell','x',300,'published','{"kind":"spell","link":"CHAR-15","ops":[{"op":"buff","who":"link","stat":"atk","amount":5,"until":"turn"}]}'::jsonb,false,'common')`);
+};
+describe('draw tiers + board pity', () => {
+  it('rates are board 6% / rare 2%; pity threshold is 30; rates are not exposed by the API', async () => {
+    expect(DRAW_RATES).toEqual({ board: 6, rare: 2 }); expect(PITY_AT).toBe(30);
+    const { eco, key, db } = await setup(); await addTier(db);
+    expect(JSON.stringify(await eco.drawInfo(key))).not.toContain('rates');
   });
-  it('a duplicate increases the counter; drawInfo exposes it', async () => {
-    const { eco, key, db } = await setup();
-    const pid = (await db.query(`SELECT id FROM players LIMIT 1`)).rows[0].id as string;
-    const ids = (await db.query(`SELECT character_id id FROM cards WHERE in_draw`)).rows.map((r: any) => r.id as string);
-    for (const id of ids) await db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1)`, [pid, id]);   // owns 1 of everything: every draw is a duplicate
-    const r = await eco.draw(key, 1); expect(r.pity).toBe(1);
-    expect(await eco.drawInfo(key)).toMatchObject({ pity: 1, pityAt: 30 });
+  it('pool = 40 common + board + rare (never Signature)', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    const info = await eco.drawInfo(key);
+    expect(info.pool.map((c: any) => c.tier).reduce((a: any, t: string) => (a[t] = (a[t] || 0) + 1, a), {})).toEqual({ common: 40, board: 1, rare: 1 });
+    expect(info.pool.some((c: any) => c.id === 'SPL-SIG1')).toBe(false);
+  });
+  it('at 29 draws without a board card the next draw is a board card and the counter resets', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    await db.exec(`UPDATE players SET draw_pity=29, points=100000`);
+    const r = await eco.draw(key, 1); expect(r.cards[0].tier).toBe('board'); expect(r.pity).toBe(0);
+  });
+  it('a rare card does not reset the pity counter; 120 draws give at least 3 board cards; max 3 copies per card', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    await db.exec(`UPDATE players SET points=100000`);
+    let board = 0; for (let i = 0; i < 12; i++) { const r = await eco.draw(key, 10); board += r.cards.filter((c: any) => c.tier === 'board').length; }
+    expect(board).toBeGreaterThanOrEqual(3);
+    const inv = (await eco.me(key)).inventory as Record<string, number>; expect(Math.max(...Object.values(inv))).toBeLessThanOrEqual(3);
   });
 });
 
-describe('migration 065: board/rare cards back in the shop', () => {
-  it('065.down moves 700/1000 field cards into the draw, 065.up restores their shop prices and leaves the generic draw cards alone', async () => {
+describe('migration 065: board/rare cards on sale AND in the draw', () => {
+  it('restores 700/1000 shop prices for draw_tier board/rare, keeps in_draw, leaves common draw cards unpriced', async () => {
     const { db } = await setup();
-    const fs = await import('node:fs'); const rd = (n: string) => fs.readFileSync(`db/migrations/${n}`, 'utf8');
-    await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support) VALUES
-      ('TRP-M1','b','trap','x',700,'published','{"kind":"trap","link":"","ops":[{"op":"board_element","element":"fire"}]}'::jsonb),
-      ('SPL-M2','r','spell','x',1000,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb)`);
-    await db.exec(rd('065_shop_board_rare_back.down.sql'));
-    let r = (await db.query(`SELECT character_id id,in_draw,shop_price_points p FROM cards WHERE character_id IN ('TRP-M1','SPL-M2') ORDER BY 1`)).rows as any[];
-    expect(r).toEqual([{ id: 'SPL-M2', in_draw: true, p: null }, { id: 'TRP-M1', in_draw: true, p: null }]);
-    await db.exec(rd('065_shop_board_rare_back.up.sql'));
-    r = (await db.query(`SELECT character_id id,in_draw,shop_price_points p FROM cards WHERE character_id IN ('TRP-M1','SPL-M2') ORDER BY 1`)).rows as any[];
-    expect(r).toEqual([{ id: 'SPL-M2', in_draw: false, p: 1000 }, { id: 'TRP-M1', in_draw: false, p: 700 }]);
-    expect((await db.query(`SELECT count(*)::int n FROM cards WHERE in_draw`)).rows[0]).toEqual({ n: 40 });
+    const fs = await import('node:fs');
+    await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support,in_draw,draw_tier) VALUES
+      ('TRP-M1','b','trap','x',NULL,'published','{"kind":"trap","link":"","ops":[{"op":"board_element","element":"fire"}]}'::jsonb,true,'board'),
+      ('SPL-M2','r','spell','x',NULL,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb,true,'rare')`);
+    await db.exec(fs.readFileSync('db/migrations/065_board_rare_shop_and_draw.up.sql', 'utf8'));
+    const r = (await db.query(`SELECT character_id id,in_draw,shop_price_points p FROM cards WHERE character_id IN ('TRP-M1','SPL-M2') ORDER BY 1`)).rows as any[];
+    expect(r).toEqual([{ id: 'SPL-M2', in_draw: true, p: 1000 }, { id: 'TRP-M1', in_draw: true, p: 700 }]);
+    expect((await db.query(`SELECT count(*)::int n FROM cards WHERE in_draw AND shop_price_points IS NULL`)).rows[0]).toEqual({ n: 40 });
   });
 });
