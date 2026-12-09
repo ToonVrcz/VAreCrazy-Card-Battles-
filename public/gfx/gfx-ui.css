@@ -133,3 +133,40 @@ body.vg-ng.vg-skin:not(.ingame) #md .box,body.vg-ng.vg-skin:not(.ingame) .box,bo
   background-origin:border-box;
   box-shadow:inset 0 0 0 1px #000,inset 0 0 0 5px #0a0806,inset 0 0 0 6px #6b4a14,inset 0 0 36px #000c,0 8px 28px #000d,0 0 0 1px #000}
 body.vg-ng.vg-skin:not(.ingame) section.cp{padding:8px 8px;background-size:30px 30px,30px 30px,30px 30px,30px 30px,110px auto,130px,auto,auto;background-position:top -2px left -2px,top -2px right -2px,bottom -2px left -2px,bottom -2px right -2px,top -12px center,right -20px bottom -20px,0 0,0 0}
+
+/* =====  v4: buttons in the reference style — black stone slab, double gold line, side diamonds, gold-gem primary  ===== */
+body.vg-ng.vg-skin{--btn-bg:linear-gradient(#2d2418,#0f0b07);--btn-gold:linear-gradient(#ffe9a0,#e2b650 45%,#a8761c)}
+body.vg-ng.vg-skin #md .box button,body.vg-ng.vg-skin .box button,body.vg-ng.vg-skin .cp button,body.vg-ng.vg-skin .evb,body.vg-ng.vg-skin.ingame .acts button,body.vg-ng.vg-skin.ingame #nx{
+  position:relative;font-family:Cinzel,Kanit,serif;font-weight:700;letter-spacing:.4px;color:#f3dc9a;text-shadow:0 1px 0 #000;
+  background:var(--btn-bg);border:1px solid #c79a3e;border-radius:3px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #6b4a14,inset 0 1px 0 3px #ffe9a02a,0 3px 0 #000,0 4px 10px #000b;
+  transition:filter .12s,transform .08s}
+/* side diamonds (like the ornament on the reference plates) */
+body.vg-ng.vg-skin #md .box button::before,body.vg-ng.vg-skin #md .box button::after,body.vg-ng.vg-skin .cp button::before,body.vg-ng.vg-skin .cp button::after,body.vg-ng.vg-skin.ingame .acts button::before,body.vg-ng.vg-skin.ingame .acts button::after{
+  content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;transform:rotate(45deg);background:#ffd978;box-shadow:0 0 5px #ffd54a;pointer-events:none}
+body.vg-ng.vg-skin #md .box button::before,body.vg-ng.vg-skin .cp button::before,body.vg-ng.vg-skin.ingame .acts button::before{left:-3px}
+body.vg-ng.vg-skin #md .box button::after,body.vg-ng.vg-skin .cp button::after,body.vg-ng.vg-skin.ingame .acts button::after{right:-3px}
+/* primary / confirm = lit gold plate with dark text */
+body.vg-ng.vg-skin #md .box button.g,body.vg-ng.vg-skin .box button.g,body.vg-ng.vg-skin.ingame #nx{
+  background:var(--btn-gold);color:#2a1a05;text-shadow:0 1px 0 #fff6;border-color:#fff0b8;
+  box-shadow:inset 0 0 0 1px #5a3d12,inset 0 2px 0 #fff9,inset 0 -3px 6px #8a5a1088,0 3px 0 #3a2305,0 0 14px #ffd54a77,0 5px 10px #000b}
+/* danger = ruby */
+body.vg-ng.vg-skin #md .box button.r,body.vg-ng.vg-skin .box button.r{
+  background:linear-gradient(#d24a52,#7a1620 60%,#4a0b12);color:#ffe3dc;border-color:#ffb0a0;
+  box-shadow:inset 0 0 0 1px #2a0508,inset 0 2px 0 #ffffff44,0 3px 0 #2a0508,0 0 10px #ff4a5a55,0 5px 10px #000b}
+@media (hover:hover){body.vg-ng.vg-skin #md .box button:not(:disabled):hover,body.vg-ng.vg-skin .cp button:not(:disabled):hover,body.vg-ng.vg-skin .evb:hover,body.vg-ng.vg-skin.ingame .acts button:not(:disabled):hover{filter:brightness(1.18) drop-shadow(0 0 6px #ffd54a66)}}
+body.vg-ng.vg-skin #md .box button:not(:disabled):active,body.vg-ng.vg-skin .cp button:not(:disabled):active,body.vg-ng.vg-skin .evb:active,body.vg-ng.vg-skin.ingame .acts button:not(:disabled):active,body.vg-ng.vg-skin.ingame #nx:active{
+  transform:translateY(2px);filter:brightness(.92);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #6b4a14,inset 0 4px 8px #000a,0 1px 0 #000}
+body.vg-ng.vg-skin #md .box button:disabled,body.vg-ng.vg-skin .cp button:disabled,body.vg-ng.vg-skin.ingame .acts button:disabled{filter:grayscale(.85) brightness(.6);box-shadow:inset 0 0 0 1px #000,0 2px 0 #000;text-shadow:none}
+body.vg-ng.vg-skin #md .box button:focus-visible,body.vg-ng.vg-skin .cp button:focus-visible,body.vg-ng.vg-skin.ingame .acts button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){body.vg-ng.vg-skin button{transition:none}}
+
+/* in-game side menu buttons (.gb) + slot-style chips */
+body.vg-ng.vg-skin.ingame .gb,body.vg-ng.vg-skin.ingame #mnu button{
+  position:relative;font-family:Cinzel,Kanit,serif;font-weight:700;letter-spacing:.3px;color:#f3dc9a;text-shadow:0 1px 0 #000;background:var(--btn-bg);border:1px solid #c79a3e;border-radius:3px;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #6b4a14,inset 0 1px 0 3px #ffe9a02a,0 3px 0 #000,0 4px 10px #000b}
+body.vg-ng.vg-skin.ingame .gb:active{transform:translateY(2px);filter:brightness(.92)}
+body.vg-ng.vg-skin.ingame .gb::before,body.vg-ng.vg-skin.ingame .gb::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;transform:rotate(45deg);background:#ffd978;box-shadow:0 0 5px #ffd54a;pointer-events:none}
+body.vg-ng.vg-skin.ingame .gb::before{left:-3px}body.vg-ng.vg-skin.ingame .gb::after{right:-3px}
+body.vg-ng.vg-skin .chip,body.vg-ng.vg-skin #md .box .chips button{border-radius:3px}
+body.vg-ng.vg-skin .chip::before,body.vg-ng.vg-skin .chip::after,body.vg-ng.vg-skin .chips button::before,body.vg-ng.vg-skin .chips button::after{display:none}
