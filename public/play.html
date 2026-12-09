@@ -621,7 +621,7 @@ function fxFlash(col){const pl=document.querySelector('.pln');if(!pl)return;cons
 function fxUnitById(uid){return[...G.players[0].field,...G.players[1].field].find(x=>x&&x.uid===uid)}
 /* Optional "new graphics" (CSS Graphic Engine, /gfx/*): presentation only, OFF by default (Settings). Same event stream as the old effects; the server/engine are untouched.
    Loaded lazily, so players who keep it off download nothing extra. If it is off or not loaded yet, the old effects run. */
-const gfxOn=()=>{try{return localStorage.getItem('vcz_gfx')==='1'}catch(e){return false}};
+const gfxOn=()=>{try{return localStorage.getItem('vcz_gfx')!=='0'}catch(e){return true}};
 let GFXL=0;
 function gfxLoad(){if(GFXL||!gfxOn())return;GFXL=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/gfx/gfx.css';document.head.appendChild(l);const l2=document.createElement('link');l2.rel='stylesheet';l2.href='/gfx/gfx-game.css';document.head.appendChild(l2);const sc=document.createElement('script');sc.src='/gfx/gfx.js';sc.onload=()=>{try{VGFX.auto()}catch(e){}};document.head.appendChild(sc)}
 const gfxBody=()=>{document.body.classList.toggle('vg-ng',gfxOn());let a=document.getElementById('vgamb');
