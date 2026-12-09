@@ -20,8 +20,20 @@
       "destination": "/public/graphic-demo.html"
     },
     {
-      "source": "/gfx/:path*",
-      "destination": "/public/gfx/:path*"
+      "source": "/gfx/gfx.css",
+      "destination": "/public/gfx/gfx.css"
+    },
+    {
+      "source": "/gfx/gfx.js",
+      "destination": "/public/gfx/gfx.js"
+    },
+    {
+      "source": "/gfx/gfx-game.css",
+      "destination": "/public/gfx/gfx-game.css"
+    },
+    {
+      "source": "/gfx/gfx-config.json",
+      "destination": "/public/gfx/gfx-config.json"
     },
     {
       "source": "/manifest.webmanifest",
