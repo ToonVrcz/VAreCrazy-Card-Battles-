@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="th" data-gfx="high">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VAreCrazy Graphic Engine — Demo (ยังไม่ขึ้นระบบจริง)</title>
+<link rel="stylesheet" href="/gfx/gfx.css">
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+@media(max-width:560px){header.top{position:static}html{scroll-padding-top:10px}}
+body{margin:0;background:#050407;color:var(--vg-text);font:400 15px/1.55 var(--vg-font-b);
+  background-image:radial-gradient(80% 50% at 50% 0,#241d30,transparent),repeating-linear-gradient(115deg,transparent 0 23px,#ffffff05 23px 24px,transparent 24px 61px)}
+a{color:var(--vg-gold-3)}
+header.top{position:sticky;top:0;z-index:100;background:#0a080dee;backdrop-filter:blur(6px);box-shadow:0 1px 0 #d9a93b66,0 8px 24px #000a;padding:8px 14px}
+header.top .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1280px;margin:auto}
+header.top h1{font:700 16px var(--vg-font-d);letter-spacing:.08em;margin:0;flex:1 1 220px}
+header.top select,.f select,.f input[type=range]{background:#120f18;color:var(--vg-text);border:1px solid #b98a2e;border-radius:6px;padding:6px 8px;font:600 13px var(--vg-font-b)}
+nav.idx{display:flex;gap:4px;overflow-x:auto;max-width:1280px;margin:6px auto 0;padding-bottom:2px;scrollbar-width:none}
+nav.idx a{flex:none;text-decoration:none;color:var(--vg-text-d);font:600 12px var(--vg-font-b);padding:4px 10px;border-radius:99px;box-shadow:inset 0 0 0 1px #d9a93b44}
+nav.idx a:hover{color:#1a1208;background:var(--vg-gold)}
+main{max-width:1280px;margin:0 auto;padding:18px 14px 90px}
+section{margin:0 0 56px}
+section>h2{font:700 22px var(--vg-font-d);letter-spacing:.06em;margin:0 0 4px}
+section>p.lead{margin:0 0 18px;color:var(--vg-text-d);max-width:72ch}
+.grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.f{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.note{font-size:13px;color:var(--vg-text-d)}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font:600 11px var(--vg-font-b);color:#1a1208;background:var(--vg-gold);vertical-align:middle}
+.cap{font:600 12px var(--vg-font-b);color:var(--vg-text-d);text-align:center;margin-top:8px}
+.stage{padding:22px}
+.stagecards{display:flex;justify-content:space-around;align-items:center;gap:12px;padding:30px 10px 10px;position:relative;min-height:380px}
+.stagecards .side{position:relative;width:min(34%,250px)}
+.stagecards .side .vg-card{width:100%}
+.stagecards .vg-bar{margin-top:10px}
+.log{height:110px;overflow:auto;font:400 12px var(--vg-font-b);color:var(--vg-text-d);background:#07050a;border-radius:6px;padding:8px;box-shadow:inset 0 0 0 1px #b98a2e66;margin-top:12px}
+textarea.json{width:100%;min-height:320px;background:#07050a;color:#e8d9a8;border:1px solid #b98a2e;border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace}
+.stress{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,90px),1fr));gap:8px;margin-top:12px}
+.stress .vg-card{width:100%}
+.hud{position:fixed;right:10px;bottom:10px;z-index:200;padding:6px 10px;border-radius:8px;background:#0a080dee;box-shadow:0 0 0 1px #d9a93b;font:600 12px var(--vg-font-b)}
+.elgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;flex:1 1 560px}
+.elcell{display:grid;gap:8px;justify-items:center;padding:14px 8px;border-radius:10px;background:#0e0b13;box-shadow:inset 0 0 0 1px #d9a93b33;cursor:pointer;border:0;color:inherit;font:inherit}
+.elcell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--el),0 0 18px var(--el-glow)}
+.elcell .vg-gem{--gs:46px;font-size:16px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;flex:1 1 100%}
+.cmp>div{display:grid;justify-items:center}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="row">
+  <h1 class="vg-gold-text">VAreCrazy · CSS Graphic Engine <span class="tag">DEMO v0.1</span></h1>
+  <label class="note">คุณภาพ
+   <select id="q"><option value="auto">อัตโนมัติ</option><option>high</option><option>mid</option><option>low</option><option value="off">off (นิ่ง)</option></select></label>
+  <label class="note"><input type="checkbox" class="vg-toggle" id="animtg" checked aria-label="แอนิเมชัน"> แอนิเมชัน</label>
+  <label class="note">ฉากหลัง
+   <select id="genv"></select></label>
+ </div>
+ <nav class="idx" aria-label="ระบบ">
+  <a href="#s1">1 การ์ด</a><a href="#s2">2 ธาตุ</a><a href="#s3">3 ความหายาก</a><a href="#s4">4 แอนิเมชันต่อสู้</a><a href="#s5">5 UI</a><a href="#s6">6 ฉากหลัง</a><a href="#s7">7 ประสิทธิภาพ</a><a href="#s8">8 Data-driven</a>
+ </nav>
+</header>
+<main>
+ <p class="note">หน้า Demo แยกต่างหาก — ไม่แตะเกม กติกา ข้อมูลการ์ด ฐานข้อมูล หรือ API ภาพตัวละครเป็นภาพเดิมของเกม (ไม่มีอาร์ตใหม่) · สไตล์อิงภาพต้นแบบ: หินดำร้าว + กรอบทองโบราณ + กระดาษ parchment + วงเวทย์</p>
+
+ <section id="s1">
+  <h2>1 · Card Graphic Engine</h2>
+  <p class="lead">การ์ดประกอบด้วย CSS ล้วน: กรอบทอง, มุมประดับ, ป้ายชื่อ, เหรียญเลเวล, เม็ดธาตุ, แถบ HP/ATK/DEF ขนาดเปลี่ยนตามความกว้างด้วย container query (ไม่ต้องเขียนขนาดใหม่ทุกที่). เลื่อนเมาส์บนการ์ดเพื่อดูเงา/ประกาย.</p>
+  <div class="grid" id="cards1"></div>
+  <h3 class="vg-gold-text" style="font:700 16px var(--vg-font-d);margin:26px 0 6px">กรอบตามเลเวล: Lv15 · Lv40 · Lv70 · Lv99</h3><p class="note" style="margin:0 0 14px">ใช้ <code>data-lv</code> — ทองแดง/เหล็ก → เงินเหล็กกล้าเรืองธาตุ → ทอง + วงเวทย์หมุน → ปริซึมรุ้ง + มงกุฎ. คลิกการ์ดเพื่อดูสถานะ “ถูกเลือก”. (Lv99 ใช้ภาพ Lv70 แทน เพราะยังไม่มีภาพ Lv99)</p>
+  <div class="grid" id="cardsLv" style="padding:20px 14px"></div>
+ </section>
+
+ <section id="s2">
+  <h2>2 · Element Graphic Engine <span class="tag">12 ธาตุ</span></h2>
+  <p class="lead">10 ธาตุของกระดาน + กายภาพ/กลาง ที่มีในทะเบียนการ์ด. แต่ละธาตุมี 3 โทนสี + ไอคอน + ออร่า + เอฟเฟกต์ประจำธาตุ. กดธาตุเพื่อเปลี่ยนการ์ดตัวอย่างและดูเอฟเฟกต์โจมตี.</p>
+  <div class="grid">
+   <div class="elgrid" id="elgrid"></div>
+   <div><div id="elhero"></div><div class="f" style="justify-content:center;margin-top:14px"><button class="vg-btn el sm" id="elfx">ลองเอฟเฟกต์ธาตุ</button></div></div>
+  </div>
+ </section>
+
+ <section id="s3">
+  <h2>3 · Rarity &amp; Visual Effects</h2>
+  <p class="lead">4 ระดับ: ธรรมดา (ทองหม่น) · กระดาน (เงิน + แสงกวาด) · หายาก (ฟอยล์รุ้งตามเมาส์ + เรืองแสงธาตุ) · ตำนาน (กรอบหมุน + ประกาย + รังสีหลังภาพ). ใช้ attribute เดียวคือ <code>data-rarity</code>.</p>
+  <div class="grid" id="cards3"></div>
+ </section>
+
+ <section id="s4">
+  <h2>4 · Battle Animation Engine</h2>
+  <p class="lead">เอฟเฟกต์เป็นเลเยอร์ซ้อนทับ (<code>VGFX.play(el,'hit')</code>) ลบตัวเองเมื่อจบ — ไม่เกี่ยวกับกติกา: ตัวเลขดาเมจในที่นี้สุ่มเพื่อโชว์ภาพเท่านั้น ของจริงจะรับค่าจาก event ของเซิร์ฟเวอร์.</p>
+  <div class="vg-env stage" id="battle" data-env="obsidian">
+   <div class="vg-env__fog"></div><div class="vg-env__parts"></div>
+   <div class="f" style="position:relative;z-index:3"><label class="note">ธาตุผู้โจมตี <select id="batel"></select></label></div>
+   <div class="stagecards">
+    <div class="side" id="sideA"></div>
+    <div class="side" id="sideB"></div>
+   </div>
+   <div class="f" style="justify-content:center;position:relative;z-index:3" id="batbtns">
+    <button class="vg-btn el sm" data-a="hit">โจมตี</button><button class="vg-btn ghost sm" data-a="crit">คริติคอล</button><button class="vg-btn ghost sm" data-a="shield">โล่</button><button class="vg-btn ghost sm" data-a="magic">เวท</button><button class="vg-btn ghost sm" data-a="heal">ฟื้นฟู</button><button class="vg-btn ghost sm" data-a="summon">อัญเชิญ</button><button class="vg-btn ghost sm" data-a="evolve">วิวัฒนาการ</button><button class="vg-btn ghost sm" data-a="buff">บัฟ</button><button class="vg-btn ghost sm" data-a="trap">กับดัก</button><button class="vg-btn ghost sm" data-a="die">ทำลาย</button><button class="vg-btn ghost sm" data-a="win">ชนะ</button><button class="vg-btn ghost sm" data-a="lose">แพ้</button><button class="vg-btn sm" data-a="reset">รีเซ็ต</button>
+   </div>
+   <div class="log" id="batlog" role="log" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section id="s5">
+  <h2>5 · Game UI Graphic Engine</h2>
+  <p class="lead">ชุด UI ตามภาพต้นแบบ: แผงกระดาษ, แผงหินดำกรอบทอง, แถบ HP/MP/XP, ปุ่ม, แท็บ, ช่องไอเทม (hotbar), สวิตช์, หน้าต่างป๊อปอัป, toast. ทุกชิ้นใช้ token เดียวกับการ์ด.</p>
+  <div class="grid" style="align-items:stretch">
+   <div style="flex:1 1 330px;display:grid;gap:18px">
+    <div class="vg-panel parch" data-el="fire"><span class="vg-ring" style="--bg:linear-gradient(135deg,#7a5518,#f6e2a0,#9b6f22)"></span>
+     <h3>นักรบ · Lv.15</h3>
+     <div style="display:grid;gap:10px">
+      <div><span class="note" style="color:#4a3410">HP 84/84</span><div class="vg-bar hp" style="--v:100%"><i></i></div></div>
+      <div><span class="note" style="color:#4a3410">ATK 20</span><div class="vg-bar" style="--v:55%"><i></i></div></div>
+      <div><span class="note" style="color:#4a3410">DEF 15</span><div class="vg-bar mp" style="--v:42%"><i></i></div></div>
+     </div>
+    </div>
+    <div class="vg-panel"><span class="vg-ring"></span><h3>ปุ่มและตัวควบคุม</h3>
+     <div class="f"><button class="vg-btn" id="uibtn">เริ่มเกม</button><button class="vg-btn ghost">ยกเลิก</button><button class="vg-btn el sm" data-el="water">น้ำ</button><button class="vg-btn" disabled>ใช้ไม่ได้</button></div>
+     <div class="f"><label class="note"><input type="checkbox" class="vg-toggle" checked aria-label="เสียง"> เสียง</label><button class="vg-btn ghost sm" id="uimodal">เปิดหน้าต่าง</button><button class="vg-btn ghost sm" id="uitoast">แสดงข้อความ</button></div>
+     <div class="f"><button class="vg-btn d3">ปุ่ม 3 มิติ</button><span class="vg-loader" aria-label="กำลังโหลด" role="progressbar"></span><div class="vg-skel" style="width:120px;height:18px"></div></div>
+     <div class="vg-tabs" role="tablist" id="uitabs"><button class="vg-tab" role="tab" aria-selected="true">ทั้งหมด</button><button class="vg-tab" role="tab" aria-selected="false">ตัวละคร</button><button class="vg-tab" role="tab" aria-selected="false">เวท</button><button class="vg-tab" role="tab" aria-selected="false">กับดัก</button></div>
+    </div>
+   </div>
+   <div style="flex:1 1 300px;display:grid;gap:18px">
+    <div class="vg-panel"><span class="vg-ring"></span><h3>SKILLS</h3><div class="vg-rune">ᚠᚢᚦᚨᚱᚲ ᚷᚹᚺᚾᛁᛃ</div><div class="vg-div"></div><div class="note" style="text-align:center">เลือกการ์ดเพื่อดูสกิล</div></div>
+    <div class="vg-panel"><span class="vg-ring"></span><h3>INVENTORY</h3>
+     <div class="vg-slots" style="container-type:inline-size" id="slots"></div>
+     <div class="vg-bar xp" style="--v:62%;margin-top:8px"><i></i></div><div class="cap">XP 62%</div></div>
+   </div>
+   <div class="vg-panel" style="flex:1 1 260px;display:flex;flex-direction:column"><span class="vg-ring"></span><h3>CHAT</h3>
+    <div class="log" style="flex:1;height:auto;min-height:160px">Toon: พร้อมไหม<br>คู่ต่อสู้: เริ่มได้เลย</div></div>
+  </div>
+ </section>
+
+ <section id="s6">
+  <h2>6 · Environment &amp; Background Engine</h2>
+  <p class="lead">ฉากหลังเป็นชั้น: ไล่สี → หินร้าว → หมอก → อนุภาคลอย → วิกเนต. 7 ธีม เปลี่ยนด้วย <code>data-env</code> และเลือกได้จากแถบบน. ของเดิมในเกม (ภาพกระดานธาตุ <code>assets/board/*.jpg</code>) ยังซ้อนเป็นชั้นล่างได้.</p>
+  <div class="f"><div class="vg-tabs" id="envtabs"></div><label class="note"><input type="checkbox" class="vg-toggle" id="realboard"> ใช้ภาพกระดานเดิม (ธาตุไฟ)</label></div>
+  <div class="vg-env" id="envstage" data-env="obsidian"><div class="vg-env__fog"></div><div class="vg-env__parts"></div>
+   <div class="vg-board" id="bfront"></div><div class="vg-board back" id="bback"></div><div style="height:2.4cqw"></div></div>
+ </section>
+
+ <section id="s7">
+  <h2>7 · Performance &amp; Responsive Engine</h2>
+  <p class="lead">4 ระดับคุณภาพ (high/mid/low/off) เลือกอัตโนมัติจากสเปกเครื่อง + วัด FPS จริง และสลับเองได้. หยุดแอนิเมชันที่อยู่นอกจอ, เคารพ “ลดการเคลื่อนไหว” ของระบบ, ไม่ใช้ภาพใหม่ (CSS ล้วน).</p>
+  <div class="f"><div class="vg-tabs" id="qtabs"></div><span class="note" id="qinfo"></span></div>
+  <div class="f"><label class="note">จำนวนการ์ดทดสอบ <input type="range" id="nstress" min="1" max="80" value="24"> <b id="nval">24</b></label><label class="note">ขนาด <input type="range" id="wstress" min="60" max="200" value="96"></label><button class="vg-btn ghost sm" id="mix">สุ่มความหายาก/ธาตุ</button></div>
+  <div class="stress" id="stress"></div>
+  <div class="vg-div"></div>
+  <p class="note">ขนาดเดียวกัน ปรับเองทุกขนาด (container query):</p>
+  <div class="grid" id="sizes" style="align-items:flex-end"></div>
+ </section>
+
+ <section id="s8">
+  <h2>8 · Data-driven Graphic Engine</h2>
+  <p class="lead">สี/ไอคอนธาตุและฉากหลังมาจาก JSON ชุดเดียว (<code>VGFX.applyConfig</code>) — แก้แล้วเห็นผลทันทีทั้งหน้า ค่าไม่ถูกต้องจะถูกข้ามและแจ้งเตือน (ไม่ทำให้พัง). ต่อไปสามารถเก็บใน CMS ได้โดยไม่แก้โค้ด.</p>
+  <div class="f"><button class="vg-btn sm" id="apply">ใช้ค่านี้</button><button class="vg-btn ghost sm" data-preset="default">ค่าเริ่มต้น</button><button class="vg-btn ghost sm" data-preset="neon">Neon</button><button class="vg-btn ghost sm" data-preset="blood">Blood Moon</button><span class="note" id="problems"></span></div>
+  <div class="grid"><div style="flex:1 1 380px"><textarea class="json" id="json" spellcheck="false" aria-label="config JSON"></textarea></div>
+   <div style="flex:1 1 380px"><div id="dd-gems" class="f"></div><div class="cmp" id="dd-cards"></div></div></div>
+ </section>
+</main>
+<div class="hud" id="hud" role="status">FPS –</div>
+<script src="/gfx/gfx.js"></script>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=VGFX.esc;
+/* sample cards = real art already in the game (no new artwork) */
+const S={
+ goku:{name:'1GOKU',title:'Fighter',el:'fire',lv:15,hp:84,atk:20,def:15,art:'assets/cards/1GOKU-015.jpg',text:'นักสู้สายไฟ โจมตีแรงในเทิร์นแรกที่ลงสนาม'},
+ baby:{name:'BABY',title:'Acolyte',el:'holy',lv:15,hp:70,atk:10,def:18,art:'assets/cards/BABY-015.jpg',text:'ผู้พิทักษ์แสง ป้องกันสูง'},
+ backji:{name:'BACKJI',title:'Assassin',el:'water',lv:15,hp:76,atk:24,def:16,art:'assets/cards/BACKJI-015.jpg',text:'นักฆ่าแห่งสายน้ำ'},
+ badguy:{name:'BADGUY',title:'Assassin',el:'poison',lv:15,hp:94,atk:15,def:12,art:'assets/cards/BADGUY-015.jpg',text:'พิษสะสมทุกเทิร์น'},
+ cutie:{name:'CUTIE',title:'Mage',el:'nature',lv:15,hp:90,atk:35,def:2,art:'assets/cards/CUTIE-015.jpg',text:'จอมเวทป่า พลังโจมตีสูง เกราะบาง'},
+ dnman:{name:'DNMAN',title:'Crusader',el:'lightning',lv:15,hp:80,atk:40,def:3,art:'assets/cards/DNMAN-015.jpg',text:'สายฟ้าฟาดเร็ว'},
+ follow:{name:'FOLLOW YOU',title:'Demon Summoner',el:'dark',lv:15,hp:90,atk:20,def:14,art:'assets/cards/FOLLOW-YOU-015.jpg',text:'เรียกปีศาจจากเงา'},
+ melon:{name:'MELON',title:'Warrior',el:'earth',lv:15,hp:90,atk:35,def:3,art:'assets/cards/MELON-015.jpg',text:'นักรบหินผา'},
+ miki:{name:'MIKI',title:'Fighter',el:'physical',lv:15,hp:85,atk:24,def:12,art:'assets/cards/MIKI-015.jpg',text:'หมัดตรงไม่ใช้เวท'},
+ chaem:{name:'CHAEM',title:'Merchant',el:'neutral',lv:15,hp:85,atk:24,def:15,art:'assets/cards/CHAEM-015.jpg',text:'พ่อค้าสมดุล'},
+ asuna:{name:'ASUNA',title:'ตัวอย่างธาตุเล่นแร่',el:'alchemy',lv:15,hp:80,atk:22,def:10,art:'assets/cards/ASUNA-015.jpg',text:'ภาพตัวอย่างสำหรับธาตุเล่นแร่แปรธาตุ'},
+ bam:{name:'BAM',title:'ตัวอย่างธาตุลม',el:'wind',lv:15,hp:95,atk:25,def:11,art:'assets/cards/BAM-015.jpg',text:'ภาพตัวอย่างสำหรับธาตุลม'},
+ f70:{name:'FOLLOW YOU',title:'Demon Summoner',el:'dark',lv:70,hp:160,atk:55,def:22,art:'assets/cards/FOLLOW-YOU-070.jpg',text:'ร่างวิวัฒนาการ Lv.70',ribbon:'Lv.70'},
+ g40:{name:'1GOKU',title:'Fighter',el:'fire',lv:40,hp:120,atk:38,def:20,art:'assets/cards/1GOKU-040.jpg',text:'ร่างวิวัฒนาการ Lv.40'},
+ spl:{name:'SPELL',kind:'spell',title:'เวทมนตร์',el:'holy',lv:'S',art:'assets/cards/SPL-011.jpg',text:'การ์ดเวท: ใช้ในเฟสหลัก'},
+ trp:{name:'TRAP',kind:'trap',title:'กับดัก',el:'dark',lv:'T',art:'assets/cards/TRP-011.jpg',text:'วางคว่ำ เปิดเมื่อถูกโจมตี'}
+};
+const mk=(o,r,x)=>VGFX.card(Object.assign({rarity:r||'common'},o,x||{}));
+
+/* global controls */
+const elsAll=()=>VGFX.elements();
+function fillEnvSel(sel){sel.innerHTML=Object.keys(VGFX.getConfig().environments).map(k=>`<option>${esc(k)}</option>`).join('')}
+fillEnvSel($('#genv'));
+$('#genv').onchange=e=>{document.body.style.setProperty('--gx','');VGFX.env($('#envstage'),e.target.value);VGFX.env($('#battle'),e.target.value);syncEnvTabs()};
+
+/* 1 */
+$('#cards1').innerHTML=[['goku','common'],['baby','board'],['cutie','rare'],['dnman','common'],['spl','common'],['trp','common']]
+ .map(([k,r])=>`<div>${mk(S[k],r)}<div class="cap">${esc(S[k].name)} · ${esc(S[k].el)}</div></div>`).join('')+`<div>${VGFX.card({back:true,rarity:'common'})}<div class="cap">หลังการ์ด</div></div>`;
+
+$('#cardsLv').innerHTML=[['goku',15],['g40',40],['f70',70],['f70',99]].map(([k,l])=>`<div>${mk(S[k],'common',{lv:l,ribbon:'Lv.'+l})}<div class="cap">Lv.${l} · data-lv="${l}"</div></div>`).join('');
+document.addEventListener('click',e=>{const c=e.target.closest('#cards1 .vg-card,#cardsLv .vg-card,#cards3 .vg-card');if(c&&!c.classList.contains('back'))c.classList.toggle('sel')});
+$('#animtg').onchange=e=>{if(e.target.checked)pickQ($('#q').value==='off'?'auto':$('#q').value);else{VGFX.manual('off');$('#q').value='off'}};
+/* 2 */
+let elSel='fire';
+function drawEl(){
+ $('#elgrid').innerHTML=elsAll().map(e=>`<button class="elcell" data-el="${esc(e)}" aria-pressed="${e===elSel}"><span class="vg-gem vg-aura" data-el="${esc(e)}"></span><b>${esc(e==='holy'?'holy / light':e)}</b></button>`).join('');
+ const o=Object.values(S).find(s=>s.el===elSel&&s.lv===15)||S.goku;
+ $('#elhero').innerHTML=mk(o,'rare',{el:elSel});
+ $$('#elgrid .elcell').forEach(b=>b.onclick=()=>{elSel=b.dataset.el;drawEl();VGFX.play($('#elhero .vg-card'),'hit',{el:elSel})});
+}
+drawEl();
+$('#elfx').onclick=()=>VGFX.play($('#elhero .vg-card'),'hit',{el:elSel,dmg:12});
+window.addEventListener('vg:config',()=>{if($('#elgrid'))drawEl()});
+
+/* 3 */
+$('#cards3').innerHTML=[['goku','common','ธรรมดา'],['baby','board','กระดาน'],['cutie','rare','หายาก'],['f70','mythic','ตำนาน']].map(([k,r,t])=>`<div>${mk(S[k],r)}<div class="cap">${t} · data-rarity="${r}"</div></div>`).join('');
+
+/* 4 battle */
+$('#batel').innerHTML=elsAll().map(e=>`<option>${esc(e)}</option>`).join('');
+let hpB=100,hpA=100,alive=true;
+function side(){ $('#sideA').innerHTML=mk(S.goku,'rare',{el:$('#batel').value})+'<div class="vg-bar hp" id="barA" style="--v:100%"><i></i></div>';
+ $('#sideB').innerHTML=mk(S.baby,'common')+'<div class="vg-bar hp" id="barB" style="--v:100%"><i></i></div>';hpA=hpB=100;alive=true; }
+side();
+$('#batel').onchange=()=>{const c=$('#sideA .vg-card');c.dataset.el=$('#batel').value;$('.vg-gem',c).dataset.el=$('#batel').value};
+const log=t=>{const l=$('#batlog');l.insertAdjacentHTML('afterbegin',`<div>${esc(t)}</div>`)};
+let busy=false;
+$('#batbtns').onclick=async e=>{
+ const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a;
+ const A=$('#sideA .vg-card'),B=$('#sideB .vg-card'),el=$('#batel').value;
+ if(a==='reset'){VGFX.banner($('#battle'),'');B.classList.remove('vg-dissolve');side();log('รีเซ็ตฉาก');return}
+ if(!alive&&a!=='summon'){log('การ์ดถูกทำลายแล้ว — กดรีเซ็ตหรืออัญเชิญ');return}
+ busy=true;
+ try{
+ if(a==='hit'){const d=8+Math.floor(Math.random()*26);await VGFX.lunge(A,B);const p=VGFX.play(B,'hit',{el,dmg:d,screen:true});hpB=Math.max(0,hpB-d);$('#barB').style.setProperty('--v',hpB+'%');log(`โจมตี ${d} ดาเมจ (${el})`);await p;if(hpB<=0){alive=false;log('ทำลายแล้ว');await VGFX.dissolve(B)}}
+ else if(a==='crit'){const d=30+Math.floor(Math.random()*20);await VGFX.lunge(A,B);const p=VGFX.play(B,'crit',{el,dmg:d,screen:true});hpB=Math.max(0,hpB-d);$('#barB').style.setProperty('--v',hpB+'%');log(`คริติคอล ${d}`);await p;if(hpB<=0){alive=false;await VGFX.dissolve(B)}}
+ else if(a==='shield'){log('โล่ป้องกัน');await VGFX.play(B,'shield',{el:'holy'})}
+ else if(a==='magic'){log('ร่ายเวท');await VGFX.play(B,'magic',{el})}
+ else if(a==='win'){VGFX.banner($('#battle'),'victory');log('ชนะ')}
+ else if(a==='lose'){VGFX.banner($('#battle'),'defeat');log('แพ้')}
+ else if(a==='heal'){hpB=Math.min(100,hpB+20);$('#barB').style.setProperty('--v',hpB+'%');log('ฟื้นฟู +20');await VGFX.play(B,'heal',{dmg:20})}
+ else if(a==='summon'){B.classList.remove('vg-dissolve');alive=true;hpB=100;$('#barB').style.setProperty('--v','100%');B.classList.remove('vg-flipin');void B.offsetWidth;B.classList.add('vg-flipin');log('อัญเชิญ');await VGFX.play(B,'summon',{el:B.dataset.el})}
+ else if(a==='evolve'){log('วิวัฒนาการ');const p=VGFX.play(A,'evolve',{el});setTimeout(()=>{$('#sideA .vg-card').outerHTML=mk(S.g40,'mythic',{el})},900);await p}
+ else if(a==='buff'){log('บัฟ');await VGFX.play(A,'buff',{el})}
+ else if(a==='trap'){log('กับดักทำงาน');await VGFX.play(B,'trap',{el:'dark'})}
+ else if(a==='die'){alive=false;hpB=0;$('#barB').style.setProperty('--v','0%');log('ทำลายการ์ด');await VGFX.dissolve(B)}
+ }finally{busy=false}
+};
+
+/* 5 */
+$('#slots').innerHTML=Array.from({length:8},(_,i)=>`<button class="vg-slot" ${i<3?`data-on data-el="${['fire','water','lightning'][i]}"`:''} aria-label="ช่อง ${i+1}"><small>${i+1}</small>${i===0?'<i class="vg-ic atk"></i>':i===1?'<i class="vg-ic def"></i>':i===2?'<i class="vg-ic hp"></i>':''}</button>`).join('');
+$$('#uitabs .vg-tab').forEach(t=>t.onclick=()=>$$('#uitabs .vg-tab').forEach(x=>x.setAttribute('aria-selected',x===t)));
+$('#uitoast').onclick=()=>VGFX.toast('บันทึกแล้ว');
+$('#uibtn').onclick=()=>VGFX.toast('เริ่มเกม (ตัวอย่างปุ่ม)');
+$('#uimodal').onclick=()=>{const m=document.createElement('div');m.className='vg-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div class="vg-panel parch"><span class="vg-ring"></span><h3>ยืนยันการเปลี่ยนเฟส</h3><p style="text-align:center;margin:0 0 14px">ไปเฟสต่อสู้ใช่ไหม? การ์ดที่ยังไม่ได้ลงจะลงไม่ได้ในเทิร์นนี้</p><div class="f" style="justify-content:center"><button class="vg-btn" data-ok>ไปเฟสต่อสู้</button><button class="vg-btn ghost" data-no>อยู่ต่อ</button></div></div>';
+ document.body.appendChild(m);const close=()=>m.remove();m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-no')||e.target.hasAttribute('data-ok'))close()};$('[data-ok]',m).focus();
+ m.addEventListener('keydown',e=>{if(e.key==='Escape')close()})};
+
+/* 6 */
+const envIds=()=>Object.keys(VGFX.getConfig().environments);
+function drawEnvTabs(){ $('#envtabs').innerHTML=envIds().map(k=>`<button class="vg-tab" role="tab" data-e="${esc(k)}" aria-selected="${$('#envstage').dataset.env===k}">${esc(k)}</button>`).join('');
+ $$('#envtabs .vg-tab').forEach(b=>b.onclick=()=>{VGFX.env($('#envstage'),b.dataset.e);syncEnvTabs()}) }
+function syncEnvTabs(){$$('#envtabs .vg-tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.e===$('#envstage').dataset.env))}
+drawEnvTabs();VGFX.env($('#envstage'),'obsidian');VGFX.env($('#battle'),'obsidian');
+const front=['goku','baby','backji','badguy','cutie','dnman','follow'];
+$('#bfront').innerHTML=front.map(k=>`<div>${mk(S[k],k==='cutie'?'rare':'common')}</div>`).join('');
+$('#bback').innerHTML=Array.from({length:5},(_,i)=>`<div>${i===1?mk(S.spl):i===3?mk(S.trp,'common',{back:true}):''}</div>`).join('');
+$('#realboard').onchange=e=>{ $('#envstage').style.background=e.target.checked?'url(/assets/board/fire-land.jpg) center/cover':'' };
+
+/* 7 */
+const tiers=['high','mid','low','off'];
+$('#qtabs').innerHTML=['auto',...tiers].map(t=>`<button class="vg-tab" role="tab" data-q="${t}" aria-selected="${t==='auto'}">${t}</button>`).join('');
+$$('#qtabs .vg-tab').forEach(b=>b.onclick=()=>pickQ(b.dataset.q));
+function pickQ(t){ if(t==='auto')VGFX.auto();else VGFX.manual(t); $('#q').value=t; }
+$('#q').onchange=e=>pickQ(e.target.value);
+window.addEventListener('vg:quality',()=>{ $$('#qtabs .vg-tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.q===(VGFX.quality.mode==='auto'?'auto':VGFX.quality.tier)));
+ $('#qinfo').textContent=`ใช้อยู่: ${VGFX.quality.tier} · แกน CPU ${VGFX.quality.cores} · RAM ${VGFX.quality.mem}GB · FPS วัดได้ ${VGFX.quality.fps||'…'}${VGFX.quality.reduced?' · ระบบขอลดการเคลื่อนไหว':''}`});
+const R=['common','common','board','rare','mythic'];
+function stress(){const n=+$('#nstress').value;$('#nval').textContent=n;const ks=Object.keys(S).filter(k=>S[k].kind!=='trap');const els=elsAll();
+ $('#stress').style.setProperty('--w',$('#wstress').value+'px');
+ $('#stress').innerHTML=Array.from({length:n},(_,i)=>{const o=S[ks[i%ks.length]];return mk(o,R[i%R.length],{el:els[i%els.length]})}).join('');VGFX.watch($('#stress'))}
+$('#nstress').oninput=stress;$('#wstress').oninput=()=>$('#stress').style.setProperty('--w',$('#wstress').value+'px');$('#mix').onclick=()=>{R.push(R.shift());stress()};
+stress();
+$('#sizes').innerHTML=[96,150,220,320].map(w=>`<div><div style="--cw:${w}px;display:contents">${mk(S.cutie,'rare').replace('class="vg-card"','class="vg-card" style="--cw:'+w+'px"')}</div><div class="cap">${w}px</div></div>`).join('');
+
+/* 8 */
+const PRE={
+ default:()=>VGFX.DEFAULT_CONFIG,
+ neon:()=>{const c=JSON.parse(JSON.stringify(VGFX.DEFAULT_CONFIG));const n={fire:'#ff2e6a',water:'#18e0ff',lightning:'#f3ff2e',earth:'#ff9d2e',nature:'#2eff8a',poison:'#b6ff00',alchemy:'#ff2ee6',dark:'#8a2eff',holy:'#ffffff',wind:'#2effd0',physical:'#d0d6ff',neutral:'#ffd6a8'};
+  for(const k in n){c.elements[k].c=n[k];c.elements[k].hi='#ffffff';c.elements[k].lo='#10051f'}c.environments.obsidian={e1:'#16002e',e2:'#05000b',e3:'#18e0ff',fog:true,flash:false,parts:22};return c},
+ blood:()=>{const c=JSON.parse(JSON.stringify(VGFX.DEFAULT_CONFIG));for(const k in c.elements){c.elements[k].c='#b3121f';c.elements[k].hi='#ff9a8a';c.elements[k].lo='#2a0306'}
+  c.environments.obsidian={e1:'#3a0a10',e2:'#0a0204',e3:'#ff3b30',fog:true,flash:true,parts:18};return c}
+};
+const showCfg=c=>{$('#json').value=JSON.stringify(c,null,1)};
+function ddRender(){ $('#dd-gems').innerHTML=elsAll().map(e=>`<span class="vg-chip" data-el="${esc(e)}"><span class="vg-gem" data-el="${esc(e)}" style="--gs:1.7em"></span>${esc(e)}</span>`).join('');
+ $('#dd-cards').innerHTML=[['goku','common'],['cutie','rare'],['f70','mythic']].map(([k,r])=>`<div>${mk(S[k],r)}</div>`).join('');VGFX.watch($('#dd-cards')) }
+showCfg(VGFX.DEFAULT_CONFIG);ddRender();
+function applyJson(){let c;try{c=JSON.parse($('#json').value)}catch(err){$('#problems').textContent='JSON ผิดรูปแบบ: '+err.message;return}
+ const p=VGFX.applyConfig(c);$('#problems').textContent=p.length?'ข้ามค่าที่ผิด: '+p.join('; '):'ใช้ค่าแล้ว ✓';fillEnvSel($('#genv'));drawEnvTabs();ddRender();$('#batel').innerHTML=elsAll().map(e=>`<option>${esc(e)}</option>`).join('');VGFX.env($('#envstage'),$('#envstage').dataset.env in VGFX.getConfig().environments?$('#envstage').dataset.env:'obsidian');VGFX.env($('#battle'),'obsidian');side()}
+$('#apply').onclick=applyJson;
+$$('[data-preset]').forEach(b=>b.onclick=()=>{showCfg(PRE[b.dataset.preset]());applyJson()});
+
+/* engine bootstrap */
+VGFX.tilt(document);VGFX.watch(document);VGFX.auto();
+VGFX.meter(f=>{$('#hud').textContent=`FPS ${f} · ${VGFX.quality.tier} · fx ${VGFX.activeFx()}`});
+})();
+</script>
+</body></html>

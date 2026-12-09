@@ -16,6 +16,14 @@
       "destination": "/public/play.html"
     },
     {
+      "source": "/graphic-demo",
+      "destination": "/public/graphic-demo.html"
+    },
+    {
+      "source": "/gfx/:path*",
+      "destination": "/public/gfx/:path*"
+    },
+    {
       "source": "/manifest.webmanifest",
       "destination": "/public/manifest.webmanifest"
     },
