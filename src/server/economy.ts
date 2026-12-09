@@ -13,6 +13,10 @@ export const MISSIONS = [
 export const LOGIN_REWARDS = [20, 20, 30, 30, 40, 40, 100] as const;
 /** Draw pity (owner 2026-12-09): after this many draws in a row without a NEW card, the next draw is guaranteed to be a card the player does not own yet. */
 export const PITY_AT = 30;
+/** Draw drop rates in % per draw (owner 2026-12-09: board/rare cards also drop from the draw, but hard): board-element cards 6%, other field-level rare cards 2%, the rest (92%) the generic pool. Pity (PITY_AT draws in a row without a board/rare card) forces the next draw into board/rare, weighted 6:2. These cards stay on sale in the shop too. */
+export const DRAW_RATES = { board: 6, rare: 2 } as const;
+const DRAW_TIER_SQL = `CASE WHEN in_draw THEN 'common' WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(support->'ops','[]'::jsonb)) o WHERE o->>'op'='board_element') THEN 'board' ELSE 'rare' END`;
+const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, ${DRAW_TIER_SQL} tier FROM cards WHERE status='published' AND support IS NOT NULL AND card_type IN ('spell','trap') AND (in_draw OR (COALESCE(support->>'link','')='' AND shop_price_points IS NOT NULL)) ORDER BY character_id`;
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
 export const ECONOMY = {
@@ -177,9 +181,9 @@ export class Economy {
   }
   async drawInfo(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
-    const rows = (await this.db.query(`SELECT character_id id, name, card_type type FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`)).rows;
+    const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
     const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
-    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, owned: inv.get(c.id) ?? 0 })) };
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, rates: { ...DRAW_RATES }, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0 })) };
   }
   /** times = 1 or 10. Cards you already own 3 of are skipped; if the pool runs out mid-way you only pay for the cards you got. */
   async draw(key: string | undefined, times: unknown) {
@@ -188,13 +192,16 @@ export class Economy {
     return this.db.transaction(async (tx: Db) => {
       const price = await this.drawPrice(tx), p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
-      const pool: { id: string; name: string; type: string }[] = (await tx.query(`SELECT character_id id, name, card_type type FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`)).rows;
-      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; owned: number }[] = []; let pity: number = p.draw_pity ?? 0;
+      const pool: { id: string; name: string; type: string; tier: string }[] = (await tx.query(DRAW_POOL_SQL)).rows;
+      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number }[] = []; let pity: number = p.draw_pity ?? 0;
       for (let i = 0; i < n; i++) {
         const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
         if (!ok.length) { if (!got.length) throw new AppError(409, `คุณมีการ์ดในพูลครบ ${ECONOMY.maxCopies} ใบทุกใบแล้ว`); break; }
-        const fresh = ok.filter(c => (inv.get(c.id) ?? 0) === 0), forced = pity >= PITY_AT - 1 && fresh.length > 0, from = forced ? fresh : ok;
-        const c = from[randomInt(from.length)], isNew = (inv.get(c.id) ?? 0) === 0; pity = isNew ? 0 : pity + 1;
+        const hi = ok.filter(c => c.tier !== 'common'), forced = pity >= PITY_AT - 1 && hi.length > 0;
+        let from = ok;
+        if (forced) { const b = hi.filter(c => c.tier === 'board'), r = hi.filter(c => c.tier === 'rare'), wb = b.length ? DRAW_RATES.board : 0, wr = r.length ? DRAW_RATES.rare : 0; from = randomInt(wb + wr) < wb ? b : r; }
+        else { const roll = randomInt(100), want = roll < DRAW_RATES.rare ? 'rare' : roll < DRAW_RATES.rare + DRAW_RATES.board ? 'board' : 'common', t = ok.filter(c => c.tier === want); if (t.length) from = t; }
+        const c = from[randomInt(from.length)]; pity = c.tier === 'common' ? pity + 1 : 0;
         const owned = (inv.get(c.id) ?? 0) + 1; inv.set(c.id, owned);
         await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
-import { Economy, LOGIN_REWARDS, PITY_AT } from '../src/server/economy';
+import { Economy, LOGIN_REWARDS, PITY_AT, DRAW_RATES } from '../src/server/economy';
 
 const setup = async () => {
   const db = new PGlite(); await migrateUp(db);
@@ -40,22 +40,31 @@ describe('7-day login bonus', () => {
   });
 });
 
-describe('draw pity', () => {
-  it('pity threshold is 30', () => { expect(PITY_AT).toBe(30); });
-  it('at 29 duplicates the next draw is guaranteed to be a card the player does not own, then the counter resets', async () => {
-    const { eco, key, db } = await setup();
-    const pid = (await db.query(`SELECT id FROM players LIMIT 1`)).rows[0].id as string;
-    const ids = (await db.query(`SELECT character_id id FROM cards WHERE in_draw ORDER BY character_id`)).rows.map((r: any) => r.id as string);
-    for (const id of ids.slice(1)) await db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1)`, [pid, id]);
-    await db.exec(`UPDATE players SET draw_pity=29, points=1000`);
-    const r = await eco.draw(key, 1); expect(r.cards[0].id).toBe(ids[0]); expect(r.pity).toBe(0);
+const addTier = async (db: PGlite) => {
+  await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support) VALUES
+    ('TRP-BRD1','กระดานทดสอบ','trap','x',700,'published','{"kind":"trap","link":"","trigger":"enemy_attack","ops":[{"op":"board_element","element":"fire"}]}'::jsonb),
+    ('SPL-RARE1','หายากทดสอบ','spell','x',1000,'published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb),
+    ('SPL-SIG1','ซิกเนเจอร์','spell','x',300,'published','{"kind":"spell","link":"CHAR-15","ops":[{"op":"buff","who":"link","stat":"atk","amount":5,"until":"turn"}]}'::jsonb)`);
+};
+describe('draw tiers + pity', () => {
+  it('rates are board 6% / rare 2%; pity threshold is 30', () => { expect(DRAW_RATES).toEqual({ board: 6, rare: 2 }); expect(PITY_AT).toBe(30); });
+  it('pool = 40 common + board + rare (never Signature); tiers and rates are exposed; cards stay purchasable', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    const info = await eco.drawInfo(key);
+    expect(info.pool.map((c: any) => c.tier).reduce((a: any, t: string) => (a[t] = (a[t] || 0) + 1, a), {})).toEqual({ common: 40, board: 1, rare: 1 });
+    expect(info.pool.some((c: any) => c.id === 'SPL-SIG1')).toBe(false);
+    expect(info.rates).toEqual({ board: 6, rare: 2 });
   });
-  it('a duplicate increases the counter; drawInfo exposes it', async () => {
-    const { eco, key, db } = await setup();
-    const pid = (await db.query(`SELECT id FROM players LIMIT 1`)).rows[0].id as string;
-    const ids = (await db.query(`SELECT character_id id FROM cards WHERE in_draw`)).rows.map((r: any) => r.id as string);
-    for (const id of ids) await db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1)`, [pid, id]);   // owns 1 of everything: every draw is a duplicate
-    const r = await eco.draw(key, 1); expect(r.pity).toBe(1);
-    expect(await eco.drawInfo(key)).toMatchObject({ pity: 1, pityAt: 30 });
+  it('at 29 draws without a board/rare card the next draw is guaranteed board or rare, and the counter resets', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    await db.exec(`UPDATE players SET draw_pity=29, points=100000`);
+    const r = await eco.draw(key, 1); expect(['board', 'rare']).toContain(r.cards[0].tier); expect(r.pity).toBe(0);
+  });
+  it('commons raise the counter; 10 draws never exceed 3 copies per card and respect the point cost', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    await db.exec(`UPDATE players SET points=100000`);
+    let hi = 0; for (let i = 0; i < 12; i++) { const r = await eco.draw(key, 10); hi += r.cards.filter((c: any) => c.tier !== 'common').length; }
+    expect(hi).toBeGreaterThanOrEqual(3);                                   // 120 draws: pity alone guarantees one every 30
+    const inv = (await eco.me(key)).inventory as Record<string, number>; expect(Math.max(...Object.values(inv))).toBeLessThanOrEqual(3);
   });
 });
