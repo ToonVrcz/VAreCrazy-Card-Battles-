@@ -44,6 +44,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-09, late, deployed)
+Deployed: main = d12fa8f. Edge `api` v43 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s29` (commit dbced31); rollback refs, do not delete: `s28` (v42)..`s3`. Migrations through 062 applied (next new migration = 063; 051 still only on `fix/lv15-no-heal`).
+- New: bot difficulty chips (lobby, both orientations), attack/trap events carry `cid` (correct art in pop-ups), portrait/landscape parity (no scrolling to reach buttons; icon buttons; collapsible Collection filter), card-art image retry. Not merged: `feat/ui-collection-shop` (owner rejected that look). Pending owner approval: 7-day login, pity draw, emotes.
+
 ## Status (2026-12-09, deployed)
 Deployed: main = see git log. Edge `api` v42 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s28` (commit f3f4105); rollback refs, do not delete: `s27` (v41), `s26` (v40)..`s3`. Migrations through 062 applied (next new migration = 063; 051 still only on `fix/lv15-no-heal`).
 - New: Collection sorts by card name then element + element filter chips; tutorial skip button fixed top-right; "วิวัฒนาการไม่ได้: <reason>" button on field units; **Lv40/70/99 forms always return to the Evolution deck** (death, sacrifice, replaced on evolve, bounced by TRP-009; `isForm` in game.ts; used Evolution card still goes to the graveyard); **evolution sacrifices may be any level** (owner 2026-12-09, migration 061 `evolution_sacrifice_same_level` = false, engine default false; Admin can flip it back; bot sacrifices the weakest first).
