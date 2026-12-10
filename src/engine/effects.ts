@@ -40,7 +40,7 @@ function parseRaw(r: EffectRow): Effect | null {
   let cond: Effect['cond'];
   const ct = (r.condition_text ?? '').trim();
   if (ct) {
-    if (ct === 'ตัวละครฝ่ายเราถูกโจมตีในเทิร์นของคู่ต่อสู้') { if (trigger !== 'turn_end') return null; cond = 'ally_attacked'; }
+    if (ct === 'ตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้') { if (trigger !== 'turn_end') return null; cond = 'ally_attacked'; }
     else if (trigger !== 'on_attack') return null;
     else if (ct === 'เป้าหมายถูกทำลายจากการโจมตี') cond = 'target_destroyed'; else if (ct === 'HP ของเป้าหมายน้อยกว่าตัวเอง') cond = 'target_hp_lower'; else return null;
   }
