@@ -519,7 +519,7 @@ function step(g: Game, a: Action): Game {
           const gc = me.grave[gi]; if (!gc || gc.type !== 'character' || gc.level !== 15) fail('ไม่มีตัวละคร Lv.15 ในสุสาน');
           me.grave.splice(gi, 1); me.hand.splice(a.hand, 1); me.hand.push(gc); sendTo(c); active(g, pi, 'cast'); log(g, `ใช้ ${c.name}`); emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'revive', p: pi, card: gc.name }); return g;
         }
-        case 'SPL-007': { const x = need(t.slot), y = need(t.slot2); const mu = mine(x), eu = theirs(y); if (!targetable(g, eu)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); if ((eu.card.level ?? 15) > (mu.card.level ?? 15)) fail('สลับได้เฉพาะตัวศัตรูที่เลเวลไม่สูงกว่าตัวของคุณ'); [me.field[x], en.field[y]] = [eu, mu]; eu.summonedTurn = g.turn; mu.summonedTurn = g.turn;  /* a swapped unit cannot attack this turn (balance D-2) */ emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'swap', p: pi, card: mu.card.name, to: eu.card.name }); log(g, `สลับ ${mu.card.name} ของผู้เล่น ${pi + 1} กับ ${eu.card.name} ของฝ่ายตรงข้าม`); break; }
+        case 'SPL-007': { const x = need(t.slot), y = need(t.slot2); const mu = mine(x), eu = theirs(y); if (!targetable(g, eu)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); [me.field[x], en.field[y]] = [eu, mu]; eu.summonedTurn = g.turn; mu.summonedTurn = g.turn;  /* a swapped unit cannot attack this turn (balance D-2) */ emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'swap', p: pi, card: mu.card.name, to: eu.card.name }); log(g, `สลับ ${mu.card.name} ของผู้เล่น ${pi + 1} กับ ${eu.card.name} ของฝ่ายตรงข้าม`); break; }
         case 'SPL-008': en.noAttackUntil = g.turn + 2; emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'noattack', p: opp }); break;
         case 'SPL-009': { const x = theirs(need(t.slot)); if (!targetable(g, x)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); emit(g, { t: 'cast', p: pi, card: c.name }); if (!targetTrap(g, opp, x, 'spell').negate) { x.poison = RULES.poison.turns; emit(g, { t: 'poison', p: opp, card: x.card.name }); } break; }
         case 'SPL-010': { const b = en.back[need(t.slot)] ?? fail('ไม่มีกับดักในช่องนั้น'); en.grave.push(b.card); en.back[t.slot!] = null; emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'trap_destroyed', p: opp, card: b.card.name }); break; }
@@ -584,7 +584,7 @@ function legalActions0(g: Game): Action[] {
         if (['SPL-002', 'SPL-003', 'SPL-004'].includes(c.id)) ms.filter(s => !(['SPL-003', 'SPL-004'].includes(c.id) && me.field[s]?.splTurn?.[c.id] === g.turn)).forEach(s => out.push({ t: 'cast', hand: h, target: { slot: s } }));
         else if (['SPL-001', 'SPL-009'].includes(c.id)) es.filter(s => targetable(g, en.field[s])).forEach(s => out.push({ t: 'cast', hand: h, target: { slot: s } }));
         else if (c.id === 'SPL-010') en.back.forEach((b, i) => b && out.push({ t: 'cast', hand: h, target: { slot: i } }));
-        else if (c.id === 'SPL-007') ms.forEach(x => es.filter(y => targetable(g, en.field[y]) && (en.field[y]!.card.level ?? 15) <= (me.field[x]!.card.level ?? 15)).forEach(y => out.push({ t: 'cast', hand: h, target: { slot: x, slot2: y } })));
+        else if (c.id === 'SPL-007') ms.forEach(x => es.filter(y => targetable(g, en.field[y])).forEach(y => out.push({ t: 'cast', hand: h, target: { slot: x, slot2: y } })));
         else out.push({ t: 'cast', hand: h });
       }
     });
