@@ -70,12 +70,12 @@ describe('Story data', () => {
     const baseline = [
       ['1goku', 'dnman', 'โดนกล่าวหา ว่าโกง ตอนเล่นเกม', 'hp', -5],
       ['baby', 'bam', 'เพื่อนรัก', 'atk', 5],
-      ['backji', 'nong-taengmo', 'รันแกงซ์ FiveM', 'def', 5],
+      ['backji', 'nong-taengmo', 'รันแกงซ์ Apocalypse', 'def', 5],
       ['badguy', 'smile', 'ความขัดแย้งในตลาด', 'atk', -5],
       ['bam', 'satoshi', 'เจอหน้ากันไม่ได้', 'def', -5],
       ['bammie', 'jaojay', 'คู่รัก', 'hp', 10],
       ['chaem', 'tee', 'แอบรักข้างเดียว', 'def', -5],
-      ['nong-taengmo', 'backji', 'รันแกงซ์ FiveM', 'atk', 5]
+      ['nong-taengmo', 'backji', 'รันแกงซ์ Apocalypse', 'atk', 5]
     ];
     expect(s).toHaveLength(36);
     for (const [a, b, name, stat, amount] of baseline) {
