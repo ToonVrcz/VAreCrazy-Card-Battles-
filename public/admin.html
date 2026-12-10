@@ -409,7 +409,7 @@ function nav(){const N=$('#nav');N.textContent='';const W=can('write'),U=can('us
   ['🧬 ระบบเกม (Game Systems)',[['evo',null,'🧬 Evolution Chains',()=>soon('Evolution Chains','ยังไม่มีหน้าแก้ไขสายวิวัฒนาการ (ดูได้ผ่านการ์ดแต่ละใบ)'),1],['n7','n7','🧩 ตั้งค่าละเอียด (Fusion / Story / สังกัด ต่อการ์ด)',bulkMeta],['fus',null,'🔗 สูตร Fusion',()=>openSys('s-fusion')],['story',null,'📖 Story',()=>openSys('s-story')],['aff',null,'🏷 สังกัด & Synergy',()=>openSys('s-aff')],['elem',null,'🔥 ธาตุ (Elements)',()=>soon('ธาตุ (Elements)','ตารางธาตุต้องแก้ในโค้ดและ build ใหม่ ยังแก้จากหน้านี้ไม่ได้'),1],['cls',null,'👤 Class / Race / Gender',()=>soon('Class / Race / Gender','ตอนนี้ตั้งค่า Gender ได้ในหน้า "ตั้งค่าละเอียด" ส่วน Class / Race ยังไม่มีระบบ'),1]]],
   ['⚙ กติกา (Game Rules)',[['n4','n4','⚙ กติกา (Rules overview)',()=>openSys('s-rules')],...(W?[['bal',null,'⚖️ บาลานซ์ / เทียร์',balancePage]]:[]),['deck',null,'✅ ตรวจเด็ค',()=>openSys('s-deck')],...(U?[['n6','n6','🛒 Economy / Shop / ผู้เล่น',economy]]:[]),...(U?[['beta','beta','🧪 เบต้าเทสต์ (ลิงก์)',betaPage]]:[])]],
   ['🚀 การเผยแพร่ (Publishing)',[...[['draft','Draft'],['in_review','Review'],['approved','Approved'],['published','Published'],['archived','Archived']].map(([s,l])=>['pub-'+s,null,'• '+l,()=>openList(s)]),['audit',null,'📜 Audit History',auditPage]]],
-  ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
+  ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users],['sd',null,'⭐ เด็คแนะนำ',sharedDecks]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
  ];
  for(const [t,items] of G){const d=document.createElement('details'),s=document.createElement('summary');d.open=true;s.textContent=t;d.appendChild(s);
   for(const [k,id,lb,fn,sn] of items){const b=document.createElement('button');b.dataset.nk=k;if(id)b.id=id;b.textContent=lb;if(sn)b.className='soon';b.onclick=()=>go(k,fn);d.appendChild(b)}
@@ -424,6 +424,15 @@ async function frames(){await loadFr();const w=can('write');
  document.querySelectorAll('[data-fr]').forEach(b=>b.onclick=async()=>{try{await api('/frames/'+b.dataset.fr,{method:'DELETE'});await loadFr();frames()}catch(x){toast(x.message)}})}
 function account(){app.innerHTML=`<h3>เปลี่ยนรหัสผ่านของฉัน</h3><label>รหัสผ่านเดิม</label><input id="po" type="password" style="width:100%"><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="pn" type="password" style="width:100%"><div class="row"><button class="pri" id="pg">เปลี่ยนรหัสผ่าน</button></div><p style="font-size:12px;color:#b9a">เซสชันบนอุปกรณ์อื่นจะถูกออกจากระบบ</p>`;
  $('#pg').onclick=async()=>{try{await api('/me/password',J('POST',{old:$('#po').value,new:$('#pn').value}));toast('เปลี่ยนรหัสผ่านแล้ว',1);$('#po').value=$('#pn').value=''}catch(e){toast(e.message)}}}
+async function sharedDecks(){
+ const ds=(await api('/admin/shared-decks')).sort((a,b)=>(b.official-a.official)||String(b.created_at).localeCompare(String(a.created_at))||String(a.name).localeCompare(String(b.name)));
+ app.innerHTML=`<h3>⭐ เด็คแนะนำ (${esc(ds.length)})</h3><p style="font-size:12px;color:#b9a">เด็คทางการจะขึ้นก่อนเด็คของผู้เล่นเสมอ · "ซ่อน" = ผู้เล่นไม่เห็นในเกม แต่เด็คยังอยู่ · เปลี่ยนแล้วมีผลทันที</p>${ds.map(d=>`<div class="card" style="cursor:default;display:block"><div class="t">${esc(d.name)} ${d.official?'<span class="badge">ทางการ</span>':''}${d.status==='hidden'?' <span class="badge">ซ่อนอยู่</span>':''}</div>
+ <div class="s">โดย ${esc(d.author)} · ${esc(d.n)} ใบ · ถูกใช้ ${esc(d.copies)} ครั้ง · ${esc(String(d.created_at).slice(0,10))}</div>
+ <div class="row"><button data-d="${esc(d.id)}" data-a="vis" class="${d.status==='hidden'?'':'warn'}">${d.status==='hidden'?'แสดงในเกม':'ซ่อน'}</button>
+ <button data-d="${esc(d.id)}" data-a="off">${d.official?'ยกเลิกทางการ':'ตั้งเป็นทางการ'}</button></div></div>`).join('')||'<p>ยังไม่มีเด็คแนะนำ</p>'}`;
+ app.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{const d=ds.find(z=>z.id===b.dataset.d);if(!d)return;
+  const body=b.dataset.a==='vis'?{status:d.status==='hidden'?'active':'hidden'}:{official:!d.official};
+  try{await api('/admin/shared-decks/'+d.id,J('PUT',body));toast('บันทึกแล้ว',1)}catch(e){toast(e.message)}sharedDecks()})}
 async function users(){
  const us=await api('/users');
  app.innerHTML=`<h3>ผู้ใช้ (${esc(us.length)})</h3>${us.map(x=>{const self=x.id===me.id;return `<div class="card" style="cursor:default;display:block"><div class="t">${esc(x.email)}${self?' <span class="badge">คุณ</span>':''}<span class="badge ${x.is_active?'published':'archived'}">${x.is_active?'ใช้งาน':'ปิดบัญชี'}</span></div>
