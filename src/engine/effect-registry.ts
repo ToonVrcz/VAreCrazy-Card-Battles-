@@ -26,7 +26,7 @@ export const REGISTRY: RegEntry[] = [
   E('trigger', 'turn_end', 'จบเทิร์น'), E('trigger', 'passive', 'ต่อเนื่อง'),
   E('trigger', 'on_cast', 'เมื่อใช้เวท', 'unsupported', 'เวททำงานตาม ID ในเอนจิน ไม่ผ่าน Effect'),
   E('trigger', 'combo', 'พลังแฝง (Combo)', 'unsupported', 'เอนจินยังไม่มี Combo'),
-  E('condition', 'target_destroyed', 'เป้าหมายถูกทำลายจากการโจมตี'), E('condition', 'target_hp_lower', 'HP ของเป้าหมายน้อยกว่าตัวเอง'),
+  E('condition', 'target_destroyed', 'เป้าหมายถูกทำลายจากการโจมตี'), E('condition', 'target_hp_lower', 'HP ของเป้าหมายน้อยกว่าตัวเอง'), E('condition', 'ally_attacked', 'ตัวละครฝ่ายเราถูกโจมตีในเทิร์นของคู่ต่อสู้'),
   E('cost', 'discard_hand_1', 'ทิ้งการ์ดจากมือ 1 ใบ'),
   E('cost', 'sacrifice', 'สังเวยตัวละคร', 'unsupported', 'เอนจินยังไม่รองรับต้นทุนสังเวยใน Effect'),
   E('target', 'self', 'ตัวเอง'), E('target', 'allies', 'ตัวละครฝ่ายเราทุกใบ'), E('target', 'ally1', 'ตัวละครฝ่ายเรา 1 ใบ'),
@@ -46,7 +46,7 @@ export const PUBLISHABLE: RegStatus[] = ['supported', 'experimental', 'deprecate
 
 // The Thai wordings the engine parser (effects.ts) matches exactly. The Registry owns the mapping key <-> wording.
 const TARGET_TXT: Record<string, string> = { self: 'ตัวเอง', allies: 'ตัวละครฝ่ายเราทุกใบ', ally1: 'ตัวละครฝ่ายเรา 1 ใบ', enemy1: 'ตัวละครฝ่ายตรงข้าม 1 ใบ', deck: 'Main Deck' };
-const COND_TXT: Record<string, string> = { target_destroyed: 'เป้าหมายถูกทำลายจากการโจมตี', target_hp_lower: 'HP ของเป้าหมายน้อยกว่าตัวเอง' };
+const COND_TXT: Record<string, string> = { target_destroyed: 'เป้าหมายถูกทำลายจากการโจมตี', target_hp_lower: 'HP ของเป้าหมายน้อยกว่าตัวเอง', ally_attacked: 'ตัวละครฝ่ายเราถูกโจมตีในเทิร์นของคู่ต่อสู้' };
 const COST_TXT: Record<string, string> = { discard_hand_1: 'ทิ้งการ์ดจากมือ 1 ใบ' };
 const MINUS = '−';
 
@@ -117,7 +117,7 @@ export function validateSystem(s: SystemConfig): Issue[] {
   }
   if (out.length) return out;
   const { trigger: tr, target: tg, action: ac, duration: du } = s, passive = tr === 'passive';
-  if (s.condition && tr !== 'on_attack') bad(['condition', 'trigger'], 'cond_trigger', 'เงื่อนไขใช้ได้กับ "เมื่อโจมตี" เท่านั้น');
+  if (s.condition === 'ally_attacked' ? tr !== 'turn_end' : s.condition && tr !== 'on_attack') bad(['condition', 'trigger'], 'cond_trigger', s.condition === 'ally_attacked' ? 'เงื่อนไขนี้ใช้ได้กับ "จบเทิร์น" เท่านั้น' : 'เงื่อนไขใช้ได้กับ "เมื่อโจมตี" เท่านั้น');
   if (s.cost && ac !== 'draw') bad(['cost', 'action'], 'cost_action', 'ต้นทุน "ทิ้งการ์ดจากมือ" ใช้ได้กับการจั่วการ์ดเท่านั้น');
   if (passive && tg !== 'self' && tg !== 'allies') bad(['trigger', 'target'], 'passive_target', '"ต่อเนื่อง" เลือกเป้าหมายได้เฉพาะ ตัวเอง หรือ ฝ่ายเราทุกใบ');
   if ((tg === 'deck') !== (ac === 'search_evo')) bad(['target', 'action'], 'deck_search', 'Main Deck ใช้คู่กับ "ค้นการ์ด Evolution" เท่านั้น');
