@@ -59,6 +59,14 @@ describe('swap spell works across both sides', () => {
     const pairs = legalActions(g).filter(a => a.t === 'cast' && a.hand === h);
     expect(pairs).toEqual([{ t: 'cast', hand: h, target: { slot: 0, slot2: 2 } }]);
   });
+  it('cannot take an enemy unit of a higher level than the unit given (migration 070 rule)', () => {
+    const g = setup(); const h = g.players[0].hand.findIndex(c => c.id === 'SPL-007');
+    g.players[1].field[2]!.card = ch('B-40', 40);
+    expect(() => act(g, { t: 'cast', hand: h, target: { slot: 0, slot2: 2 } })).toThrow();
+    expect(legalActions(g).filter(a => a.t === 'cast' && a.hand === h)).toEqual([]);
+    g.players[0].field[0]!.card = ch('A-70', 70);                                              // an equal-or-higher level unit may be given for it
+    const r = act(g, { t: 'cast', hand: h, target: { slot: 0, slot2: 2 } }); expect(r.players[0].field[0]!.card.id).toBe('B-40');
+  });
   it('the bot only swaps when it clearly gains', () => {
     const g = setup(); g.players[1].field[2]!.atk = 90;                                          // P2's unit is far stronger
     g.players[0].hand = [sp('SPL-007')]; const a = botPick(g);

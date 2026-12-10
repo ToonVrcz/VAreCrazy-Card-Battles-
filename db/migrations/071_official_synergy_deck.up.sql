@@ -1,0 +1,4 @@
+-- Official sample deck for new players (owner 2026-12-10): a Synergy deck built only from free cards (Lv15 characters of the Roblox Synergy group + free spells/traps).
+INSERT INTO shared_decks(player_id, author, name, cards, official)
+SELECT NULL, 'ทีมงาน', 'Synergy Roblox มือใหม่', '["MELON-015", "MELON-015", "MELON-015", "CUTIE-015", "CUTIE-015", "CUTIE-015", "POINT-015", "POINT-015", "POINT-015", "BOBO-015", "BOBO-015", "BOBO-015", "BAM-015", "BAM-015", "BAM-015", "SPL-004", "SPL-004", "SPL-004", "SPL-001", "SPL-001", "SPL-001", "SPL-005", "SPL-005", "SPL-005", "SPL-002", "SPL-002", "SPL-007", "SPL-007", "SPL-007", "SPL-009", "SPL-009", "TRP-001", "TRP-001", "TRP-001", "TRP-009", "TRP-009", "TRP-009", "TRP-002", "TRP-002", "TRP-002"]'::jsonb, true
+WHERE NOT EXISTS (SELECT 1 FROM shared_decks WHERE official AND name='Synergy Roblox มือใหม่');

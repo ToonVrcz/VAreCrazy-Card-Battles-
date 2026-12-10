@@ -701,7 +701,7 @@ function targets(){const t={f1:[],f0:[],b1:[],h:[],lp1:false};if(!mode)return t;
  if(mode.k==='cast'){const id=mode.id;if(mode.sup){if(mode.sup==='enemy')en.field.forEach((u,i)=>u&&u.untargetableTurn!==G.turn&&t.f1.push(i));else me.field.forEach((u,i)=>u&&t.f0.push(i))}
   else if(['SPL-001','SPL-009'].includes(id))en.field.forEach((u,i)=>u&&u.untargetableTurn!==G.turn&&t.f1.push(i));
   else if(['SPL-002','SPL-003','SPL-004'].includes(id))me.field.forEach((u,i)=>u&&t.f0.push(i));
-  else if(id==='SPL-007'){if(mode.a===undefined)me.field.forEach((u,i)=>u&&t.f0.push(i));else en.field.forEach((u,i)=>u&&u.untargetableTurn!==G.turn&&t.f1.push(i))}
+  else if(id==='SPL-007'){if(mode.a===undefined)me.field.forEach((u,i)=>u&&t.f0.push(i));else en.field.forEach((u,i)=>u&&u.untargetableTurn!==G.turn&&(u.card.level||15)<=((me.field[mode.a]&&me.field[mode.a].card.level)||15)&&t.f1.push(i))}
   else if(id==='SPL-010')en.back.forEach((b,i)=>b&&t.b1.push(i))}
  if(mode.k==='fuse'){const pool=[...me.hand.map((c,i)=>({c,s:'h',i})).filter(x=>x.i!==mode.f),...me.field.map((u,i)=>u&&u.card.level===15&&!u.fused?{c:u.card,s:'f',i}:null).filter(Boolean)],pk=mode.picks[0];
   pool.forEach(x=>{if(mode.picks.some(p=>p.s===x.s&&p.i===x.i))return;if(pk?E.fusionBonus(G,pk.c,x.c):pool.some(o=>(o.s!==x.s||o.i!==x.i)&&E.fusionBonus(G,x.c,o.c)))(x.s==='h'?t.h:t.f0).push(x.i)})}
