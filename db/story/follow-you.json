@@ -66,8 +66,8 @@
     "TRP-009",
     "TRP-003",
     "SPL-005",
-    "EVO-001",
-    "EVO-001",
+    "SPL-008",
+    "TRP-004",
     "SPL-002",
     "SPL-002"
    ],
@@ -114,12 +114,7 @@
     "TRP-001",
     "TRP-002"
    ],
-   "pays": false,
-   "evo": [
-    "BADGUY-040",
-    "BADGUY-040",
-    "TEE-040"
-   ]
+   "pays": false
   },
   {
    "id": "pk",
@@ -278,10 +273,7 @@
    "evo": [
     "LALAPING-040",
     "LALAPING-040",
-    "LALAPING-070",
-    "SATOSHI-040",
-    "SATOSHI-040",
-    "SATOSHI-070"
+    "LALAPING-070"
    ]
   },
   {
@@ -357,7 +349,7 @@
     "SPL-050",
     "SPL-050",
     "SPL-050",
-    "EVO-001",
+    "SPL-008",
     "SPL-001",
     "SPL-003",
     "SPL-003",
@@ -382,12 +374,7 @@
    ],
    "level": "hard",
    "pays": true,
-   "item": "relic-stand",
-   "evo": [
-    "SATOSHI-040",
-    "SATOSHI-040",
-    "SATOSHI-070"
-   ]
+   "item": "relic-stand"
   }
  ],
  "chapters": [

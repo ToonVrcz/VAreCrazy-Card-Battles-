@@ -12,14 +12,14 @@ Built by `scripts/build-story-decks.py` into `db/story/follow-you.json`. Sim: `n
 | ASUNA | hard | 83% | 70% | – |
 
 ## Themes
-- **GOD WA** (poison): Poison board + his signature trap "พันธสัญญานักล่า", poison spell/fog trap; story partner JAOJAY-015; Evo: BADGUY Lv40 x2, TEE Lv40.
+- **GOD WA** (poison): Poison board + his signature trap "พันธสัญญานักล่า", poison spell/fog trap; story partner JAOJAY-015. No Evo (owner rule: Evo decks hold only the owner character's own forms; GOD WA has none).
 - **PK** (neutral, normal bot): his signature "คำแนะนำจากพีเค", draw spells (merchant), partners CHAEM (story +HP) and TAN (story mixed), all Among Us Synergy.
 - **Guide ten** (fire): Fire board (+ trap version), signature "หมัดทะลวงขีดจำกัด", fire units BAM/LINLADA/I-M-GRAPE/THOMAS; Evo: GUIDETEN Lv40 x3.
-- **LALAPING** (holy): Holy board, signature "พรแห่งการเยียวยา", partners SATOSHI (story +HP, ghost-story Synergy) and THOMAS (story +HP), holy tanks BABY/THAI32; Evo: LALAPING Lv40 x2 + Lv70, SATOSHI Lv40 x2 + Lv70.
+- **LALAPING** (holy): Holy board, signature "พรแห่งการเยียวยา", partners SATOSHI (story +HP, ghost-story Synergy) and THOMAS (story +HP), holy tanks BABY/THAI32; Evo: LALAPING Lv40 x2 + Lv70 only.
 - **BOBO** (water): Water board, signature "ฟันเปิดทาง", water units BAMMIE/BACKJI/JAOJAY/LUCKY, one LINLADA (story partner, fire is weak to the water board, so only x1).
-- **ASUNA** (holy glass cannon): ghost-story Synergy (ASUNA, OUFILLING, SATOSHI, PKXCY, CHAEM; OUFILLING is her story partner), signature "คัมภีร์ซากุระฟื้นฟู", shields + heals + stall traps, no board (OUFILLING is dark and would be hurt by a holy board); Evo: SATOSHI Lv40 x2 + Lv70.
+- **ASUNA** (holy glass cannon): ghost-story Synergy (ASUNA, OUFILLING, SATOSHI, PKXCY, CHAEM; OUFILLING is her story partner), signature "คัมภีร์ซากุระฟื้นฟู", shields + heals + stall traps, no board (OUFILLING is dark and would be hurt by a holy board). No Evo (she has no forms).
 
 ## Gaps
-- Only GUIDETEN, LALAPING (and SATOSHI/BADGUY/TEE) have Lv40/70 forms in the DB; PK, BOBO, ASUNA, GOD WA have none of their own. Forms for them would need new cards.
-- Fusion: rule `fusion_any_pair` is off in production, and the only recipe is BACKJI + NONG-TAENGMO, so no enemy uses Fusion.
+- Evo rule (owner): an enemy's Evo deck holds only its own character's forms. Only GUIDETEN (Lv40) and LALAPING (Lv40, Lv70) have forms; PK, BOBO, ASUNA, GOD WA get none until forms exist.
+- Fusion: partners exist in the DB (e.g. GUIDETEN+LALAPING/SMILE/TEE, LALAPING+OUFILLING/PKXCY/THOMAS/WENDYWENDIE, PK+LINLADA/SKYMOON, GOD WA+THAI26, BOBO/ASUNA+FOLLOW YOU) but no enemy deck uses Fusion yet (pending owner answer).
 - Rates vs ละลายเกาะ stay above the target band (the same accepted limit as v1); vs หลุมพลาง they are mostly in or near it.
