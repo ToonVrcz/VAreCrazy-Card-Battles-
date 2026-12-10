@@ -29,7 +29,7 @@ describe('story API', () => {
   }, 60000);
   it('list -> get -> start duel -> view -> act round trip works over dispatch', async () => {
     const w = await world(), l = await w.call('GET', '/api/play/story', { key: w.key }); expect(l.status).toBe(200); expect(l.data.stories[0].id).toBe('follow-you');
-    const g = await w.call('GET', '/api/play/story/follow-you', { key: w.key }); expect(g.status).toBe(200); expect(g.data.script.duels.length).toBe(6);
+    const g = await w.call('GET', '/api/play/story/follow-you', { key: w.key }); expect(g.status).toBe(200); expect(g.data.script.duels.length).toBe(7);
     const d = await w.call('POST', '/api/play/story/follow-you/duel', { key: w.key, body: { duel: 'pk', deck } }); expect(d.status).toBe(201); expect(d.data.seat).toBe(0);
     const v = await w.call('GET', '/api/play/rooms/' + d.data.code, { token: d.data.token }); expect(v.status).toBe(200); expect(v.data.campaign.duel).toBe('pk');
     const a = await w.call('POST', `/api/play/rooms/${d.data.code}/act`, { token: d.data.token, body: { action: { t: 'next' } } }); expect(a.status).toBe(200);
