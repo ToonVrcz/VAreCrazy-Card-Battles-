@@ -1,0 +1,7 @@
+-- Owner 2026-12-10: two official starter decks for "Deck แนะนำ" (free cards only; simulated vs the two player decks). Shown first (official DESC).
+INSERT INTO shared_decks(player_id, author, name, cards, evo, official)
+SELECT NULL, 'VAreCrazy', 'ละลายเกาะ', '["NONG-TAENGMO-015", "NONG-TAENGMO-015", "NONG-TAENGMO-015", "GOD-WA-015", "GOD-WA-015", "GOD-WA-015", "BOBO-015", "BOBO-015", "BOBO-015", "BACKJI-015", "BACKJI-015", "BACKJI-015", "PK-015", "PK-015", "PK-015", "SPL-007", "SPL-007", "SPL-007", "FUS-001", "FUS-001", "FUS-001", "TRP-009", "TRP-009", "TRP-009", "SPL-008", "SPL-008", "SPL-002", "SPL-002", "SPL-009", "SPL-009", "SPL-004", "SPL-004", "TRP-004", "TRP-010", "TRP-007", "TRP-001", "SPL-006", "SPL-001", "SPL-010", "SPL-005"]'::jsonb, '[]'::jsonb, true
+ WHERE NOT EXISTS (SELECT 1 FROM shared_decks WHERE official AND name='ละลายเกาะ');
+INSERT INTO shared_decks(player_id, author, name, cards, evo, official)
+SELECT NULL, 'VAreCrazy', 'หลุมพลาง', '["BAM-015", "BAM-015", "BAM-015", "PIKACHU-015", "PIKACHU-015", "PIKACHU-015", "CUTIE-015", "CUTIE-015", "CUTIE-015", "POINT-015", "POINT-015", "POINT-015", "SKYMOON-015", "SKYMOON-015", "SKYMOON-015", "SPL-007", "SPL-007", "SPL-007", "FUS-001", "FUS-001", "FUS-001", "TRP-009", "TRP-009", "TRP-009", "SPL-008", "SPL-008", "TRP-006", "TRP-006", "TRP-008", "TRP-008", "SPL-003", "SPL-003", "TRP-004", "TRP-004", "TRP-007", "SPL-002", "SPL-001", "SPL-004", "SPL-006", "TRP-001"]'::jsonb, '[]'::jsonb, true
+ WHERE NOT EXISTS (SELECT 1 FROM shared_decks WHERE official AND name='หลุมพลาง');
