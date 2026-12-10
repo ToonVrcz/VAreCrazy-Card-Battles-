@@ -1,0 +1,231 @@
+[
+ {
+  "name": "F1 บุกเร็ว (ATK สูง)",
+  "group": "free",
+  "main": {
+   "ASUNA-015": 3,
+   "JAOJAY-015": 3,
+   "MON-015": 3,
+   "PIKACHU-015": 3,
+   "DNMAN-015": 3,
+   "SPL-004": 3,
+   "SPL-001": 3,
+   "SPL-009": 2,
+   "SPL-005": 3,
+   "TRP-001": 3,
+   "TRP-006": 2,
+   "TRP-007": 2,
+   "SPL-006": 2,
+   "SPL-010": 2,
+   "TRP-004": 3
+  },
+  "extra": []
+ },
+ {
+  "name": "F2 กำแพงเหล็ก (DEF สูง)",
+  "group": "free",
+  "main": {
+   "THAI32-015": 3,
+   "SKYMOON-015": 3,
+   "NORMAN-015": 3,
+   "BABY-015": 3,
+   "LALAPING-015": 3,
+   "SPL-003": 3,
+   "SPL-002": 3,
+   "SPL-008": 3,
+   "SPL-005": 3,
+   "TRP-001": 3,
+   "TRP-009": 3,
+   "TRP-002": 2,
+   "TRP-003": 3,
+   "TRP-008": 2
+  },
+  "extra": []
+ },
+ {
+  "name": "F3 ฟิวชั่นฟรี",
+  "group": "free",
+  "main": {
+   "MELON-015": 3,
+   "SMILE-015": 3,
+   "GOD-WA-015": 3,
+   "THOMAS-015": 3,
+   "BAM-015": 3,
+   "FUS-001": 3,
+   "SPL-005": 3,
+   "SPL-004": 3,
+   "SPL-002": 2,
+   "SPL-006": 2,
+   "SPL-001": 2,
+   "TRP-001": 3,
+   "TRP-008": 2,
+   "TRP-010": 2,
+   "SPL-003": 3
+  },
+  "extra": []
+ },
+ {
+  "name": "F4 กับดักรบกวน (Mid)",
+  "group": "free",
+  "main": {
+   "PK-015": 3,
+   "CHAEM-015": 3,
+   "SOMYES-015": 3,
+   "LORDNAM-015": 3,
+   "POINT-015": 3,
+   "SPL-001": 3,
+   "SPL-004": 2,
+   "SPL-002": 2,
+   "SPL-005": 3,
+   "SPL-009": 3,
+   "TRP-001": 3,
+   "TRP-002": 3,
+   "TRP-006": 3,
+   "TRP-007": 3
+  },
+  "extra": []
+ },
+ {
+  "name": "F5 Synergy Among Us ฟรี",
+  "group": "free",
+  "main": {
+   "TAN-015": 3,
+   "CHAEM-015": 3,
+   "GOD-WA-015": 3,
+   "CUTIE-015": 3,
+   "JAOJAY-015": 3,
+   "SPL-004": 3,
+   "SPL-003": 2,
+   "SPL-002": 3,
+   "SPL-005": 3,
+   "SPL-001": 2,
+   "SPL-009": 3,
+   "TRP-001": 3,
+   "TRP-009": 3,
+   "TRP-005": 3
+  },
+  "extra": []
+ },
+ {
+  "name": "A1 Evo Lv70 + Signature",
+  "group": "all",
+  "main": {
+   "FOLLOW-YOU-015": 3,
+   "SATOSHI-015": 3,
+   "LALAPING-015": 3,
+   "1GOKU-015": 3,
+   "TEE-015": 3,
+   "EVO-001": 3,
+   "SPL-018": 2,
+   "SPL-029": 2,
+   "SPL-020": 2,
+   "SPL-011": 2,
+   "SPL-032": 2,
+   "SPL-005": 3,
+   "SPL-002": 2,
+   "TRP-001": 3,
+   "TRP-009": 2,
+   "TRP-045": 2
+  },
+  "extra": [
+   "FOLLOW-YOU-040",
+   "FOLLOW-YOU-070",
+   "SATOSHI-040",
+   "SATOSHI-070",
+   "LALAPING-040",
+   "LALAPING-070",
+   "1GOKU-040",
+   "TEE-040"
+  ]
+ },
+ {
+  "name": "A2 Fusion + Signature",
+  "group": "all",
+  "main": {
+   "ASUNA-015": 3,
+   "PIKACHU-015": 3,
+   "MON-015": 3,
+   "DNMAN-015": 3,
+   "SKYRA-015": 3,
+   "FUS-001": 3,
+   "SPL-050": 2,
+   "SPL-026": 2,
+   "TRP-019": 2,
+   "SPL-017": 2,
+   "SPL-051": 2,
+   "SPL-004": 3,
+   "SPL-005": 3,
+   "SPL-001": 3,
+   "SPL-053": 2,
+   "SPL-052": 1
+  },
+  "extra": []
+ },
+ {
+  "name": "A3 บอร์ดธาตุมืด",
+  "group": "all",
+  "main": {
+   "LORDNAM-015": 3,
+   "OUFILLING-015": 3,
+   "FOLLOW-YOU-015": 3,
+   "LEON-S-KENNEDY-015": 3,
+   "POINT-015": 3,
+   "SPL-043": 3,
+   "TRP-032": 3,
+   "TRP-017": 2,
+   "TRP-020": 2,
+   "SPL-018": 2,
+   "TRP-016": 2,
+   "TRP-035": 2,
+   "SPL-005": 3,
+   "SPL-004": 1,
+   "TRP-001": 3,
+   "TRP-009": 2
+  },
+  "extra": []
+ },
+ {
+  "name": "A4 เบิร์น LP / ล้างสนาม",
+  "group": "all",
+  "main": {
+   "MELON-015": 3,
+   "SMILE-015": 3,
+   "CUTIE-015": 3,
+   "LINLADA-015": 3,
+   "DNMAN-015": 3,
+   "SPL-049": 3,
+   "SPL-047": 3,
+   "SPL-046": 1,
+   "SPL-048": 2,
+   "SPL-001": 3,
+   "SPL-009": 2,
+   "SPL-053": 3,
+   "TRP-001": 3,
+   "TRP-006": 3,
+   "TRP-007": 2
+  },
+  "extra": []
+ },
+ {
+  "name": "A5 กับดักล็อกเกม",
+  "group": "all",
+  "main": {
+   "THAI32-015": 3,
+   "NORMAN-015": 3,
+   "SKYMOON-015": 3,
+   "BABY-015": 3,
+   "LALAPING-015": 3,
+   "TRP-036": 3,
+   "TRP-001": 3,
+   "TRP-044": 2,
+   "TRP-045": 3,
+   "TRP-040": 2,
+   "TRP-042": 2,
+   "TRP-009": 3,
+   "TRP-008": 2,
+   "SPL-008": 3,
+   "SPL-002": 2
+  },
+  "extra": []
+ }
+]
