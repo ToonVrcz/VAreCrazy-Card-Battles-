@@ -364,7 +364,7 @@
     "atk": 40,
     "atk_icon": "lightning",
     "image_path": "assets/cards/DNMAN-015.jpg",
-    "def": 3,
+    "def": 1,
     "effects": [
       {
         "trigger": "on_attack",
@@ -497,7 +497,7 @@
     "atk": 30,
     "atk_icon": "drop_green",
     "image_path": "assets/cards/GOD-WA-015.jpg",
-    "def": 11,
+    "def": 9,
     "effects": [
       {
         "trigger": "on_attack",
@@ -587,7 +587,7 @@
     "atk": 20,
     "atk_icon": "purple_flame",
     "image_path": "assets/cards/LALAPING-015.jpg",
-    "def": 17,
+    "def": 15,
     "effects": [
       {
         "trigger": "turn_end",
@@ -1032,7 +1032,7 @@
     "atk": 40,
     "atk_icon": "lightning",
     "image_path": "assets/cards/PIKACHU-015.jpg",
-    "def": 2,
+    "def": 1,
     "effects": [
       {
         "trigger": "on_summon",
@@ -1576,7 +1576,7 @@
     "atk": 30,
     "atk_icon": "moon",
     "image_path": "assets/cards/POINT-015.jpg",
-    "def": 11,
+    "def": 8,
     "effects": [
       {
         "trigger": "turn_start",
