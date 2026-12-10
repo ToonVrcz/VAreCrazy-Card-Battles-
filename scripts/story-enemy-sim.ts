@@ -6,6 +6,7 @@ import { botPick } from '../src/engine/bot.ts';
 import { defs, pairs, story } from '../src/play-entry.ts';
 
 const N = +(process.argv[2] ?? 100);
+const fp = JSON.parse(readFileSync('docs/story/fusion-pairs-prod-2026-12-11.json', 'utf8'));   // production fusion pairs (the seed has only one)
 const pool = new Map<string, CardDef>((defs as any[]).map(c => [c.id, c as CardDef]));
 const script = JSON.parse(readFileSync('db/story/follow-you.json', 'utf8'));
 const sql = readFileSync('db/migrations/072_official_decks.up.sql', 'utf8');
@@ -19,7 +20,7 @@ const defsOf = (ids: string[]) => ids.map(id => { const c = pool.get(id); if (!c
 
 let rs = 12345; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; };
 function play(player: { cards: string[]; evo: string[] }, enemy: { deck: string[]; evo?: string[] }, level: any, playerFirst: boolean): { win: boolean; turns: number } {
-  let g: Game = createGame([defsOf(player.cards), defsOf(enemy.deck)], Math.floor(rnd() * 1e9), playerFirst ? 0 : 1, { storyLinks: story, fusionPairs: pairs, interactive: true, extras: [defsOf(player.evo), defsOf(enemy.evo ?? [])] });
+  let g: Game = createGame([defsOf(player.cards), defsOf(enemy.deck)], Math.floor(rnd() * 1e9), playerFirst ? 0 : 1, { storyLinks: story, fusionPairs: fp, interactive: true, extras: [defsOf(player.evo), defsOf(enemy.evo ?? [])] });
   if (level === 'hard') { const bp = g.players[1]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the server gives a hard bot
   for (let i = 0; i < 4000 && g.winner === null; i++) {
     const lv = g.active === 0 || (g.pending && (g.pending as any).responder === 0) ? 'normal' : level;

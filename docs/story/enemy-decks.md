@@ -30,3 +30,9 @@ Built by `scripts/build-story-decks.py` into `db/story/follow-you.json`. Sim: `n
 - **BOBO**: duelist burst (ดาบวิญญาณ, สองแรงรวม, พลังระเบิด) + attack traps (ฟาดฟันสุดแรง, ลุกขึ้นสู้).
 - **ASUNA**: all-in glass cannon: ATK/DEF buffs (สองแรงรวม, พลังระเบิด, ดาบวิญญาณ), heal, miracle/guard traps.
 Latest sim (60-80 games): GOD WA fixed-deck 63%; PK 78/60; BOBO 75/70; ASUNA 83/71 (vs ละลายเกาะ / หลุมพลาง).
+
+## Fusion (owner 2026-12-11: every deck holds 3 Fusion cards and all its fusion partners)
+Pairs come from the production table (`docs/story/fusion-pairs-prod-2026-12-11.json`, used by the sim; the seed has only one pair).
+- GUIDETEN: LALAPING, SMILE, TEE. LALAPING: GUIDETEN, OUFILLING, PKXCY, THOMAS, WENDYWENDIE. PK: LINLADA, SKYMOON. BOBO and ASUNA: FOLLOW YOU. GOD WA: THAI26.
+- Sim with Fusion (50-100 games, vs ละลายเกาะ / หลุมพลาง): PK 78/64, GUIDETEN 90/60, LALAPING 86/68, BOBO 68/72, ASUNA 82/70. Opening duel GOD WA: 49% vs the fixed deck even after softening (bot level set to normal, fewer buffs); a person should do better than the bot driving the fixed deck.
+- Side effects: the holy board in LALAPING's deck also hurts its dark OUFILLING (x2); ASUNA has no board; BOBO keeps one LINLADA (fire) under the water board.
