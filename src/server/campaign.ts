@@ -3,6 +3,7 @@ import { AppError, type CardService } from './service.ts';
 import { Economy } from './economy.ts';
 import { CAMPAIGN, dailyUsed } from './campaign-rules.ts';
 import { Rooms } from './rooms.ts';
+import { StoryDecks } from './story-decks.ts';
 import { getScript, listScripts, publicScript } from './campaign-script.ts';
 import type { Script } from '../engine/story-types.ts';
 
@@ -35,6 +36,6 @@ export class Campaign {
     const pid = await this.eco.resolveRequired(key);
     const s = getScript(storyId); if (!s) throw new AppError(404, 'ไม่พบเรื่องนี้');
     const duel = s.duels.find(d => d.id === duelId); if (!duel) throw new AppError(404, 'ไม่พบการดวลนี้');
-    return this.rooms.createCampaign({ pid, deck, evo, duel, storyId });
+    return this.rooms.createCampaign({ pid, deck, evo, duel: await new StoryDecks(this.svc).override(duel), storyId });
   }
 }

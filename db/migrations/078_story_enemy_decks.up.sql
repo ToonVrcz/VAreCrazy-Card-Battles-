@@ -1,0 +1,24 @@
+-- Story enemy decks editable in Admin (CMS). Key = duel id of the story script (or a free key for characters that have no duel yet).
+-- A row for a duel id overrides that duel's deck/evo/level/bonuses; no row = the deck in db/story/*.json is used. Seeded from the current script.
+CREATE TABLE story_enemy_decks (
+  key text PRIMARY KEY,
+  card_id text NOT NULL,
+  name text NOT NULL DEFAULT '',
+  deck jsonb NOT NULL DEFAULT '[]',
+  evo jsonb NOT NULL DEFAULT '[]',
+  level text NOT NULL DEFAULT 'normal' CHECK (level IN ('easy','normal','hard')),
+  bonus_lp integer NOT NULL DEFAULT 0,
+  bonus_draw integer NOT NULL DEFAULT 0,
+  note text NOT NULL DEFAULT '',
+  updated_by text,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE story_enemy_decks ENABLE ROW LEVEL SECURITY;
+INSERT INTO story_enemy_decks(key, card_id, name, deck, evo, level, bonus_lp, bonus_draw) VALUES
+('opening-godwa','GOD-WA-015','GOD WA','["GOD-WA-015", "GOD-WA-015", "GOD-WA-015", "MON-015", "MON-015", "MON-015", "BADGUY-015", "BADGUY-015", "BADGUY-015", "TEE-015", "TEE-015", "TEE-015", "JAOJAY-015", "JAOJAY-015", "JAOJAY-015", "THAI26-015", "THAI26-015", "THAI26-015", "FUS-001", "FUS-001", "FUS-001", "TRP-014", "TRP-014", "TRP-014", "SPL-041", "SPL-041", "TRP-030", "TRP-007", "TRP-007", "SPL-053", "SPL-052", "SPL-005", "SPL-005", "SPL-002", "SPL-002", "TRP-006", "SPL-070", "SPL-009", "TRP-002", "SPL-007"]'::jsonb,'[]'::jsonb,'easy',0,0),
+('pk','PK-015','PK','["PK-015", "PK-015", "PK-015", "LINLADA-015", "LINLADA-015", "LINLADA-015", "SKYMOON-015", "SKYMOON-015", "SKYMOON-015", "CHAEM-015", "CHAEM-015", "CHAEM-015", "TAN-015", "TAN-015", "TAN-015", "FUS-001", "FUS-001", "FUS-001", "SPL-027", "SPL-027", "SPL-027", "SPL-005", "SPL-005", "SPL-063", "SPL-063", "SPL-064", "SPL-056", "SPL-056", "SPL-056", "SPL-055", "SPL-055", "SPL-057", "TRP-001", "TRP-001", "TRP-040", "TRP-044", "SPL-007", "SPL-007", "SPL-001", "TRP-002"]'::jsonb,'[]'::jsonb,'normal',0,0),
+('guideten','1GOKU-015','Guide ten','["1GOKU-015", "1GOKU-015", "1GOKU-015", "TEE-015", "TEE-015", "TEE-015", "SMILE-015", "SMILE-015", "SMILE-015", "LALAPING-015", "LALAPING-015", "LALAPING-015", "BAM-015", "BAM-015", "BAM-015", "LINLADA-015", "LINLADA-015", "FUS-001", "FUS-001", "FUS-001", "SPL-036", "SPL-036", "SPL-036", "TRP-025", "SPL-011", "SPL-011", "SPL-011", "EVO-001", "EVO-001", "EVO-001", "SPL-053", "SPL-053", "SPL-056", "SPL-056", "SPL-007", "SPL-007", "TRP-009", "TRP-009", "TRP-053", "TRP-001"]'::jsonb,'["1GOKU-040", "1GOKU-040", "1GOKU-040"]'::jsonb,'hard',0,0),
+('lalaping','LALAPING-015','LALAPING','["LALAPING-015", "LALAPING-015", "LALAPING-015", "SATOSHI-015", "SATOSHI-015", "THOMAS-015", "THOMAS-015", "THOMAS-015", "1GOKU-015", "1GOKU-015", "1GOKU-015", "PKXCY-015", "PKXCY-015", "PKXCY-015", "WENDYWENDIE-015", "WENDYWENDIE-015", "WENDYWENDIE-015", "OUFILLING-015", "OUFILLING-015", "FUS-001", "FUS-001", "FUS-001", "SPL-044", "SPL-044", "SPL-020", "SPL-020", "SPL-020", "EVO-001", "EVO-001", "SPL-056", "SPL-056", "SPL-052", "SPL-058", "SPL-007", "SPL-007", "TRP-009", "TRP-009", "TRP-001", "TRP-040", "SPL-053"]'::jsonb,'["LALAPING-040", "LALAPING-040", "LALAPING-070"]'::jsonb,'hard',0,0),
+('bobo','BOBO-015','BOBO','["BOBO-015", "BOBO-015", "BOBO-015", "BAMMIE-015", "BAMMIE-015", "BAMMIE-015", "BACKJI-015", "BACKJI-015", "BACKJI-015", "JAOJAY-015", "JAOJAY-015", "FOLLOW-YOU-015", "FOLLOW-YOU-015", "FOLLOW-YOU-015", "LINLADA-015", "FUS-001", "FUS-001", "FUS-001", "SPL-037", "SPL-037", "SPL-037", "TRP-026", "SPL-014", "SPL-014", "SPL-014", "SPL-053", "SPL-053", "SPL-053", "SPL-056", "SPL-056", "SPL-056", "SPL-052", "TRP-053", "TRP-053", "SPL-007", "SPL-007", "SPL-007", "TRP-009", "TRP-009", "TRP-001"]'::jsonb,'[]'::jsonb,'hard',0,0),
+('asuna','ASUNA-015','ASUNA','["ASUNA-015", "ASUNA-015", "ASUNA-015", "OUFILLING-015", "OUFILLING-015", "OUFILLING-015", "SATOSHI-015", "SATOSHI-015", "SATOSHI-015", "PKXCY-015", "PKXCY-015", "PKXCY-015", "CHAEM-015", "CHAEM-015", "CHAEM-015", "FOLLOW-YOU-015", "FOLLOW-YOU-015", "FUS-001", "FUS-001", "FUS-001", "SPL-050", "SPL-050", "SPL-050", "SPL-056", "SPL-056", "SPL-056", "SPL-052", "SPL-052", "SPL-052", "SPL-057", "SPL-053", "SPL-053", "SPL-053", "TRP-054", "TRP-045", "TRP-040", "TRP-053", "TRP-053", "SPL-007", "SPL-007"]'::jsonb,'[]'::jsonb,'hard',0,0),
+('final-godwa','GOD-WA-015','GOD WA','["GOD-WA-015", "GOD-WA-015", "GOD-WA-015", "MON-015", "MON-015", "MON-015", "BADGUY-015", "BADGUY-015", "BADGUY-015", "TEE-015", "TEE-015", "TEE-015", "THAI26-015", "THAI26-015", "THAI26-015", "JAOJAY-015", "JAOJAY-015", "FUS-001", "FUS-001", "FUS-001", "TRP-014", "TRP-014", "TRP-014", "SPL-041", "SPL-041", "SPL-053", "SPL-053", "SPL-053", "SPL-007", "SPL-007", "SPL-007", "TRP-009", "TRP-009", "SPL-047", "SPL-047", "SPL-062", "SPL-062", "SPL-062", "TRP-036", "TRP-036"]'::jsonb,'[]'::jsonb,'hard',100,2);
