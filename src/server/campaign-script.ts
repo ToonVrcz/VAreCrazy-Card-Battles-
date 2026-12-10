@@ -5,7 +5,8 @@ import type { Script, SceneNode, Target, PublicScript } from '../engine/story-ty
 export type * from '../engine/story-types.ts';
 
 /** All scripts by story id (filled from db/story/*.json). */
-export const SCRIPTS: Record<string, Script> = {};
+import followYou from '../../db/story/follow-you.json';
+export const SCRIPTS: Record<string, Script> = { 'follow-you': followYou as unknown as Script };
 export const getScript = (id: string): Script | null => SCRIPTS[id] ?? null;
 export const listScripts = (): Script[] => Object.values(SCRIPTS);
 
