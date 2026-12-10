@@ -75,3 +75,15 @@ describe('Direct attack cap (balance B3, owner-approved 2026-11-26)', () => {
     const g = base(); put(g, 0, 0, ch('A', { atk: 45 })); expect(act(g, { t: 'attack', from: 0, to: 'player' }).players[1].lp).toBe(55);
   });
 });
+
+describe('Bot casts raise-to Signature spells (Signature v2 `to` ops)', () => {
+  const sig = (to: number): CardDef => ({ id: 'SPL-X', name: 'SPL-X', type: 'spell', support: { kind: 'spell', link: 'LINK', ops: [{ op: 'buff', who: 'link', stat: 'atk', until: 'turn', to }] } } as CardDef);
+  it('casts it when the raise is above the unit ATK and the unit can attack', () => {
+    const g = base(); g.turn = 3; g.phase = 'main'; put(g, 0, 0, ch('LINK', { atk: 20 })); g.players[0].hand = [sig(32)]; put(g, 1, 0, ch('E', { hp: 60 }));
+    expect(botPick(g)).toMatchObject({ t: 'cast', hand: 0 });
+  });
+  it('does not waste it when the unit ATK is already at or above the raise', () => {
+    const g = base(); g.turn = 3; g.phase = 'main'; put(g, 0, 0, ch('LINK', { atk: 40 })); g.players[0].hand = [sig(32)]; put(g, 1, 0, ch('E', { hp: 60 }));
+    expect(botPick(g).t).not.toBe('cast');
+  });
+});
