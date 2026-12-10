@@ -5,7 +5,7 @@ export type EffectTrigger = 'on_attack' | 'on_summon' | 'on_evolve' | 'on_destro
 export interface Effect {
   trigger: EffectTrigger;
   target: 'self' | 'allies' | 'ally1' | 'enemy1' | 'deck';   // allies = every character of the owner on the field (including the source); ally1/enemy1 = ONE character the owner chooses
-  cond?: 'target_destroyed' | 'target_hp_lower';
+  cond?: 'target_destroyed' | 'target_hp_lower' | 'ally_attacked';
   kind: 'atk' | 'heal' | 'draw' | 'maxhp' | 'damage' | 'protect' | 'search_evo';
   amount: number;                            // atk: negative = lowering ATK
   cost?: 'discard1';                         // the owner must discard one card from hand to use it (draw only)
@@ -40,8 +40,9 @@ function parseRaw(r: EffectRow): Effect | null {
   let cond: Effect['cond'];
   const ct = (r.condition_text ?? '').trim();
   if (ct) {
-    if (trigger !== 'on_attack') return null;
-    if (ct === 'เป้าหมายถูกทำลายจากการโจมตี') cond = 'target_destroyed'; else if (ct === 'HP ของเป้าหมายน้อยกว่าตัวเอง') cond = 'target_hp_lower'; else return null;
+    if (ct === 'ตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้') { if (trigger !== 'turn_end') return null; cond = 'ally_attacked'; }
+    else if (trigger !== 'on_attack') return null;
+    else if (ct === 'เป้าหมายถูกทำลายจากการโจมตี') cond = 'target_destroyed'; else if (ct === 'HP ของเป้าหมายน้อยกว่าตัวเอง') cond = 'target_hp_lower'; else return null;
   }
   let m: RegExpMatchArray | null;
   if (trigger === 'passive' && target !== 'self' && target !== 'allies') return null;

@@ -591,10 +591,10 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "เมื่อจบเทิร์นของคุณ ถ้าตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
-        "condition_text": null,
+        "condition_text": "ตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้",
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
@@ -1270,10 +1270,10 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "เมื่อจบเทิร์นของคุณ ถ้าตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
-        "condition_text": null,
+        "condition_text": "ตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้",
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
