@@ -44,6 +44,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-10, official decks, deployed)
+Deployed: main = 0c72c7a (feat/official-decks). Migration 072 applied (next new migration = 073; 051 still only on `fix/lv15-no-heal`). Edge unchanged (`api` v50, `tmp-edge-bundle-s36`; rollback ref `s35`).
+- "Deck แนะนำ" now has 2 OFFICIAL decks (author VAreCrazy, free cards only, 40 cards): "ละลายเกาะ" and "หลุมพลาง" (owner-named). Sim vs the two player decks (Asuna "ยื้อสุดชีวิต"/"ดาเมจล้วน"): first deck 55%/43%, second 57%/20%. Owner declined further tuning. Tests that read `shared_decks` must `DELETE FROM shared_decks` after `migrateUp` (072 seeds rows).
+
 ## Status (2026-12-10, dark board + swap revert, deployed)
 Deployed: main = ced81ae (fix/swap-any-level). Migration 071 applied (next new migration = 072; 051 still only on `fix/lv15-no-heal`). Edge `api` v50 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s36` (commit d834892); rollback ref, do not delete: `s35` (v49).
 - Owner revert: dark board SPL-043/TRP-032 back to +10 ATK / +5 DEF (loser light -10/-5); swap spell SPL-007 may take an enemy of ANY level again (engine check + UI filter + condition text removed). The DEF nerf of 070 stays.
