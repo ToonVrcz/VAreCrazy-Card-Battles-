@@ -1,0 +1,881 @@
+{
+ "id": "follow-you",
+ "title": "Follow You",
+ "cover": "card-FOLLOW-YOU-015",
+ "items": [
+  {
+   "id": "tumbler",
+   "name": "BALL VRCZ Tumbler"
+  },
+  {
+   "id": "shirt",
+   "name": "TOON VRCZ Shirt"
+  },
+  {
+   "id": "orb",
+   "name": "NU VRCZ Ball"
+  },
+  {
+   "id": "cap",
+   "name": "ADD VRCZ Hat"
+  },
+  {
+   "id": "relic-stand",
+   "name": "Relic Stand"
+  }
+ ],
+ "duels": [
+  {
+   "id": "opening-godwa",
+   "enemyName": "GOD WA",
+   "enemyCard": "GOD-WA-015",
+   "deck": [
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "SPL-001",
+    "SPL-002",
+    "SPL-003",
+    "SPL-004",
+    "SPL-005",
+    "SPL-006",
+    "SPL-007",
+    "SPL-008",
+    "SPL-009",
+    "SPL-010",
+    "TRP-001",
+    "TRP-002",
+    "TRP-003",
+    "TRP-004",
+    "TRP-005",
+    "TRP-006",
+    "TRP-007",
+    "TRP-008",
+    "TRP-009",
+    "TRP-010",
+    "SPL-001",
+    "SPL-002",
+    "SPL-003",
+    "TRP-001",
+    "TRP-002"
+   ],
+   "level": "hard",
+   "playerDeck": [
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "MELON-015",
+    "MELON-015",
+    "MELON-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "SPL-001",
+    "SPL-002",
+    "SPL-003",
+    "SPL-004",
+    "SPL-005",
+    "SPL-006",
+    "SPL-007",
+    "SPL-008",
+    "SPL-009",
+    "SPL-010",
+    "TRP-001",
+    "TRP-002",
+    "TRP-003",
+    "TRP-004",
+    "TRP-005",
+    "TRP-006",
+    "TRP-007",
+    "TRP-008",
+    "TRP-009",
+    "TRP-010",
+    "SPL-001",
+    "SPL-002",
+    "SPL-003",
+    "TRP-001",
+    "TRP-002"
+   ],
+   "pays": false
+  },
+  {
+   "id": "pk",
+   "enemyName": "PK",
+   "enemyCard": "PK-015",
+   "deck": [
+    "PK-015",
+    "PK-015",
+    "PK-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "MON-015",
+    "MON-015",
+    "MON-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "SPL-001",
+    "SPL-002",
+    "SPL-003",
+    "SPL-004",
+    "SPL-005",
+    "SPL-006",
+    "SPL-007",
+    "SPL-008",
+    "SPL-009",
+    "SPL-010",
+    "TRP-001",
+    "TRP-002",
+    "TRP-003",
+    "TRP-004",
+    "TRP-005",
+    "TRP-006",
+    "TRP-007",
+    "TRP-008",
+    "TRP-009",
+    "TRP-010",
+    "SPL-001",
+    "SPL-002",
+    "SPL-003",
+    "TRP-001",
+    "TRP-002"
+   ],
+   "level": "normal",
+   "pays": true,
+   "item": "tumbler"
+  },
+  {
+   "id": "guideten",
+   "enemyName": "Guide ten",
+   "enemyCard": "1GOKU-015",
+   "deck": [
+    "1GOKU-015",
+    "1GOKU-015",
+    "1GOKU-015",
+    "MIKI-015",
+    "MIKI-015",
+    "MIKI-015",
+    "PKXCY-015",
+    "PKXCY-015",
+    "PKXCY-015",
+    "THAI26-015",
+    "THAI26-015",
+    "THAI26-015",
+    "MELON-015",
+    "MELON-015",
+    "MELON-015",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-009",
+    "SPL-001",
+    "SPL-001",
+    "SPL-001",
+    "SPL-002",
+    "SPL-002",
+    "SPL-003",
+    "SPL-003",
+    "TRP-001",
+    "TRP-001",
+    "TRP-002",
+    "TRP-002",
+    "TRP-003",
+    "TRP-003",
+    "SPL-004",
+    "SPL-004",
+    "TRP-004",
+    "TRP-004",
+    "SPL-005",
+    "TRP-005"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "shirt"
+  },
+  {
+   "id": "lalaping",
+   "enemyName": "LALAPING",
+   "enemyCard": "LALAPING-015",
+   "deck": [
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "SMILE-015",
+    "SMILE-015",
+    "SMILE-015",
+    "BABY-015",
+    "BABY-015",
+    "BABY-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-009",
+    "SPL-001",
+    "SPL-001",
+    "SPL-001",
+    "SPL-002",
+    "SPL-002",
+    "SPL-003",
+    "SPL-003",
+    "TRP-001",
+    "TRP-001",
+    "TRP-002",
+    "TRP-002",
+    "TRP-003",
+    "TRP-003",
+    "SPL-004",
+    "SPL-004",
+    "TRP-004",
+    "TRP-004",
+    "SPL-005",
+    "TRP-005"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "orb"
+  },
+  {
+   "id": "bobo",
+   "enemyName": "BOBO",
+   "enemyCard": "BOBO-015",
+   "deck": [
+    "BOBO-015",
+    "BOBO-015",
+    "BOBO-015",
+    "BAM-015",
+    "BAM-015",
+    "BAM-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-009",
+    "SPL-001",
+    "SPL-001",
+    "SPL-001",
+    "SPL-002",
+    "SPL-002",
+    "SPL-003",
+    "SPL-003",
+    "TRP-001",
+    "TRP-001",
+    "TRP-002",
+    "TRP-002",
+    "TRP-003",
+    "TRP-003",
+    "SPL-004",
+    "SPL-004",
+    "TRP-004",
+    "TRP-004",
+    "SPL-005",
+    "TRP-005"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "cap"
+  },
+  {
+   "id": "asuna",
+   "enemyName": "ASUNA",
+   "enemyCard": "ASUNA-015",
+   "deck": [
+    "ASUNA-015",
+    "ASUNA-015",
+    "ASUNA-015",
+    "SMILE-015",
+    "SMILE-015",
+    "SMILE-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-009",
+    "SPL-001",
+    "SPL-001",
+    "SPL-001",
+    "SPL-002",
+    "SPL-002",
+    "SPL-003",
+    "SPL-003",
+    "TRP-001",
+    "TRP-001",
+    "TRP-002",
+    "TRP-002",
+    "TRP-003",
+    "TRP-003",
+    "SPL-004",
+    "SPL-004",
+    "TRP-004",
+    "TRP-004",
+    "SPL-005",
+    "TRP-005"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "relic-stand"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "c1-find-the-pup",
+   "title": "ตอนที่ 1: ตามหาลูกหมาป่า",
+   "nodes": [
+    {
+     "kind": "scene",
+     "img": "op-01",
+     "lines": [
+      {
+       "who": "Alpha Mother",
+       "text": "แผนที่นี้บอกทุกอย่างแล้ว ใครได้พลังของ Follow You จะคุมแผ่นดินได้",
+       "portrait": "portrait-alpha-mother"
+      },
+      {
+       "who": "Alpha Mother",
+       "text": "ไปเถอะ GOD WA จัดการเรื่องนี้ให้เรียบร้อย",
+       "portrait": "portrait-alpha-mother"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-02",
+     "lines": [
+      {
+       "who": "GOD WA",
+       "text": "ฮ่าๆ งานง่ายๆ แค่ขวดเดียวก็พอ",
+       "portrait": "portrait-godwa"
+      },
+      {
+       "who": "Alpha Mother",
+       "text": "อย่าพลาดล่ะ",
+       "portrait": "portrait-alpha-mother"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-03",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "ข้าเรียกเจ้ามาเพื่อช่วยข้า ผู้มาจากต่างโลก",
+       "portrait": "portrait-follow-you"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-04",
+     "lines": [
+      {
+       "who": "Copter",
+       "text": "เอ๊ะ? ที่นี่ที่ไหนกัน แล้วนี่คือ...หมาป่าพูดได้?",
+       "portrait": "portrait-copter"
+      },
+      {
+       "who": "Follow You",
+       "text": "ข้าคือ Follow You เจ้าคือ Copter ผู้ถูกเลือก",
+       "portrait": "portrait-follow-you"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-05",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "ไพ่ใบนี้คือพลังของเจ้า ลองใช้ดู",
+       "portrait": "portrait-follow-you"
+      },
+      {
+       "who": "Copter",
+       "text": "เข้าใจแล้ว ลุยเลย!",
+       "portrait": "portrait-copter"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-06",
+     "lines": [
+      {
+       "who": "GOD WA",
+       "text": "พบแล้ว! ส่งพลังนั้นมาให้ข้าเถอะ",
+       "portrait": "portrait-godwa"
+      },
+      {
+       "who": "Copter",
+       "text": "ถ้าอยากได้ ต้องชนะฉันก่อน",
+       "portrait": "portrait-copter"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "opening-godwa"
+    },
+    {
+     "kind": "scene",
+     "img": "op-08",
+     "lines": [
+      {
+       "who": "GOD WA",
+       "text": "ขวดพิษนี้จะทำให้เจ้าไปไกลๆ",
+       "portrait": "portrait-godwa"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "ควันพิษพุ่งออกมา Copter ถูกดูดหายไป"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-09",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "ไม่...พลังของข้าหายไปหมดแล้ว",
+       "portrait": "portrait-pup"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "Follow You หดเหลือลูกหมาป่าตัวเล็ก"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-10",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "ในป่าเงียบ ลูกหมาป่าม่วงนอนหมดแรง"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-11",
+     "lines": [
+      {
+       "who": "Copter",
+       "text": "(ได้ยินเสียงเรียก) มานี่นะ ฉันอุ้มเอง",
+       "portrait": "portrait-copter"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-12",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "ข้ายังมีทางกลับมา ต้องรวมของห้าชิ้นนั้นให้ได้",
+       "portrait": "portrait-pup"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-13",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "ของห้าชิ้นอยู่กับห้าคน ไปหาพวกเขาทีละคน",
+       "portrait": "portrait-pup"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "hub-06",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "ครบห้าชิ้นเมื่อไรเราก็ทำพิธีได้",
+       "portrait": "portrait-pup"
+      }
+     ]
+    },
+    {
+     "kind": "hub",
+     "prompt": "จะไปหาใครก่อนดี?",
+     "targets": [
+      {
+       "id": "pk",
+       "label": "PK",
+       "card": "PK-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "pk-01",
+         "lines": [
+          {
+           "who": "PK",
+           "text": "ของดีทุกอย่างมีราคา อยากได้แก้วใบนี้ต้องชนะข้าก่อน",
+           "portrait": "portrait-pk"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "pk-02",
+         "lines": [
+          {
+           "who": "PK",
+           "text": "มาดวลกัน!",
+           "portrait": "portrait-pk"
+          }
+         ]
+        }
+       ],
+       "duel": "pk",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "pk-03",
+         "lines": [
+          {
+           "who": "PK",
+           "text": "เฮ้อ...ก็ได้ BALL VRCZ Tumbler เป็นของเจ้าแล้ว",
+           "portrait": "portrait-pk"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับ BALL VRCZ Tumbler"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "guideten",
+       "label": "Guide ten",
+       "card": "1GOKU-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "guideten-01",
+         "lines": [
+          {
+           "who": "Guide ten",
+           "text": "ข้าไม่ให้ใครง่ายๆ หรอก",
+           "portrait": "portrait-guideten"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "guideten-02",
+         "lines": [
+          {
+           "who": "Guide ten",
+           "text": "พิสูจน์ด้วยไพ่ของเจ้าสิ",
+           "portrait": "portrait-guideten"
+          }
+         ]
+        }
+       ],
+       "duel": "guideten",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "guideten-04",
+         "lines": [
+          {
+           "who": "Guide ten",
+           "text": "ชนะแล้วสินะ ยอมรับเลย",
+           "portrait": "portrait-guideten"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "guideten-05",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับ TOON VRCZ Shirt"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "lalaping",
+       "label": "LALAPING",
+       "card": "LALAPING-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "lalaping-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "เมืองคริสตัลสีชมพูเปิดต้อนรับ"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "lalaping-03",
+         "lines": [
+          {
+           "who": "LALAPING",
+           "text": "อยากได้ลูกแก้วนี้เหรอ? ลองชนะฉันก่อนนะ",
+           "portrait": "portrait-lalaping"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "lalaping-04",
+         "lines": [
+          {
+           "who": "LALAPING",
+           "text": "กติกาง่ายๆ ดวลกันแล้วดูผลลัพธ์",
+           "portrait": "portrait-lalaping"
+          }
+         ]
+        }
+       ],
+       "duel": "lalaping",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "lalaping-07",
+         "lines": [
+          {
+           "who": "LALAPING",
+           "text": "เก่งมาก! รับ NU VRCZ Ball ไปเลย",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับ NU VRCZ Ball"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "bobo",
+       "label": "BOBO",
+       "card": "BOBO-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "bobo-01",
+         "lines": [
+          {
+           "who": "BOBO",
+           "text": "ท่าเรือนี้ข้าเฝ้าเอง ผ่านไปไม่ได้ง่ายๆ",
+           "portrait": "portrait-bobo"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "bobo-02",
+         "lines": [
+          {
+           "who": "BOBO",
+           "text": "ดวลกันเลย!",
+           "portrait": "portrait-bobo"
+          }
+         ]
+        }
+       ],
+       "duel": "bobo",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "bobo-06",
+         "lines": [
+          {
+           "who": "BOBO",
+           "text": "โอ๊ย...แพ้แล้ว หมวกนี้เป็นของเจ้า",
+           "portrait": "portrait-bobo"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับ ADD VRCZ Hat"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "asuna",
+       "label": "ASUNA",
+       "card": "ASUNA-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "asuna-01",
+         "lines": [
+          {
+           "who": "ASUNA",
+           "text": "ยินดีต้อนรับค่ะ มาดวลกันไหมคะ",
+           "portrait": "portrait-asuna"
+          }
+         ]
+        }
+       ],
+       "duel": "asuna",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "asuna-reveal-01",
+         "lines": [
+          {
+           "who": "ASUNA",
+           "text": "ตะ...ตกใจหมดเลยค่ะ!",
+           "spoiler": true
+          }
+         ],
+         "spoiler": true
+        },
+        {
+         "kind": "scene",
+         "img": "asuna-reveal-02",
+         "lines": [
+          {
+           "who": "ASUNA",
+           "text": "ฮ่าๆ ความลับมันก็ต้องแตกสักวัน",
+           "spoiler": true
+          }
+         ],
+         "spoiler": true
+        },
+        {
+         "kind": "scene",
+         "img": "asuna-reveal-03",
+         "lines": [
+          {
+           "who": "ASUNA",
+           "text": "ถึงจะเป็นแบบนี้ ก็ยังเป็นฉันคนเดิมนะคะ",
+           "spoiler": true
+          }
+         ],
+         "spoiler": true
+        },
+        {
+         "kind": "scene",
+         "img": "asuna-03",
+         "lines": [
+          {
+           "who": "ASUNA",
+           "text": "รับ Relic Stand ไปเถอะค่ะ",
+           "portrait": "portrait-asuna"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับ Relic Stand"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c2-ritual",
+   "title": "ตอนที่ 2: พิธี",
+   "nodes": [
+    {
+     "kind": "scene",
+     "img": "ritual-01",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "วางของทั้งห้าชิ้นบนแท่น",
+       "portrait": "portrait-pup"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "ritual-02",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "แท่นเรืองแสง"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "ritual-03",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "พลังกำลังกลับมา!",
+       "portrait": "portrait-pup"
+      }
+     ]
+    },
+    {
+     "kind": "end",
+     "text": "ติดตามตอนต่อไป"
+    }
+   ]
+  }
+ ]
+}

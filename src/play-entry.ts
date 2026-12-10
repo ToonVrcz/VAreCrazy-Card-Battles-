@@ -14,6 +14,8 @@ import elementCards from '../db/seed/element-cards.json' with { type: 'json' };
 import signatureB from '../db/seed/signature-cards-b.json' with { type: 'json' };
 import counterTrap from '../db/seed/counter-trap.json' with { type: 'json' };
 import drawCards from '../db/seed/draw-cards.json' with { type: 'json' };
+import * as storyFlow from './engine/story-flow';
+export { storyFlow };
 export const pairs: G.FusionPair[] = fusionPairs as any;
 export const story: G.StoryLink[] = storyLinks as any;
 export const engine = { ...G, botPick, viewEvents, formatEvent, createNotifier, squash };
