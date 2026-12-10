@@ -467,6 +467,16 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 small,.hint,.lbhint,.c-hint{min-height:0}
 [role=button]:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid #ffd54a;outline-offset:2px}
+
+.emg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.emk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;border:1.5px solid #6b4f1c;background:linear-gradient(#2a1a3c,#150c22);color:#f3e2b0;cursor:pointer;font-family:inherit}
+.emk:active{transform:scale(.94);border-color:#e2b440}
+.emk .emi{font-size:30px;line-height:1.1}.emk .emt{font-size:12px;font-weight:600}
+.emb{position:fixed;left:50%;z-index:99;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:999px;background:linear-gradient(#34204c,#1a0f2a);border:2px solid #e2b440;box-shadow:0 6px 20px #000a;color:#f3e2b0;pointer-events:none;animation:embIn .35s cubic-bezier(.2,1.4,.4,1) both,embOut .4s 2.1s ease-in forwards;transform:translateX(-50%)}
+.emb.me{bottom:22%}.emb.op{top:14%;border-color:#c24a4a}
+.emb .emi{font-size:30px;line-height:1}.emb .emt{font-size:14px;font-weight:700}
+@keyframes embIn{from{opacity:0;transform:translateX(-50%) scale(.5)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes embOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -903,10 +913,10 @@ function rmRender(){const w=$('#rmx');if(!w||!ON||ON.spec)return;const r=ON.rm;w
  if(r.you){t.textContent=r.opp?'กำลังเริ่มเกมใหม่…':'รอคู่ต่อสู้ยอมรับ… (ภายใน 60 วินาที)';w.appendChild(t);return}
  if(r.opp){t.textContent='คู่ต่อสู้ขอเล่นอีกรอบ!';w.appendChild(t)}
  b.textContent='🔁 เล่นอีกรอบ (Rematch)';b.onclick=()=>{b.disabled=true;OA('/'+ON.code+'/rematch',{method:'POST',body:JSON.stringify({accept:true})}).then(()=>pollNow()).catch(e=>{toast(e.message);b.disabled=false})};w.appendChild(b)}
-const EMO={gg:'GG 🤝',nice:'👍 เยี่ยม',wow:'😮 ว้าว',oops:'😅 อุ๊ปส์',think:'🤔 ขอคิดแป๊บ',hurry:'⏰ เร็วหน่อย'};
-function showEmote(e){const d=document.createElement('div'),mine=e.seat===ON.seatV;d.textContent=(mine?'คุณ: ':'คู่ต่อสู้: ')+(EMO[e.id]||'');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:99;background:#2a1244;border:2px solid #e2b440;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:700;color:#f3e2b0;pointer-events:none;'+(mine?'bottom:22%':'top:14%');document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function emoPick(){const m=$('#md');m.className='on';m.innerHTML='<div class="box" style="max-width:360px;text-align:center"><h3 style="margin:2px 0">💬 อีโมจิ</h3><div class="acts" id="emw"></div><div class="acts"><button id="emx">ปิด</button></div></div>';
- const w=$('#emw');Object.keys(EMO).forEach(k=>{const b=document.createElement('button');b.textContent=EMO[k];b.onclick=()=>{OA('/'+ON.code+'/emote',{method:'POST',body:JSON.stringify({id:k})}).then(()=>{closeM();pollNow()}).catch(x=>toast(x.message))};w.appendChild(b)});$('#emx').onclick=()=>closeM()}
+const EMO={gg:['🤝','GG'],nice:['👍','เยี่ยม'],wow:['😮','ว้าว'],oops:['😅','อุ๊ปส์'],think:['🤔','ขอคิดแป๊บ'],hurry:['⏰','เร็วหน่อย']};
+function showEmote(e){const mine=e.seat===ON.seatV,x=EMO[e.id];if(!x)return;document.querySelectorAll('.emb.'+(mine?'me':'op')).forEach(n=>n.remove());const d=document.createElement('div');d.className='emb '+(mine?'me':'op');const a=document.createElement('span');a.className='emi';a.textContent=x[0];const b=document.createElement('span');b.className='emt';b.textContent=x[1];d.append(a,b);document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function emoPick(){const m=$('#md');m.className='on';m.innerHTML='<div class="box" style="max-width:340px;text-align:center"><h3 style="margin:2px 0 10px">💬 ส่งอีโมจิ</h3><div class="emg" id="emw"></div><div class="acts"><button id="emx">ปิด</button></div></div>';
+ const w=$('#emw');Object.keys(EMO).forEach(k=>{const b=document.createElement('button');b.className='emk';b.setAttribute('aria-label',EMO[k][1]);const a=document.createElement('span');a.className='emi';a.textContent=EMO[k][0];const t=document.createElement('span');t.className='emt';t.textContent=EMO[k][1];b.append(a,t);b.onclick=()=>{OA('/'+ON.code+'/emote',{method:'POST',body:JSON.stringify({id:k})}).then(()=>{closeM();pollNow()}).catch(x=>toast(x.message))};w.appendChild(b)});$('#emx').onclick=()=>closeM()}
 async function pollNow(){if(!ON)return;try{const r=await OA('/'+ON.code+'?since='+(ON.version??-1));ON.version=r.version;if(typeof r.seat==='number')ON.seatV=r.seat;if(r.avatars)ON.av=r.avatars;if(r.serverNow){ON.deadline=r.deadline;ON.skew=r.serverNow-Date.now()}ON.endReason=r.endReason||null;ON.forfeitedYou=r.forfeitedYou;ON.reward=r.reward||null;ON.spec=r.spectator===true;ON.rm=r.rematch||null;if(G&&G.winner!==null&&ON.rm)rmRender();if(r.emote&&r.emote.at!==ON.em){ON.em=r.emote.at;if(r.serverNow&&r.serverNow-r.emote.at<6000)showEmote(r.emote)}
  if(r.status==='kicked'){clearInterval(poll);clearRoom();ON=null;lobby('คุณถูกเชิญออกจากห้อง');return}
  if(r.status==='waiting'||r.status==='lobby'){ON.started=false;const k=JSON.stringify([r.status,r.room]);if(ON.lk!==k){ON.lk=k;ON.room=r.room;ON.rs=r.status;roomLobby()}return}
