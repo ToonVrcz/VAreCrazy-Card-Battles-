@@ -409,7 +409,7 @@ function nav(){const N=$('#nav');N.textContent='';const W=can('write'),U=can('us
   ['🧬 ระบบเกม (Game Systems)',[['evo',null,'🧬 Evolution Chains',()=>soon('Evolution Chains','ยังไม่มีหน้าแก้ไขสายวิวัฒนาการ (ดูได้ผ่านการ์ดแต่ละใบ)'),1],['n7','n7','🧩 ตั้งค่าละเอียด (Fusion / Story / สังกัด ต่อการ์ด)',bulkMeta],['fus',null,'🔗 สูตร Fusion',()=>openSys('s-fusion')],['story',null,'📖 Story',()=>openSys('s-story')],['aff',null,'🏷 สังกัด & Synergy',()=>openSys('s-aff')],['elem',null,'🔥 ธาตุ (Elements)',()=>soon('ธาตุ (Elements)','ตารางธาตุต้องแก้ในโค้ดและ build ใหม่ ยังแก้จากหน้านี้ไม่ได้'),1],['cls',null,'👤 Class / Race / Gender',()=>soon('Class / Race / Gender','ตอนนี้ตั้งค่า Gender ได้ในหน้า "ตั้งค่าละเอียด" ส่วน Class / Race ยังไม่มีระบบ'),1]]],
   ['⚙ กติกา (Game Rules)',[['n4','n4','⚙ กติกา (Rules overview)',()=>openSys('s-rules')],...(W?[['bal',null,'⚖️ บาลานซ์ / เทียร์',balancePage]]:[]),['deck',null,'✅ ตรวจเด็ค',()=>openSys('s-deck')],...(U?[['n6','n6','🛒 Economy / Shop / ผู้เล่น',economy]]:[]),...(U?[['beta','beta','🧪 เบต้าเทสต์ (ลิงก์)',betaPage]]:[])]],
   ['🚀 การเผยแพร่ (Publishing)',[...[['draft','Draft'],['in_review','Review'],['approved','Approved'],['published','Published'],['archived','Archived']].map(([s,l])=>['pub-'+s,null,'• '+l,()=>openList(s)]),['audit',null,'📜 Audit History',auditPage]]],
-  ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users],['sd',null,'⭐ เด็คแนะนำ',sharedDecks]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
+  ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users],['sd',null,'⭐ เด็คแนะนำ',sharedDecks],['gfx',null,'🎨 กราฟิก (สีธาตุ/ฉาก)',gfxPage]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
  ];
  for(const [t,items] of G){const d=document.createElement('details'),s=document.createElement('summary');d.open=true;s.textContent=t;d.appendChild(s);
   for(const [k,id,lb,fn,sn] of items){const b=document.createElement('button');b.dataset.nk=k;if(id)b.id=id;b.textContent=lb;if(sn)b.className='soon';b.onclick=()=>go(k,fn);d.appendChild(b)}
@@ -433,6 +433,31 @@ async function sharedDecks(){
  app.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{const d=ds.find(z=>z.id===b.dataset.d);if(!d)return;
   const body=b.dataset.a==='vis'?{status:d.status==='hidden'?'active':'hidden'}:{official:!d.official};
   try{await api('/admin/shared-decks/'+d.id,J('PUT',body));toast('บันทึกแล้ว',1)}catch(e){toast(e.message)}sharedDecks()})}
+let GFXL=null;
+function gfxDefaults(){return GFXL||(GFXL=new Promise((ok,no)=>{if(window.VGFX)return ok(VGFX.DEFAULT_CONFIG);const sc=document.createElement('script');sc.src='/gfx/gfx.js';sc.onload=()=>window.VGFX?ok(VGFX.DEFAULT_CONFIG):no(new Error('gfx.js'));sc.onerror=()=>no(new Error('โหลด gfx.js ไม่ได้'));document.head.appendChild(sc)}))}
+const ELN={fire:'ไฟ',water:'น้ำ',lightning:'สายฟ้า',earth:'ดิน',nature:'ธรรมชาติ',poison:'พิษ',alchemy:'เล่นแร่',dark:'มืด',holy:'แสง',wind:'ลม',physical:'กายภาพ',neutral:'กลาง'},ENN={obsidian:'ออบซิเดียน (ค่าเริ่มต้น)',ember:'เปลวไฟ',tide:'น้ำขึ้น',storm:'พายุ',grove:'ป่า',void:'ความว่างเปล่า',sanctum:'วิหาร'};
+const hex6=h=>{h=String(h||'#000000');return /^#[0-9a-fA-F]{6}$/.test(h)?h:(/^#[0-9a-fA-F]{3}$/.test(h)?'#'+h.slice(1).split('').map(c=>c+c).join(''):'#000000')};
+async function gfxPage(){
+ let D,C;try{[D,C]=await Promise.all([gfxDefaults(),api('/admin/gfx-config')])}catch(e){app.innerHTML=`<p>${esc(e.message)}</p>`;return}
+ const el=(id,k)=>(C.elements&&C.elements[id]&&C.elements[id][k])||D.elements[id][k],en=(id,k)=>(C.environments&&C.environments[id]&&C.environments[id][k]!==undefined)?C.environments[id][k]:D.environments[id][k];
+ app.innerHTML=`<h3>🎨 กราฟิก: สีธาตุและฉาก</h3><p style="font-size:12px;color:#b9a">แก้สีแล้วกด "บันทึก" ผู้เล่นเห็นผลเมื่อเปิดเกมใหม่ (ไม่ต้อง deploy) · กด "รีเซ็ต" ที่แถวใดเพื่อกลับเป็นค่าเดิมของระบบ</p>
+ <h4>ธาตุ</h4>${Object.keys(D.elements).map(id=>`<div class="card" style="cursor:default;display:block" data-el="${esc(id)}"><div class="t">${esc(ELN[id]||id)} <span class="s">${esc(id)}</span></div>
+ <div class="row" style="align-items:center;gap:10px"><label>สีหลัก <input type="color" data-k="c" value="${esc(hex6(el(id,'c')))}"></label><label>สว่าง <input type="color" data-k="hi" value="${esc(hex6(el(id,'hi')))}"></label><label>มืด <input type="color" data-k="lo" value="${esc(hex6(el(id,'lo')))}"></label>
+ <span data-pv style="flex:1;min-width:60px;height:24px;border-radius:6px"></span><button data-rs>รีเซ็ต</button></div></div>`).join('')}
+ <h4>ฉากกระดาน</h4>${Object.keys(D.environments).map(id=>`<div class="card" style="cursor:default;display:block" data-en="${esc(id)}"><div class="t">${esc(ENN[id]||id)} <span class="s">${esc(id)}</span></div>
+ <div class="row" style="align-items:center;gap:10px"><label>พื้น 1 <input type="color" data-k="e1" value="${esc(hex6(en(id,'e1')))}"></label><label>พื้น 2 <input type="color" data-k="e2" value="${esc(hex6(en(id,'e2')))}"></label><label>เน้น <input type="color" data-k="e3" value="${esc(hex6(en(id,'e3')))}"></label>
+ <label>อนุภาค <input type="number" data-k="parts" min="0" max="40" style="width:56px" value="${esc(en(id,'parts'))}"></label><label><input type="checkbox" data-k="fog" ${en(id,'fog')?'checked':''}> หมอก</label><label><input type="checkbox" data-k="flash" ${en(id,'flash')?'checked':''}> แสงวาบ</label>
+ <span data-pv style="flex:1;min-width:60px;height:24px;border-radius:6px"></span><button data-rs>รีเซ็ต</button></div></div>`).join('')}
+ <div class="row"><button class="pri" id="gsv">บันทึก</button></div>`;
+ const pv=c=>{const q=k=>c.querySelector(`[data-k=${k}]`).value,v=c.querySelector('[data-pv]');v.style.background=c.dataset.el?`linear-gradient(90deg,${q('lo')},${q('c')},${q('hi')})`:`linear-gradient(90deg,${q('e1')},${q('e2')} 70%,${q('e3')})`};
+ app.querySelectorAll('[data-el],[data-en]').forEach(c=>{pv(c);c.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>pv(c));
+  c.querySelector('[data-rs]').onclick=()=>{const id=c.dataset.el||c.dataset.en,src=c.dataset.el?D.elements[id]:D.environments[id];c.querySelectorAll('[data-k]').forEach(i=>{const v=src[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else i.value=i.type==='color'?hex6(v):v});pv(c)}});
+ $('#gsv').onclick=async()=>{
+  const rd=c=>Object.fromEntries([...c.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value]));
+  const els=[...app.querySelectorAll('[data-el]')].map(c=>[c.dataset.el,rd(c)]).filter(([id,v])=>['c','hi','lo'].some(k=>hex6(D.elements[id][k]).toLowerCase()!==v[k].toLowerCase())).map(([id,v])=>[id,{c:v.c,hi:v.hi,lo:v.lo}]);
+  const ens=[...app.querySelectorAll('[data-en]')].map(c=>[c.dataset.en,rd(c)]).filter(([id,v])=>{const d=D.environments[id];return ['e1','e2','e3'].some(k=>hex6(d[k]).toLowerCase()!==v[k].toLowerCase())||v.parts!==d.parts||v.fog!==d.fog||v.flash!==d.flash});
+  const out={version:1,elements:Object.fromEntries(els),environments:Object.fromEntries(ens)};
+  try{await api('/admin/gfx-config',J('PUT',out));toast('บันทึกแล้ว (ผู้เล่นเห็นเมื่อเปิดเกมใหม่)',1)}catch(e){toast(e.message)}}}
 async function users(){
  const us=await api('/users');
  app.innerHTML=`<h3>ผู้ใช้ (${esc(us.length)})</h3>${us.map(x=>{const self=x.id===me.id;return `<div class="card" style="cursor:default;display:block"><div class="t">${esc(x.email)}${self?' <span class="badge">คุณ</span>':''}<span class="badge ${x.is_active?'published':'archived'}">${x.is_active?'ใช้งาน':'ปิดบัญชี'}</span></div>
