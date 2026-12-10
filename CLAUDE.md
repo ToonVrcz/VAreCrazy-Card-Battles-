@@ -44,6 +44,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-10, dark board + swap revert, deployed)
+Deployed: main = ced81ae (fix/swap-any-level). Migration 071 applied (next new migration = 072; 051 still only on `fix/lv15-no-heal`). Edge `api` v50 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s36` (commit d834892); rollback ref, do not delete: `s35` (v49).
+- Owner revert: dark board SPL-043/TRP-032 back to +10 ATK / +5 DEF (loser light -10/-5); swap spell SPL-007 may take an enemy of ANY level again (engine check + UI filter + condition text removed). The DEF nerf of 070 stays.
+
 ## Status (2026-12-10, meta nerf, deployed)
 Deployed: main = see git log (feat/nerf-meta). Migration 070 applied (next new migration = 071; 051 still only on `fix/lv15-no-heal`). Edge `api` v49 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s35` (commit 6973c26); rollback ref, do not delete: `s34` (v48).
 - Nerf with HP/ATK untouched (owner): DEF POINT 8, GOD-WA 9, LALAPING 15, DNMAN 1, PIKACHU 1; dark board (SPL-043/TRP-032) +5/+3; swap spell SPL-007 cannot take an enemy of higher level than the given unit. Official Synergy sample deck for "Deck แนะนำ" NOT added (owner: not yet). Sim tool: branch `tools/meta-sim` (`scripts/meta-sim.ts`, 10 meta decks in `docs/balance/meta-decks-2026-12-10.json`).
