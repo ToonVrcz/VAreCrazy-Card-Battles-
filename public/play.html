@@ -514,7 +514,8 @@ const BETA_MODE=!!new URLSearchParams(location.search).get('beta'),DSK=BETA_MODE
 let ME={inv:{},points:0,vrcoin:0,matches:0,matchesToVrcoin:10,ok:false},PK=null;
 /* Beta link = the real game, only every card is unlocked (server side, per beta profile). The beta link keeps its own profile key and deck store, so the real profile/decks are never touched. */
 try{PK=localStorage.getItem(PKK)}catch(e){}
-const API=(p,o={},h={})=>fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j});
+var STP=false;try{STP=localStorage.getItem('vcz_story_on')==='1'||/[?&]story=1\b/.test(location.search)}catch(e){}
+const API=(p,o={},h={})=>fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...(STP?{'x-story-preview':'1'}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j});
 /* card art that fails to load (slow/dropped mobile connection) is retried instead of staying blank */
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.classList.contains('avs')||t.classList.contains('avp'))return;const u=t.getAttribute('src')||'';if(!/^\/(assets|media)\//.test(u))return;const n=+(t.dataset.rt||0);if(n>=3)return;t.dataset.rt=String(n+1);const b=u.replace(/[?&]r=\d+$/,'');setTimeout(()=>{if(t.isConnected)t.src=b+(b.indexOf('?')<0?'?':'&')+'r='+Date.now()},500*(n+1))},true);
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('avs')||t.classList.contains('avp'))&&t.src!==DEF_AV)t.src=DEF_AV;else if(t&&t.tagName==='IMG'&&t.closest&&t.closest('#avg'))t.style.visibility='hidden'},true);
@@ -1873,7 +1874,9 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
  let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;mark(document.body)},120)}).observe(document.body,{childList:true,subtree:true});mark(document.body);
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}})})();
 
-try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1');if(localStorage.getItem('vcz_story_on')==='1')document.body.classList.add('storyon')}catch(e){}
+try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1')}catch(e){}
+if(STP)document.body.classList.add('storyon');   /* owner preview while the Admin switch is OFF */
+API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP)}).catch(()=>{});   /* Admin switch decides for everyone */
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-story]');if(b){e.preventDefault();storyEntry()}});
 /* ===== Story Mode (campaign): visual-novel scenes, a hub, and duels with the player's own deck on server-driven bot rooms ===== */
