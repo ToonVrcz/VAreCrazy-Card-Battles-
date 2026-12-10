@@ -7,7 +7,7 @@ import { Economy } from '../src/server/economy';
 import { SharedDecks } from '../src/server/shared-decks';
 
 const setup = async () => {
-  const db = new PGlite(); await migrateUp(db);
+  const db = new PGlite(); await migrateUp(db); await db.exec('DELETE FROM shared_decks'); // migration 072 seeds the official decks
   const svc = new CardService(db, '/tmp/vcz-shared-test'), eco = new Economy(svc), sd = new SharedDecks(svc);
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const u = (await svc.login('a@x.com', 'password123')).user;
