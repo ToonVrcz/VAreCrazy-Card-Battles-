@@ -14,7 +14,7 @@ import { emit, type GameEvent } from './events';
 /** Data-driven Spell/Trap (Signature cards). Everything a card does is described here, never by card id. */
 export type TrapTrigger = 'enemy_attack' | 'self_attacked' | 'own_attack' | 'ally_grave' | 'self_destroyed' | 'kill_by_attack' | 'ally_battle_damage' | 'enemy_target' | 'effect_destroy' | 'enemy_trap';
 export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' | 'victim';
-export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
+export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[] }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: false, directCap: 60, poison: { dmg: 5, turns: 3 } };
@@ -131,6 +131,18 @@ export function trapOptions(g: Game, owner: 0 | 1, ev: string, ctx?: Unit): numb
   });
   return out;
 }
+/** Extra effects of a counter-trap (owner = the player who answered), applied after the enemy trap was cancelled. Never targets a unit; engine stays deterministic. */
+function counterBonus(g: Game, owner: 0 | 1, card: CardDef) {
+  for (const o of card.support?.ops ?? []) {
+    if (o.op === 'draw') { let n = 0; for (let i = 0; i < (o.amount ?? 1); i++) if (draw(g, owner)) n++; if (n) emit(g, { t: 'draw', p: owner, v: n, src: card.name }); }
+    else if (o.op === 'heal_lp') healLp(g, owner, o.amount ?? 0, card.name);
+    else if (o.op === 'damage_lp') dealLp(g, other(owner), o.amount ?? 0, owner);
+    else if (o.op === 'wipe_trap') {
+      const foe = g.players[other(owner)], i = foe.back.findIndex(x => !!x);
+      if (i >= 0) { const w = foe.back[i]!; foe.back[i] = null; foe.grave.push(w.card); log(g, `${card.name}: ทำลายกับดัก ${w.card.name}`); emit(g, { t: 'trap_negated', p: other(owner), card: w.card.name }); }
+    }
+  }
+}
 /** Fire a face-down trap of `owner` for this event: first match automatically, or the owner's choice in interactive games. */
 function fire(g: Game, owner: 0 | 1, ev: string, ctx?: Unit): string | null {
   const opts = trapOptions(g, owner, ev, ctx); if (!opts.length) return null;
@@ -145,7 +157,7 @@ function fire(g: Game, owner: 0 | 1, ev: string, ctx?: Unit): string | null {
   if (ev !== 'enemy_trap' && !CHAINING) {          // chain: the opponent may answer this trap with a counter-trap (one level); a negated trap has no effect
     CHAINING = true;
     try {
-      if (fire(g, other(owner), 'enemy_trap') && FIRED?.support?.ops.some(o => o.op === 'negate_trap')) { log(g, `กับดัก ${t.card.name} ถูกยกเลิก`); emit(g, { t: 'trap_negated', p: owner, card: t.card.name }); FIRED = null; return null; }
+      if (fire(g, other(owner), 'enemy_trap') && FIRED?.support?.ops.some(o => o.op === 'negate_trap')) { const cc = FIRED; log(g, `กับดัก ${t.card.name} ถูกยกเลิก`); emit(g, { t: 'trap_negated', p: owner, card: t.card.name }); FIRED = null; counterBonus(g, other(owner), cc); return null; }
     } finally { CHAINING = false; }
     FIRED = t.card;
   }
