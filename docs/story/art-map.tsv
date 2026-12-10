@@ -1,0 +1,60 @@
+card-GOD-WA-015	123783fd	GOD WA card portrait (cartoon thief)
+card-1GOKU-015	630f4523	Guide ten card portrait. NOTE: "1GOKU" is baked into the banner; the client overlays the real name "Guide ten"
+card-LALAPING-015	675ff6fa	LALAPING card portrait
+card-BOBO-015	730f13d7	BOBO card portrait
+card-FOLLOW-YOU-015	a2835c1b	Follow You card portrait
+card-PK-015	cb8b1427	PK card portrait
+card-ASUNA-015	f404cc26	ASUNA card portrait (do not show before her reveal scenes? card is public art, fine)
+op-01	ae38cdf5	Alpha Mother on the throne with the map
+op-02	52b7f49f	GOD WA hired by Alpha Mother, poison vial
+op-03	9b9198d8	Follow You (red wolf) summons Copter, pentagram
+op-04	550560bf	Copter meets Follow You
+op-05	233424f3	Copter and Follow You on the cliff, cards
+op-06	b1baf4c3	GOD WA arrives, duel begins
+op-07	b7a9fe6a	Opening duel table, GOD WA vs Copter
+op-08	7ba53df3	Poison released, Copter pulled away
+op-09	ebeab88b	Follow You as a small purple pup snarls at GOD WA
+op-10	a00f8c8f	Pup lying in the forest (first person)
+op-11	efff5beb	Pup rescued, wrapped in cloth
+op-12	2a5bb570	Pup walks the forest trail
+op-13	8a1e8a50	Pup shows the five items in a hologram
+hub-01	0acbfa18	Five-card choice picture (baked labels "1GOKU/PK/ASUNA/BOBO/LALAPING": not used for text, only as art)
+hub-02	451efce8	Dock table with the items
+hub-03	43b3e073	Treasure map held in hand
+hub-04	418f715a	Map with the pup
+hub-05	68189b2f	Signpost and compass
+hub-06	b232de1c	Campfire with the pup
+hub-07	f0bb9bab	Town square
+ritual-01	7c3430ea	Items placed on the Relic Stand (soccer ball shown: temporary, owner chose the orb)
+ritual-02	9d827275	Relic Stand glowing (soccer ball shown: temporary)
+ritual-03	3c313807	Ritual burst (soccer ball shown: temporary)
+pk-01	e9413289	PK at his market stall
+pk-02	888fa037	Duel at the stall table
+pk-03	683ae5d5	Reward box, BALL VRCZ Tumbler
+guideten-01	6e56b884	Guide ten fists intro
+guideten-02	18e7b7ad	Pointing at the mat
+guideten-03	a68c4ab8	Card duel
+guideten-04	9766eb13	Victory (VICTORY text baked in)
+guideten-05	fa9d0593	TOON VRCZ Shirt reward
+lalaping-01	ca7883d0	Arrival at the pink crystal cathedral city
+lalaping-02	81e46ffc	LALAPING at the map table
+lalaping-03	23bc4209	LALAPING reaches out over the holo map
+lalaping-04	900ce965	LALAPING explains the duel hologram
+lalaping-05	1e984ef4	Duel table, orb on a cushion
+lalaping-06	6f6dd1b2	Card duel
+lalaping-07	9eaf86d8	Victory + NU VRCZ Ball (orb) reward (VICTORY text baked in)
+bobo-bg	b76f1eb8	Empty harbor, background only
+bobo-01	3a92b137	BOBO heroic stand
+bobo-02	8b9be767	BOBO challenges with cards
+bobo-03	00ac0121	Duel table
+bobo-04	7d8b9136	Duel, BOBO lunges
+bobo-05	d5226e08	BOBO defeated
+bobo-06	61b05225	Reward chest, ADD VRCZ Hat
+bobo-07	2813cb22	Reward chest, hat with wings (BOBO banner baked in)
+bobo-08	1b323de7	BOBO shows the hat
+asuna-01	f9419701	ASUNA challenge (DUEL text baked in)
+asuna-02	a7647f1d	Duel table
+asuna-03	87d59ba7	Victory + Relic Stand (VICTORY text baked in)
+asuna-reveal-01	925e368a	REVEAL (spoiler): shocked
+asuna-reveal-02	c2309619	REVEAL (spoiler): laughing, chibi bubble
+asuna-reveal-03	3b0bf0df	REVEAL (spoiler): flirting
