@@ -6,6 +6,7 @@ import { botPick } from '../src/engine/bot.ts';
 import { defs, pairs, story } from '../src/play-entry.ts';
 
 const N = +(process.argv[2] ?? 100);
+const fp = JSON.parse(readFileSync('docs/story/fusion-pairs-prod-2026-12-11.json', 'utf8'));   // production fusion pairs (the seed has only one)
 const pool = new Map<string, CardDef>((defs as any[]).map(c => [c.id, c as CardDef]));
 const script = JSON.parse(readFileSync('db/story/follow-you.json', 'utf8'));
 const sql = readFileSync('db/migrations/072_official_decks.up.sql', 'utf8');
@@ -18,8 +19,10 @@ const refs: Record<string, { cards: string[]; evo: string[] }> = { 'ละลา
 const defsOf = (ids: string[]) => ids.map(id => { const c = pool.get(id); if (!c) throw new Error('unknown card ' + id); return { ...c }; });
 
 let rs = 12345; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; };
-function play(player: { cards: string[]; evo: string[] }, enemy: { deck: string[]; evo?: string[] }, level: any, playerFirst: boolean): { win: boolean; turns: number } {
-  let g: Game = createGame([defsOf(player.cards), defsOf(enemy.deck)], Math.floor(rnd() * 1e9), playerFirst ? 0 : 1, { storyLinks: story, fusionPairs: pairs, interactive: true, extras: [defsOf(player.evo), defsOf(enemy.evo ?? [])] });
+function play(player: { cards: string[]; evo: string[] }, enemy: { deck: string[]; evo?: string[]; bonusLp?: number }, level: any, playerFirst: boolean): { win: boolean; turns: number } {
+  let g: Game = createGame([defsOf(player.cards), defsOf(enemy.deck)], Math.floor(rnd() * 1e9), playerFirst ? 0 : 1, { storyLinks: story, fusionPairs: fp, interactive: true, extras: [defsOf(player.evo), defsOf(enemy.evo ?? [])] });
+  for (let k = 0; k < ((enemy as any).bonusDraw ?? 0); k++) { const bp = g.players[1]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }
+  if (enemy.bonusLp) { g.players[1].lp += enemy.bonusLp; if (process.env.DBG) console.error('LP', g.players[1].lp); }
   if (level === 'hard') { const bp = g.players[1]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the server gives a hard bot
   for (let i = 0; i < 4000 && g.winner === null; i++) {
     const lv = g.active === 0 || (g.pending && (g.pending as any).responder === 0) ? 'normal' : level;
@@ -31,6 +34,7 @@ function play(player: { cards: string[]; evo: string[] }, enemy: { deck: string[
 const nameCount = (ids: string[]) => { const m = new Map<string, number>(); for (const id of ids) m.set(pool.get(id)?.name ?? id, (m.get(pool.get(id)?.name ?? id) ?? 0) + 1); return [...m].map(([n, c]) => `${n} ×${c}`).join(', '); };
 const rows: any[] = [];
 for (const d of script.duels) {
+  if (process.env.ONLY && !process.env.ONLY.split(',').includes(d.id)) continue;
   const refSet = d.playerDeck ? { 'เด็คสำเร็จของด่าน': { cards: d.playerDeck, evo: [] as string[] } } : refs;
   const cells: Record<string, { rate: number; turns: number }> = {};
   for (const [rn, rd] of Object.entries(refSet)) {

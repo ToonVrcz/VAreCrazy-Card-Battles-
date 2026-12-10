@@ -5,6 +5,7 @@ import { Rooms } from './rooms.ts';
 import { Campaign } from './campaign.ts';
 import { Beta } from './beta.ts';
 import { Features } from './features.ts';
+import { StoryDecks } from './story-decks.ts';
 import { SharedDecks } from './shared-decks.ts';
 import { GfxConfig } from './gfx-config.ts';
 import { Balance } from './balance.ts';
@@ -98,6 +99,10 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((a = path.match(/^\/api\/admin\/balance\/([\w-]+)\/simulate$/)) && m === 'POST') return send(res, 200, await new Balance(svc).simulate(u, a[1], Number(JSON.parse((await body(req)).toString() || '{}').games)));
       if (path === '/api/admin/beta' && m === 'GET') return send(res, 200, await new Beta(svc).status(u));
       if (path === '/api/admin/beta' && m === 'PUT') return send(res, 200, await new Beta(svc).set(u, JSON.parse((await body(req)).toString() || '{}')));
+      if (path === '/api/admin/story-decks' && m === 'GET') return send(res, 200, await new StoryDecks(svc).list(u));
+      { const sd = path.match(/^\/api\/admin\/story-decks\/([a-z0-9-]+)$/);
+        if (sd && m === 'PUT') return send(res, 200, await new StoryDecks(svc).save(u, sd[1], JSON.parse((await body(req)).toString() || '{}')));
+        if (sd && m === 'DELETE') return send(res, 200, await new StoryDecks(svc).remove(u, sd[1])); }
       if (path === '/api/admin/story' && m === 'GET') return send(res, 200, await new Features(svc).storyStatus(u));
       if (path === '/api/admin/story' && m === 'PUT') return send(res, 200, await new Features(svc).setStory(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);

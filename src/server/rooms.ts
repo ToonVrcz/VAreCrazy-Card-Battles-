@@ -112,6 +112,8 @@ export class Rooms {
       const row = { profiles: [o.pid, null], decks: [mine.d, { m: o.duel.deck, e: o.duel.evo ?? null }] };
       let g = await this.buildGame(tx, row, pool, pairs, story, byId);
       if (o.duel.level === 'hard') { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the client gives a hard bot
+      for (let k = 0; k < (o.duel.bonusDraw ?? 0); k++) { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // very hard duels: extra opening cards
+      if (o.duel.bonusLp) g.players[BOT_SEAT].lp += o.duel.bonusLp;   // very hard duels: the bot starts with extra LP
       const campaign: CampaignMeta = { story: o.storyId, duel: o.duel.id, pays: o.duel.pays, item: o.duel.item ?? null, level: o.duel.level };
       const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], campaign } as CampaignRoomMeta;
       g = advanceBot(g, meta, now);

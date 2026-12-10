@@ -7,7 +7,7 @@ export type SceneNode = { kind: 'scene'; bg?: string; img?: string; lines: Line[
 export type Target = { id: string; label: string; card: string; before: SceneNode[]; duel: string; after: SceneNode[] };
 export type HubNode = { kind: 'hub'; prompt: string; targets: Target[] };
 export type Node = SceneNode | HubNode | { kind: 'duel'; duel: string } | { kind: 'end'; text: string };
-export type DuelDef = { id: string; enemyName: string; enemyCard: string; deck: string[]; evo?: string[]; level: BotLevel; playerDeck?: string[]; pays: boolean; item?: string };
+export type DuelDef = { id: string; enemyName: string; enemyCard: string; deck: string[]; evo?: string[]; level: BotLevel; playerDeck?: string[]; pays: boolean; item?: string; bonusLp?: number; bonusDraw?: number };
 export interface Script { id: string; title: string; cover: string; items: { id: string; name: string; art?: string }[]; duels: DuelDef[]; chapters: { id: string; title: string; nodes: Node[] }[] }
 export type PublicDuel = Omit<DuelDef, 'deck' | 'evo' | 'playerDeck'> & { fixedDeck: boolean };
 export type PublicScript = Omit<Script, 'duels'> & { duels: PublicDuel[] };

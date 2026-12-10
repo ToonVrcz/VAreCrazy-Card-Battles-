@@ -25,6 +25,11 @@ const raw = async (db: any, code: string) => (await db.query(`SELECT status, sta
 const endTurn = async (w: any, d: { code: string; token: string }) => { const v: any = await w.rooms.view(d.code, d.token); const t0 = v.game.turn; for (let i = 0; i < 4; i++) { const c: any = await w.rooms.view(d.code, d.token); if (c.game.turn !== t0 || c.game.winner !== null) break; await w.rooms.act(d.code, d.token, { t: 'next' }); } return t0; };
 
 describe('story duel rooms', () => {
+  it('the final GOD WA duel gives the bot bonus LP (very hard) and the opening duel does not', async () => {
+    const w = await world(), f = await w.camp.startDuel(w.key, 'follow-you', 'final-godwa', deck), rf = await raw(w.db, f.code);
+    expect(rf.state.players[1].lp).toBe(200); expect(rf.state.players[0].lp).toBe(100);
+    const o = await w.camp.startDuel(w.key, 'follow-you', 'pk', deck), ro = await raw(w.db, o.code); expect(ro.state.players[1].lp).toBe(100);
+  }, 120000);
   it('startDuel returns a playing room where the human is seat 0 and the bot hand is redacted', async () => {
     const w = await world(), d = await w.camp.startDuel(w.key, 'follow-you', 'pk', deck), v: any = await w.rooms.view(d.code, d.token);
     expect(d.seat).toBe(0); expect(v.status).toBe('playing'); expect(v.seat).toBe(0);

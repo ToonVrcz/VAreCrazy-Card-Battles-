@@ -1,0 +1,254 @@
+[
+{
+"a": "1goku",
+"b": "lalaping",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "asuna",
+"b": "follow-you",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "baby",
+"b": "thai26",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "backji",
+"b": "nong-taengmo",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "badguy",
+"b": "tee",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "bam",
+"b": "thai32",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "bammie",
+"b": "jaojay",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "bobo",
+"b": "follow-you",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "chaem",
+"b": "oufilling",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "cutie",
+"b": "oufilling",
+"hp": 15,
+"atk": 5,
+"def": 0
+},
+{
+"a": "dnman",
+"b": "nong-taengmo",
+"hp": 20,
+"atk": 3,
+"def": 2
+},
+{
+"a": "god-wa",
+"b": "thai26",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "i-m-grape",
+"b": "lucky",
+"hp": 25,
+"atk": 7,
+"def": 0
+},
+{
+"a": "leon-s-kennedy",
+"b": "wendywendie",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "linlada",
+"b": "pk",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "lordnam",
+"b": "thomas",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "lucky",
+"b": "thomas",
+"hp": 20,
+"atk": 7,
+"def": 0
+},
+{
+"a": "melon",
+"b": "tan",
+"hp": 15,
+"atk": 5,
+"def": 0
+},
+{
+"a": "miki",
+"b": "nong-taengmo",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "mon",
+"b": "zeesky",
+"hp": 20,
+"atk": 3,
+"def": 0
+},
+{
+"a": "norman",
+"b": "tee",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "oufilling",
+"b": "lalaping",
+"hp": 20,
+"atk": 7,
+"def": 0
+},
+{
+"a": "oufilling",
+"b": "point",
+"hp": 25,
+"atk": 5,
+"def": 0
+},
+{
+"a": "pikachu",
+"b": "somyes",
+"hp": 15,
+"atk": 3,
+"def": 2
+},
+{
+"a": "pk",
+"b": "skymoon",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "pkxcy",
+"b": "lalaping",
+"hp": 20,
+"atk": 7,
+"def": 0
+},
+{
+"a": "pkxcy",
+"b": "skyra",
+"hp": 20,
+"atk": 5,
+"def": 0
+},
+{
+"a": "satoshi",
+"b": "bam",
+"hp": 20,
+"atk": 7,
+"def": 0
+},
+{
+"a": "skymoon",
+"b": "i-m-grape",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "smile",
+"b": "1goku",
+"hp": 20,
+"atk": 5,
+"def": 2
+},
+{
+"a": "somyes",
+"b": "lordnam",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "tan",
+"b": "cutie",
+"hp": 15,
+"atk": 5,
+"def": 0
+},
+{
+"a": "tee",
+"b": "1goku",
+"hp": 20,
+"atk": 10,
+"def": 0
+},
+{
+"a": "thai26",
+"b": "thai32",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "thomas",
+"b": "lalaping",
+"hp": 15,
+"atk": 7,
+"def": 0
+},
+{
+"a": "wendywendie",
+"b": "lalaping",
+"hp": 15,
+"atk": 10,
+"def": 0
+}
+]

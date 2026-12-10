@@ -1,0 +1,525 @@
+{
+"chars": [
+[
+"BABY-015",
+"holy",
+70,
+10,
+18
+],
+[
+"TEE-015",
+"poison",
+80,
+18,
+17
+],
+[
+"SOMYES-015",
+"lightning",
+95,
+25,
+12
+],
+[
+"BACKJI-015",
+"water",
+76,
+24,
+16
+],
+[
+"BADGUY-015",
+"poison",
+94,
+15,
+12
+],
+[
+"NORMAN-015",
+"physical",
+94,
+18,
+17
+],
+[
+"SKYMOON-015",
+"nature",
+100,
+18,
+18
+],
+[
+"SMILE-015",
+"water",
+90,
+35,
+1
+],
+[
+"DNMAN-015",
+"lightning",
+80,
+40,
+1
+],
+[
+"FOLLOW-YOU-015",
+"dark",
+90,
+20,
+14
+],
+[
+"TAN-015",
+"water",
+90,
+20,
+15
+],
+[
+"I-M-GRAPE-015",
+"fire",
+80,
+21,
+12
+],
+[
+"LEON-S-KENNEDY-015",
+"dark",
+85,
+25,
+13
+],
+[
+"PKXCY-015",
+"physical",
+85,
+24,
+12
+],
+[
+"MIKI-015",
+"physical",
+85,
+24,
+12
+],
+[
+"THAI26-015",
+"physical",
+85,
+24,
+12
+],
+[
+"1GOKU-015",
+"fire",
+84,
+20,
+15
+],
+[
+"SATOSHI-015",
+"holy",
+60,
+20,
+11
+],
+[
+"ASUNA-015",
+"holy",
+50,
+50,
+1
+],
+[
+"CUTIE-015",
+"nature",
+90,
+35,
+2
+],
+[
+"MON-015",
+"poison",
+85,
+40,
+2
+],
+[
+"PK-015",
+"neutral",
+85,
+25,
+15
+],
+[
+"CHAEM-015",
+"neutral",
+85,
+24,
+15
+],
+[
+"OUFILLING-015",
+"dark",
+90,
+20,
+17
+],
+[
+"LORDNAM-015",
+"dark",
+85,
+25,
+15
+],
+[
+"LUCKY-015",
+"water",
+76,
+24,
+16
+],
+[
+"THAI32-015",
+"holy",
+100,
+18,
+17
+],
+[
+"LALAPING-015",
+"holy",
+80,
+20,
+15
+],
+[
+"PIKACHU-015",
+"lightning",
+85,
+40,
+1
+],
+[
+"THOMAS-015",
+"fire",
+95,
+25,
+15
+],
+[
+"LINLADA-015",
+"fire",
+90,
+35,
+3
+],
+[
+"SKYRA-015",
+"lightning",
+60,
+40,
+2
+],
+[
+"ZEESKY-015",
+"lightning",
+78,
+23,
+16
+],
+[
+"BOBO-015",
+"water",
+80,
+30,
+11
+],
+[
+"BAMMIE-015",
+"water",
+95,
+25,
+11
+],
+[
+"BAM-015",
+"fire",
+95,
+25,
+11
+],
+[
+"WENDYWENDIE-015",
+"poison",
+95,
+10,
+16
+],
+[
+"GOD-WA-015",
+"poison",
+90,
+30,
+9
+],
+[
+"NONG-TAENGMO-015",
+"nature",
+80,
+30,
+11
+],
+[
+"JAOJAY-015",
+"water",
+60,
+40,
+0
+],
+[
+"POINT-015",
+"dark",
+87,
+30,
+8
+],
+[
+"MELON-015",
+"earth",
+90,
+35,
+3
+]
+],
+"fusion": [
+[
+"1goku",
+"lalaping"
+],
+[
+"asuna",
+"follow-you"
+],
+[
+"baby",
+"thai26"
+],
+[
+"backji",
+"nong-taengmo"
+],
+[
+"badguy",
+"tee"
+],
+[
+"bam",
+"thai32"
+],
+[
+"bammie",
+"jaojay"
+],
+[
+"bobo",
+"follow-you"
+],
+[
+"chaem",
+"oufilling"
+],
+[
+"cutie",
+"oufilling"
+],
+[
+"dnman",
+"nong-taengmo"
+],
+[
+"god-wa",
+"thai26"
+],
+[
+"i-m-grape",
+"lucky"
+],
+[
+"leon-s-kennedy",
+"wendywendie"
+],
+[
+"linlada",
+"pk"
+],
+[
+"lordnam",
+"thomas"
+],
+[
+"lucky",
+"thomas"
+],
+[
+"melon",
+"tan"
+],
+[
+"miki",
+"nong-taengmo"
+],
+[
+"mon",
+"zeesky"
+],
+[
+"norman",
+"tee"
+],
+[
+"oufilling",
+"lalaping"
+],
+[
+"oufilling",
+"point"
+],
+[
+"pikachu",
+"somyes"
+],
+[
+"pk",
+"skymoon"
+],
+[
+"pkxcy",
+"lalaping"
+],
+[
+"pkxcy",
+"skyra"
+],
+[
+"satoshi",
+"bam"
+],
+[
+"skymoon",
+"i-m-grape"
+],
+[
+"smile",
+"1goku"
+],
+[
+"somyes",
+"lordnam"
+],
+[
+"tan",
+"cutie"
+],
+[
+"tee",
+"1goku"
+],
+[
+"thai26",
+"thai32"
+],
+[
+"thomas",
+"lalaping"
+],
+[
+"wendywendie",
+"lalaping"
+]
+],
+"story": "i-m-grape>cutie i-m-grape>somyes leon-s-kennedy>oufilling backji>nong-taengmo backji>god-wa skymoon>lordnam skymoon>thomas god-wa>jaojay thomas>lalaping thomas>god-wa melon>thai32 bammie>jaojay lordnam>lucky cutie>somyes baby>bammie baby>bam thai32>thai26 thai32>skyra linlada>bam linlada>bobo lalaping>thomas lalaping>satoshi miki>norman miki>pkxcy badguy>norman skyra>somyes mon>cutie mon>tan jaojay>god-wa jaojay>badguy thai26>bammie tee>norman tee>badguy lucky>lordnam lucky>zeesky pikachu>somyes pikachu>dnman point>skyra point>asuna point>1goku chaem>pk nong-taengmo>backji smile>thai32 smile>baby satoshi>thomas satoshi>lalaping dnman>skyra dnman>norman pk>tan pk>chaem somyes>skyra somyes>pikachu asuna>oufilling bobo>linlada oufilling>asuna oufilling>leon-s-kennedy",
+"aff": {
+"among-us": "1GOKU,ASUNA,BADGUY,BAM,BAMMIE,BOBO,CHAEM,CUTIE,DNMAN,FOLLOW-YOU,GOD-WA,I-M-GRAPE,JAOJAY,LALAPING,LEON-S-KENNEDY,LINLADA,LORDNAM,LUCKY,MIKI,MON,NONG-TAENGMO,NORMAN,OUFILLING,PIKACHU,PK,PKXCY,SATOSHI,SKYMOON,SMILE,SOMYES,TAN,TEE,THOMAS,WENDYWENDIE,ZEESKY",
+"board-game": "1GOKU,ASUNA,BAM,LALAPING,LORDNAM,NONG-TAENGMO,OUFILLING,POINT,SATOSHI,SKYRA",
+"fivem": "BACKJI,NONG-TAENGMO",
+"ghost-story": "ASUNA,CHAEM,LALAPING,OUFILLING,PKXCY,SATOSHI",
+"goose-goose-duck": "1GOKU,ASUNA,BABY,BAM,BAMMIE,CHAEM,CUTIE,DNMAN,GOD-WA,I-M-GRAPE,JAOJAY,LALAPING,LORDNAM,NONG-TAENGMO,OUFILLING,PKXCY,POINT,SATOSHI,SKYRA,SOMYES,TAN,TEE,THAI26,THAI32",
+"ragnarok": "NORMAN,TEE",
+"roblox": "1GOKU,ASUNA,BAM,BOBO,CUTIE,FOLLOW-YOU,LORDNAM,MELON,POINT,SATOSHI,THAI26,THAI32",
+"rov": "ASUNA,BADGUY,CHAEM,MIKI,NORMAN,TEE"
+},
+"sig": {
+"1goku": "SPL-011",
+"baby": "SPL-012",
+"bam": "SPL-013",
+"bobo": "SPL-014",
+"chaem": "SPL-015",
+"cutie": "SPL-016",
+"dnman": "SPL-017",
+"follow-you": "SPL-018",
+"i-m-grape": "SPL-019",
+"lalaping": "SPL-020",
+"linlada": "SPL-021",
+"melon": "SPL-022",
+"miki": "SPL-023",
+"nong-taengmo": "SPL-024",
+"norman": "SPL-025",
+"pikachu": "SPL-026",
+"pk": "SPL-027",
+"pkxcy": "SPL-028",
+"satoshi": "SPL-029",
+"skymoon": "SPL-030",
+"tan": "SPL-031",
+"tee": "SPL-032",
+"thai26": "SPL-033",
+"thomas": "SPL-034",
+"zeesky": "SPL-035",
+"asuna": "SPL-050",
+"skyra": "SPL-051",
+"backji": "TRP-011",
+"badguy": "TRP-012",
+"bammie": "TRP-013",
+"god-wa": "TRP-014",
+"jaojay": "TRP-015",
+"leon-s-kennedy": "TRP-016",
+"lordnam": "TRP-017",
+"lucky": "TRP-018",
+"mon": "TRP-019",
+"oufilling": "TRP-020",
+"smile": "TRP-021",
+"somyes": "TRP-022",
+"thai32": "TRP-023",
+"wendywendie": "TRP-024",
+"point": "TRP-035"
+},
+"evo": {
+"1goku": [
+"1GOKU-040"
+],
+"lalaping": [
+"LALAPING-040",
+"LALAPING-070"
+],
+"satoshi": [
+"SATOSHI-040",
+"SATOSHI-070"
+],
+"badguy": [
+"BADGUY-040"
+],
+"tee": [
+"TEE-040"
+],
+"norman": [
+"NORMAN-040"
+],
+"follow-you": [
+"FOLLOW-YOU-040",
+"FOLLOW-YOU-070"
+]
+}
+}
