@@ -4,6 +4,7 @@ import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { Beta } from './beta.ts';
 import { SharedDecks } from './shared-decks.ts';
+import { GfxConfig } from './gfx-config.ts';
 import { Balance } from './balance.ts';
 
 const need = (u: any, p: string) => { if (!can(u, p)) throw new AppError(403, 'ไม่มีสิทธิ์: ' + p); };
@@ -49,6 +50,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/matches' && m === 'GET') return send(res, 200, await new Economy(svc).matches(pkey, Number(url.searchParams.get('limit') ?? 30)));
       if (path === '/api/play/frames' && m === 'GET') return send(res, 200, await svc.publicFrames());
       if (path === '/api/play/fusion-pairs' && m === 'GET') return send(res, 200, { pairs: await new GameData(svc).fusionPairs() });
+      if (path === '/api/play/gfx-config' && m === 'GET') return send(res, 200, await new GfxConfig(svc).get());
       if (path === '/api/play/config' && m === 'GET') return send(res, 200, await new GameData(svc).playConfig());
       if (path === '/api/play/shop' && m === 'GET') return send(res, 200, await new Economy(svc).shop(pkey));
       if (path === '/api/play/draw' && m === 'GET') return send(res, 200, await new Economy(svc).drawInfo(pkey));
@@ -77,6 +79,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/admin/economy/price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetPrice(Number(b.level), String(b.currency), Number(b.price))); }
       if (path === '/api/admin/economy/signature-price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetSignaturePrice(String(b.id ?? ''), b.price === null || b.price === '' || b.price === undefined ? null : Number(b.price))); }
       if (path === '/api/admin/economy/price' && m === 'DELETE') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminRemovePrice(Number(b.level))); }
+      if (path === '/api/admin/gfx-config' && m === 'GET') { need(u, 'users'); return send(res, 200, await new GfxConfig(svc).get()); }
+      if (path === '/api/admin/gfx-config' && m === 'PUT') return send(res, 200, await new GfxConfig(svc).put(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/shared-decks' && m === 'GET') return send(res, 200, await new SharedDecks(svc).adminList(u));
       if ((a = path.match(/^\/api\/admin\/shared-decks\/([0-9a-f-]{36})$/i)) && m === 'PUT') return send(res, 200, await new SharedDecks(svc).moderate(u, a[1], JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/balance' && m === 'GET') return send(res, 200, await new Balance(svc).list(u, String(url.searchParams.get('kind') || 'l15')));

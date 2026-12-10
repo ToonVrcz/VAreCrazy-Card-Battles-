@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS gfx_config;
