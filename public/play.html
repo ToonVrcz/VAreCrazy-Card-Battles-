@@ -499,6 +499,7 @@ small,.hint,.lbhint,.c-hint{min-height:0}
 #stv .stv-plate{position:absolute;left:12%;right:12%;top:2.4%;padding:1px 4px;background:#3a2308;border:1px solid #d8aa3f;border-radius:6px;color:#ffe9a8;font-weight:700;font-size:13px;text-align:center}
 #stv .stv-panel{width:100%;max-width:440px;background:#1b0b2e;border:2px solid #d8aa3f;border-radius:14px;padding:14px;text-align:center}#stv .stv-panel .stv-cw{width:150px;margin:0 auto 8px}
 #stv .stv-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}#stv .stv-sub{color:#cbb;font-size:14px;margin:4px 0}
+body:not(.storyon) [data-story]{display:none!important}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -1872,6 +1873,7 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
  let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;mark(document.body)},120)}).observe(document.body,{childList:true,subtree:true});mark(document.body);
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}})})();
 
+try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1');if(localStorage.getItem('vcz_story_on')==='1')document.body.classList.add('storyon')}catch(e){}
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-story]');if(b){e.preventDefault();storyEntry()}});
 /* ===== Story Mode (campaign): visual-novel scenes, a hub, and duels with the player's own deck on server-driven bot rooms ===== */
@@ -1897,7 +1899,7 @@ async function storyHome(msg){
   if(msg)r.append(stE('p','stv-sub',msg));
   const g=stE('div','stv-grid');
   l.stories.forEach(s=>{const b=stE('button','stv-tc');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);const w=stE('div','stv-cw');w.append(stImg(s.id,s.cover,'',s.title));b.append(w,stE('b','',s.title),stE('span','stv-sub','ของสำคัญ '+s.items.have+'/'+s.items.total));b.onclick=()=>storyOpen(s.id);g.append(b)});
-  r.append(g)}catch(e){r.textContent='';const top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>{stClose();lobby()}));r.append(top,stE('p','stv-sub',e.message))}}
+  r.append(g)}catch(e){r.textContent='';const top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>{stClose();lobby()}));r.append(top,stE('p','stv-sub','โหลด Story Mode ไม่ได้ในตอนนี้ (เซิร์ฟเวอร์ยังไม่รองรับหรือเชื่อมต่อไม่ได้) ลองใหม่ภายหลัง'))}}
 
 async function storyOpen(id){
  try{const g=await API('/story/'+encodeURIComponent(id)),F=VCZE.storyFlow;
