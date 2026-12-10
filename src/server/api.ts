@@ -2,6 +2,7 @@ import { CardService, AppError, can } from './service.ts';
 import { GameData } from './gamedata.ts';
 import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
+import { Campaign } from './campaign.ts';
 import { Beta } from './beta.ts';
 import { SharedDecks } from './shared-decks.ts';
 import { GfxConfig } from './gfx-config.ts';
@@ -52,6 +53,12 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/fusion-pairs' && m === 'GET') return send(res, 200, { pairs: await new GameData(svc).fusionPairs() });
       if (path === '/api/play/gfx-config' && m === 'GET') return send(res, 200, await new GfxConfig(svc).get());
       if (path === '/api/play/config' && m === 'GET') return send(res, 200, await new GameData(svc).playConfig());
+      if ((a = path.match(/^\/api\/play\/story(?:\/([a-z0-9-]+)(?:\/(duel))?)?$/))) {   // Story Mode (campaign): list, one story, start a duel (then play it through /api/play/rooms/<code>)
+        const camp = new Campaign(svc);
+        if (!a[1] && m === 'GET') return send(res, 200, await camp.list(pkey));
+        if (a[1] && !a[2] && m === 'GET') return send(res, 200, await camp.get(pkey, a[1]));
+        if (a[1] && a[2] && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await camp.startDuel(pkey, a[1], String(b.duel ?? ''), b.deck, b.evo)); }
+      }
       if (path === '/api/play/shop' && m === 'GET') return send(res, 200, await new Economy(svc).shop(pkey));
       if (path === '/api/play/draw' && m === 'GET') return send(res, 200, await new Economy(svc).drawInfo(pkey));
       if (path === '/api/play/draw' && m === 'POST') return send(res, 200, await new Economy(svc).draw(pkey, JSON.parse((await body(req)).toString() || '{}').times));
