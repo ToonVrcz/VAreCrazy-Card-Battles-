@@ -27,6 +27,11 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
   if (process.env.SIM_V3 !== '0') { for (const f of (process.env.SIM_MIGS ?? '055_element_matrix_v3,056_signature_v2').split(',')) await db.exec(readFileSync(`db/migrations/${f}.up.sql`, 'utf8')); }
   if (process.env.FUS_BONUS) { const [h, a, d, bp] = process.env.FUS_BONUS.split(',').map(Number); await db.query("UPDATE game_rules SET value=$1::jsonb WHERE key='fusion_any_pair'", [JSON.stringify({ enabled: true, hp: h, atk: a, def: d })]); await db.query("UPDATE game_rules SET value=jsonb_set(value,'{bottom_card_percent}',$1::jsonb) WHERE key='fusion_stack_stats'", [String(bp ?? 50)]); }
   if (process.env.DBG) console.log('DBG', JSON.stringify((await db.query<any>("SELECT support->'ops' o FROM cards WHERE character_id='SPL-011'")).rows));
+  if (process.env.SYN_MODE) {   // e.g. SYN_MODE=others:2:2:14:5 -> scale hp x2, def x2 for every group except among-us / goose-goose-duck; cap hp 14 def 5.  all:... scales every group.
+    const [mode, kh, kd, ch, cd] = process.env.SYN_MODE.split(':'); const skip = mode === 'others' ? "AND v.key NOT IN ('among-us','goose-goose-duck')" : '';
+    await db.exec(`UPDATE affiliation_synergies s SET amount = amount * CASE s.stat WHEN 'hp' THEN ${+kh} ELSE ${+kd} END FROM taxonomy_values v WHERE v.id = s.affiliation_id ${skip}`);
+    await db.query("UPDATE game_rules SET value=$1::jsonb WHERE key='synergy_cap'", [JSON.stringify({ hp: +ch, def: +cd })]);
+  }
   const rooms: any = new Rooms(svc);
   const { pool, pairs, story } = await rooms.loadPool();
   const cfg = await loadPlayConfig(db as any);
@@ -44,7 +49,7 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
   });
   const t0 = Date.now();
   if (MODE === 'panel') {
-    const panel: any[] = JSON.parse(readFileSync('/tmp/sim/decks.json', 'utf8')), vars: any[] = JSON.parse(readFileSync('/tmp/sim/variants.json', 'utf8'));
+    const panel: any[] = JSON.parse(readFileSync('/tmp/sim/decks.json', 'utf8')), vars: any[] = JSON.parse(readFileSync((process.env.VARIANTS ?? '/tmp/sim/variants.json'), 'utf8'));
     for (const v of vars) { let w = 0, n = 0; for (const d of panel) { if (d.name === v.base) continue; for (let k = 0; k < N; k++) { const g = play(mk(v), mk(d), (k % 2) as 0 | 1); if (g.winner === 0) w++; n++; } } console.log(`${v.name}\t${(100 * w / n).toFixed(1)}%\tn=${n}`); }
     console.log(((Date.now() - t0) / 1000).toFixed(0) + 's'); return;
   }
