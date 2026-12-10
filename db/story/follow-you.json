@@ -71,7 +71,7 @@
     "TRP-002",
     "SPL-007"
    ],
-   "level": "normal",
+   "level": "easy",
    "playerDeck": [
     "FOLLOW-YOU-015",
     "FOLLOW-YOU-015",
@@ -375,6 +375,57 @@
    "level": "hard",
    "pays": true,
    "item": "relic-stand"
+  },
+  {
+   "id": "final-godwa",
+   "enemyName": "GOD WA",
+   "enemyCard": "GOD-WA-015",
+   "deck": [
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "MON-015",
+    "MON-015",
+    "MON-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "THAI26-015",
+    "THAI26-015",
+    "THAI26-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "TRP-014",
+    "TRP-014",
+    "TRP-014",
+    "SPL-041",
+    "SPL-041",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "SPL-047",
+    "SPL-047",
+    "SPL-062",
+    "SPL-062",
+    "SPL-062",
+    "TRP-036",
+    "TRP-036"
+   ],
+   "level": "hard",
+   "pays": true,
+   "bonusLp": 100,
+   "bonusDraw": 2
   }
  ],
  "chapters": [
@@ -878,6 +929,37 @@
        "who": "Follow You",
        "text": "พลังกำลังกลับมา!",
        "portrait": "portrait-pup"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-06",
+     "lines": [
+      {
+       "who": "GOD WA",
+       "text": "ขอบใจที่รวมของทั้งห้าชิ้นไว้ให้ข้านะ",
+       "portrait": "portrait-godwa"
+      },
+      {
+       "who": "Copter",
+       "text": "GOD WA! ครั้งนี้ฉันไม่หนีแล้ว",
+       "portrait": "portrait-copter"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "final-godwa"
+    },
+    {
+     "kind": "scene",
+     "img": "op-08",
+     "lines": [
+      {
+       "who": "GOD WA",
+       "text": "ไม่...เป็นไปไม่ได้...",
+       "portrait": "portrait-godwa"
       }
      ]
     },

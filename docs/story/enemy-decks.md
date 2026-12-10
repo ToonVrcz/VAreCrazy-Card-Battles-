@@ -36,3 +36,7 @@ Pairs come from the production table (`docs/story/fusion-pairs-prod-2026-12-11.j
 - GUIDETEN: LALAPING, SMILE, TEE. LALAPING: GUIDETEN, OUFILLING, PKXCY, THOMAS, WENDYWENDIE. PK: LINLADA, SKYMOON. BOBO and ASUNA: FOLLOW YOU. GOD WA: THAI26.
 - Sim with Fusion (50-100 games, vs ละลายเกาะ / หลุมพลาง): PK 78/64, GUIDETEN 90/60, LALAPING 86/68, BOBO 68/72, ASUNA 82/70. Opening duel GOD WA: 49% vs the fixed deck even after softening (bot level set to normal, fewer buffs); a person should do better than the bot driving the fixed deck.
 - Side effects: the holy board in LALAPING's deck also hurts its dark OUFILLING (x2); ASUNA has no board; BOBO keeps one LINLADA (fire) under the water board.
+
+## GOD WA — 2 ระดับ (แก้ 2026-12-11)
+- **opening-godwa** (ด่านเปิด): ระดับเริ่มต้น `easy` — sim ผู้เล่นชนะ ~91%
+- **final-godwa** (ด่านจบ ตอน 2): ยากมาก — `hard` + `bonusLp: 100` (บอทเริ่ม 200 LP) + `bonusDraw: 2` (เริ่มมีการ์ดเพิ่ม 2 ใบ); sim ผู้เล่นชนะ ~43% / ~37% (ละลายเกาะ / หลุมพลาง). ไม่ได้ปลดไอเท็ม, จ่าย Point ตามปกติ

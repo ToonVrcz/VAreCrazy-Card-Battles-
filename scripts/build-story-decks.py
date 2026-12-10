@@ -15,9 +15,21 @@ D={
  'bobo':(deck([('BOBO-015',3),('BAMMIE-015',3),('BACKJI-015',3),('JAOJAY-015',2),('FOLLOW-YOU-015',3),('LINLADA-015',1),('FUS-001',3),('SPL-037',3),('TRP-026',1),('SPL-014',3),('SPL-053',3),('SPL-056',3),('SPL-052',1),('TRP-053',2),('SPL-007',3),('TRP-009',2),('TRP-001',1)]),[]),
  'asuna':(deck([('ASUNA-015',3),('OUFILLING-015',3),('SATOSHI-015',3),('PKXCY-015',3),('CHAEM-015',3),('FOLLOW-YOU-015',2),('FUS-001',3),('SPL-050',3),('SPL-056',3),('SPL-052',3),('SPL-057',1),('SPL-053',3),('TRP-054',1),('TRP-045',1),('TRP-040',1),('TRP-053',2),('SPL-007',2)]),[]),
 }
+FINAL=(deck([('GOD-WA-015',3),('MON-015',3),('BADGUY-015',3),('TEE-015',3),('THAI26-015',3),('JAOJAY-015',2),('FUS-001',3),('TRP-014',3),('SPL-041',2),('SPL-053',3),('SPL-007',3),('TRP-009',2),('SPL-047',2),('SPL-062',3),('TRP-036',2)]),[])
+if not any(d['id']=='final-godwa' for d in j['duels']):
+    j['duels'].append({'id':'final-godwa','enemyName':'GOD WA','enemyCard':'GOD-WA-015','deck':[],'level':'hard','pays':True,'bonusLp':100})
+D['final-godwa']=FINAL
+c2=[c for c in j['chapters'] if c['id']=='c2-ritual'][0]
+if not any(n.get('duel')=='final-godwa' for n in c2['nodes']):
+    i=[k for k,n in enumerate(c2['nodes']) if n['kind']=='end'][0]
+    c2['nodes'][i:i]=[
+     {'kind':'scene','img':'op-06','lines':[{'who':'GOD WA','text':'ขอบใจที่รวมของทั้งห้าชิ้นไว้ให้ข้านะ','portrait':'portrait-godwa'},{'who':'Copter','text':'GOD WA! ครั้งนี้ฉันไม่หนีแล้ว','portrait':'portrait-copter'}]},
+     {'kind':'duel','duel':'final-godwa'},
+     {'kind':'scene','img':'op-08','lines':[{'who':'GOD WA','text':'ไม่...เป็นไปไม่ได้...','portrait':'portrait-godwa'}]}]
 for d in j['duels']:
     d['deck'],evo=D[d['id']]
-    if d['id']=='opening-godwa': d['level']='normal'   # the opening duel must be winnable with the fixed deck
+    if d['id']=='final-godwa': d['bonusLp']=100; d['bonusDraw']=2   # very hard: the bot starts with 200 LP
+    if d['id']=='opening-godwa': d['level']='easy'   # beginner level: the opening duel must be winnable with the fixed deck
     if evo: d['evo']=evo
     else: d.pop('evo',None)
 open(P,'w').write(json.dumps(j,ensure_ascii=False,indent=1)+'\n')
