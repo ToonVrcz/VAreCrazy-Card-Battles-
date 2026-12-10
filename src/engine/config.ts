@@ -15,7 +15,7 @@ export interface GameConfig {
 /** Game Synergy (variant B7): units of one side that share a game group get max-HP / DEF bonuses while >= min distinct units of that group are on the field.
  *  HP raises the MAX only (no instant heal); no ATK. groups = tiers per group (highest tier reached applies), members = card id -> its groups, cap = per-unit ceiling. Empty groups = off. */
 export interface SynergyTier { min: number; stat: 'hp' | 'def'; amount: number; stacks: number }
-export interface SynergyConfig { cap: { hp: number; def: number }; groups: Record<string, SynergyTier[]>; members: Record<string, string[]> }
+export interface SynergyConfig { cap: { hp: number; def: number }; groups: Record<string, SynergyTier[]>; members: Record<string, string[]>; /** display names of the groups (key -> current name from the CMS taxonomy); display only */ names?: Record<string, string> }
 export const DEFAULT_SYNERGY: SynergyConfig = { cap: { hp: 10, def: 4 }, groups: {}, members: {} };
 export const DEFAULT_CONFIG: GameConfig = {
   lp: 100, handMax: 10, sacrifice: { 40: 1, 70: 2, 99: 3 }, sacrificeSameLevel: false,
