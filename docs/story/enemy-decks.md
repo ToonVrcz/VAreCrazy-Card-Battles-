@@ -23,3 +23,10 @@ Built by `scripts/build-story-decks.py` into `db/story/follow-you.json`. Sim: `n
 - Evo rule (owner): an enemy's Evo deck holds only its own character's forms. Only GUIDETEN (Lv40) and LALAPING (Lv40, Lv70) have forms; PK, BOBO, ASUNA, GOD WA get none until forms exist.
 - Fusion: partners exist in the DB (e.g. GUIDETEN+LALAPING/SMILE/TEE, LALAPING+OUFILLING/PKXCY/THOMAS/WENDYWENDIE, PK+LINLADA/SKYMOON, GOD WA+THAI26, BOBO/ASUNA+FOLLOW YOU) but no enemy deck uses Fusion yet (pending owner answer).
 - Rates vs ละลายเกาะ stay above the target band (the same accepted limit as v1); vs หลุมพลาง they are mostly in or near it.
+
+## Decks without Evo (owner rule: lean on power-ups instead; every card in the game may be used)
+- **GOD WA**: ATK burst (ดาบวิญญาณ, พลังระเบิด), hunter traps (จังหวะทอง, เลือดนักล่า), weakening curse (คำสาปอ่อนแรง).
+- **PK**: merchant card draw (ตาสว่าง, คลังความรู้), two-in-one buff (สองแรงรวม), shields and heals.
+- **BOBO**: duelist burst (ดาบวิญญาณ, สองแรงรวม, พลังระเบิด) + attack traps (ฟาดฟันสุดแรง, ลุกขึ้นสู้).
+- **ASUNA**: all-in glass cannon: ATK/DEF buffs (สองแรงรวม, พลังระเบิด, ดาบวิญญาณ), heal, miracle/guard traps.
+Latest sim (60-80 games): GOD WA fixed-deck 63%; PK 78/60; BOBO 75/70; ASUNA 83/71 (vs ละลายเกาะ / หลุมพลาง).
