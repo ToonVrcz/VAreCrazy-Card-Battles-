@@ -1078,7 +1078,7 @@ function pvLobby(msg,ad){const m=$('#md');m.className='on pvf pvn pvl';m.dataset
  m.innerHTML=`<header class="pvt"><div class="pvid">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b></div>${pvCur()}</header>
  <section class="pvhero"><button class="pvbt" id="pvb"><i class="vi vi-swords"></i><b>Battle</b><small>เริ่มการดวล</small></button>${botLvHtml()}</section>
  <div class="pvtl">${T.map(t=>`<button data-t="${esc(t[0])}"><i class="vi vi-${esc(t[1])}"></i><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`).join('')}</div>
- <div class="pvsr"><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
+ <div class="pvsr"><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
  <section class="pvev">${EVC()}</section>${msg?`<div class="pvm">${esc(msg)}</div>`:''}${pvNav('lobby')}`;
  pvFin(m);iconize(m);m.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{const t=el.dataset.t;if(t==='mis')missions();else goTo(t)});
  m.querySelector('#pvb').onclick=()=>pvSheet(m);
@@ -1101,7 +1101,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  <section class="cp c-dk" aria-label="เด็คที่ใช้"><div class="row"><h4><i class="vi vi-deck"></i> เด็คที่ใช้งาน</h4><button class="cg" data-go="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="cp c-ms" aria-label="สุ่มการ์ด"><div class="row"><h4><i class="vi vi-gem"></i> สุ่มการ์ด</h4><span><a href="#" id="lmo" style="color:#e2b440;margin-right:10px;font-size:22px">⋯ เพิ่มเติม</a><button class="cg" data-go="draw">สุ่มเลย ›</button></span></div><div class="c-fc">${featCards().map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.name)}"><figcaption>${x.t==='rare'?'💎 หายาก':'🗺️ กระดาน'}</figcaption></figure>`).join('')}</div></section>
  <button class="c-play" id="lb" aria-label="เล่นกับบอท">เล่นกับบอท</button>${botLvHtml('c-blv')}
- <div class="c-fb">${FB()} <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:487px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:665px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:843px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1021px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
+ <div class="c-fb">${FB()} <button data-story>📖 Story Mode</button> <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:487px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:665px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:843px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1021px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
  lobbyK();
  document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{goTo(el.dataset.go)});
  $('#lgd').onclick=()=>guide(0);sndWire($('.c-top'));$('#lb').onclick=()=>{closeM();start()};
@@ -1116,7 +1116,7 @@ function lobby(msg=''){document.body.classList.remove('ingame');$('#md').classNa
  $('#md').innerHTML=`<div class="lbhero" aria-hidden="true"><img class="hb" src="/assets/lobby/ball.webp" alt=""><img class="hn" src="/assets/lobby/nu.webp" alt=""><img class="ha" src="/assets/lobby/add.webp" alt=""><img class="ht" src="/assets/lobby/toon.webp" alt=""></div><div class="box lbx"><div class="lbh"><h3>VAreCrazy Card Battle</h3><span><button data-tut>📖 สอนเล่น</button> <button id="lgd" aria-label="คู่มือ"><i class="vi vi-help"></i></button></span></div>
  ${msg?`<p class="lbe">${esc(msg)}</p>`:''}
  <div class="lbg"><section class="lbs lbid" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div class="lbn"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?`<span><i class="vi vi-point"></i> ${esc(ME.points)} · <i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span><small>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Coin โบนัส</small>`:'<small>เล่นกับบอทได้ตามปกติ</small>'}</div>${ME.ok?'<button class="lbp" data-sc="profile">โปรไฟล์ ›</button>':''}</section>
- <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button>${botLvHtml()}<div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><button id="ljo">🔑 เข้าห้องด้วยรหัส</button></div><p class="lbhint">บอท = ฝึกเล่น ไม่มีรางวัล<br>จับคู่/ห้อง = สู้คนจริง ได้ Point</p></section>
+ <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button>${botLvHtml()}<div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lst" data-story>📖 Story Mode</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><button id="ljo">🔑 เข้าห้องด้วยรหัส</button></div><p class="lbhint">บอท = ฝึกเล่น ไม่มีรางวัล<br>จับคู่/ห้อง = สู้คนจริง ได้ Point</p></section>
  <section class="lbs lbdeck" aria-label="เด็คที่ใช้"><div class="lbt"><b><i class="vi vi-deck"></i> เด็คที่ใช้</b><button class="lbp" data-sc="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="lbs lbnews" aria-label="ประกาศและกิจกรรม"><div class="lbt"><b><i class="vi vi-news"></i> ประกาศ / กิจกรรม</b></div>${EVC()}<button class="lbp evgo" data-sc="shop">ไปที่ร้านค้า ›</button></section></div>
  ${hint?`<div class="hintl">💡 ${hint}</div>`:''}
@@ -1872,6 +1872,8 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
  let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;mark(document.body)},120)}).observe(document.body,{childList:true,subtree:true});mark(document.body);
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}})})();
 
+function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-story]');if(b){e.preventDefault();storyEntry()}});
 /* ===== Story Mode (campaign): visual-novel scenes, a hub, and duels with the player's own deck on server-driven bot rooms ===== */
 let STV=null;
 const stE=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e};

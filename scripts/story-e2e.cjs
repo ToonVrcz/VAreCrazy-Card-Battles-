@@ -10,6 +10,16 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   const mk = async (vp) => { const c = await br.newContext({ ...devices['Pixel 5'], ...(vp ? { viewport: vp } : {}) }); await c.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); localStorage.setItem('vcz_intro', '1'); } catch (e) {} }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept()); await p.goto(BASE + '/play'); await p.waitForFunction(() => typeof storyHome === 'function' && document.body.innerText.length > 40, null, { timeout: 30000 }); return p; };
   try {
     const p = await mk();
+    const inView = async pg => pg.evaluate(() => { const vis = [...document.querySelectorAll('[data-story]')].find(b => b.offsetParent !== null); if (!vis) return false; const r = vis.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 20; });
+    ok('portrait lobby shows Story button inside the viewport', await inView(p));
+    await p.locator('[data-story]:visible').first().click(); await p.waitForSelector('#stv .stv-tc', { timeout: 20000 }); ok('tapping the lobby Story button opens story select', true);
+    await p.evaluate(() => stClose()); 
+    const lz = await mk({ width: 844, height: 390 }); await lz.waitForTimeout(800);
+    ok('landscape lobby shows Story button inside the viewport', await inView(lz)); await lz.screenshot({ path: '/tmp/story-lobby-landscape.png' });
+    const nc = await br.newContext({ ...devices['Pixel 5'] }); await nc.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); } catch (e) {} }); await nc.route('**/api/**', r => r.abort());
+    const np = await nc.newPage(); await np.goto(BASE + '/play'); await np.waitForFunction(() => typeof storyEntry === 'function' && document.body.innerText.length > 40, null, { timeout: 30000 }); await np.waitForTimeout(1500);
+    await np.evaluate(() => storyEntry()); await np.waitForSelector('.t', { timeout: 5000 }); ok('no profile: shows the explanation, no story call', /ต้องมีโปรไฟล์/.test(await np.innerText('.t')) && (await np.locator('#stv').count()) === 0);
+    await p.screenshot({ path: '/tmp/story-lobby-portrait.png' });
     await p.evaluate(() => storyHome()); await p.waitForSelector('#stv .stv-tc', { timeout: 20000 });
     ok('story select lists Follow You', /Follow You/.test(await p.innerText('#stv')));
     await p.click('#stv .stv-tc'); await p.waitForSelector('#stv.scene', { timeout: 20000 });
