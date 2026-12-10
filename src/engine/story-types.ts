@@ -9,5 +9,5 @@ export type HubNode = { kind: 'hub'; prompt: string; targets: Target[] };
 export type Node = SceneNode | HubNode | { kind: 'duel'; duel: string } | { kind: 'end'; text: string };
 export type DuelDef = { id: string; enemyName: string; enemyCard: string; deck: string[]; evo?: string[]; level: BotLevel; playerDeck?: string[]; pays: boolean; item?: string };
 export interface Script { id: string; title: string; cover: string; items: { id: string; name: string; art?: string }[]; duels: DuelDef[]; chapters: { id: string; title: string; nodes: Node[] }[] }
-export type PublicDuel = Omit<DuelDef, 'deck' | 'evo' | 'playerDeck'>;
+export type PublicDuel = Omit<DuelDef, 'deck' | 'evo' | 'playerDeck'> & { fixedDeck: boolean };
 export type PublicScript = Omit<Script, 'duels'> & { duels: PublicDuel[] };

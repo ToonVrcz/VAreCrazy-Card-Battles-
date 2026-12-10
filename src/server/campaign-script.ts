@@ -38,5 +38,5 @@ export function validateScript(input: unknown, pool: Map<string, CardDef>): stri
 
 /** The script as sent to players: no enemy decks, no fixed player deck. */
 export function publicScript(s: Script): PublicScript {
-  return { ...s, duels: s.duels.map(({ deck: _d, evo: _e, playerDeck: _p, ...rest }) => rest) };
+  return { ...s, duels: s.duels.map(({ deck: _d, evo: _e, playerDeck: _p, ...rest }) => ({ ...rest, fixedDeck: !!_p })) };
 }
