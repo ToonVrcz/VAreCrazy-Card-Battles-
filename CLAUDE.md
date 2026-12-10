@@ -44,6 +44,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - Online: per-seat tokens, 90 s turn timer (auto end turn; 3 timeouts = loss), absent > 2 min = loss, resign button.
 - Rules in the Admin rules table are mostly Claude proposals Toon accepted ("ตกลง"); element matrix is a proposal.
 
+## Status (2026-12-10, Fusion balance, deployed)
+Deployed: main = see git log (feat/signature-buff). Migration 069 applied (next new migration = 070; 051 still only on `fix/lv15-no-heal`). Edge `api` v48 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s34` (commit d47e4be); rollback ref, do not delete: `s33` (v47).
+- Owner rule: stats ordered by summon difficulty Lv15 < Signature < Fusion < Evo Lv40 < Lv70 < Lv99. Fusion now: second card 30% (`fusion_stack_stats.bottom_card_percent`, previously ignored by games, now wired into `GameConfig.fusionStack`), any-pair bonus HP+10/ATK+5. Bot now casts raise-to Signature spells.
+
 ## Status (2026-12-10, late, deployed)
 Deployed: main = fb3f090 (rename cards + Game Synergy, migration 068 applied; next new migration = 069). Web + migrations 066 and 067 (applied); edge `api` stays v47 (stub -> `edge-bundle.js` on `tmp-edge-bundle-s33`, commit 041149a; rollback ref v46 = `s32`). Next new migration = 069 (051 still only on `fix/lv15-no-heal`).
 - Draw cards: art-only crops (spell art mapping is a thematic guess, owner may swap in CMS); 5 power tiers common/uncommon/rare/epic/legendary (`cards.draw_tier`, rates in `game_rules.draw_rates` 58/24/12/4.5/1.5, epic+ pity at 30); filters on Shop/Draw/Deck builder.
