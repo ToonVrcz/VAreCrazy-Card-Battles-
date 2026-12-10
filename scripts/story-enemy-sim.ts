@@ -31,6 +31,7 @@ function play(player: { cards: string[]; evo: string[] }, enemy: { deck: string[
 const nameCount = (ids: string[]) => { const m = new Map<string, number>(); for (const id of ids) m.set(pool.get(id)?.name ?? id, (m.get(pool.get(id)?.name ?? id) ?? 0) + 1); return [...m].map(([n, c]) => `${n} ×${c}`).join(', '); };
 const rows: any[] = [];
 for (const d of script.duels) {
+  if (process.env.ONLY && !process.env.ONLY.split(',').includes(d.id)) continue;
   const refSet = d.playerDeck ? { 'เด็คสำเร็จของด่าน': { cards: d.playerDeck, evo: [] as string[] } } : refs;
   const cells: Record<string, { rate: number; turns: number }> = {};
   for (const [rn, rd] of Object.entries(refSet)) {
