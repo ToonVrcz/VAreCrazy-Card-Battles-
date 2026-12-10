@@ -1,6 +1,6 @@
 /** Allowed vocabulary for data-driven Signature Spell/Trap configs (cards.support). Shared by the server validator and the Admin editor.
  *  Everything listed here MUST be handled by the engine (tests/support-registry.test.ts checks parity against game.ts). */
-export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'negate_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
+export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'negate_trap', 'wipe_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
 /** Field-level ops: they are not tied to a character, so a card made only of these may have an empty link. */
 export const GLOBAL_OPS = ['negate_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp'] as const;
 export const SUPPORT_ELEMENTS = ['fire', 'water', 'lightning', 'earth', 'nature', 'poison', 'alchemy', 'dark', 'holy', 'physical', 'neutral', 'wind'] as const;
@@ -14,7 +14,7 @@ export const GENERIC_UNIT_TRIGGERS = ['self_attacked', 'own_attack', 'self_destr
 
 /** Thai labels for the Admin dropdowns. */
 export const SUPPORT_LABELS = {
-  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้', negate_trap: 'ยกเลิกกับดักของศัตรู' },
+  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้', negate_trap: 'ยกเลิกกับดักของศัตรู', wipe_trap: 'ทำลายกับดักที่คว่ำอยู่ของศัตรู 1 ใบ (ใบซ้ายสุด)' },
   who: { link: 'ตัวละครที่ผูก', ally: 'ตัวละครฝ่ายเรา (เลือก)', other_ally: 'ตัวละครฝ่ายเราตัวอื่น (เลือก)', enemy: 'ตัวละครศัตรู (เลือก)', attacker: 'ผู้โจมตี', victim: 'ผู้ถูกโจมตี' },
   stat: { atk: 'ATK', def: 'DEF' },
   element: { fire: 'ไฟ', water: 'น้ำ', lightning: 'สายฟ้า', earth: 'ดิน', nature: 'ธรรมชาติ', poison: 'พิษ', alchemy: 'เล่นแร่แปรธาตุ', dark: 'มืด', holy: 'แสง', physical: 'กายภาพ', neutral: 'กลาง', wind: 'ลม' },
@@ -34,6 +34,7 @@ export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?:
   redirect_attack: {},
   survive_at_1: {},
   negate_trap: {},
+  wipe_trap: {},
   reduce_battle_damage: { amount: 'req' },
   board_element: { amount: 'req', element: true, def: true },
   wipe_all: {},
@@ -102,7 +103,7 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
     const nt = s.ops.some((o: any) => o?.op === 'negate_trap');
     if (s.kind === 'trap' && (s.trigger === 'enemy_trap') !== nt) errors.push('trigger enemy_trap ต้องคู่กับ op negate_trap เท่านั้น');
     if (s.kind === 'spell' && s.ops.some((o: any) => ['attacker', 'victim'].includes(o?.who))) errors.push('เวทมนตร์ใช้ attacker/victim ไม่ได้');
-    if (s.kind === 'spell' && s.ops.some((o: any) => ['negate_target', 'negate_trap', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage'].includes(o?.op))) errors.push('op ชุดป้องกันใช้ได้เฉพาะกับดัก');
+    if (s.kind === 'spell' && s.ops.some((o: any) => ['negate_target', 'negate_trap', 'wipe_trap', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage'].includes(o?.op))) errors.push('op ชุดป้องกันใช้ได้เฉพาะกับดัก');
   }
   return { errors, clean: errors.length ? null : clean };
 }
