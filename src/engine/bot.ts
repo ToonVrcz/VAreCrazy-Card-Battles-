@@ -97,7 +97,7 @@ function signatureCastWorthIt(g: Game, a: Extract<Action, { t: 'cast' }>): boole
   for (const o of sp.ops) {
     if (o.op === 'draw' || o.op === 'search_evo_top3') return me.hand.length < RULES.handMax - 1;
     if (o.op === 'heal') { const u = o.who === 'ally' || o.who === 'other_ally' ? tgt : link; if (u && u.maxHp - u.hp >= Math.min(o.amount ?? 0, 10)) return true; continue; }
-    if (o.op === 'buff' && o.stat === 'atk' && (o.amount ?? 0) > 0) { const u = o.who === 'ally' || o.who === 'other_ally' ? tgt : link; if (u && can(u)) { if (o.who === 'ally' || o.who === 'other_ally') { const best = me.field.filter(x => can(x)).sort((p, q) => atk(q!) - atk(p!))[0]; return u === best; } return true; } continue; }
+    if (o.op === 'buff' && o.stat === 'atk' && (o.who === 'link' || o.who === 'ally' || o.who === 'other_ally')) { const u = o.who === 'ally' || o.who === 'other_ally' ? tgt : link; const gain = u ? (o.to !== undefined ? o.to - atk(u) : (o.amount ?? 0)) : 0; if (u && gain > 0 && can(u)) { if (o.who === 'ally' || o.who === 'other_ally') { const best = me.field.filter(x => can(x)).sort((p, q) => atk(q!) - atk(p!))[0]; return u === best; } return true; } continue; }
     if (o.op === 'damage' && (o.who === 'enemy') && tgt) { const weakest = en.field.filter((x): x is Unit => !!x).sort((p, q) => p.hp - q.hp)[0]; return tgt === weakest && (o.amount ?? 0) >= 10; }
   }
   return false;                                                                             // DEF-only / unknown ops: not worth a card for the Bot
