@@ -17,7 +17,7 @@ async function world() {
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
   const p = await new Economy(svc).createProfile();
   const call = async (method: string, path: string, o: { key?: string; token?: string; body?: unknown; raw?: string } = {}) => {
-    const headers: any = {}; if (o.key) headers['x-player-key'] = o.key; if (o.token) headers.authorization = 'Bearer ' + o.token;
+    const headers: any = { 'x-story-preview': '1' }; if (o.key) headers['x-player-key'] = o.key; if (o.token) headers.authorization = 'Bearer ' + o.token;
     const r = await dispatch(svc, { method, path, query: new URLSearchParams(), headers, body: async () => Buffer.from(o.raw ?? JSON.stringify(o.body ?? {})) });
     return { status: r.status, data: r.data as any };
   };

@@ -4,6 +4,7 @@ import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { Campaign } from './campaign.ts';
 import { Beta } from './beta.ts';
+import { Features } from './features.ts';
 import { SharedDecks } from './shared-decks.ts';
 import { GfxConfig } from './gfx-config.ts';
 import { Balance } from './balance.ts';
@@ -53,7 +54,9 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/fusion-pairs' && m === 'GET') return send(res, 200, { pairs: await new GameData(svc).fusionPairs() });
       if (path === '/api/play/gfx-config' && m === 'GET') return send(res, 200, await new GfxConfig(svc).get());
       if (path === '/api/play/config' && m === 'GET') return send(res, 200, await new GameData(svc).playConfig());
+      if (path === '/api/play/features' && m === 'GET') return send(res, 200, await new Features(svc).publicFlags());
       if ((a = path.match(/^\/api\/play\/story(?:\/([a-z0-9-]+)(?:\/(duel))?)?$/))) {   // Story Mode (campaign): list, one story, start a duel (then play it through /api/play/rooms/<code>)
+        if (!(await new Features(svc).on('story')) && req.headers['x-story-preview'] !== '1') return send(res, 404, { error: 'Story Mode ยังไม่เปิด' });   // owner switch (Admin); the header lets the owner preview while it is OFF
         const camp = new Campaign(svc);
         if (!a[1] && m === 'GET') return send(res, 200, await camp.list(pkey));
         if (a[1] && !a[2] && m === 'GET') return send(res, 200, await camp.get(pkey, a[1]));
@@ -95,6 +98,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((a = path.match(/^\/api\/admin\/balance\/([\w-]+)\/simulate$/)) && m === 'POST') return send(res, 200, await new Balance(svc).simulate(u, a[1], Number(JSON.parse((await body(req)).toString() || '{}').games)));
       if (path === '/api/admin/beta' && m === 'GET') return send(res, 200, await new Beta(svc).status(u));
       if (path === '/api/admin/beta' && m === 'PUT') return send(res, 200, await new Beta(svc).set(u, JSON.parse((await body(req)).toString() || '{}')));
+      if (path === '/api/admin/story' && m === 'GET') return send(res, 200, await new Features(svc).storyStatus(u));
+      if (path === '/api/admin/story' && m === 'PUT') return send(res, 200, await new Features(svc).setStory(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);
       if (path === '/api/logout' && m === 'POST') { await svc.logout(token); return send(res, 200, { ok: true }); }
       if (path === '/api/cards' && m === 'GET') return send(res, 200, await svc.listCards(u, { status: url.searchParams.get('status') || undefined, q: url.searchParams.get('q') || undefined }));
