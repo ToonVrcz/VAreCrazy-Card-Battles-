@@ -378,11 +378,13 @@
      "lines": [
       {
        "who": "Alpha Mother",
-       "text": "แผนที่นี้บอกทุกอย่างแล้ว ใครได้พลังของ Follow You จะคุมแผ่นดินได้"
+       "text": "แผนที่นี้บอกทุกอย่างแล้ว ใครได้พลังของ Follow You จะคุมแผ่นดินได้",
+       "portrait": "portrait-alpha-mother"
       },
       {
        "who": "Alpha Mother",
-       "text": "ไปเถอะ GOD WA จัดการเรื่องนี้ให้เรียบร้อย"
+       "text": "ไปเถอะ GOD WA จัดการเรื่องนี้ให้เรียบร้อย",
+       "portrait": "portrait-alpha-mother"
       }
      ]
     },
@@ -392,11 +394,13 @@
      "lines": [
       {
        "who": "GOD WA",
-       "text": "ฮ่าๆ งานง่ายๆ แค่ขวดเดียวก็พอ"
+       "text": "ฮ่าๆ งานง่ายๆ แค่ขวดเดียวก็พอ",
+       "portrait": "portrait-godwa"
       },
       {
        "who": "Alpha Mother",
-       "text": "อย่าพลาดล่ะ"
+       "text": "อย่าพลาดล่ะ",
+       "portrait": "portrait-alpha-mother"
       }
      ]
     },
@@ -406,7 +410,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "ข้าเรียกเจ้ามาเพื่อช่วยข้า ผู้มาจากต่างโลก"
+       "text": "ข้าเรียกเจ้ามาเพื่อช่วยข้า ผู้มาจากต่างโลก",
+       "portrait": "portrait-follow-you"
       }
      ]
     },
@@ -416,11 +421,13 @@
      "lines": [
       {
        "who": "Copter",
-       "text": "เอ๊ะ? ที่นี่ที่ไหนกัน แล้วนี่คือ...หมาป่าพูดได้?"
+       "text": "เอ๊ะ? ที่นี่ที่ไหนกัน แล้วนี่คือ...หมาป่าพูดได้?",
+       "portrait": "portrait-copter"
       },
       {
        "who": "Follow You",
-       "text": "ข้าคือ Follow You เจ้าคือ Copter ผู้ถูกเลือก"
+       "text": "ข้าคือ Follow You เจ้าคือ Copter ผู้ถูกเลือก",
+       "portrait": "portrait-follow-you"
       }
      ]
     },
@@ -430,11 +437,13 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "ไพ่ใบนี้คือพลังของเจ้า ลองใช้ดู"
+       "text": "ไพ่ใบนี้คือพลังของเจ้า ลองใช้ดู",
+       "portrait": "portrait-follow-you"
       },
       {
        "who": "Copter",
-       "text": "เข้าใจแล้ว ลุยเลย!"
+       "text": "เข้าใจแล้ว ลุยเลย!",
+       "portrait": "portrait-copter"
       }
      ]
     },
@@ -444,11 +453,13 @@
      "lines": [
       {
        "who": "GOD WA",
-       "text": "พบแล้ว! ส่งพลังนั้นมาให้ข้าเถอะ"
+       "text": "พบแล้ว! ส่งพลังนั้นมาให้ข้าเถอะ",
+       "portrait": "portrait-godwa"
       },
       {
        "who": "Copter",
-       "text": "ถ้าอยากได้ ต้องชนะฉันก่อน"
+       "text": "ถ้าอยากได้ ต้องชนะฉันก่อน",
+       "portrait": "portrait-copter"
       }
      ]
     },
@@ -462,7 +473,8 @@
      "lines": [
       {
        "who": "GOD WA",
-       "text": "ขวดพิษนี้จะทำให้เจ้าไปไกลๆ"
+       "text": "ขวดพิษนี้จะทำให้เจ้าไปไกลๆ",
+       "portrait": "portrait-godwa"
       },
       {
        "who": "ผู้บรรยาย",
@@ -476,7 +488,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "ไม่...พลังของข้าหายไปหมดแล้ว"
+       "text": "ไม่...พลังของข้าหายไปหมดแล้ว",
+       "portrait": "portrait-pup"
       },
       {
        "who": "ผู้บรรยาย",
@@ -500,7 +513,8 @@
      "lines": [
       {
        "who": "Copter",
-       "text": "(ได้ยินเสียงเรียก) มานี่นะ ฉันอุ้มเอง"
+       "text": "(ได้ยินเสียงเรียก) มานี่นะ ฉันอุ้มเอง",
+       "portrait": "portrait-copter"
       }
      ]
     },
@@ -510,7 +524,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "ข้ายังมีทางกลับมา ต้องรวมของห้าชิ้นนั้นให้ได้"
+       "text": "ข้ายังมีทางกลับมา ต้องรวมของห้าชิ้นนั้นให้ได้",
+       "portrait": "portrait-pup"
       }
      ]
     },
@@ -520,7 +535,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "ของห้าชิ้นอยู่กับห้าคน ไปหาพวกเขาทีละคน"
+       "text": "ของห้าชิ้นอยู่กับห้าคน ไปหาพวกเขาทีละคน",
+       "portrait": "portrait-pup"
       }
      ]
     },
@@ -530,7 +546,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "ครบห้าชิ้นเมื่อไรเราก็ทำพิธีได้"
+       "text": "ครบห้าชิ้นเมื่อไรเราก็ทำพิธีได้",
+       "portrait": "portrait-pup"
       }
      ]
     },
@@ -549,7 +566,8 @@
          "lines": [
           {
            "who": "PK",
-           "text": "ของดีทุกอย่างมีราคา อยากได้แก้วใบนี้ต้องชนะข้าก่อน"
+           "text": "ของดีทุกอย่างมีราคา อยากได้แก้วใบนี้ต้องชนะข้าก่อน",
+           "portrait": "portrait-pk"
           }
          ]
         },
@@ -559,7 +577,8 @@
          "lines": [
           {
            "who": "PK",
-           "text": "มาดวลกัน!"
+           "text": "มาดวลกัน!",
+           "portrait": "portrait-pk"
           }
          ]
         }
@@ -572,7 +591,8 @@
          "lines": [
           {
            "who": "PK",
-           "text": "เฮ้อ...ก็ได้ BALL VRCZ Tumbler เป็นของเจ้าแล้ว"
+           "text": "เฮ้อ...ก็ได้ BALL VRCZ Tumbler เป็นของเจ้าแล้ว",
+           "portrait": "portrait-pk"
           },
           {
            "who": "ผู้บรรยาย",
@@ -593,7 +613,8 @@
          "lines": [
           {
            "who": "Guide ten",
-           "text": "ข้าไม่ให้ใครง่ายๆ หรอก"
+           "text": "ข้าไม่ให้ใครง่ายๆ หรอก",
+           "portrait": "portrait-guideten"
           }
          ]
         },
@@ -603,7 +624,8 @@
          "lines": [
           {
            "who": "Guide ten",
-           "text": "พิสูจน์ด้วยไพ่ของเจ้าสิ"
+           "text": "พิสูจน์ด้วยไพ่ของเจ้าสิ",
+           "portrait": "portrait-guideten"
           }
          ]
         }
@@ -616,7 +638,8 @@
          "lines": [
           {
            "who": "Guide ten",
-           "text": "ชนะแล้วสินะ ยอมรับเลย"
+           "text": "ชนะแล้วสินะ ยอมรับเลย",
+           "portrait": "portrait-guideten"
           }
          ]
         },
@@ -653,7 +676,8 @@
          "lines": [
           {
            "who": "LALAPING",
-           "text": "อยากได้ลูกแก้วนี้เหรอ? ลองชนะฉันก่อนนะ"
+           "text": "อยากได้ลูกแก้วนี้เหรอ? ลองชนะฉันก่อนนะ",
+           "portrait": "portrait-lalaping"
           }
          ]
         },
@@ -663,7 +687,8 @@
          "lines": [
           {
            "who": "LALAPING",
-           "text": "กติกาง่ายๆ ดวลกันแล้วดูผลลัพธ์"
+           "text": "กติกาง่ายๆ ดวลกันแล้วดูผลลัพธ์",
+           "portrait": "portrait-lalaping"
           }
          ]
         }
@@ -676,7 +701,8 @@
          "lines": [
           {
            "who": "LALAPING",
-           "text": "เก่งมาก! รับ NU VRCZ Ball ไปเลย"
+           "text": "เก่งมาก! รับ NU VRCZ Ball ไปเลย",
+           "portrait": "portrait-lalaping"
           },
           {
            "who": "ผู้บรรยาย",
@@ -697,7 +723,8 @@
          "lines": [
           {
            "who": "BOBO",
-           "text": "ท่าเรือนี้ข้าเฝ้าเอง ผ่านไปไม่ได้ง่ายๆ"
+           "text": "ท่าเรือนี้ข้าเฝ้าเอง ผ่านไปไม่ได้ง่ายๆ",
+           "portrait": "portrait-bobo"
           }
          ]
         },
@@ -707,7 +734,8 @@
          "lines": [
           {
            "who": "BOBO",
-           "text": "ดวลกันเลย!"
+           "text": "ดวลกันเลย!",
+           "portrait": "portrait-bobo"
           }
          ]
         }
@@ -720,7 +748,8 @@
          "lines": [
           {
            "who": "BOBO",
-           "text": "โอ๊ย...แพ้แล้ว หมวกนี้เป็นของเจ้า"
+           "text": "โอ๊ย...แพ้แล้ว หมวกนี้เป็นของเจ้า",
+           "portrait": "portrait-bobo"
           },
           {
            "who": "ผู้บรรยาย",
@@ -741,7 +770,8 @@
          "lines": [
           {
            "who": "ASUNA",
-           "text": "ยินดีต้อนรับค่ะ มาดวลกันไหมคะ"
+           "text": "ยินดีต้อนรับค่ะ มาดวลกันไหมคะ",
+           "portrait": "portrait-asuna"
           }
          ]
         }
@@ -790,7 +820,8 @@
          "lines": [
           {
            "who": "ASUNA",
-           "text": "รับ Relic Stand ไปเถอะค่ะ"
+           "text": "รับ Relic Stand ไปเถอะค่ะ",
+           "portrait": "portrait-asuna"
           },
           {
            "who": "ผู้บรรยาย",
@@ -814,7 +845,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "วางของทั้งห้าชิ้นบนแท่น"
+       "text": "วางของทั้งห้าชิ้นบนแท่น",
+       "portrait": "portrait-pup"
       }
      ]
     },
@@ -834,7 +866,8 @@
      "lines": [
       {
        "who": "Follow You",
-       "text": "พลังกำลังกลับมา!"
+       "text": "พลังกำลังกลับมา!",
+       "portrait": "portrait-pup"
       }
      ]
     },

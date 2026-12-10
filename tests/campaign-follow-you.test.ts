@@ -32,6 +32,8 @@ describe('Follow You script', () => {
   it('every art key used by the script has a file', () => {
     const keys = new Set<string>([s().cover, ...s().chapters.flatMap(c => keysOf(c.nodes as any[]))]);
     const hub: any = s().chapters[0].nodes.find(n => n.kind === 'hub'); hub.targets.forEach((t: any) => keys.add('card-' + t.card));
+    const lines = (ns: any[]): any[] => ns.flatMap(n => n.kind === 'scene' ? n.lines : n.kind === 'hub' ? n.targets.flatMap((t: any) => [...lines(t.before), ...lines(t.after)]) : []);
+    s().chapters.forEach(c => lines(c.nodes as any[]).forEach(l => l.portrait && keys.add(l.portrait)));
     for (const k of keys) expect(existsSync(`assets/story/follow-you/${k}.webp`), k).toBe(true);
   });
 });
