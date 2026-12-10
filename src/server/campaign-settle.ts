@@ -1,0 +1,25 @@
+// Story duel settlement. Runs once per room inside the room's transaction. Win = clear the duel (first clear grants the item) and pay Point up to the daily cap.
+import type { Game } from '../engine/game.ts';
+import type { RoomMeta } from '../engine/turn-timer.ts';
+import type { CampaignMeta } from './campaign-bot.ts';
+import { CAMPAIGN, dailyUsed } from './campaign-rules.ts';
+type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
+export interface CampaignResult { won: boolean; paid: number; firstClear: boolean; item: string | null }
+
+export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Game, meta: RoomMeta & { campaign: CampaignMeta; campaignResult?: CampaignResult }): Promise<void> {
+  if (g.winner === null || meta.campaignResult) return;
+  const pid = profiles?.[0] ?? null, c = meta.campaign;
+  if (g.winner !== 0 || !pid) { meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
+  // The player row lock serialises two simultaneous wins of one player, so the daily cap read below cannot be raced past.
+  const locked = (await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
+  if (!locked) { meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
+  const up = (await tx.query<any>(`INSERT INTO campaign_progress(player_id,story_id,duel_id) VALUES ($1,$2,$3)
+    ON CONFLICT (player_id,story_id,duel_id) DO UPDATE SET wins = campaign_progress.wins + 1 RETURNING wins`, [pid, c.story, c.duel])).rows[0];
+  const firstClear = Number(up.wins) === 1;
+  const paid = c.pays ? Math.max(0, Math.min(CAMPAIGN.pointsPerWin, CAMPAIGN.dailyCap - await dailyUsed(tx, pid))) : 0;
+  if (paid > 0) {
+    await tx.query(`UPDATE players SET points = points + $2 WHERE id=$1`, [pid, paid]);
+    await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story',$2,0,$3)`, [pid, paid, `${c.story}:${c.duel}`]);
+  }
+  meta.campaignResult = { won: true, paid, firstClear, item: firstClear ? c.item : null };
+}

@@ -9,6 +9,7 @@ import { Economy, ECONOMY } from './economy.ts';
 import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
 import { AppError, type CardService } from './service.ts';
 import { advanceBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
+import { settleCampaign } from './campaign-settle.ts';
 import type { DuelDef } from '../engine/story-types.ts';
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -277,7 +278,7 @@ export class Rooms {
   private async settle(tx: Tx, code: string, profiles: (string | null)[], g: Game, meta: RoomMeta) {
     if (g.winner === null || meta.rewarded) return;
     meta.rewarded = true;
-    if ((meta as CampaignRoomMeta).campaign) return;   // story duels are not PvP: no pvp_matches row, no PvP reward (campaign payouts: campaign-settle.ts)
+    if ((meta as CampaignRoomMeta).campaign) { await settleCampaign(tx, profiles, g, meta as any); return; }   // story duels are not PvP: no pvp_matches row, no PvP reward
     if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code, g.winner);
     await this.record(tx, code, profiles ?? [null, null], g, meta);   // history only: never changes rewards (anti-farming phase 1)
   }
@@ -340,7 +341,7 @@ export class Rooms {
     if ((meta as any).emote) base.emote = (meta as any).emote;
     if (row.status === 'finished' && !spectator) { const rm = ((meta as any).rematch ?? [null, null]) as (number | null)[], live = (t: number | null) => !!t && now - t < REMATCH_MS; base.rematch = { you: live(rm[seat]), opp: live(rm[1 - seat]), declined: !!(meta as any).rematchNo && now - (meta as any).rematchNo < REMATCH_MS }; }
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
-    const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item };
+    const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item, ...(row.status === 'finished' && (meta as any).campaignResult ? { result: (meta as any).campaignResult } : {}) };
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
 
