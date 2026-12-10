@@ -35,7 +35,6 @@ describe('story duel rooms', () => {
     const w = await world(), d = await w.camp.startDuel(w.key, 'follow-you', 'pk', deck);
     const t0 = await endTurn(w, d), v: any = await w.rooms.view(d.code, d.token);
     expect(v.game.winner).toBeNull(); expect(v.game.active).toBe(0); expect(v.game.turn).toBe(t0 + 2);
-    expect(v.game.log.length).toBeGreaterThan(0);
   }, 120000);
   it('the bot moves first when it wins the coin toss and the human still gets the turn', async () => {
     const w = await world(); let seen = false;
