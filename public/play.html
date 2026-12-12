@@ -1966,9 +1966,8 @@ function stHub(st){
  const{r,m}=stPage([sc.title.toUpperCase(),'CHAPTER 01','ADVENTURE'],()=>storyHome());
  const hd=stE('div','stm-sechead'),hl=stE('div');hl.append(stE('div','stm-eb',sc.chapters[STV.cur.c]?sc.chapters[STV.cur.c].title:''),stE('h2','stm-h2',st.hub.prompt));hd.append(hl,stE('span','stm-chip','ของสำคัญ '+pr.have+'/'+pr.total));m.append(hd);
  const lay=stE('div','stm-hub'),nav=stE('nav','stm-side');
- [['✧','การผจญภัย',null],['▤','บันทึกเรื่องราว','journal'],['☷','ภารกิจ','quests']].forEach(([ic,t,k],i)=>{const b=stE('button','stm-nav'+(i===0?' on':''));b.append(stE('span','stm-ni',ic),stE('span','',t));b.onclick=()=>{if(k)stDrawer(k)};nav.append(b)});
- const dis=stE('button','stm-nav');dis.disabled=true;dis.title='เฟสถัดไป';dis.append(stE('span','stm-ni','◇'),stE('span','','Codex (เร็วๆ นี้)'));nav.append(dis);
- const map=stE('div','stm-map');map.append(stImg(STV.id,'hub-04','stm-mapimg','แผนที่โลก'),stE('div','stm-shade'),stE('div','stm-maplabel','VARECRAZY LAND / WORLD MAP'));
+ [['✧','การผจญภัย',null],['▤','บันทึกเรื่องราว','journal'],['☷','ภารกิจ','quests'],['♞','ตัวละคร','chars'],['✦','รางวัล','rewards']].forEach(([ic,t,k],i)=>{const b=stE('button','stm-nav'+(i===0?' on':''));b.append(stE('span','stm-ni',ic),stE('span','',t));b.onclick=()=>{if(k)stDrawer(k)};nav.append(b)});
+  const map=stE('div','stm-map');map.append(stImg(STV.id,'hub-04','stm-mapimg','แผนที่โลก'),stE('div','stm-shade'),stE('div','stm-maplabel','VARECRAZY LAND / WORLD MAP'));
  const hubN=STV.script.chapters.flatMap(c=>c.nodes).find(n=>n.kind==='hub'),tmap=id=>{const x=hubN&&hubN.targets.find(y=>y.id===id);return x&&x.map?[x.map.x,x.map.y]:null};   /* position from story data, STM_POS = fallback */
  st.state.forEach(t=>{const pos=tmap(t.id)||STM_POS[t.id]||[50,50],b=stE('button','stm-mk'+(t.cleared?' ok':''));b.style.left=pos[0]+'%';b.style.top=pos[1]+'%';b.setAttribute('aria-label',(t.cleared?'เคลียร์แล้ว ':'เควส ')+t.label);
   b.append(stPortrait(t.id),stE('span','stm-mkl',(t.cleared?'✓ ':'')+t.label));b.onclick=()=>stQuest(st,t.id);map.append(b)});
@@ -2030,12 +2029,15 @@ async function stPrepFromEnd(story,duelId){try{await storyOpen(story);STV.dp=nul
 function stDrawer(tab){
  const r=$('#stv');if(!r||!STV)return;const old=r.querySelector('.stm-drawer');if(old)old.remove();
  const sc=STV.script,d=stE('aside','stm-drawer');d.setAttribute('role','dialog');
- const hd=stE('div','stm-dh');hd.append(stE('h3','stm-h2',tab==='journal'?'บันทึกเรื่องราว':tab==='records'?'สถิติการต่อสู้':'ภารกิจ'),stBtn('✕',()=>d.remove(),'stm-bk'));d.append(hd);
- const tabs=stE('div','stm-tabs');[['journal','บันทึกเรื่องราว'],['quests','ภารกิจ'],['records','สถิติการต่อสู้']].forEach(([k,n])=>tabs.append(stBtn(n,()=>stDrawer(k),k===tab?'stm-pri':'stm-sec')));d.append(tabs);
+ const hd=stE('div','stm-dh');hd.append(stE('h3','stm-h2',({journal:'บันทึกเรื่องราว',records:'สถิติการต่อสู้',chars:'ตัวละคร',rewards:'รางวัล'})[tab]||'ภารกิจ'),stBtn('✕',()=>d.remove(),'stm-bk'));d.append(hd);
+ const tabs=stE('div','stm-tabs');[['journal','บันทึกเรื่องราว'],['quests','ภารกิจ'],['chars','ตัวละคร'],['rewards','รางวัล'],['records','สถิติการต่อสู้']].forEach(([k,n])=>tabs.append(stBtn(n,()=>stDrawer(k),k===tab?'stm-pri':'stm-sec')));d.append(tabs);
  const row=(a,b,cls)=>{const x=stE('div','stm-row');const l=stE('div');l.append(stE('b','',a));if(b)l.append(stE('small','',b));x.append(l);if(cls)x.append(stE('span','stm-tag ok',cls));d.append(x)};
+ const hubT=(sc.chapters.flatMap(c=>c.nodes).find(n=>n.kind==='hub')||{targets:[]}).targets;
  if(tab==='journal'){const all=STV.items.length>=sc.items.length;
-  sc.chapters.forEach((c,i)=>row(c.title,i<=STV.cur.c?'อยู่ในเนื้อเรื่องขณะนี้':(all?'ปลดล็อกแล้ว':'ล็อก — ต้องได้ของสำคัญครบ '+sc.items.length+' ชิ้น (เซิร์ฟเวอร์ตัดสิน)'),i===STV.cur.c?'ตอนปัจจุบัน':''));
+  sc.chapters.forEach((c,i)=>row(c.title+(i===0?' · ความคืบหน้า '+(hubT.length?Math.round(100*hubT.filter(t=>STV.cleared.has(t.duel)).length/hubT.length):0)+'%':''),i<=STV.cur.c?'อยู่ในเนื้อเรื่องขณะนี้':(all?'ปลดล็อกแล้ว':'ล็อก — ต้องได้ของสำคัญครบ '+sc.items.length+' ชิ้น (เซิร์ฟเวอร์ตัดสิน)'),i===STV.cur.c?'ตอนปัจจุบัน':''));
   sc.items.forEach(it=>{const got=STV.items.includes(it.id);row((got?'✓ ':'🔒 ')+it.name,got?'ได้รับแล้ว':'ยังไม่ได้รับ')})}
+ else if(tab==='chars'){hubT.forEach(t=>{const du=stDuelOf(t.duel),done=STV.cleared.has(t.duel);row((done?'✓ ':'')+t.label,du?'เป้าหมายเควส · ระดับ '+stLv[du.level]:'',done?'เคลียร์แล้ว':'')})}
+ else if(tab==='rewards'){sc.items.forEach(it=>{const got=STV.items.includes(it.id);row((got?'✓ ':'🔒 ')+it.name,got?'ได้รับแล้ว':'ได้จากการชนะเควส')});row('ชนะดวล','+'+((STV.daily&&STV.daily.perWin)||10)+' Point ต่อครั้ง (ตามกติกาเดิม)')}
  else if(tab==='records'){const box=stE('div');d.append(box);box.append(stE('p','stm-sub','กำลังโหลด…'));
   API('/story/'+encodeURIComponent(STV.id)+'/records').then(R=>{box.textContent='';const du=id=>{const x=sc.duels.find(y=>y.id===id);return x?x.enemyName||id:id};
    if(!R.perDuel.length){box.append(stE('p','stm-sub','ยังไม่มีการต่อสู้ — ลองสู้ด่านแรกดู'));return}

@@ -51,6 +51,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.evaluate(() => { stLeave(); return storyOpen('follow-you'); }); await p.waitForSelector('#stv');
     await p.evaluate(() => { const nodes = STV.script.chapters[0].nodes, n = nodes.findIndex(x => x.kind === 'hub'); STV.cur = { c: 0, n, i: 0 }; storyStep(); }); await p.waitForSelector('.stm-mk');
     ok('hub shows 5 quest markers', await p.locator('.stm-mk').count() === 5);
+    ok('side nav has 5 entries (adventure, journal, quests, characters, rewards)', await p.locator('#stv .stm-side .stm-nav').count() === 5);
     await p.click('.stm-mk >> nth=0'); await p.waitForSelector('.stm-detail');
     const qd = await p.evaluate(() => ({ ingame: document.body.classList.contains('ingame'), on: !!ON, mode: STV && STV.mode, txt: (document.querySelector('#stv') || {}).innerText || '' }));
     ok('marker opens Quest Detail, not a duel', /QUEST/i.test(qd.txt) && qd.mode === 'quest', JSON.stringify({ ingame: qd.ingame, on: qd.on, mode: qd.mode, txt: qd.txt.slice(0, 60) }));
@@ -66,6 +67,9 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     ok('deck list closes back into Deck Preparation (confirm reset)', await p.locator('.stm-confirm[aria-checked=false]').count() === 1);
     await p.evaluate(() => stDrawer('quests'));
     ok('quest log drawer lists 5 quests', await p.locator('.stm-drawer .stm-row').count() === 5);
+    await p.evaluate(() => stDrawer('chars')); ok('characters tab lists the 5 quest targets', await p.locator('.stm-drawer .stm-row').count() === 5);
+    await p.evaluate(() => stDrawer('rewards')); ok('rewards tab lists the 5 story items + win reward', await p.locator('.stm-drawer .stm-row').count() === 6);
+    await p.evaluate(() => stDrawer('journal')); ok('journal shows chapter progress %', /ความคืบหน้า \d+%/.test(await p.innerText('.stm-drawer')));
     await p.evaluate(() => stDrawer('records')); await p.waitForTimeout(800);
     const rec = await p.innerText('.stm-drawer'); ok('battle records tab renders real data or an honest empty/unavailable state (never fake numbers)', /ยังไม่มีการต่อสู้|ชนะ \d+|โหลดสถิติไม่ได้/.test(rec), rec.replace(/\s+/g, ' ').slice(0, 100));
     const pos = await p.evaluate(() => { const hub = STV.script.chapters.flatMap(c => c.nodes).find(n => n.kind === 'hub'); return hub.targets.every(t => t.map && t.map.x >= 0 && t.map.x <= 100); });
