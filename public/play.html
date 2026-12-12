@@ -553,6 +553,21 @@ small,.hint,.lbhint,.c-hint{min-height:0}
 #stv .stm-map{min-height:min(66vh,560px);border-color:#b08d4e;box-shadow:inset 0 0 0 2px #0a0f1f}
 #stv .stm-mapimg{filter:none}
 }
+/* landscape phone (sample look): hero = art left / copy right; hub = vertical nav left / map right */
+@media(max-width:1000px) and (orientation:landscape) and (max-height:500px){
+#stv .stm-main{padding:8px 14px 12px}
+#stv .stm-hero{display:grid;grid-template-columns:1.15fr .85fr;min-height:calc(100vh - 70px);border-radius:16px}
+#stv .stm-heroart{height:auto;min-height:0}
+#stv .stm-herocopy{margin:0;padding:14px 18px;text-align:left;justify-content:center;background:linear-gradient(90deg,transparent,#0a0f1ff0 14%)}
+#stv .stm-h1{font-size:clamp(30px,6vw,46px)}
+#stv .stm-hub{display:grid;grid-template-columns:150px 1fr;gap:10px}
+#stv .stm-side{position:static;flex-direction:column;justify-content:flex-start;gap:2px;border:1px solid #b08d4e;border-radius:14px;padding:6px;background:#10172a;height:max-content}
+#stv .stm-nav{flex-direction:row;justify-content:flex-start;gap:8px;font-size:13px;min-height:38px;padding:6px 8px;text-align:left;flex:none}
+#stv .stm-nav .stm-ni{font-size:16px;width:20px}
+#stv .stm-nav.on{background:linear-gradient(90deg,#9c7d4530,#1b2339);border-color:#816b48}
+#stv .stm-map{min-height:calc(100vh - 118px)}
+#stv .stm-sechead{margin-bottom:6px}#stv .stm-sechead .stm-h2{font-size:18px}
+}
 @media(max-height:500px){#stv .stm-bar{min-height:44px;padding:2px 10px}#stv .stm-main{padding:8px 12px 16px}#stv .stm-hero{min-height:0;grid-template-columns:1fr 1fr}#stv .stm-heroart{min-height:0}#stv .stm-h1{font-size:30px;margin:4px 0}#stv .stm-herocopy{padding:12px;gap:6px}#stv .stm-sechead{margin-bottom:6px}#stv .stm-h2{margin:0}#stv .stm-hub{grid-template-columns:150px 1fr;gap:8px}#stv .stm-side{flex-direction:column;overflow:visible}#stv .stm-nav{padding:6px 8px;font-size:12px}#stv .stm-map{min-height:calc(100vh - 130px)}#stv .stm-pt{width:38px;height:38px}#stv .stm-detail{grid-template-columns:1fr 200px}#stv .stm-steps{grid-template-columns:repeat(3,1fr)}#stv .stm-panel{padding:10px}#stv .stm-banner{display:none}#stv .stm-drawer{top:44px}#stv .stm-pri,#stv .stm-sec{width:auto;min-height:40px;padding:6px 14px}#stv .stm-acts{display:flex}}
 body:not(.storyon) [data-story]{display:none!important}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>

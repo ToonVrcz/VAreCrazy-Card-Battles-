@@ -28,6 +28,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await ep.waitForFunction(() => /โหลด Story Mode ไม่ได้/.test(document.querySelector('#stv').innerText), null, { timeout: 10000 }); ok('story API error shows a clear message, not "ต้องเข้าสู่ระบบ"', !/ต้องเข้าสู่ระบบ/.test(await ep.innerText('#stv')));
     await p.evaluate(() => storyHome()); await p.waitForSelector('#stv .stm-hero', { timeout: 20000 });
     ok('story select lists Follow You', /Follow You/.test(await p.innerText('#stv')));
+    await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/story-home-l.png' }); await p.setViewportSize({ width: 393, height: 727 }); await p.waitForTimeout(300);
     await p.click('#stv .stm-hero .stm-pri'); await p.waitForSelector('#stv.scene', { timeout: 20000 });
     await p.waitForTimeout(600); await p.screenshot({ path: '/tmp/story-portrait.png' });
     let taps = 0; for (; taps < 80 && !(await p.locator('#stv .stv-panel').count()); taps++) { await p.locator('#stv').click({ position: { x: 150, y: 300 } }); await p.waitForTimeout(40); }
@@ -51,6 +52,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.evaluate(() => { stLeave(); return storyOpen('follow-you'); }); await p.waitForSelector('#stv');
     await p.evaluate(() => { const nodes = STV.script.chapters[0].nodes, n = nodes.findIndex(x => x.kind === 'hub'); STV.cur = { c: 0, n, i: 0 }; storyStep(); }); await p.waitForSelector('.stm-mk');
     await p.screenshot({ path: '/tmp/story-hub-p.png' });
+    await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/story-hub-l.png' }); await p.setViewportSize({ width: 393, height: 727 }); await p.waitForTimeout(300);
     ok('hub shows 5 quest markers', await p.locator('.stm-mk').count() === 5);
     ok('side nav has 5 entries (adventure, journal, quests, characters, rewards)', await p.locator('#stv .stm-side .stm-nav').count() === 5);
     await p.click('.stm-mk >> nth=0'); await p.waitForSelector('.stm-detail');
