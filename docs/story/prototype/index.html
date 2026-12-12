@@ -1,0 +1,119 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Mode Hub — Prototype (ยังไม่ใช่ของจริง)</title>
+<style>
+@font-face{font-family:Kanit;font-weight:400;src:url(/assets/fonts/kanit-thai-400-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B}
+@font-face{font-family:Kanit;font-weight:400;src:url(/assets/fonts/kanit-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Kanit;font-weight:600;src:url(/assets/fonts/kanit-thai-600-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B}
+@font-face{font-family:Kanit;font-weight:600;src:url(/assets/fonts/kanit-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+:root{--gold:#f3c85a;--gold2:#c8901f;--ink:#1b0b2e;--panel:#1b0b2ee6;--line:#d8aa3f;--ok:#7dffa0;--mut:#cdbfe3}
+*{box-sizing:border-box}body{margin:0;background:#0d0518;color:#fff;font-family:Kanit,system-ui,sans-serif}
+#bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#000c;backdrop-filter:blur(6px)}
+#bar button{min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid #6a4aa0;background:#2a1448;color:#fff;font:inherit;cursor:pointer}
+#bar button.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1800;border-color:var(--gold)}
+#bar .sep{width:1px;background:#6a4aa0;margin:0 4px}
+#note{padding:6px 10px;font-size:13px;color:var(--mut)}
+#stage{display:flex;justify-content:center;padding:10px}
+#frame{position:relative;transform-origin:top center;border:2px solid #4a3270;border-radius:14px;overflow:hidden;background:#000;container-type:size}
+#frame.d{width:1280px;height:720px}#frame.p{width:390px;height:844px}#frame.l{width:844px;height:390px}
+.scr{position:absolute;inset:0;display:none;overflow:auto}.scr.on{display:block}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dim{position:absolute;inset:0;background:linear-gradient(180deg,#0008,#0004 40%,#000b)}
+.in{position:relative;padding:12px 14px;min-height:100%;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.b{min-height:44px;min-width:44px;padding:6px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:#fff;font:inherit;cursor:pointer}
+.b.g{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1800;font-weight:600}.b[disabled]{opacity:.45;cursor:not-allowed}
+h1,h2,h3{margin:0;font-weight:600}h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;border:1px solid #6a4aa0;background:#2a1448cc;font-size:13px;margin:2px}.chip.on{border-color:var(--ok);color:var(--ok)}
+.sub{color:var(--mut);font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cw{border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;background:#2a1448}.cw img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{position:absolute;left:8%;right:8%;top:6%;text-align:center;background:#1b0b2e;border:1px solid var(--gold);border-radius:6px;font-size:11px;padding:1px 0}
+.cw{position:relative}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.map{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;flex:1;min-height:230px}
+.mk{position:absolute;transform:translate(-50%,-100%);width:74px;text-align:center;cursor:pointer;background:none;border:0;color:#fff;font:inherit;padding:0}
+.mk .cw{width:100%;box-shadow:0 0 14px #c58cff}.mk b{display:block;font-size:12px;background:#1b0b2ecc;border-radius:6px;margin-top:2px}
+.mk.ok .cw{box-shadow:0 0 14px var(--ok)}.mk.sel .cw{outline:3px solid var(--gold)}
+.hubl{display:grid;grid-template-columns:1fr 300px;gap:10px;flex:1}
+@container (max-width:700px){.hubl{grid-template-columns:1fr}.mk{width:58px}h1{font-size:24px}}
+@container (max-height:420px){.in{padding:8px 10px;gap:6px}.hubl{grid-template-columns:1fr 230px}.map{min-height:0}.in{height:100%}.hubl{min-height:0}.pn{padding:6px 8px}.pn .row .sub{display:none}.chip{font-size:11px;padding:1px 7px}.top{gap:4px}.b{min-height:36px;padding:2px 10px}.mk{width:48px}.mk b{font-size:10px}h1{font-size:20px}h2{font-size:17px}.hide-l{display:none}}
+.two{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+@container (max-width:500px){.two{grid-template-columns:110px 1fr}}
+.tabs{display:flex;gap:6px}.tabs .b{flex:1}
+ul.l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}ul.l li{padding:8px 10px;border:1px solid #4a3270;border-radius:10px;background:#2a1448aa}
+.fix{border:1px dashed var(--gold);border-radius:10px;padding:8px;color:var(--gold);font-size:14px}
+.ck{display:flex;gap:8px;align-items:center;min-height:44px}.ck input{width:22px;height:22px}
+</style></head><body>
+<div id="bar"></div><div id="note"></div><div id="stage"><div id="frame" class="d"></div></div>
+<script>
+const SID='follow-you',A=k=>'/assets/story/'+SID+'/'+k+'.webp';
+/* ข้อมูลจริงจาก db/story/follow-you.json (id / label / card / ระดับ / ของรางวัล) — ไม่มีความคืบหน้าปลอม */
+const ITEMS={tumbler:'BALL VRCZ Tumbler',shirt:'TOON VRCZ Shirt',orb:'NU VRCZ Ball',cap:'ADD VRCZ Hat','relic-stand':'Relic Stand'};
+const LV={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
+const Q=[
+ {id:'pk',label:'PK',card:'PK-015',art:'pk-01',por:'portrait-pk',lv:'normal',item:'tumbler',x:30,y:62,line:'ของดีทุกอย่างมีราคา อยากได้แก้วใบนี้ต้องชนะข้าก่อน',who:'PK'},
+ {id:'guideten',label:'Guide ten',card:'1GOKU-015',art:'guideten-01',por:'portrait-guideten',lv:'hard',item:'shirt',x:50,y:42,line:'ข้าไม่ให้ใครง่ายๆ หรอก',who:'Guide ten'},
+ {id:'lalaping',label:'LALAPING',card:'LALAPING-015',art:'lalaping-01',por:'portrait-lalaping',lv:'hard',item:'orb',x:72,y:58,line:'เมืองคริสตัลสีชมพูเปิดต้อนรับ',who:'ผู้บรรยาย'},
+ {id:'bobo',label:'BOBO',card:'BOBO-015',art:'bobo-01',por:'portrait-bobo',lv:'hard',item:'cap',x:18,y:36,line:'ท่าเรือนี้ข้าเฝ้าเอง ผ่านไปไม่ได้ง่ายๆ',who:'BOBO'},
+ {id:'asuna',label:'ASUNA',card:'ASUNA-015',art:'asuna-01',por:'portrait-asuna',lv:'hard',item:'relic-stand',x:84,y:34,line:'ยินดีต้อนรับค่ะ มาดวลกันไหมคะ',who:'ASUNA'}];
+const S={scr:'entry',vp:'d',sel:'pk',cleared:new Set(),fixed:false,ok:false,tab:'quest'};
+const SCR=[['entry','1 Story Entry'],['hub','2 Adventure Hub'],['map','3 World Map'],['quest','4 Quest Detail'],['brief','5 Battle Briefing'],['deck','6 Deck Preparation'],['journal','7 Journal'],['log','8 Quest Log']];
+const NOTE={entry:'ทางเข้า: เลือกเรื่อง (ตอนนี้มีเรื่องเดียว Follow You) · สถาปัตยกรรมรองรับหลายเรื่อง แต่ยังโชว์เฉพาะ Follow You',hub:'ศูนย์กลางหลังฉาก "จะไปหาใครก่อนดี?" · ตัวเลือก 5 เป้าหมายขึ้นเฉพาะ node hub นี้เท่านั้น',map:'World Map เต็มจอ · ตำแหน่งหมุดเป็นข้อเสนอออกแบบ (ต้องมีฟิลด์ map x/y เพิ่มใน script — รออนุมัติ)',quest:'Quest Detail: ข้อมูลจริงจาก script (ระดับ, ของรางวัล, บทพูดนำ)',brief:'Battle Briefing: สรุปคู่ต่อสู้/รางวัล/กติกา ก่อนเข้าขั้นเตรียมเด็ค',deck:'Deck Preparation + ยืนยัน: บังคับก่อนดวล player-deck ทุกครั้ง · สลับดูกรณี Fixed Deck ได้ที่ปุ่มด้านบน',journal:'Journal: แผงย่อ (ไม่ใช่หน้าเต็ม) แสดงเฉพาะข้อมูลที่มีจริง: บทที่/ของที่ได้/ฉากที่ผ่านแล้ว',log:'Quest Log: สถานะเควสจากรายการเคลียร์จริง (campaign_progress) · ปุ่ม "จำลอง" ในแถบบนมีไว้ดู UI เท่านั้น'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(t,f,c)=>{const b=el('button','b'+(c?' '+c:''),t);b.onclick=f;return b};
+const img=(k,c)=>{const i=el('img',c);i.src=A(k);i.alt='';return i};
+const card=(q)=>{const w=el('div','cw');w.append(img('card-'+q.card));if(q.card==='1GOKU-015')w.append(el('div','plate','Guide ten'));return w};
+const go=(s)=>{S.scr=s;draw()};
+const cur=()=>Q.find(q=>q.id===S.sel);
+function frame(bgk,kids,back){const s=el('div','scr on');if(bgk)s.append(img(bgk,'bg'),el('div','dim'));const i=el('div','in');
+ if(back){const t=el('div','top');t.append(btn('‹ กลับ',()=>go(back[0])),el('span','sub',back[1]||''));i.append(t)}
+ kids.forEach(k=>i.append(k));s.append(i);return s}
+function head(){const h=el('div','pn');h.append(el('h2','','ตอนที่ 1: ตามหาลูกหมาป่า'));const r=el('div','row');
+ Object.entries(ITEMS).forEach(([id,n])=>{const got=S.cleared.has(Q.find(q=>q.item===id).id);r.append(el('span','chip'+(got?' on':''),(got?'✓ ':'')+n))});
+ r.append(el('span','sub','ของสำคัญ '+S.cleared.size+'/5 · ครบ 5 ชิ้นปลดล็อกตอนที่ 2 (เซิร์ฟเวอร์เป็นผู้ตัดสิน)'));h.append(r);return h}
+function mapEl(sel){const m=el('div','map');m.append(img('hub-04','bg'));Q.forEach(q=>{const b=el('button','mk'+(S.cleared.has(q.id)?' ok':'')+(S.sel===q.id?' sel':''));b.style.left=q.x+'%';b.style.top=q.y+'%';b.setAttribute('aria-label',q.label);b.append(card(q),el('b','',(S.cleared.has(q.id)?'✓ ':'')+q.label));b.onclick=()=>{S.sel=q.id;sel?sel():go('quest')};m.append(b)});return m}
+function quick(){const p=el('div','pn');p.append(el('h3','','ทางลัด'));const r=el('div','row');
+ [['📖 Journal','journal'],['📜 Quest Log','log']].forEach(([t,s])=>r.append(btn(t,()=>go(s))));
+ r.append(btn('🃏 เด็คของฉัน',()=>go('deck')));const c=btn('📚 Codex',()=>{});c.disabled=true;c.title='Phase ถัดไป';r.append(c);const br=btn('🏆 Battle Records',()=>{});br.disabled=true;br.title='Phase ถัดไป (ยังไม่มีข้อมูลบันทึก)';r.append(br);
+ p.append(r,el('p','sub hide-l','Codex / Battle Records ปิดไว้จนกว่าจะมีข้อมูลจริง (P1/P2)'));return p}
+const R={
+entry(){const g=el('div','grid');const t=el('button','pn');t.style.cssText='text-align:left;color:#fff;font:inherit;cursor:pointer';const w=el('div','cw');w.append(img('card-FOLLOW-YOU-015'));t.append(w,el('b','','Follow You'),el('div','sub','ของสำคัญ '+S.cleared.size+'/5'));t.onclick=()=>go('hub');g.append(t);
+ const n=el('p','sub','เรื่องอื่นในอนาคตจะเพิ่มเป็นการ์ดเรื่องในตารางนี้ (ข้อมูลเป็น story-scoped) — ตอนนี้ไม่แสดงเรื่องที่ยังไม่เปิด');
+ const top=el('div','top');top.append(btn('‹ กลับ',()=>{}),el('span','chip','เหลือ Point วันนี้ 100/100 · ชนะรับ +10'));
+ return frame('hub-01',[top,el('h1','','📖 Story Mode'),el('p','sub','เลือกเรื่องที่จะเล่น'),g,n,btn('▶ เล่นต่อ (จุดที่เซฟล่าสุด)',()=>go('hub'),'g')])},
+hub(){const l=el('div','hubl');l.append(mapEl(()=>go('quest')));const side=el('div');side.style.cssText='display:flex;flex-direction:column;gap:10px';
+ const p=el('div','pn');p.append(el('h3','','จะไปหาใครก่อนดี?'),el('p','sub','แตะหมุดบนแผนที่ หรือเลือกจากรายการ'));const c=cur();const r=el('div','row');r.append(btn('ดูเควส: '+c.label,()=>go('quest'),'g'),btn('🗺 แผนที่เต็ม',()=>go('map')));p.append(r);side.append(p,quick());l.append(side);
+ return frame('hub-02',[head(),l],['entry','Follow You'])},
+map(){const m=mapEl(()=>go('quest'));m.style.minHeight='300px';const lst=el('div','pn');lst.append(el('h3','','เป้าหมาย'));const u=el('ul','l');Q.forEach(q=>{const li=el('li','',(S.cleared.has(q.id)?'✓ ':'')+q.label+' — '+LV[q.lv]);li.onclick=()=>{S.sel=q.id;go('quest')};u.append(li)});lst.append(u);
+ const l=el('div','hubl');l.append(m,lst);return frame('hub-04',[head(),l],['hub','World Map'])},
+quest(){const c=cur(),w=el('div','two');w.append(card(c));const d=el('div','pn');d.style.cssText='display:flex;flex-direction:column;gap:8px';
+ d.append(el('h2','',c.label),el('p','',c.who+': “'+c.line+'”'),el('div','row',''),
+ el('p','sub','ระดับ: '+LV[c.lv]+' · ของรางวัลครั้งแรก: '+ITEMS[c.item]+' · ชนะรับ +10 Point (สูงสุด 100/วัน)'),el('p','sub','สถานะ: '+(S.cleared.has(c.id)?'เคลียร์แล้ว · สู้ซ้ำได้ (รับ Point อย่างเดียว ไม่เล่นฉากซ้ำ)':'ยังไม่เคลียร์')));
+ const r=el('div','row');r.append(btn('ดูข้อมูลการดวล ▶',()=>go('brief'),'g'));d.append(r);w.append(d);return frame(c.art,[w],['hub','Quest Detail'])},
+brief(){const c=cur(),w=el('div','two');w.append(card(c));const d=el('div','pn');d.style.cssText='display:flex;flex-direction:column;gap:8px';
+ d.append(el('h2','','เตรียมสู้กับ '+c.label),el('ul','l'));const u=d.lastChild;
+ [['คู่ต่อสู้',c.label+' (Lv.15) · ระดับ '+LV[c.lv]],['รางวัล','ชนะ +10 Point · ครั้งแรกได้ '+ITEMS[c.item]],['กติกา','LP/มือ/เด็ค ตามกติกาเกมปกติ ไม่มีการเปลี่ยนแปลง'],['ถ้าแพ้','ลองใหม่ได้ ไม่เสียอะไร']].forEach(x=>{const li=el('li','');li.append(el('b','',x[0]+': '),document.createTextNode(x[1]));u.append(li)});
+ const r=el('div','row');r.append(btn('ไปเตรียมเด็ค ▶',()=>go('deck'),'g'),btn('กลับ',()=>go('quest')));d.append(r);w.append(d);return frame(c.art,[w],['quest','Battle Briefing'])},
+deck(){const c=cur(),p=el('div','pn');p.style.cssText='display:flex;flex-direction:column;gap:8px';
+ p.append(el('h2','','เตรียมเด็คก่อนสู้กับ '+c.label));
+ if(S.fixed){p.append(el('div','fix','ด่านนี้ใช้เด็คสำเร็จของเกม (Fixed Deck จากข้อมูลเนื้อเรื่อง เช่น ดวลเปิดเรื่อง GOD WA) — ไม่ต้องเลือกเด็ค แต่ยังต้องกดยืนยันก่อนเริ่ม'))}
+ else{p.append(el('p','sub','ใช้ระบบเลือกเด็ค/ตัวแก้ไขเด็ค/การตรวจเด็คเดิมของเกม (ไม่สร้างใหม่) — รายการด้านล่างคือเด็คที่ผู้เล่นบันทึกไว้ในเบราว์เซอร์'));
+  const u=el('ul','l');[['⭐ เด็คมือใหม่ (แนะนำ)','40/40 · พร้อมใช้'],['เด็คของฉัน (ตัวอย่างชื่อ)','ตรวจ: 40 ใบ · ≤3 ใบ/การ์ด · อย่างน้อย 3 Lv.15 · เด็คอีโว ≤15']].forEach(x=>{const li=el('li','');li.append(el('b','',x[0]),el('div','sub',x[1]));u.append(li)});p.append(u);
+  const r=el('div','row');r.append(btn('จัดเด็ค / แก้ไข (เปิดตัวแก้ไขเดิม)',()=>{}),btn('เลือกเด็คอื่น',()=>{}));p.append(r)}
+ const k=el('label','ck');const i=el('input');i.type='checkbox';i.checked=S.ok;i.onchange=()=>{S.ok=i.checked;draw()};k.append(i,el('span','','ฉันตรวจเด็คแล้วและพร้อมท้าดวล'));p.append(k);
+ const r2=el('div','row');const go2=btn('⚔ ยืนยันท้าดวล',()=>{alert('Prototype: ในของจริงจะเรียก storyDuel() เดิมหลังกดยืนยันเท่านั้น')},'g');go2.disabled=!S.ok;r2.append(go2,btn('กลับ',()=>go('brief')));p.append(r2);
+ return frame('hub-06',[p],['brief','Deck Preparation'])},
+journal(){const p=el('div','pn');p.append(el('h2','','Journal'));const t=el('div','tabs');[['quest','บทที่/เป้าหมาย'],['items','ของที่ได้']].forEach(([k,n])=>{const b=btn(n,()=>{S.tab=k;draw()},S.tab===k?'g':'');t.append(b)});p.append(t);
+ const u=el('ul','l');if(S.tab==='quest'){[['ตอนที่ 1: ตามหาลูกหมาป่า','กำลังดำเนินเรื่อง: ตามหาของสำคัญ 5 ชิ้น'],['ตอนที่ 2: พิธี',S.cleared.size===5?'ปลดล็อกแล้ว':'ล็อก (ต้องได้ของครบ 5 ชิ้น)']].forEach(x=>{const li=el('li','');li.append(el('b','',x[0]),el('div','sub',x[1]));u.append(li)})}
+ else Object.entries(ITEMS).forEach(([id,n])=>{const got=S.cleared.has(Q.find(q=>q.item===id).id);u.append(el('li','',(got?'✓ ':'🔒 ')+n))});
+ p.append(u,el('p','sub','แสดงเฉพาะข้อมูลที่ระบบมีจริง ไม่มีประวัติฉากย้อนหลังปลอม'));return frame('hub-03',[p],['hub','Journal'])},
+log(){const p=el('div','pn');p.append(el('h2','','Quest Log'));const u=el('ul','l');Q.forEach(q=>{const li=el('li','');li.append(el('b','',q.label+' — '+(S.cleared.has(q.id)?'✓ เคลียร์แล้ว':'ยังไม่เคลียร์')),el('div','sub','ระดับ '+LV[q.lv]+' · รางวัล '+ITEMS[q.item]));li.onclick=()=>{S.sel=q.id;go('quest')};u.append(li)});
+ p.append(u,btn('ไปที่ World Map',()=>go('map')));return frame('hub-05',[p],['hub','Quest Log'])}};
+function draw(){const B=document.getElementById('bar');B.textContent='';SCR.forEach(([k,n])=>{const b=el('button',S.scr===k?'on':'',n);b.onclick=()=>go(k);B.append(b)});B.append(el('span','sep'));
+ [['d','Desktop 1280×720'],['p','มือถือแนวตั้ง 390×844'],['l','มือถือแนวนอน 844×390']].forEach(([k,n])=>{const b=el('button',S.vp===k?'on':'',n);b.onclick=()=>{S.vp=k;draw()};B.append(b)});B.append(el('span','sep'));
+ const f=el('button',S.fixed?'on':'','Fixed Deck');f.onclick=()=>{S.fixed=!S.fixed;S.ok=false;draw()};const c=el('button','','จำลองเคลียร์ '+S.cleared.size+'/5 (ดู UI)');c.onclick=()=>{const n=Q.find(q=>!S.cleared.has(q.id));if(n)S.cleared.add(n.id);else S.cleared.clear();draw()};B.append(f,c);
+ document.getElementById('note').textContent='PROTOTYPE เท่านั้น — ใช้ asset และข้อมูลจริงจาก db/story/follow-you.json · ปุ่มจำลองมีไว้ดู UI ไม่ใช่ความคืบหน้าจริง · '+NOTE[S.scr];
+ const fr=document.getElementById('frame');fr.className=S.vp;fr.textContent='';fr.append(R[S.scr]());
+ const w=fr.offsetWidth,sc=Math.min(1,(innerWidth-20)/w);fr.style.transform='scale('+sc+')';fr.parentElement.style.height=(fr.offsetHeight*sc+20)+'px'}
+addEventListener('resize',draw);const q=new URLSearchParams(location.search);if(q.get('s')&&R[q.get('s')])S.scr=q.get('s');if(q.get('vp'))S.vp=q.get('vp');if(q.get('fixed'))S.fixed=true;if(q.get('cleared'))Q.slice(0,+q.get('cleared')).forEach(x=>S.cleared.add(x.id));
+draw();
+</script></body></html>
