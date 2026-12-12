@@ -499,6 +499,46 @@ small,.hint,.lbhint,.c-hint{min-height:0}
 #stv .stv-plate{position:absolute;left:12%;right:12%;top:2.4%;padding:1px 4px;background:#3a2308;border:1px solid #d8aa3f;border-radius:6px;color:#ffe9a8;font-weight:700;font-size:13px;text-align:center}
 #stv .stv-panel{width:100%;max-width:440px;background:#1b0b2e;border:2px solid #d8aa3f;border-radius:14px;padding:14px;text-align:center}#stv .stv-panel .stv-cw{width:150px;margin:0 auto 8px}
 #stv .stv-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}#stv .stv-sub{color:#cbb;font-size:14px;margin:4px 0}
+/* Modern Fantasy RPG theme (owner-approved mockup): dark navy / purple / antique gold */
+#stv.m{background:radial-gradient(ellipse at 50% -20%,#29304c 0,#101629 40%,#080c18 78%);padding:0;align-items:stretch;overflow:auto;color:#f5f0e6;justify-content:flex-start}
+#stv .stm-bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px clamp(10px,3vw,40px);background:#0b1020f2;border-bottom:1px solid #303951;flex:none}
+#stv .stm-bk{min-width:44px;border-color:#5a6177;background:#171f35;color:#f0dfb9}#stv .stm-crumb{color:#aab3c7;font-size:13px;letter-spacing:.04em}#stv .stm-crumb b{color:#f1d99e;font-weight:600}#stv .stm-sp{flex:1}
+#stv .stm-main{width:100%;max-width:1200px;margin:0 auto;padding:22px clamp(12px,3vw,40px) 40px;box-sizing:border-box}
+#stv .stm-eb{color:#d7b875;font-size:11px;letter-spacing:.24em;text-transform:uppercase}#stv .stm-h1{font:clamp(38px,6vw,68px)/1 Georgia,serif;color:#f3dfb5;margin:10px 0;text-shadow:0 4px 22px #0008}
+#stv .stm-h2{font:600 clamp(20px,3vw,28px) Georgia,'Kanit',serif;color:#f2dfb8;margin:6px 0}#stv .stm-gold{color:#f1d99e;margin:6px 0;font-size:18px}#stv .stm-sub{color:#a9b1c4;font-size:14px;margin:6px 0}
+#stv .stm-quote{color:#d8d2e2;font-size:16px;line-height:1.7;margin:8px 0}#stv .stm-chip{padding:4px 12px;border-radius:99px;border:1px solid #786647;color:#e9d29d;font-size:12px;background:#171f35}
+#stv .stm-hero{display:grid;grid-template-columns:1.05fr .95fr;min-height:380px;border:1px solid #4b4d64;border-radius:18px;overflow:hidden;background:linear-gradient(90deg,#10172a,#171a31)}
+#stv .stm-heroart{position:relative;min-height:260px}#stv .stm-heroart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.85)}#stv .stm-heroart:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,#11172b)}
+#stv .stm-herocopy{padding:clamp(20px,4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:10px}
+#stv .stm-prog{padding:12px 14px;border:1px solid #424b66;border-radius:10px;background:#090f20a8}#stv .stm-proghead{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:8px;flex-wrap:wrap}
+#stv .stm-track{height:6px;border-radius:9px;background:#394158;overflow:hidden}#stv .stm-track span{display:block;height:100%;background:linear-gradient(90deg,#bd9250,#f1d89b)}
+#stv .stm-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#stv .stm-pri,#stv .stm-sec{min-height:46px;padding:10px 22px;border-radius:9px;font-weight:700;letter-spacing:.02em}
+#stv .stm-pri{border:1px solid #f2d99d;color:#211a16;background:linear-gradient(180deg,#f1d89b,#bd9250);box-shadow:0 6px 18px #b58a4938}#stv .stm-sec{background:#171f35;border:1px solid #5a6177;color:#f0dfb9}
+#stv .stm-pri:disabled{filter:grayscale(.9) brightness(.7);cursor:not-allowed;box-shadow:none}
+#stv .stm-sechead{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+#stv .stm-hub{display:grid;grid-template-columns:200px 1fr;gap:14px}#stv .stm-side{background:#10172a;border:1px solid #303b56;border-radius:14px;padding:10px;height:max-content;display:flex;flex-direction:column;gap:4px}
+#stv .stm-nav{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:8px;border:1px solid transparent;background:none;color:#c1c8d7;text-align:left;min-height:44px}#stv .stm-nav.on{background:linear-gradient(90deg,#9c7d4530,#1b2339);border-color:#816b48;color:#f4dfb1}#stv .stm-nav:disabled{opacity:.45;cursor:not-allowed}#stv .stm-ni{width:20px;text-align:center;color:#d7b875}
+#stv .stm-map{position:relative;border:1px solid #4b526c;border-radius:15px;overflow:hidden;min-height:480px;background:#111a2b}
+#stv .stm-mapimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.78)}#stv .stm-shade{position:absolute;inset:0;background:linear-gradient(0deg,#091020b8,transparent 30%),linear-gradient(90deg,#09102040,transparent 35%)}
+#stv .stm-maplabel{position:absolute;top:14px;left:16px;background:#0b1222d9;border:1px solid #6b604c;border-radius:8px;padding:7px 12px;color:#f0dbad;font-size:12px;letter-spacing:.08em}
+#stv .stm-mk{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:44px;min-height:44px}
+#stv .stm-pt{display:block;width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid #f1d79b;background:#11182b;box-shadow:0 0 0 5px #e9c77c26,0 4px 14px #000a}#stv .stm-pt img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+#stv .stm-mk:hover .stm-pt,#stv .stm-mk:focus-visible .stm-pt{transform:scale(1.1)}#stv .stm-mk.ok .stm-pt{border-color:#7bb8b0;box-shadow:0 0 0 5px #7bb8b033,0 4px 14px #000a}
+#stv .stm-mkl{background:#0b1222e8;border:1px solid #48516b;border-radius:6px;padding:1px 8px;font-size:12px;white-space:nowrap;color:#f5dfa9}
+#stv .stm-mapft{position:absolute;bottom:12px;left:14px;right:14px;font-size:12px;color:#e6e1d5;text-shadow:0 1px 4px #000}
+#stv .stm-detail{display:grid;grid-template-columns:1fr 280px;gap:16px}#stv .stm-panel{background:#10172a;border:1px solid #303b56;border-radius:14px;padding:18px}#stv .stm-panel .stv-cw{width:min(180px,60%);margin:0 auto 12px;border:1px solid #d7b875}
+#stv .stm-banner{border-radius:10px;overflow:hidden;max-height:200px;margin:10px 0}#stv .stm-banner img{width:100%;height:100%;max-height:200px;object-fit:cover;display:block}
+#stv .stm-note{border-left:3px solid #d7b875;background:#d5b66b12;padding:10px 14px;color:#cbd0dd;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+#stv .stm-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}#stv .stm-step{padding:12px;border:1px solid #3a4560;border-radius:9px;background:#151d32}#stv .stm-step b{display:block;color:#f1dcae;margin-bottom:3px}#stv .stm-step small{color:#aeb8cc}
+#stv .stm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #313b54;padding:12px 0}#stv .stm-row small{display:block;color:#a9b1c4;font-size:12px}
+#stv .stm-tag{border:1px solid #786647;color:#e9d29d;border-radius:20px;padding:3px 10px;font-size:11px;text-align:right}#stv .stm-tag.ok{border-color:#4f8f87;color:#9fd8cf}
+#stv .stm-confirm{display:block;width:100%;margin-top:16px;min-height:48px;padding:10px 14px;border-radius:9px;border:1px solid #786647;background:#151d32;color:#f1dcae;text-align:left;font-size:15px}#stv .stm-confirm[aria-checked=true]{border-color:#7bb8b0;color:#bfeee6}
+#stv .stm-drawer{position:fixed;z-index:8;top:56px;right:0;bottom:0;width:min(400px,100%);padding:14px;background:#0e1427f7;border-left:1px solid #5a6177;overflow:auto;box-shadow:-10px 0 30px #000a}
+#stv .stm-dh{display:flex;justify-content:space-between;align-items:center}#stv .stm-tabs{display:flex;gap:8px;margin:8px 0}#stv .stm-tabs button{flex:1;min-height:40px;padding:6px}
+@media(max-width:850px){#stv .stm-hero{grid-template-columns:1fr}#stv .stm-hub{grid-template-columns:1fr}#stv .stm-side{flex-direction:row;overflow:auto}#stv .stm-nav{white-space:nowrap}#stv .stm-map{min-height:430px}#stv .stm-detail{grid-template-columns:1fr}#stv .stm-steps{grid-template-columns:1fr}}
+@media(max-width:600px){#stv .stm-main{padding:14px 10px 30px}#stv .stm-pt{width:44px;height:44px}#stv .stm-mkl{font-size:11px;padding:0 6px}#stv .stm-pri,#stv .stm-sec{width:100%}#stv .stm-acts{display:grid}#stv .stm-map{min-height:400px}}
+@media(max-height:500px){#stv .stm-bar{min-height:44px;padding:2px 10px}#stv .stm-main{padding:8px 12px 16px}#stv .stm-hero{min-height:0;grid-template-columns:1fr 1fr}#stv .stm-heroart{min-height:0}#stv .stm-h1{font-size:30px;margin:4px 0}#stv .stm-herocopy{padding:12px;gap:6px}#stv .stm-sechead{margin-bottom:6px}#stv .stm-h2{margin:0}#stv .stm-hub{grid-template-columns:150px 1fr;gap:8px}#stv .stm-side{flex-direction:column;overflow:visible}#stv .stm-nav{padding:6px 8px;font-size:12px}#stv .stm-map{min-height:calc(100vh - 130px)}#stv .stm-pt{width:38px;height:38px}#stv .stm-detail{grid-template-columns:1fr 200px}#stv .stm-steps{grid-template-columns:repeat(3,1fr)}#stv .stm-panel{padding:10px}#stv .stm-banner{display:none}#stv .stm-drawer{top:44px}#stv .stm-pri,#stv .stm-sec{width:auto;min-height:40px;padding:6px 14px}#stv .stm-acts{display:flex}}
 body:not(.storyon) [data-story]{display:none!important}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
@@ -1419,7 +1459,7 @@ function deckList(msg=''){if(!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe
   try{await API('/decks/shared',{method:'POST',body:JSON.stringify({name:d.name,cards:d.cards,evo:d.evo})});sharedDecks('แปะเด็คแล้ว')}catch(e){deckList(e.message)}});
  if($('#dsd'))$('#dsd').onclick=()=>sharedDecks();
  if($('#dbt'))$('#dbt').onclick=()=>{$('#md').className='';$('#md').innerHTML='';start()};
- $('#dcl').onclick=()=>lobby()}
+ $('#dcl').onclick=()=>{if(typeof stDeckBack==='function'&&stDeckBack())return;lobby()}}
 async function sharedDecks(msg='',sort='new'){let list=[];try{list=await API('/decks/shared?sort='+(sort==='popular'?'popular':'new'))}catch(e){msg=e.message}
  const row=d=>`<div style="border:1px solid ${d.official?'#ffd54a':'#4a3270'};border-radius:8px;padding:6px;margin:6px 0"><div class="dkrow">${deckFan(d)}<div class="dkin"><div style="display:flex;justify-content:space-between;gap:6px"><b>${d.official?'⭐ ':''}${esc(d.name)}</b><span style="font-size:12px;color:#bba">${esc(d.author)}</span></div>
   <div style="font-size:12px;color:#bba;margin:2px 0">${summ(d.cards.filter(id=>BY[id]))} · 🧬 อีโว ${esc(d.evo?d.evo.length+'/'+DK.evoMax:'อัตโนมัติ')} · 📥 ${+d.copies}</div></div></div>
@@ -1893,16 +1933,111 @@ function stNext(){STV.cur=VCZE.storyFlow.advance(STV.script,STV.cur,STV.cleared)
 function stLeave(){clearInterval(poll);clearRoom();ON=null;G=null;snap=null;closeM();document.body.classList.remove('ingame')}
 function stDaily(d){return d?'Point จากสตอรี่วันนี้ '+d.used+'/'+d.cap:''}
 
+/* ---- Modern Fantasy RPG shell (owner-approved mockup): entry -> adventure hub (world map) -> quest detail -> battle briefing -> deck preparation -> confirm -> duel ---- */
+const STM_POS={bobo:[24,48],guideten:[49,27],lalaping:[67,54],asuna:[82,35],pk:[55,76]};   /* client-side layout of the 5 quest markers (not story data) */
+const STM_HERO={'follow-you':'hub-04'};
+const stLv={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
+function stPage(crumbs,back,extra){const r=stRoot('page m'),bar=stE('div','stm-bar');
+ if(back)bar.append(stBtn('‹',back,'stm-bk'));
+ const c=stE('div','stm-crumb');crumbs.forEach((t,i)=>{if(i)c.append(document.createTextNode(' › '));const s=stE(i===crumbs.length-1?'b':'span','',t);c.append(s)});bar.append(c,stE('span','stm-sp'));if(extra)bar.append(extra);r.append(bar);
+ const m=stE('main','stm-main');r.append(m);return{r,m}}
+const stNote=t=>stE('div','stm-note',t);
+const stPortrait=(key,cls)=>{const w=stE('span','stm-pt'+(cls?' '+cls:''));w.append(stImg(STV.id,'portrait-'+key,'',key));return w};
+const stDailyChip=()=>stE('span','stm-chip',STV&&STV.daily?stDaily(STV.daily):'');
+function stTargetOf(hub,id){return hub.targets.find(t=>t.id===id)}
+function stDuelOf(duelId){return STV.script.duels.find(x=>x.id===duelId)}
+function stProgress(){const sc=STV.script,have=sc.items.filter(i=>STV.items.includes(i.id)).length;return{have,total:sc.items.length}}
+
 async function storyHome(msg){
- const r=stRoot('page');r.append(stE('p','stv-sub','กำลังโหลด…'));
- try{const l=await API('/story');r.textContent='';
-  const top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>{stClose();lobby()}));r.append(top);
-  r.append(stE('h2','stv-h','📖 Story Mode'));
-  const inf=stE('div','stv-info');inf.append(stE('span','stv-chip',stDaily(l.daily)),stE('span','stv-chip','ชนะรับ +'+l.daily.perWin+' Point'));r.append(inf);
-  if(msg)r.append(stE('p','stv-sub',msg));
-  const g=stE('div','stv-grid');
-  l.stories.forEach(s=>{const b=stE('button','stv-tc');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);const w=stE('div','stv-cw');w.append(stImg(s.id,s.cover,'',s.title));b.append(w,stE('b','',s.title),stE('span','stv-sub','ของสำคัญ '+s.items.have+'/'+s.items.total));b.onclick=()=>storyOpen(s.id);g.append(b)});
-  r.append(g)}catch(e){r.textContent='';const top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>{stClose();lobby()}));r.append(top,stE('p','stv-sub','โหลด Story Mode ไม่ได้ในตอนนี้ (เซิร์ฟเวอร์ยังไม่รองรับหรือเชื่อมต่อไม่ได้) ลองใหม่ภายหลัง'))}}
+ const{r,m}=stPage(['STORY MODE'],()=>{stClose();lobby()});m.append(stE('p','stm-sub','กำลังโหลด…'));
+ try{const l=await API('/story');m.textContent='';
+  if(msg)m.append(stE('p','stm-sub',msg));
+  l.stories.forEach(s=>{const h=stE('section','stm-hero'),art=stE('div','stm-heroart');art.append(stImg(s.id,STM_HERO[s.id]||s.cover,'',s.title));
+   const cp=stE('div','stm-herocopy');cp.append(stE('div','stm-eb','THE FIRST CHRONICLE'),stE('h1','stm-h1',s.title));
+   const pg=stE('div','stm-prog'),hd=stE('div','stm-proghead');hd.append(stE('b','','ของสำคัญ '+s.items.have+'/'+s.items.total),stE('span','',stDaily(l.daily)));
+   const tr=stE('div','stm-track'),f=stE('span');f.style.width=(s.items.total?Math.round(100*s.items.have/s.items.total):0)+'%';tr.append(f);pg.append(hd,tr);
+   const a=stE('div','stm-acts');const b=stBtn(s.items.have>0?'เล่นต่อ  ›':'เริ่มเรื่อง  ›',()=>storyOpen(s.id),'stm-pri');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);a.append(b);
+   cp.append(pg,a,stE('p','stm-sub','ชนะรับ +'+l.daily.perWin+' Point ต่อดวล (ตามกติกาเดิม)'));h.append(art,cp);m.append(h)});
+  }catch(e){m.textContent='';m.append(stE('p','stm-sub','โหลด Story Mode ไม่ได้ในตอนนี้ (เซิร์ฟเวอร์ยังไม่รองรับหรือเชื่อมต่อไม่ได้) ลองใหม่ภายหลัง'))}}
+
+/* Adventure Hub = world map. Markers open Quest Detail only; nothing starts a duel from here. */
+function stHub(st){
+ STV.mode='hub';const sc=STV.script,pr=stProgress();
+ const{r,m}=stPage([sc.title.toUpperCase(),'CHAPTER 01','ADVENTURE'],()=>storyHome());
+ const hd=stE('div','stm-sechead'),hl=stE('div');hl.append(stE('div','stm-eb',sc.chapters[STV.cur.c]?sc.chapters[STV.cur.c].title:''),stE('h2','stm-h2',st.hub.prompt));hd.append(hl,stE('span','stm-chip','ของสำคัญ '+pr.have+'/'+pr.total));m.append(hd);
+ const lay=stE('div','stm-hub'),nav=stE('nav','stm-side');
+ [['✧','การผจญภัย',null],['▤','บันทึกเรื่องราว','journal'],['☷','ภารกิจ','quests']].forEach(([ic,t,k],i)=>{const b=stE('button','stm-nav'+(i===0?' on':''));b.append(stE('span','stm-ni',ic),stE('span','',t));b.onclick=()=>{if(k)stDrawer(k)};nav.append(b)});
+ const dis=stE('button','stm-nav');dis.disabled=true;dis.title='เฟสถัดไป';dis.append(stE('span','stm-ni','◇'),stE('span','','Codex (เร็วๆ นี้)'));nav.append(dis);
+ const map=stE('div','stm-map');map.append(stImg(STV.id,'hub-04','stm-mapimg','แผนที่โลก'),stE('div','stm-shade'),stE('div','stm-maplabel','VARECRAZY LAND / WORLD MAP'));
+ st.state.forEach(t=>{const pos=STM_POS[t.id]||[50,50],b=stE('button','stm-mk'+(t.cleared?' ok':''));b.style.left=pos[0]+'%';b.style.top=pos[1]+'%';b.setAttribute('aria-label',(t.cleared?'เคลียร์แล้ว ':'เควส ')+t.label);
+  b.append(stPortrait(t.id),stE('span','stm-mkl',(t.cleared?'✓ ':'')+t.label));b.onclick=()=>stQuest(st,t.id);map.append(b)});
+ const ft=stE('div','stm-mapft');ft.append(stE('span','','เลือกจุดหมายเพื่ออ่านรายละเอียดภารกิจก่อนออกเดินทาง'));map.append(ft);
+ lay.append(nav,map);m.append(lay);
+ if(st.state.every(t=>t.cleared)){const a=stE('div','stm-acts');a.append(stBtn('ได้ครบ 5 ชิ้นแล้ว ไปต่อ  ›',()=>stNext(),'stm-pri'));m.append(a)}}
+
+/* Quest Detail */
+function stQuest(st,tid){
+ STV.mode='quest';const sc=STV.script,F=VCZE.storyFlow,t=stTargetOf(st.hub,tid),d=stDuelOf(t.duel),done=STV.cleared.has(t.duel);
+ const{r,m}=stPage([sc.title.toUpperCase(),'ADVENTURE','QUEST DETAIL'],()=>stHub(st));
+ const g=stE('div','stm-detail'),p=stE('section','stm-panel'),sd=stE('aside','stm-panel');
+ const art=t.before&&t.before[0]&&t.before[0].img||(d&&d.enemyCard?'':'');
+ p.append(stE('div','stm-eb','QUEST TARGET · CHAPTER 01'),stE('h2','stm-h2',t.label));
+ const L=t.before&&t.before[0]&&t.before[0].lines&&t.before[0].lines[0];if(L)p.append(stE('p','stm-quote','“'+L.text+'”'));
+ const bw=stE('div','stm-banner');if(t.before&&t.before[0]&&(t.before[0].img||t.before[0].bg))bw.append(stImg(STV.id,t.before[0].img||t.before[0].bg,'',t.label));p.append(bw);
+ p.append(stNote(done?'เคลียร์แล้ว · สู้ซ้ำได้ (ได้เฉพาะ Point ไม่เล่นฉากซ้ำ)':'อ่านรายละเอียดและตรวจสอบคู่ต่อสู้ก่อนเริ่ม Duel ทุกครั้ง'));
+ const a=stE('div','stm-acts');a.append(stBtn(done?'สู้ซ้ำ  ›':'ออกเดินทาง  ›',()=>{STV.cur=F.chooseTarget(sc,STV.cur,t.id,STV.cleared);STV.li=0;storyStep()},'stm-pri'),stBtn('กลับสู่แผนที่',()=>stHub(st),'stm-sec'));p.append(a);
+ const cw=stE('div','stv-cw');cw.append(stImg(STV.id,'card-'+t.card,'',t.label));if(t.card==='1GOKU-015')cw.append(stE('div','stv-plate','Guide ten'));
+ sd.append(cw,stE('div','stm-eb','QUEST REWARD'),stE('h3','stm-gold',d&&d.item?stItemName(sc,d.item):'—'),stE('p','stm-sub',d?'ระดับ '+stLv[d.level]+(d.pays?' · ชนะรับ +'+STV.daily.perWin+' Point':''):''));
+ g.append(p,sd);m.append(g)}
+
+/* Battle Briefing (reached when the story arrives at a duel) */
+function stBrief(st){
+ STV.mode='duel';const sc=STV.script,d=stDuelOf(st.duel);
+ const back=()=>{if(STV.cur.t){STV.cur={c:STV.cur.c,n:STV.cur.n,i:0};storyStep()}else storyHome()};
+ const{r,m}=stPage([sc.title.toUpperCase(),'QUEST','BATTLE BRIEFING'],back);
+ const p=stE('section','stm-panel');p.append(stE('div','stm-eb','BEFORE THE DUEL'),stE('h2','stm-h2','เตรียมตัวก่อนการต่อสู้'));
+ const g=stE('div','stm-detail'),sd=stE('aside','stm-panel'),cw=stE('div','stv-cw');cw.append(stImg(STV.id,'card-'+d.enemyCard,'',d.enemyName));if(d.enemyCard==='1GOKU-015')cw.append(stE('div','stv-plate','Guide ten'));sd.append(cw);
+ const steps=stE('div','stm-steps');[['01 · คู่ต่อสู้',d.enemyName+' · ระดับ '+stLv[d.level]],['02 · เด็คของคุณ',d.fixedDeck?'เด็คสำเร็จของด่านนี้':'เลือก/แก้ไขเด็คในขั้นถัดไป'],['03 · ยืนยัน',d.pays?'ชนะรับ +'+STV.daily.perWin+' Point':'ด่านเปิดเรื่อง ไม่มี Point']].forEach(([a,b])=>{const s=stE('div','stm-step');s.append(stE('b','',a),stE('small','',b));steps.append(s)});
+ p.append(steps,stNote('ต้องผ่านขั้นเตรียมเด็คและกดยืนยันก่อนเริ่ม Duel ทุกครั้ง'));
+ const a=stE('div','stm-acts');a.append(stBtn('เตรียมเด็ค  ›',()=>stDeckPrep(d.id),'stm-pri'),stBtn('ย้อนกลับ',back,'stm-sec'));p.append(a);g.append(p,sd);m.append(g)}
+
+/* Deck Preparation: uses the existing deck store, editor and validator; the duel can only start after an explicit confirm. */
+function stDeckPrep(duelId){
+ STV.mode='deckprep';STV.dp={duel:duelId,ok:false};const sc=STV.script,d=stDuelOf(duelId);
+ const{r,m}=stPage([sc.title.toUpperCase(),'BATTLE','DECK PREPARATION'],()=>stBriefAgain(duelId));
+ const p=stE('section','stm-panel');p.append(stE('div','stm-eb','PLAYER DECK'),stE('h2','stm-h2','ยืนยันเด็คก่อนต่อสู้กับ '+d.enemyName));
+ const row=(a,b,cls)=>{const x=stE('div','stm-row');x.append(stE('span','',a),stE('span','stm-tag'+(cls?' '+cls:''),b));p.append(x)};
+ if(d.fixedDeck){row('Main Deck','เด็คสำเร็จของด่าน','ok');row('Evolution Deck','มากับเด็คสำเร็จ','ok');row('Deck Validation','ผ่าน (กำหนดโดยข้อมูลเนื้อเรื่อง)','ok');p.append(stNote('ด่านนี้กำหนดเด็คตายตัวไว้ในข้อมูลเนื้อเรื่อง จึงเลือกเด็คเองไม่ได้ แต่ยังต้องกดยืนยันก่อนเริ่ม'))}
+ else{const dk=activeDeck(),sel=DS.list.find(x=>x.id===DS.active),bad=sel&&!dk?(deckProblem(sel.cards)||evoProblem(sel.evo)):'';
+  row('Main Deck',dk?dk.name+' · '+dk.cards.length+'/'+DK.size:'เด็คมือใหม่ · '+starterDeck().length+'/'+DK.size,'ok');
+  row('Evolution Deck',dk&&dk.evo?dk.evo.length+'/'+DK.evoMax:'เลือกอัตโนมัติ','ok');
+  row('Deck Validation','ผ่านการตรวจ (เซิร์ฟเวอร์ตรวจซ้ำก่อนเริ่ม)','ok');
+  if(bad)p.append(stNote('เด็คที่เลือก "'+sel.name+'" ใช้เล่นไม่ได้ ('+bad.replace(/&[a-z]+;/g,'')+') ระบบจะใช้เด็คมือใหม่แทน หากไม่ต้องการ ให้กด "จัดเด็ค / เลือกเด็ค"'));
+  const e=stE('div','stm-acts');e.append(stBtn('จัดเด็ค / เลือกเด็ค',()=>{stClose();deckList()},'stm-sec'));p.append(e)}
+ const cf=stE('button','stm-confirm');cf.setAttribute('role','checkbox');cf.setAttribute('aria-checked','false');
+ const go=stBtn('⚔ ท้าดวล',()=>stGo(duelId),'stm-pri');go.disabled=true;
+ const upd=()=>{cf.setAttribute('aria-checked',String(STV.dp.ok));cf.textContent=(STV.dp.ok?'☑ ':'☐ ')+'ฉันตรวจเด็คแล้วและพร้อมท้าดวล';go.disabled=!STV.dp.ok};
+ cf.onclick=()=>{STV.dp.ok=!STV.dp.ok;upd()};upd();
+ const a=stE('div','stm-acts');a.append(go,stBtn('กลับไป Battle Briefing',()=>{STV.dp=null;stBriefAgain(duelId)},'stm-sec'));p.append(cf,a);m.append(p)}
+function stBriefAgain(duelId){STV.dp=null;stBrief({duel:duelId})}
+function stGo(duelId){if(!STV||!STV.dp||!STV.dp.ok||STV.dp.duel!==duelId)return;storyDuel(duelId)}
+/* called by the deck list's close button when it was opened from Deck Preparation */
+function stDeckBack(){if(!STV||!STV.dp||!STV.script)return false;const id=STV.dp.duel;closeM();stDeckPrep(id);return true}
+async function stPrepFromEnd(story,duelId){try{await storyOpen(story);STV.dp=null;stDeckPrep(duelId)}catch(e){toast(e.message)}}
+
+/* Journal + Quest Log: compact drawer on top of the hub (real data only) */
+function stDrawer(tab){
+ const r=$('#stv');if(!r||!STV)return;const old=r.querySelector('.stm-drawer');if(old)old.remove();
+ const sc=STV.script,d=stE('aside','stm-drawer');d.setAttribute('role','dialog');
+ const hd=stE('div','stm-dh');hd.append(stE('h3','stm-h2',tab==='journal'?'บันทึกเรื่องราว':'ภารกิจ'),stBtn('✕',()=>d.remove(),'stm-bk'));d.append(hd);
+ const tabs=stE('div','stm-tabs');[['journal','บันทึกเรื่องราว'],['quests','ภารกิจ']].forEach(([k,n])=>tabs.append(stBtn(n,()=>stDrawer(k),k===tab?'stm-pri':'stm-sec')));d.append(tabs);
+ const row=(a,b,cls)=>{const x=stE('div','stm-row');const l=stE('div');l.append(stE('b','',a));if(b)l.append(stE('small','',b));x.append(l);if(cls)x.append(stE('span','stm-tag ok',cls));d.append(x)};
+ if(tab==='journal'){const all=STV.items.length>=sc.items.length;
+  sc.chapters.forEach((c,i)=>row(c.title,i<=STV.cur.c?'อยู่ในเนื้อเรื่องขณะนี้':(all?'ปลดล็อกแล้ว':'ล็อก — ต้องได้ของสำคัญครบ '+sc.items.length+' ชิ้น (เซิร์ฟเวอร์ตัดสิน)'),i===STV.cur.c?'ตอนปัจจุบัน':''));
+  sc.items.forEach(it=>{const got=STV.items.includes(it.id);row((got?'✓ ':'🔒 ')+it.name,got?'ได้รับแล้ว':'ยังไม่ได้รับ')})}
+ else{const hub=sc.chapters.flatMap(c=>c.nodes).find(n=>n.kind==='hub');
+  if(hub)hub.targets.forEach(t=>{const du=stDuelOf(t.duel),done=STV.cleared.has(t.duel);row((done?'✓ ':'')+t.label,'ระดับ '+stLv[du.level]+(du.item?' · รางวัล '+stItemName(sc,du.item):''),done?'เคลียร์แล้ว':'')});}
+ d.append(stE('p','stm-sub','แสดงเฉพาะข้อมูลที่ระบบบันทึกจริง'));r.append(d)}
 
 async function storyOpen(id){
  try{const g=await API('/story/'+encodeURIComponent(id)),F=VCZE.storyFlow;
@@ -1913,7 +2048,7 @@ async function storyOpen(id){
   STV.cur=cur;storyStep()}catch(e){toast(e.message)}}
 
 function storyStep(){const st=VCZE.storyFlow.stepAt(STV.script,STV.cur,STV.cleared);stSave();
- if(st.kind==='scene')return stScene(st.scene);if(st.kind==='hub')return stHub(st);if(st.kind==='duel')return stDuelPanel(st);return stEndPage(st)}
+ if(st.kind==='scene')return stScene(st.scene);if(st.kind==='hub')return stHub(st);if(st.kind==='duel')return stBrief(st);return stEndPage(st)}
 
 function stScene(sc){
  STV.mode='scene';const r=stRoot('scene'),L=sc.lines[STV.li]||sc.lines[sc.lines.length-1];
@@ -1927,40 +2062,17 @@ function stScene(sc){
 function stTap(){const st=VCZE.storyFlow.stepAt(STV.script,STV.cur,STV.cleared);if(st.kind!=='scene')return;if(STV.li+1<st.scene.lines.length){STV.li++;stScene(st.scene)}else stNext()}
 document.addEventListener('keydown',e=>{if(!STV||STV.mode!=='scene'||!$('#stv'))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();stTap()}else if(e.key==='Escape')storyHome()});
 
-function stHub(st){
- STV.mode='hub';const r=stRoot('page'),sc=STV.script,F=VCZE.storyFlow;
- const top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
- r.append(stE('h2','stv-h',st.hub.prompt));
- const items=stE('div','stv-info');sc.items.forEach(it=>items.append(stE('span','stv-chip'+(STV.items.includes(it.id)?' on':''),(STV.items.includes(it.id)?'✓ ':'')+it.name)));r.append(items);
- const inf=stE('div','stv-info');inf.append(stE('span','stv-chip',stDaily(STV.daily)));r.append(inf);
- const g=stE('div','stv-grid');
- st.state.forEach(t=>{const d=sc.duels.find(x=>x.enemyCard===t.card),b=stE('button','stv-tc'+(t.cleared?' ok':''));b.setAttribute('aria-label',(t.cleared?'สู้ซ้ำ ':'ท้าดวล ')+t.label);
-  const w=stE('div','stv-cw');w.append(stImg(STV.id,'card-'+t.card,'',t.label));if(t.card==='1GOKU-015')w.append(stE('div','stv-plate','Guide ten'));   // the art has the old name baked in: real text plate over the banner
-  b.append(w,stE('b','',t.label),stE('span','stv-sub',t.cleared?'✓ ได้ '+stItemName(sc,d&&d.item)+' · สู้ซ้ำรับ Point':'ท้าดวล'));
-  b.onclick=()=>{STV.cur=F.chooseTarget(sc,STV.cur,t.id,STV.cleared);STV.li=0;storyStep()};g.append(b)});
- r.append(g);
- if(st.state.every(t=>t.cleared)){const a=stE('div','stv-acts');a.append(stBtn('ได้ครบ 5 ชิ้นแล้ว ไปต่อ ▶',()=>stNext(),'g'));r.append(a)}}
-
-function stDuelPanel(st){
- STV.mode='duel';const r=stRoot('page'),sc=STV.script,d=sc.duels.find(x=>x.id===st.duel);
- const back=()=>{if(STV.cur.t){STV.cur={c:STV.cur.c,n:STV.cur.n,i:0};storyStep()}else storyHome()};
- const top=stE('div','stv-top');top.append(stBtn('‹ กลับ',back));r.append(top);
- const p=stE('div','stv-panel'),w=stE('div','stv-cw');w.append(stImg(STV.id,'card-'+d.enemyCard,'',d.enemyName));if(d.enemyCard==='1GOKU-015')w.append(stE('div','stv-plate','Guide ten'));
- p.append(w,stE('h3','stv-h','เตรียมสู้กับ '+d.enemyName));
- const dk=activeDeck();p.append(stE('p','stv-sub',d.fixedDeck?'ใช้เด็คสำเร็จของเกมสำหรับด่านนี้':'เด็คที่ใช้: '+(dk?dk.name:'เด็คมือใหม่ (ยังไม่ได้เลือกเด็ค)')));
- p.append(stE('p','stv-sub',d.pays?'ชนะรับ +'+STV.daily.perWin+' Point ('+stDaily(STV.daily)+')':'ด่านเปิดเรื่อง ไม่มี Point'));
- const a=stE('div','stv-acts');a.append(stBtn('⚔ เริ่มสู้',()=>storyDuel(d.id),'g'));if(!d.fixedDeck)a.append(stBtn('จัดเด็ค',()=>{stClose();deckList()}));a.append(stBtn('กลับ',back));p.append(a);r.append(p)}
-
 function stEndPage(st){STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h',st.text));const a=stE('div','stv-acts');a.append(stBtn('กลับหน้าหลัก',()=>{stClose();lobby()},'g'));p.append(a);r.append(p)}
 
 async function storyDuel(duelId){
+ if(!STV||!STV.dp||!STV.dp.ok||STV.dp.duel!==duelId)return;   // every Story duel needs Deck Preparation + an explicit confirm
  const d=STV.script.duels.find(x=>x.id===duelId);if(!d)return;
  try{const body={duel:duelId};if(!d.fixedDeck){body.deck=myIds()||starterDeck().map(c=>c.id);const ev=myEvoIds();if(ev)body.evo=ev}
   const r=await API('/story/'+encodeURIComponent(STV.id)+'/duel',{method:'POST',body:JSON.stringify(body)});
   ON={code:r.code,token:r.token,seat:r.seat,campaign:{story:STV.id,duel:duelId},deckName:d.fixedDeck?'เด็คสำเร็จ':(activeDeck()?.name||'เด็คมือใหม่')};saveRoom();
   try{localStorage.setItem('vcz_story_ctx',STV.id)}catch(e){}
-  stClose();closeM();startPoll()}catch(e){toast(e.message)}}
+  STV.dp=null;stClose();closeM();startPoll()}catch(e){toast(e.message)}}
 
 /* End of a story duel replaces the PvP end box: outcome, Point, item (by name), and where to go next. There is no rematch box. */
 async function storyEnd(){
@@ -1979,7 +2091,7 @@ async function storyEnd(){
  const a=stE('div','acts'),btn=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;a.append(b)};
  const need=()=>{if(!STV||STV.id!==c.story)STV={id:c.story,script,cleared:new Set(),items:[],daily:null,li:0,mode:null}};
  if(w)btn('ไปต่อ ▶',()=>{stLeave();storyOpen(c.story)},true);
- else btn('ลองใหม่',()=>{need();stLeave();storyDuel(c.duel)},true);
+ else btn('ลองใหม่ (เตรียมเด็ค)',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
  if(!(d&&d.fixedDeck))btn('จัดเด็ค',()=>{stLeave();deckList()});
  btn('กลับหน้าหลัก',()=>{stLeave();lobby()});
  box.append(a);m.append(box)}
