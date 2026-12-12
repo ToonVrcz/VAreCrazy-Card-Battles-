@@ -13,15 +13,17 @@ Repository: `ToonVrcz/VAreCrazy-Card-Battles-`
 
 ## 1. เป้าหมายของงาน
 
-ออกแบบและพัฒนาหน้า Story Mode ให้ผู้เล่นเข้ามาแล้วเข้าใจทันทีว่า:
+ออกแบบหน้า Story Mode ให้เป็นจุดเข้าเล่นเนื้อเรื่อง โดยปัจจุบันมีเนื้อเรื่องให้เล่นเพียงเรื่องเดียวคือ **Follow You** ผู้เล่นต้องเลือกเข้าเรื่อง Follow You และเริ่มเล่นตั้งแต่ต้นหรือเล่นต่อจากความคืบหน้าเดิม จากนั้นดำเนินเนื้อเรื่องไปตาม Chapter ตามลำดับ
 
-1. กำลังเล่นเรื่องอะไร / อยู่ Chapter ไหน
-2. มีภารกิจอะไรให้ทำ และต้องไปที่ไหนต่อ
-3. ตัวละครใดสามารถเลือกไปท้าดวลได้
-4. ตัวละครใดที่เคยชนะแล้ว และได้รับอะไร
-5. ต้องเตรียม Deck อย่างไร ก่อนเข้าสู่การต่อสู้
-6. เก็บไอเทมจากภารกิจไปแล้วกี่ชิ้น และยังขาดอะไร
-7. สามารถกลับไปเล่นภารกิจเดิม ดูตัวละคร หรือดูประวัติการต่อสู้ได้อย่างไร
+เมื่อดำเนินถึง Chapter/ช่วงเนื้อเรื่องที่กำหนด ซึ่ง Follow You ต้องออกตามหาของวิเศษ ผู้เล่นจึงจะเข้าสู่หน้าที่ให้เลือกตัวละครเป้าหมายทั้ง 5 คนเพื่อทำภารกิจดวล
+
+1. เห็นเนื้อเรื่อง Follow You เป็นเรื่องเดียวในหน้า Story Mode
+2. เริ่มเล่นหรือเล่นต่อจาก Chapter ล่าสุดของ Follow You
+3. ดำเนิน Visual Novel และเหตุการณ์ตามลำดับที่ Story data กำหนด
+4. เมื่อถึงช่วงเลือกเป้าหมาย จึงเห็นตัวละครที่เลือกไปท้าดวลได้
+5. ดูได้ว่าตัวละครใดเคลียร์แล้วและได้รับไอเทมใด
+6. เตรียม Deck ก่อนเข้าสู่การต่อสู้
+7. ดูความคืบหน้าการเก็บไอเทมและข้อมูลตัวละครที่เกี่ยวข้อง
 
 เป้าหมายหลักคือทำให้ Story Mode มีความรู้สึกเป็น “โลกแห่งการผจญภัย” ไม่ใช่เพียงหน้าเมนูเลือกด่านหรือรายการปุ่มธรรมดา
 
@@ -43,11 +45,12 @@ Repository: `ToonVrcz/VAreCrazy-Card-Battles-`
 
 **Hybrid Hub + World Map**
 
-ผสม 2 แนวทาง:
-- Hub: เป็นศูนย์กลางที่เห็นความคืบหน้า เมนูจัด Deck, Collection, Character Codex และ Battle Records
-- World Map: เป็นพื้นที่หลักที่แสดงจุดหมาย / ตัวละคร / Quest ที่ผู้เล่นเลือกไปได้
+ผสม 2 แนวทาง แต่ต้องใช้ให้ถูกจังหวะของเนื้อเรื่อง:
+- Story Entry/Hub: แสดงเนื้อเรื่อง Follow You เพียงเรื่องเดียว ให้ผู้เล่นกดเข้าไปเริ่มเล่นหรือเล่นต่อ
+- World Map / Target Selection: แสดงภายในเนื้อเรื่อง Follow You เฉพาะเมื่อผู้เล่นดำเนินมาถึง Chapter/ช่วงที่ Story กำหนดให้เลือกตัวละครเป้าหมายทั้ง 5 คน
+- Quick Actions เช่น Deck และ Collection ต้องสัมพันธ์กับบริบทของ Follow You และไม่ทำให้เข้าใจว่ามีเนื้อเรื่องแยกหลายเรื่อง
 
-แผนที่ต้องเป็นองค์ประกอบภาพหลักของหน้า แต่ผู้เล่นต้องเข้าถึง Deck และข้อมูลสำคัญได้โดยไม่ต้องย้อนหลายหน้า
+ห้ามนำตัวละครเป้าหมายทั้ง 5 คนไปแสดงเป็นรายการ Story ให้เลือกตั้งแต่หน้าแรกของ Story Mode
 
 ### 2.3 สิ่งที่ยังไม่ได้ล็อก
 
@@ -173,9 +176,23 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 - เมื่อ feature flag OFF ต้องคง behavior เดิม: ไม่แสดงปุ่มแก่ผู้เล่นทั่วไป
 - ห้าม bypass feature flag เพื่อเปิดให้ผู้เล่นทุกคน
 
-### 5.2 Story Adventure Hub — หน้าหลักที่ต้องพัฒนา
+### 5.2 Story Mode Entry — เลือกเข้าเนื้อเรื่อง Follow You
 
-หน้าหลักควรแบ่งเป็น 4 visual zones:
+หน้านี้ต้องแสดงเฉพาะเนื้อเรื่อง Follow You เพราะปัจจุบันมี Story ให้เล่นเพียงเรื่องเดียว
+
+แนวทาง:
+- ใช้ภาพ key art ของ Follow You เป็นจุดเด่น
+- แสดงชื่อเรื่อง Follow You และคำโปรยสั้น ๆ
+- ผู้เล่นใหม่เห็นปุ่ม “Start Adventure”
+- ผู้เล่นที่มี progress เห็นปุ่ม “Continue Adventure” และ Chapter ล่าสุด
+- การกดเข้า Follow You จึงเริ่ม/เล่นต่อ Visual Novel ตามลำดับ ไม่ข้ามไปหน้าเลือกคู่ต่อสู้
+- ห้ามแสดง PK, Guide ten, LALAPING, BOBO และ ASUNA เป็น Story แยกหรือเป็นตัวเลือกตั้งแต่หน้านี้
+
+### 5.3 In-Story Adventure Hub / World Map — แสดงเมื่อเนื้อเรื่องเดินทางมาถึงช่วงเลือกเป้าหมาย
+
+หน้าหรือแผนที่เลือกเป้าหมายนี้ไม่ใช่หน้าแรกของ Story Mode แต่เป็นส่วนหนึ่งของเนื้อเรื่อง Follow You ที่จะปรากฏเมื่อผู้เล่นดำเนินถึง Chapter/Story node ที่ต้องรวบรวมของวิเศษ 5 ชิ้น
+
+หน้าดังกล่าวควรแบ่งเป็น 4 visual zones:
 
 **A. Story Header / Progress**
 - ชื่อเรื่อง Follow You
@@ -219,7 +236,7 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 - หากเคลียร์แล้ว ให้แสดงสถานะและทางเลือก replay ตาม behavior ที่ระบบรองรับ
 - ห้ามให้การกดจุดบนแผนที่เริ่มการต่อสู้โดยไม่ผ่านการยืนยัน
 
-### 5.3 Deck Preparation
+### 5.4 Deck Preparation
 
 ผู้เล่นใช้เด็คของตัวเองใน Story duels ปกติ จึงต้องมีทางเข้าเตรียมเด็คก่อนสู้
 
@@ -233,7 +250,7 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 - ห้ามสร้างกฎ deck ใหม่หรือแก้ deck rules ในงานนี้
 - Opening duel ใช้ fixed deck ตาม data ปัจจุบัน ต้องไม่แสดง UX ที่ทำให้เข้าใจว่าผู้เล่นเลือกเด็คได้ในด่านนี้
 
-### 5.4 Collection / Quest Items
+### 5.5 Collection / Quest Items
 
 แสดงของวิเศษ 5 ชิ้น:
 1. BALL VRCZ Tumbler
@@ -250,7 +267,7 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 - แสดง progress รวม x/5
 - ไม่ hardcode progress ใน client และไม่สร้างสถานะจำลอง
 
-### 5.5 Character Codex
+### 5.6 Character Codex
 
 เสนอเป็นหน้ารวบรวมตัวละครที่ผู้เล่นพบใน Story:
 - ภาพตัวละคร
@@ -259,7 +276,7 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 - ข้อมูลเรื่องราวที่มีอยู่จริง
 - ไม่จำเป็นต้องทำระบบ codex backend ใหม่ในรอบแรก หากยังไม่มี data source ให้เริ่มเป็น UI entry ที่ซ่อน/disabled หรือทำเฉพาะข้อมูลจาก Story JSON โดยไม่บันทึก progress ปลอม
 
-### 5.6 Battle Records
+### 5.7 Battle Records
 
 เสนอแสดง:
 - ตัวละครที่เคยท้าดวล
@@ -270,7 +287,7 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 
 ก่อนทำ ต้องตรวจสอบว่ามี API / persisted record ที่ใช้ได้จริงหรือไม่ ถ้าไม่มี ให้ระบุว่าเป็น phase ถัดไป ห้ามสร้างข้อมูลสถิติปลอม
 
-### 5.7 Chapter Selection
+### 5.8 Chapter Selection
 
 - แสดง Chapter ที่มีใน Story JSON
 - Chapter 1 แสดงตามสถานะจริง
@@ -283,17 +300,17 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 ## 6. Suggested User Journey
 
 1. ผู้เล่นเข้า Main Lobby
-2. เลือก Story Mode / Follow You
-3. เข้าสู่ Story Adventure Hub
-4. เห็นภาพโลก แผนที่ Chapter และ progress
-5. เลือกจุดหมายบน World Map
-6. อ่านรายละเอียดตัวละคร/Quest และดูรางวัล
-7. กดเตรียมเด็ค (ถ้าเป็น duel ที่ใช้เด็คของผู้เล่น)
-8. ยืนยัน Challenge
+2. เลือก Story Mode
+3. หน้า Story Mode แสดงเนื้อเรื่อง Follow You เพียงเรื่องเดียว
+4. ผู้เล่นกดเข้า Follow You แล้วเลือก Start Adventure หรือ Continue Adventure
+5. เล่น Visual Novel และ Chapter ต่าง ๆ ตามลำดับของ Story data
+6. เมื่อถึง Chapter/Story node ที่กำหนดให้ตามหาของวิเศษ ระบบจึงแสดงหน้า In-Story Adventure Hub / World Map
+7. ผู้เล่นเลือกหนึ่งใน 5 ตัวละครเป้าหมาย อ่าน Quest Detail และดูรางวัล
+8. กดเตรียมเด็ค (ถ้าเป็น duel ที่ใช้เด็คของผู้เล่น) และยืนยัน Challenge
 9. เข้า duel screen เดิม
 10. เมื่อชนะ กลับไป Story flow และอัปเดต item/progress จาก server
 11. เมื่อเก็บครบ 5 ชิ้น ระบบปลดล็อก Chapter 2 ตาม logic ที่มีอยู่
-12. ผู้เล่นสามารถกลับ hub, เลือก Quest ที่ยังไม่เคลียร์ หรือ replay ตาม behavior เดิม
+12. ดำเนินเนื้อเรื่อง Follow You ต่อไปตาม Chapter ที่ปลดล็อก และกลับมายังจุดเลือกเป้าหมายได้ตาม flow เดิม
 
 Flow diagram:
 
@@ -301,15 +318,24 @@ Flow diagram:
 Main Lobby
    |
    v
-Story Mode Entry
+Story Mode Entry (Follow You only)
    |
    v
-Adventure Hub
+Follow You Story Start / Continue
+   |
+   v
+Visual Novel / Chapter Progression
+   |
+   v
+Chapter reaches target-selection node
+   |
+   v
+In-Story Adventure Hub / World Map
    |-------------------------------|
    |               |               |
-World Map      Deck Prep        Quick Menus
-   |               |          /    |    \
-   v               v      Collection Codex Records
+Target Map     Deck Prep       Collection
+   |
+   v
 Quest Detail
    |
    v
@@ -322,7 +348,7 @@ Existing Story Duel
 Existing Story Result / Reward
    |
    v
-Adventure Hub (updated server progress)
+Continue Follow You Story
 ```
 
 ---
@@ -472,7 +498,10 @@ Adventure Hub (updated server progress)
 
 ถือว่างานรอบแรกเสร็จเมื่อ:
 - [ ] Story Mode ใช้ Fantasy Adventure World visual direction
-- [ ] Layout เป็น Hybrid Hub + World Map
+- [ ] หน้า Story Mode แสดงเนื้อเรื่อง Follow You เพียงเรื่องเดียว
+- [ ] ผู้เล่นต้องกดเข้า Follow You ก่อนเริ่ม/เล่นต่อเนื้อเรื่อง
+- [ ] World Map / ตัวเลือกเป้าหมายทั้ง 5 ปรากฏเฉพาะเมื่อเนื้อเรื่องเดินถึง Chapter/Story node ที่กำหนด
+- [ ] Layout ในช่วงเลือกเป้าหมายเป็น Hybrid Hub + World Map
 - [ ] Main Lobby entry ทำงานกับ feature flag เดิม
 - [ ] Adventure Hub แสดง Follow You / Chapter / progress จากข้อมูลจริง
 - [ ] World Map แสดง Quest targets ทั้ง 5 ตาม data จริง
@@ -545,4 +574,4 @@ Adventure Hub (updated server progress)
 
 ## 15. Owner's Current Direction — One-line Summary
 
-**Build a beautiful Fantasy Adventure World for Follow You, using a Hybrid Hub + World Map layout: the world map is the visual centerpiece, while deck preparation, quest items, character information, and battle records remain easy to access. Reuse the existing Story Mode system and real assets. Prototype first, get Owner approval, then implement on a feature branch. Never deploy without the Owner's explicit “Deploy”.**
+**Build the Story Mode entry around the single available story, Follow You. Players must enter Follow You and begin/continue its Chapters first. Only when the Follow You narrative reaches the designated target-selection Chapter/node should the Hybrid Hub + World Map appear, allowing players to choose among the five opponents as quests within Follow You—not as separate stories. Reuse existing systems and real assets. Prototype first, get Owner approval, then implement on a feature branch. Never deploy without the Owner's explicit “Deploy”.**
