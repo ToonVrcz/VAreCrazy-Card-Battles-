@@ -9,7 +9,8 @@ export interface CampaignResult { won: boolean; paid: number; firstClear: boolea
 export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Game, meta: RoomMeta & { campaign: CampaignMeta; campaignResult?: CampaignResult }): Promise<void> {
   if (g.winner === null || meta.campaignResult) return;
   const pid = profiles?.[0] ?? null, c = meta.campaign;
-  if (g.winner !== 0 || !pid) { meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
+  const log = (won: boolean) => pid ? tx.query(`INSERT INTO campaign_duel_log(player_id,story_id,duel_id,won,turns) VALUES ($1,$2,$3,$4,$5)`, [pid, c.story, c.duel, won, g.turn ?? 0]) : Promise.resolve();   // battle record (display only)
+  if (g.winner !== 0 || !pid) { await log(false); meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
   // The player row lock serialises two simultaneous wins of one player, so the daily cap read below cannot be raced past.
   const locked = (await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
   if (!locked) { meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
@@ -21,5 +22,6 @@ export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Gam
     await tx.query(`UPDATE players SET points = points + $2 WHERE id=$1`, [pid, paid]);
     await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story',$2,0,$3)`, [pid, paid, `${c.story}:${c.duel}`]);
   }
+  await log(true);
   meta.campaignResult = { won: true, paid, firstClear, item: firstClear ? c.item : null };
 }

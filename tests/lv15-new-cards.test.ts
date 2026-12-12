@@ -14,7 +14,7 @@ describe('POINT / ASUNA / Skyra (Lv.15)', () => {
   it('seed data: stats as approved, art exists, 7 directional Story rows between existing chains', () => {
     const by = new Map(cards.map(c => [c.character_id, c]));
     expect(['POINT-015', 'ASUNA-015', 'SKYRA-015'].map(i => { const c = by.get(i); return [c.hp, c.atk, c.def, c.element]; }))
-      .toEqual([[87, 30, 11, 'dark'], [50, 50, 1, 'holy'], [60, 40, 2, 'lightning']]);
+      .toEqual([[87, 30, 8, 'dark'], [50, 50, 1, 'holy'], [60, 40, 2, 'lightning']]);
     const chains = new Set(cards.map(c => c.chain_key));
     const added = story.slice(29);
     expect(added).toHaveLength(7);

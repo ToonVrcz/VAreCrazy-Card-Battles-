@@ -30,6 +30,7 @@ export function validateScript(input: unknown, pool: Map<string, CardDef>): stri
     else if (n.kind === 'hub') for (const t of n.targets as Target[]) {
       if (!duelIds.has(t.duel)) out.push(`target ${t.id}: duel ${t.duel} does not exist`);
       if (!pool.has(t.card)) out.push(`target ${t.id}: unknown card ${t.card}`);
+      if (t.map && !(t.map.x >= 0 && t.map.x <= 100 && t.map.y >= 0 && t.map.y <= 100)) out.push(`target ${t.id}: map x/y must be 0-100`);
       checkScenes(`target ${t.id} before`, t.before, false); checkScenes(`target ${t.id} after`, t.after, true);
     }
   }

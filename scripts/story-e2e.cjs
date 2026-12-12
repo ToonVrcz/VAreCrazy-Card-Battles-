@@ -66,6 +66,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     ok('deck list closes back into Deck Preparation (confirm reset)', await p.locator('.stm-confirm[aria-checked=false]').count() === 1);
     await p.evaluate(() => stDrawer('quests'));
     ok('quest log drawer lists 5 quests', await p.locator('.stm-drawer .stm-row').count() === 5);
+    await p.evaluate(() => stDrawer('records')); await p.waitForTimeout(800);
+    const rec = await p.innerText('.stm-drawer'); ok('battle records tab renders real data or an honest empty/unavailable state (never fake numbers)', /ยังไม่มีการต่อสู้|ชนะ \d+|โหลดสถิติไม่ได้/.test(rec), rec.replace(/\s+/g, ' ').slice(0, 100));
+    const pos = await p.evaluate(() => { const hub = STV.script.chapters.flatMap(c => c.nodes).find(n => n.kind === 'hub'); return hub.targets.every(t => t.map && t.map.x >= 0 && t.map.x <= 100); });
+    ok('hub marker positions come from story data (target.map)', pos === true);
     const l = await mk({ width: 844, height: 390 }); await l.evaluate(() => storyHome()); await l.waitForSelector('#stv .stm-hero'); await l.click('#stv .stm-hero .stm-pri'); await l.waitForSelector('#stv.scene'); await l.waitForTimeout(600);
     await l.locator('#stv').click({ position: { x: 300, y: 150 } }); await l.waitForTimeout(300); await l.screenshot({ path: '/tmp/story-landscape.png' });
     ok('no horizontal overflow (landscape)', (await l.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0);

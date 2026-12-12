@@ -74,3 +74,24 @@ describe('campaign settlement', () => {
     expect(l.items.some((r: any) => r.kind === 'story' && r.points === 10)).toBe(true);
   }, 60000);
 });
+
+describe('battle records (migration 080)', () => {
+  it('logs a win and a loss per finished duel and serves them through Campaign.records', async () => {
+    const w = await world(); const g = (winner: 0 | 1, turn: number): any => ({ winner, turn });
+    await w.db.transaction((tx: any) => settleCampaign(tx, [w.id, null], g(1, 4), meta('pk')));
+    await w.db.transaction((tx: any) => settleCampaign(tx, [w.id, null], g(0, 9), meta('pk', true, 'tumbler')));
+    const r = await w.camp.records(w.key, 'follow-you');
+    expect(r.perDuel).toEqual([expect.objectContaining({ duel_id: 'pk', wins: 1, losses: 1 })]);
+    expect(r.recent.map((x: any) => [x.duel_id, x.won, x.turns])).toEqual([['pk', true, 9], ['pk', false, 4]]);
+    await expect(w.camp.records(w.key, 'nope')).rejects.toThrow();
+  }, 60000);
+  it('a guest without a profile id logs nothing and settles as before', async () => {
+    const w = await world(); const m = meta('pk');
+    await w.db.transaction((tx: any) => settleCampaign(tx, [null, null], { winner: 0, turn: 5 } as any, m));
+    expect(m.campaignResult.won).toBe(false); expect((await w.db.query(`SELECT count(*)::int n FROM campaign_duel_log`)).rows[0].n).toBe(0);
+  }, 60000);
+  it('down migration drops the log table', async () => {
+    const w = await world(); await w.db.exec(readFileSync('db/migrations/080_campaign_duel_log.down.sql', 'utf8'));
+    expect((await w.db.query(`SELECT to_regclass('public.campaign_duel_log') t`)).rows[0].t).toBeNull();
+  }, 60000);
+});

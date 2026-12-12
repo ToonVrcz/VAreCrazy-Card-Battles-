@@ -43,4 +43,10 @@ describe('campaign script validator', () => {
     const t = JSON.stringify(publicScript(fixture()));
     expect(t).not.toContain('"deck"'); expect(t).not.toContain('"evo"'); expect(t).not.toContain('"playerDeck"'); expect(t).toContain('"enemyName":"E1"');
   });
+  it('hub target map position must be within 0-100 (and is optional)', () => {
+    const ok = fixture(); expect(validateScript(ok, pool)).toEqual([]);
+    const hub = (x: Script) => x.chapters[0].nodes.find((n: any) => n.kind === 'hub') as any;
+    const a = fixture(); hub(a).targets[0].map = { x: 20, y: 80 }; expect(validateScript(a, pool)).toEqual([]);
+    const b = fixture(); hub(b).targets[0].map = { x: 120, y: 5 }; expect(validateScript(b, pool).join()).toMatch(/map x\/y must be 0-100/);
+  });
 });
