@@ -51,10 +51,14 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     // hub -> quest -> briefing -> deck prep with the player deck
     await p.evaluate(() => { stLeave(); return storyOpen('follow-you'); }); await p.waitForSelector('#stv');
     await p.evaluate(() => { const nodes = STV.script.chapters[0].nodes, n = nodes.findIndex(x => x.kind === 'hub'); STV.cur = { c: 0, n, i: 0 }; storyStep(); }); await p.waitForSelector('.stm-mk');
-    await p.screenshot({ path: '/tmp/story-hub-p.png' });
+    await p.waitForTimeout(2500); await p.screenshot({ path: '/tmp/story-hub-p.png' });
     await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/story-hub-l.png' }); await p.setViewportSize({ width: 393, height: 727 }); await p.waitForTimeout(300);
+    await p.evaluate(() => stChapters()); await p.waitForTimeout(300); ok('chapter list shows 4 chapters (2 open from script, 2 locked)', await p.locator('.stm-chr').count() === 4 && await p.locator('.stm-chr:disabled').count() === 3);
+    await p.screenshot({ path: '/tmp/story-chapters-p.png' }); await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/story-chapters-l.png' }); await p.setViewportSize({ width: 393, height: 727 });
+    await p.evaluate(() => stRewards()); await p.waitForTimeout(300); ok('rewards page lists the 5 story items', await p.locator('.stm-rwc').count() === 5); await p.screenshot({ path: '/tmp/story-rewards-p.png' });
+    await p.evaluate(() => stBackToHub()); await p.waitForSelector('.stm-mk');
     ok('hub shows 5 quest markers', await p.locator('.stm-mk').count() === 5);
-    ok('side nav has 5 entries (adventure, journal, quests, characters, rewards)', await p.locator('#stv .stm-side .stm-nav').count() === 5);
+    ok('side nav has 5 entries (adventure, journal, quests, characters, rewards)', await p.locator('#stv .stm-tabbar .stm-nav').count() === 5);
     await p.click('.stm-mk >> nth=0'); await p.waitForSelector('.stm-detail');
     const qd = await p.evaluate(() => ({ ingame: document.body.classList.contains('ingame'), on: !!ON, mode: STV && STV.mode, txt: (document.querySelector('#stv') || {}).innerText || '' }));
     ok('marker opens Quest Detail, not a duel', /QUEST/i.test(qd.txt) && qd.mode === 'quest', JSON.stringify({ ingame: qd.ingame, on: qd.on, mode: qd.mode, txt: qd.txt.slice(0, 60) }));
