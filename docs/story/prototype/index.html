@@ -19,9 +19,9 @@
 .vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#0000 45%,#000a 100%),linear-gradient(180deg,#0007 0,#0000 18%,#0000 62%,#000b 100%)}
 /* HUD */
 .hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 10px;z-index:4}
-.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(#3a1f66,#170a2c);color:#fff;font-size:20px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0009;padding:0;font-family:inherit}
+.ib{width:44px;height:44px;border-radius:14px;border:3px solid #d8aa3f;background:linear-gradient(180deg,#34195a,#1d0c36);box-shadow:0 0 0 2px #5a3a0e,0 0 14px #7a2bd088!important;color:#fff;font-size:20px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0009;padding:0;font-family:inherit}
 .ib[disabled]{opacity:.4;filter:grayscale(1);cursor:not-allowed}
-.ttl{font-weight:600;font-size:18px;text-shadow:0 2px 6px #000}.sp{flex:1}
+.ttl{font:700 18px Cinzel,Kanit,serif;letter-spacing:.6px;text-shadow:0 2px 6px #000}.sp{flex:1}
 .pill{padding:3px 12px;border-radius:99px;background:#170a2ccc;border:1px solid #d8aa3f88;font-size:13px}
 .sock{display:flex;gap:6px}.sock i{width:28px;height:28px;border-radius:50%;border:2px solid #d8aa3f88;background:#170a2ccc;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff6}
 .sock i.on{border-color:var(--ok);color:var(--ok);background:#0d3a1ecc;box-shadow:0 0 8px var(--ok)}
@@ -37,12 +37,12 @@
 .mk.sel .md{transform:scale(1.18);box-shadow:0 0 0 3px #0008,0 0 26px var(--gold)}
 .mk .ck{position:absolute;top:-4px;right:6px;background:var(--ok);color:#042;border-radius:50%;width:20px;height:20px;font-size:12px;display:grid;place-items:center}
 /* sheet */
-.sheet{position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#2a1448e6,#120824ee);border:1px solid var(--gold);box-shadow:inset 0 0 0 3px #12082499,inset 0 0 0 4px #d8aa3f55,0 8px 30px #000b;display:flex;gap:12px;align-items:center}
-.sheet h2{margin:0;font-size:22px}.sheet p{margin:2px 0;font-size:14px;color:var(--mut)}
+.sheet{position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,#34195ae6,#1d0c36ee);border:3px solid #d8aa3f;box-shadow:0 0 0 3px #5a3a0e,inset 0 0 18px #a05cff33,0 0 24px #7a2bd088,0 8px 30px #000b;display:flex;gap:12px;align-items:center}
+.sheet h2{margin:0;font-size:22px;font-family:Cinzel,Kanit,serif;letter-spacing:.5px}.sheet p{margin:2px 0;font-size:14px;color:var(--mut)}
 .sheet .tx{flex:1;min-width:0}.sheet .pt{width:74px;height:74px;border-radius:50%;border:3px solid var(--gold);overflow:hidden;flex:none}.sheet .pt img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.cta{min-height:48px;padding:6px 20px;border-radius:12px;border:1px solid #ffe9a8;background:linear-gradient(180deg,#ffdc7a,#d79a22 60%,#b9801a);color:#2a1800;font:600 17px Kanit;cursor:pointer;box-shadow:0 3px 0 #7a5410,0 6px 14px #0008}
-.cta[disabled]{filter:grayscale(.9) brightness(.7);cursor:not-allowed;box-shadow:none}
-.cta.alt{background:linear-gradient(180deg,#3a1f66,#170a2c);color:#fff;border-color:var(--gold);box-shadow:0 3px 0 #000}
+.cta{min-height:48px;padding:6px 22px;border-radius:16px;border:3px solid #d8aa3f;background:linear-gradient(180deg,#8a3fe0,#4a1a8c 55%,#2c0f58);color:#fff;text-shadow:0 2px 4px #000;font:700 17px Cinzel,Kanit,serif;letter-spacing:.5px;cursor:pointer;box-shadow:0 3px 0 #7a5410,0 6px 14px #0008}
+.cta{box-shadow:0 0 0 3px #5a3a0e,0 0 20px #7a2bd0aa!important}.cta[disabled]{filter:grayscale(.9) brightness(.7);cursor:not-allowed;box-shadow:none}
+.cta.alt{background:linear-gradient(180deg,#34195a,#1d0c36)}
 .stats{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.stats span{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:#0006;border:1px solid #d8aa3f66;font-size:13px}
 .big{position:absolute;left:5%;top:14%;bottom:26%;aspect-ratio:3/4;z-index:2}.big .cw{height:100%}
 .cw{position:relative;border-radius:10px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 6px 24px #000a;aspect-ratio:3/4}.cw img{width:100%;height:100%;object-fit:cover;display:block}
