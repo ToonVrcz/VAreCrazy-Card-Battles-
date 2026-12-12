@@ -54,6 +54,21 @@ Repository: `ToonVrcz/VAreCrazy-Card-Battles-`
 
 ### 2.3 สิ่งที่ยังไม่ได้ล็อก
 
+### 2.4 Deck Preparation — Owner Decision
+
+**ทุกครั้งก่อนเริ่ม Story Duel ที่ใช้เด็คของผู้เล่น ผู้เล่นต้องมีโอกาสตรวจสอบ เลือก และจัด Deck ของตัวเองได้**
+
+ข้อกำหนดนี้เป็นมาตรฐานกลางของ Story Mode ทุกเรื่องในอนาคต ไม่จำกัดเฉพาะ Follow You:
+- เมื่อผู้เล่นเลือก Quest/คู่ต่อสู้และกำลังจะเริ่ม Duel ให้เข้าสู่ขั้นตอน Deck Preparation ก่อนเริ่มการต่อสู้ทุกครั้ง
+- ผู้เล่นสามารถเลือกเด็คที่บันทึกไว้ หรือเข้า Deck Editor เพื่อแก้ไข Main Deck และ Evolution Deck ก่อนยืนยันเริ่ม Duel โดย reuse ระบบเดิมที่มี
+- ตรวจสอบความถูกต้องของเด็คด้วย validator และกฎจัดเด็คปัจจุบัน
+- หลังยืนยันแล้วจึงเริ่ม Duel โดยส่ง/ใช้เด็คที่ผู้เล่นเลือกตาม flow เดิมของเกม
+- หากผู้เล่นย้อนกลับไปแก้เด็คหรือเปลี่ยน Quest ก่อนเริ่ม ต้องไม่เริ่ม Duel โดยไม่ตั้งใจ
+- **ข้อยกเว้น:** Duel ที่ Story data กำหนดเป็น Fixed Deck อย่างชัดเจน เช่น opening duel กับ GOD WA ใน Follow You ต้องใช้ fixed deck ตามเดิม และ UI ต้องแจ้งให้เข้าใจว่าไม่สามารถเปลี่ยนเด็คใน Duel นั้นได้
+- ห้ามเปลี่ยน deck rules, validation rules, server-authoritative behavior หรือ data/API contract เพื่อรองรับหน้าจอนี้ หากพบข้อจำกัดให้รายงานและรออนุมัติก่อน
+
+การเตรียม Deck เป็นขั้นตอนก่อนเริ่มต่อสู้ ไม่ใช่การบังคับให้ผู้เล่นแก้เด็คใหม่ทุกครั้ง หากผู้เล่นพอใจกับเด็คปัจจุบัน สามารถตรวจสอบและกดยืนยันใช้เด็คเดิมได้
+
 รายละเอียดต่อไปนี้เป็นข้อเสนอเพื่อให้ Claude ทำ design iteration ไม่ใช่ Owner Decision ที่อนุมัติแล้ว:
 - ตำแหน่งและขนาดของแต่ละ panel
 - รูปแบบแผนที่ (เต็มฉาก, illustrated map, isometric หรือผสม)
@@ -89,7 +104,7 @@ Claude ควรทำ mockup/preview ให้เจ้าของตรวจ
 - Client flow อยู่ใน `src/engine/story-flow.ts` และ exposed เป็น `VCZE.storyFlow`
 - UI screens ที่มีอยู่ใน `public/play.html`: `storyHome`, `storyOpen`, `storyDuel`, `storyEnd`
 - Server campaign logic อยู่ใน `src/server/campaign*.ts`
-- การดวลใช้เด็คของผู้เล่นเอง (ยกเว้น opening duel ที่กำหนด fixed deck)
+- การดวล Story ปกติใช้เด็คของผู้เล่นเอง และต้องให้ผู้เล่นตรวจสอบ/เลือก/จัดเด็คก่อนเริ่มทุกครั้ง (ยกเว้น Duel ที่กำหนด Fixed Deck ไว้ชัดเจน เช่น opening duel)
 - แพ้แล้ว retry ได้
 - Story duel ปกติชนะได้ 10 Point; rematch ได้; daily cap 100 Point
 - Opening duel ไม่จ่าย Point
@@ -231,24 +246,31 @@ Story Mode ควรเป็น entry point ที่มองเห็นไ�
 - บทเกริ่น/ข้อความก่อนต่อสู้จาก Story data
 - รางวัลที่จะได้รับ (เฉพาะข้อมูลจริง)
 - สถานะ: Available / Cleared / Locked
-- ปุ่ม “Prepare Deck” หรือ “Choose Deck” (ถ้าจำเป็น)
-- ปุ่ม “Challenge” เพื่อเริ่ม duel
+- ปุ่มไปขั้นตอน Deck Preparation ก่อนเริ่ม Duel ทุกครั้งสำหรับ Duel ที่ใช้เด็คผู้เล่น
+- ปุ่ม “Continue to Deck Preparation” เพื่อไปตรวจสอบ/เลือก/จัดเด็ค
+- ห้ามเริ่ม Duel โดยตรงจาก Quest Detail สำหรับ Duel ที่ใช้เด็คผู้เล่น
 - หากเคลียร์แล้ว ให้แสดงสถานะและทางเลือก replay ตาม behavior ที่ระบบรองรับ
 - ห้ามให้การกดจุดบนแผนที่เริ่มการต่อสู้โดยไม่ผ่านการยืนยัน
 
-### 5.4 Deck Preparation
+### 5.4 Deck Preparation — Required Before Every Player-Deck Story Duel
 
-ผู้เล่นใช้เด็คของตัวเองใน Story duels ปกติ จึงต้องมีทางเข้าเตรียมเด็คก่อนสู้
+นี่เป็นขั้นตอนบังคับใน User Journey ก่อนเริ่ม Story Duel ทุกครั้งที่ใช้เด็คของผู้เล่น และต้องออกแบบให้ reuse ได้กับ Story เรื่องใหม่ในอนาคต
 
-เสนอให้มี:
-- แสดงเด็คที่เลือกใช้อยู่
-- จำนวนการ์ดใน Main Deck และ Evolution Deck
-- ปุ่มไปหน้า Deck Editor เดิม
-- ตรวจสอบ deck validity ด้วยกฎ validation ที่มีอยู่แล้ว
-- เลือกเด็คก่อนเริ่ม duel ถ้าระบบเดิมรองรับ
-- แสดงคำเตือนหากเด็คไม่ถูกต้อง พร้อมเหตุผลจาก validator
-- ห้ามสร้างกฎ deck ใหม่หรือแก้ deck rules ในงานนี้
-- Opening duel ใช้ fixed deck ตาม data ปัจจุบัน ต้องไม่แสดง UX ที่ทำให้เข้าใจว่าผู้เล่นเลือกเด็คได้ในด่านนี้
+ผู้เล่นต้องสามารถ:
+- ตรวจสอบเด็คที่กำลังเลือกใช้อยู่
+- เลือกเด็คที่บันทึกไว้ (หากระบบเดิมรองรับ)
+- เปิด Deck Editor เดิมเพื่อจัด/แก้ไข Main Deck และ Evolution Deck
+- เห็นจำนวนการ์ดและสถานะ validation ของเด็ค
+- เห็นคำเตือนและเหตุผลจาก validator หากเด็คไม่ถูกต้อง
+- กดยืนยันใช้เด็คนี้เพื่อเริ่ม Duel หรือย้อนกลับไปแก้ไข/เปลี่ยน Quest ได้
+
+ข้อกำหนด:
+- ต้องแสดง Deck Preparation ทุกครั้งก่อนเริ่ม Duel ที่ใช้เด็คผู้เล่น แม้ผู้เล่นจะเลือกใช้เด็คเดิมโดยไม่แก้ไขก็ตาม
+- การเปิด Deck Editor เป็นทางเลือกภายในขั้นตอนนี้ ไม่ได้หมายความว่าต้องแก้เด็คใหม่ทุกครั้ง
+- ห้ามเริ่ม Duel ก่อนผู้เล่นยืนยันเด็คที่ผ่าน validation
+- Opening duel กับ GOD WA ใน Follow You ใช้ fixed deck ตาม Story data จึงเป็นข้อยกเว้น ต้องแสดง fixed-deck state และไม่เปิดให้เปลี่ยนเด็ค
+- Duel อื่นในอนาคตจะเป็น fixed deck ได้ก็ต่อเมื่อ Story data กำหนดไว้อย่างชัดเจน ไม่ใช่เพราะ UI ข้ามขั้นตอน Deck Preparation
+- Reuse Deck Editor, deck selection และ validation เดิม ห้ามสร้างกฎ deck ใหม่หรือแก้ deck rules ในงานนี้
 
 ### 5.5 Collection / Quest Items
 
@@ -423,6 +445,17 @@ Continue Follow You Story
 
 ## 9. Data / State Mapping Requirements
 
+### Deck Selection / Confirmation
+
+ก่อนเริ่ม Story Duel ที่ใช้เด็คผู้เล่น ให้ trace ระบบเดิมและระบุให้ชัด:
+- แหล่งข้อมูลรายการเด็คที่ผู้เล่นบันทึกไว้และเด็คที่กำลังเลือก
+- วิธีเปิด Deck Editor เดิมและกลับมายัง Story flow
+- จุดที่เรียก deck validator และวิธีแสดง validation errors
+- วิธีส่งเด็คที่ผู้เล่นยืนยันไปยัง existing duel flow โดยไม่เปลี่ยน server-authoritative contract
+- วิธีระบุ fixed-deck duel จาก Story data (ห้ามเดาจากชื่อศัตรูหรือ UI state)
+
+หากระบบเดิมไม่มีความสามารถบางข้อ ให้รายงานช่องว่างและเสนอแนวทางก่อนแก้ API/DB หรือเพิ่ม migration
+
 ใช้ data source จริง ห้ามสร้าง duplicate state ที่แยกจาก Campaign backend
 
 ข้อมูลที่ควร map:
@@ -469,7 +502,8 @@ Continue Follow You Story
 - ปรับ Story Home/Hub เดิม
 - เชื่อม World Map markers กับ Story target data
 - เชื่อม Quest Detail กับ existing campaign flow
-- เพิ่ม/ปรับ Deck Preparation entry โดย reuse deck editor/validation
+- เพิ่ม/ปรับ Deck Preparation ให้เป็น required pre-duel step สำหรับทุก player-deck Story Duel โดย reuse deck selection, Deck Editor และ validation เดิม
+- รองรับ fixed-deck exception เฉพาะเมื่อกำหนดไว้ชัดเจนใน Story data
 - เพิ่ม Collection view โดยใช้ progress จาก server
 - เพิ่ม Codex/Records เฉพาะส่วนที่มี data/API รองรับ
 - เพิ่ม responsive behavior และ states
@@ -484,7 +518,12 @@ Continue Follow You Story
 - Quest available / cleared / locked
 - Select each of five targets
 - Quest detail does not auto-start duel
-- Deck preparation and invalid deck state
+- Deck Preparation ปรากฏก่อนทุก Story Duel ที่ใช้เด็คผู้เล่น
+- ผู้เล่นเลือกเด็คเดิมและยืนยันได้โดยไม่ต้องแก้ไข
+- ผู้เล่นเข้า Deck Editor เพื่อแก้ Main Deck / Evolution Deck แล้วกลับมายืนยันได้
+- Validation ป้องกันการเริ่ม Duel ด้วยเด็คที่ไม่ถูกต้อง
+- เปลี่ยน Quest หรือย้อนกลับจาก Deck Preparation ได้โดยไม่เริ่ม Duel
+- Fixed Deck duel แสดงข้อยกเว้นชัดเจนและไม่เปิดให้เปลี่ยนเด็ค
 - Opening duel fixed-deck behavior
 - Win / loss / retry / rematch
 - Reward ownership and progress update
@@ -526,6 +565,7 @@ Continue Follow You Story
 4. ห้าม merge PR เอง
 5. ห้ามเปิด Story feature flag ให้ผู้เล่นทั่วไป
 6. ห้ามเปลี่ยน game rules, HP, ATK, LP, deck rules, rewards หรือ economy
+7. Deck Preparation ต้อง reuse deck selection/editor/validation เดิม ห้ามเปลี่ยนกฎหรือ validation เพื่อให้งาน UI ผ่าน
 7. ห้ามเปลี่ยน server-authoritative campaign / duel behavior เพื่อให้ UI ทำงานง่ายขึ้น
 8. ห้ามเปลี่ยน DB/API contract หรือเพิ่ม migration โดยไม่ได้รับอนุญาต
 9. ห้ามสร้าง Story/Campaign system ซ้ำ
@@ -558,6 +598,8 @@ Continue Follow You Story
 
 ## 14. Reference Files
 
+- Deck editor / deck selection / validation modules — Claude ต้อง trace จาก implementation ปัจจุบันก่อนเลือกไฟล์ที่จะ reuse; ห้ามสร้างระบบจัดเด็คซ้ำ
+
 - `CLAUDE.md` — repository rules, Story status, deployment constraints
 - `db/story/follow-you.json` — source of truth for Follow You story content, targets, rewards, chapters
 - `src/engine/story-flow.ts` — client story flow
@@ -574,4 +616,4 @@ Continue Follow You Story
 
 ## 15. Owner's Current Direction — One-line Summary
 
-**Build the Story Mode entry around the single available story, Follow You. Players must enter Follow You and begin/continue its Chapters first. Only when the Follow You narrative reaches the designated target-selection Chapter/node should the Hybrid Hub + World Map appear, allowing players to choose among the five opponents as quests within Follow You—not as separate stories. Reuse existing systems and real assets. Prototype first, get Owner approval, then implement on a feature branch. Never deploy without the Owner's explicit “Deploy”.**
+**Build Story Mode to support multiple stories in the future, with Follow You as the only currently available story. Players enter a story and progress through its Chapters; target selection appears only at the appropriate in-story node. Before every Story Duel that uses the player's deck, the player must be able to review, select, and optionally edit their own Main Deck and Evolution Deck, then confirm it before the duel. Reuse the existing deck editor, selection, and validation systems. Only explicitly designated Fixed Deck duels (such as Follow You's opening GOD WA duel) bypass player deck preparation. Prototype first, get Owner approval, then implement on a feature branch. Never deploy without the Owner's explicit “Deploy”.**
