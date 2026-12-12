@@ -538,6 +538,21 @@ small,.hint,.lbhint,.c-hint{min-height:0}
 #stv .stm-dh{display:flex;justify-content:space-between;align-items:center}#stv .stm-tabs{display:flex;gap:8px;margin:8px 0}#stv .stm-tabs button{flex:1;min-height:40px;padding:6px}
 @media(max-width:850px){#stv .stm-hero{grid-template-columns:1fr}#stv .stm-hub{grid-template-columns:1fr}#stv .stm-side{flex-direction:row;overflow:auto}#stv .stm-nav{white-space:nowrap}#stv .stm-map{min-height:430px}#stv .stm-detail{grid-template-columns:1fr}#stv .stm-steps{grid-template-columns:1fr}}
 @media(max-width:600px){#stv .stm-main{padding:14px 10px 30px}#stv .stm-pt{width:44px;height:44px}#stv .stm-mkl{font-size:11px;padding:0 6px}#stv .stm-pri,#stv .stm-sec{width:100%}#stv .stm-acts{display:grid}#stv .stm-map{min-height:400px}}
+/* sample-image look (portrait): bottom tab bar + art-first hero with overlaid title */
+@media(max-width:850px){
+#stv .stm-main{padding-bottom:84px}
+#stv .stm-side{position:fixed;left:0;right:0;bottom:0;z-index:8;border-radius:0;border:0;border-top:1px solid #b08d4e;background:linear-gradient(180deg,#121a30f2,#070b17);padding:6px 4px calc(6px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;gap:0;overflow:visible}
+#stv .stm-nav{flex-direction:column;gap:2px;padding:4px 2px;min-height:52px;min-width:0;flex:1;justify-content:center;align-items:center;font-size:11px;text-align:center;white-space:normal;line-height:1.15;border-radius:10px}
+#stv .stm-nav .stm-ni{font-size:20px;width:auto}
+#stv .stm-nav.on{background:none;border-color:transparent;color:#f4dfb1;text-shadow:0 0 10px #e7c57a80}
+#stv .stm-hero{display:block;position:relative;border-radius:18px;overflow:hidden;border:1px solid #b08d4e;box-shadow:0 0 0 2px #0a0f1f,0 0 22px #6e4fd240}
+#stv .stm-heroart{min-height:0;height:min(62vh,520px)}
+#stv .stm-herocopy{position:relative;margin-top:-170px;padding:0 18px 18px;text-align:center;background:linear-gradient(180deg,transparent,#0a0f1ff0 38%)}
+#stv .stm-h1{font-family:'Cinzel',Georgia,serif;font-style:italic;font-size:clamp(40px,12vw,64px);background:linear-gradient(180deg,#fff0c4,#d9a44a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px #000a)}
+#stv .stm-herocopy .stm-pri{width:100%;border-radius:12px;letter-spacing:.04em}
+#stv .stm-map{min-height:min(66vh,560px);border-color:#b08d4e;box-shadow:inset 0 0 0 2px #0a0f1f}
+#stv .stm-mapimg{filter:none}
+}
 @media(max-height:500px){#stv .stm-bar{min-height:44px;padding:2px 10px}#stv .stm-main{padding:8px 12px 16px}#stv .stm-hero{min-height:0;grid-template-columns:1fr 1fr}#stv .stm-heroart{min-height:0}#stv .stm-h1{font-size:30px;margin:4px 0}#stv .stm-herocopy{padding:12px;gap:6px}#stv .stm-sechead{margin-bottom:6px}#stv .stm-h2{margin:0}#stv .stm-hub{grid-template-columns:150px 1fr;gap:8px}#stv .stm-side{flex-direction:column;overflow:visible}#stv .stm-nav{padding:6px 8px;font-size:12px}#stv .stm-map{min-height:calc(100vh - 130px)}#stv .stm-pt{width:38px;height:38px}#stv .stm-detail{grid-template-columns:1fr 200px}#stv .stm-steps{grid-template-columns:repeat(3,1fr)}#stv .stm-panel{padding:10px}#stv .stm-banner{display:none}#stv .stm-drawer{top:44px}#stv .stm-pri,#stv .stm-sec{width:auto;min-height:40px;padding:6px 14px}#stv .stm-acts{display:flex}}
 body:not(.storyon) [data-story]{display:none!important}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
@@ -1956,7 +1971,7 @@ async function storyHome(msg){
    const cp=stE('div','stm-herocopy');cp.append(stE('div','stm-eb','THE FIRST CHRONICLE'),stE('h1','stm-h1',s.title));
    const pg=stE('div','stm-prog'),hd=stE('div','stm-proghead');hd.append(stE('b','','ของสำคัญ '+s.items.have+'/'+s.items.total),stE('span','',stDaily(l.daily)));
    const tr=stE('div','stm-track'),f=stE('span');f.style.width=(s.items.total?Math.round(100*s.items.have/s.items.total):0)+'%';tr.append(f);pg.append(hd,tr);
-   const a=stE('div','stm-acts');const b=stBtn(s.items.have>0?'เล่นต่อ  ›':'เริ่มเรื่อง  ›',()=>storyOpen(s.id),'stm-pri');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);a.append(b);
+   const a=stE('div','stm-acts');const b=stBtn(s.items.have>0?'CONTINUE STORY  ›':'START STORY  ›',()=>storyOpen(s.id),'stm-pri');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);a.append(b);
    cp.append(pg,a,stE('p','stm-sub','ชนะรับ +'+l.daily.perWin+' Point ต่อดวล (ตามกติกาเดิม)'));h.append(art,cp);m.append(h)});
   }catch(e){m.textContent='';m.append(stE('p','stm-sub','โหลด Story Mode ไม่ได้ในตอนนี้ (เซิร์ฟเวอร์ยังไม่รองรับหรือเชื่อมต่อไม่ได้) ลองใหม่ภายหลัง'))}}
 

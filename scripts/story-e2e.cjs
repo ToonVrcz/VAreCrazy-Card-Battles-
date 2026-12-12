@@ -50,6 +50,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     // hub -> quest -> briefing -> deck prep with the player deck
     await p.evaluate(() => { stLeave(); return storyOpen('follow-you'); }); await p.waitForSelector('#stv');
     await p.evaluate(() => { const nodes = STV.script.chapters[0].nodes, n = nodes.findIndex(x => x.kind === 'hub'); STV.cur = { c: 0, n, i: 0 }; storyStep(); }); await p.waitForSelector('.stm-mk');
+    await p.screenshot({ path: '/tmp/story-hub-p.png' });
     ok('hub shows 5 quest markers', await p.locator('.stm-mk').count() === 5);
     ok('side nav has 5 entries (adventure, journal, quests, characters, rewards)', await p.locator('#stv .stm-side .stm-nav').count() === 5);
     await p.click('.stm-mk >> nth=0'); await p.waitForSelector('.stm-detail');
