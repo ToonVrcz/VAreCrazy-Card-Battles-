@@ -1,0 +1,548 @@
+# Story Mode — Fantasy Adventure Hub & World Map Design Handoff
+
+วันที่จัดทำ: 2026-12-12  
+Repository: `ToonVrcz/VAreCrazy-Card-Battles-`  
+เจ้าของโปรเจกต์ / ผู้ตัดสินใจสุดท้าย: Toon  
+ผู้รับช่วงพัฒนา: Claude
+
+> เอกสารนี้เป็น Design & Implementation Brief สำหรับการพัฒนาหน้าเข้า Story Mode และ Adventure Hub ต่อจากระบบ Campaign/Story Mode ที่มีอยู่แล้วใน repository  
+> **ทิศทางภาพและ Layout ที่เจ้าของเลือกแล้ว:** Fantasy Adventure World + Hybrid Hub + World Map  
+> เอกสารนี้ไม่ใช่การอนุมัติให้ deploy และไม่อนุญาตให้เปลี่ยนกฎเกมหรือระบบ backend ที่ไม่เกี่ยวข้อง
+
+---
+
+## 1. เป้าหมายของงาน
+
+ออกแบบและพัฒนาหน้า Story Mode ให้ผู้เล่นเข้ามาแล้วเข้าใจทันทีว่า:
+
+1. กำลังเล่นเรื่องอะไร / อยู่ Chapter ไหน
+2. มีภารกิจอะไรให้ทำ และต้องไปที่ไหนต่อ
+3. ตัวละครใดสามารถเลือกไปท้าดวลได้
+4. ตัวละครใดที่เคยชนะแล้ว และได้รับอะไร
+5. ต้องเตรียม Deck อย่างไร ก่อนเข้าสู่การต่อสู้
+6. เก็บไอเทมจากภารกิจไปแล้วกี่ชิ้น และยังขาดอะไร
+7. สามารถกลับไปเล่นภารกิจเดิม ดูตัวละคร หรือดูประวัติการต่อสู้ได้อย่างไร
+
+เป้าหมายหลักคือทำให้ Story Mode มีความรู้สึกเป็น “โลกแห่งการผจญภัย” ไม่ใช่เพียงหน้าเมนูเลือกด่านหรือรายการปุ่มธรรมดา
+
+## 2. Owner Decisions — สิ่งที่ตัดสินใจแล้ว
+
+### 2.1 Visual Direction
+
+**Fantasy Adventure World**
+
+แนวภาพ:
+- โลกแฟนตาซีที่มีชีวิต มีป่า เมือง หมู่บ้าน โบราณสถาน ปราสาท และสถานที่พิเศษ
+- ใช้ภาพฉากและตัวละครจริงจาก Story assets ใน repository เป็นหลัก
+- ให้ความรู้สึกเหมือนกำลังออกเดินทางใน RPG Adventure
+- ใช้แสง เวทมนตร์ จุดเรืองแสง และองค์ประกอบแฟนตาซีเพื่อชี้นำจุดหมาย
+- ภาพต้องมีรายละเอียด แต่ UI ต้องอ่านง่ายและไม่แย่งความเด่นจากตัวละคร/แผนที่
+- หลีกเลี่ยงหน้าตาแบบเมนู CMS, dashboard ธุรกิจ หรือหน้ารายการการ์ดทั่วไป
+
+### 2.2 Layout Direction
+
+**Hybrid Hub + World Map**
+
+ผสม 2 แนวทาง:
+- Hub: เป็นศูนย์กลางที่เห็นความคืบหน้า เมนูจัด Deck, Collection, Character Codex และ Battle Records
+- World Map: เป็นพื้นที่หลักที่แสดงจุดหมาย / ตัวละคร / Quest ที่ผู้เล่นเลือกไปได้
+
+แผนที่ต้องเป็นองค์ประกอบภาพหลักของหน้า แต่ผู้เล่นต้องเข้าถึง Deck และข้อมูลสำคัญได้โดยไม่ต้องย้อนหลายหน้า
+
+### 2.3 สิ่งที่ยังไม่ได้ล็อก
+
+รายละเอียดต่อไปนี้เป็นข้อเสนอเพื่อให้ Claude ทำ design iteration ไม่ใช่ Owner Decision ที่อนุมัติแล้ว:
+- ตำแหน่งและขนาดของแต่ละ panel
+- รูปแบบแผนที่ (เต็มฉาก, illustrated map, isometric หรือผสม)
+- ตำแหน่งเมนูด้านข้าง/ด้านล่าง
+- การใช้ modal, drawer หรือหน้าแยกสำหรับรายละเอียด Quest
+- การใช้ parallax, animation, particles และ transition
+- รูปแบบย่อ/ขยายบนมือถือ
+- สีและ typography ขั้นสุดท้าย
+
+Claude ควรทำ mockup/preview ให้เจ้าของตรวจ ก่อนลงรายละเอียด implementation ที่มีผลกับโครงสร้างมาก
+
+---
+
+## 3. Repository Reality — ระบบที่มีอยู่แล้ว
+
+อ่านแหล่งข้อมูลใน repository ก่อนแก้ไข:
+- `CLAUDE.md`
+- `db/story/follow-you.json`
+- `src/engine/story-flow.ts`
+- `src/server/campaign*.ts`
+- `src/server/story-decks.ts`
+- `public/play.html`
+- `assets/story/follow-you/`
+- `docs/story/art-manifest.md`
+- `docs/story/art-map.tsv`
+- `docs/story/DECK-BUILDING-RULES.md`
+- `docs/story/enemy-decks.md`
+
+ระบบ Story Mode มี implementation อยู่แล้ว ไม่ใช่เริ่มจากศูนย์:
+- โค้ดระบบใช้ชื่อ campaign เพราะคำว่า story มีความหมายเดิมในระบบ card Story links
+- มี Story lobby / story select / Visual Novel scenes / duel / end flow
+- Story content ปัจจุบันอยู่ใน `db/story/follow-you.json`
+- Client flow อยู่ใน `src/engine/story-flow.ts` และ exposed เป็น `VCZE.storyFlow`
+- UI screens ที่มีอยู่ใน `public/play.html`: `storyHome`, `storyOpen`, `storyDuel`, `storyEnd`
+- Server campaign logic อยู่ใน `src/server/campaign*.ts`
+- การดวลใช้เด็คของผู้เล่นเอง (ยกเว้น opening duel ที่กำหนด fixed deck)
+- แพ้แล้ว retry ได้
+- Story duel ปกติชนะได้ 10 Point; rematch ได้; daily cap 100 Point
+- Opening duel ไม่จ่าย Point
+- เก็บของครบ 5 ชิ้นเพื่อปลดล็อก Chapter 2
+- มี Story feature flag ใน Admin และค่าเริ่มต้นเป็น OFF
+- Story Mode ถูก deploy ไว้แล้ว แต่ยังปิดการใช้งานอยู่
+- เมื่อ switch OFF API ถูก gate ยกเว้น owner preview ตามเงื่อนไขที่ระบุใน CLAUDE.md
+- Admin มี Story Deck CMS แล้ว แก้ deck/difficulty/bonus ได้โดยไม่ต้อง deploy
+
+**ข้อกำชับ:** ห้ามสร้างระบบ Campaign ใหม่ทับของเดิม ห้ามเปลี่ยน data contract หรือ flow เดิมโดยไม่ตรวจสอบก่อน ให้ปรับปรุง presentation และเชื่อม UI เข้ากับระบบที่มีอยู่
+
+---
+
+## 4. Story Content — Follow You Chapter 1
+
+ชื่อเรื่อง: **Follow You**  
+ชื่อ Chapter: **ตอนที่ 1: ตามหาลูกหมาป่า**  
+แกนเรื่อง: Follow You ถูกล่าและสูญเสียพลังจนกลายเป็นลูกหมาป่าตัวเล็ก ต้องรวบรวมของวิเศษ 5 ชิ้นจากตัวละคร 5 คนเพื่อทำพิธีและฟื้นพลัง
+
+### 4.1 ตัวละครหลักและบริบท
+
+- Follow You: ตัวตนที่แท้จริงเป็นสุนัข/หมาป่าสีแดง มีอายุมากกว่า 200 ปี ไม่ชอบผู้คนและไม่ต้องการเป็นผู้นำ
+- Copter: มนุษย์จากต่างมิติที่ Follow You อัญเชิญมา มีบุคลิกเป็นมิตรและเข้าสังคมเก่ง
+- Alpha Mother: แม่ของ Follow You และผู้นำฝูง ต้องการอำนาจและผู้สืบทอด
+- GOD WA: ผู้ที่ Alpha Mother จ้างให้ตามจับ Follow You
+
+### 4.2 Opening Sequence
+
+Opening story ที่มีใน JSON:
+1. Alpha Mother วางแผนตามล่า Follow You
+2. สั่ง GOD WA ไปจัดการ
+3. Follow You เรียก Copter จากต่างโลก
+4. Copter พบ Follow You และได้รับการอธิบายสถานการณ์
+5. Follow You มอบการ์ดให้ Copter ทดลองใช้
+6. GOD WA ตามมาพบและท้าดวล
+7. ผู้เล่นดวลกับ GOD WA ใน opening duel
+8. หลังเหตุการณ์ดวล GOD WA ใช้ขวดพิษ
+9. Copter ถูกส่งกลับมิติเดิม
+10. Follow You สูญเสียพลังและกลายเป็นลูกหมาป่าตัวเล็ก
+11. Follow You ต้องรวบรวมของ 5 ชิ้นจากตัวละคร 5 คน
+12. เปิด hub ให้เลือกเป้าหมายได้อย่างอิสระ
+
+การนำเสนอควรใช้ Visual Novel scene ที่มีอยู่ และไม่ควรเขียนเนื้อเรื่องใหม่หรือเปลี่ยนลำดับโดยไม่ได้รับอนุญาต
+
+### 4.3 Quest Targets / Opponents
+
+เป้าหมายใน hub ตาม JSON ปัจจุบันมี 5 คน:
+
+| ตัวละคร | Duel ID | Card ID | รางวัล |
+|---|---|---|---|
+| PK | `pk` | `PK-015` | BALL VRCZ Tumbler |
+| Guide ten | `guideten` | `1GOKU-015` | TOON VRCZ Shirt |
+| LALAPING | `lalaping` | `LALAPING-015` | NU VRCZ Ball |
+| BOBO | `bobo` | `BOBO-015` | ADD VRCZ Hat |
+| ASUNA | `asuna` | `ASUNA-015` | Relic Stand |
+
+ผู้เล่นเลือกไปหาแต่ละคนได้อย่างอิสระตาม hub targets ในเนื้อเรื่องปัจจุบัน ไม่ควรบังคับลำดับเองใน UI
+
+### 4.4 Chapter 2
+
+มี Chapter 2 ใน JSON แล้ว:
+- ID: `c2-ritual`
+- ชื่อ: “ตอนที่ 2: พิธี”
+- มี 7 nodes
+- มีฉากพิธีและ final duel กับ GOD WA
+- บทสนทนา/Ending ยังเป็น placeholder หรือโครงสั้น
+
+อย่าแสดง Chapter 2 ว่าเล่นได้ก่อนเงื่อนไข unlock จากระบบจริงสำเร็จ และอย่าสร้างเนื้อหา/เงื่อนไขปลดล็อกใหม่เอง
+
+---
+
+## 5. Screen Proposal — โครงหน้าจอที่ต้องออกแบบ
+
+### 5.1 Main Lobby Entry
+
+Story Mode ควรเป็น entry point ที่มองเห็นได้จาก Main Lobby เดิมเมื่อ feature flag เปิดใช้งาน
+
+แนวทาง:
+- แสดง Story Mode เป็น Adventure feature ที่มีภาพ key art
+- ใช้ชื่อ Follow You / Adventure
+- มีข้อความสั้นชวนให้เล่นต่อ
+- CTA เช่น “Enter Adventure” หรือ “Continue Story”
+- แสดง chapter/progress ได้ถ้าข้อมูลมีอยู่
+- เมื่อ feature flag OFF ต้องคง behavior เดิม: ไม่แสดงปุ่มแก่ผู้เล่นทั่วไป
+- ห้าม bypass feature flag เพื่อเปิดให้ผู้เล่นทุกคน
+
+### 5.2 Story Adventure Hub — หน้าหลักที่ต้องพัฒนา
+
+หน้าหลักควรแบ่งเป็น 4 visual zones:
+
+**A. Story Header / Progress**
+- ชื่อเรื่อง Follow You
+- Chapter ปัจจุบัน
+- คำอธิบายสั้น ๆ ของเป้าหมาย
+- Progress ของไอเทม 5 ชิ้น เช่น 2/5
+- CTA “Continue Adventure” หรือ “Resume”
+- หากยังไม่เริ่ม ให้ใช้ “Start Adventure”
+- ปุ่ม/ลิงก์กลับ Main Lobby
+
+**B. World Map — Primary Visual**
+- เป็นพื้นที่ภาพที่ใหญ่ที่สุด
+- แสดงจุดหมาย 5 จุดตาม Quest targets
+- แต่ละจุดต้องมีตัวละคร/ภาพสถานที่/ชื่อที่ชัดเจน
+- จุดที่เลือกได้ต้องแยกจากจุดที่เคลียร์แล้ว
+- จุดที่ยัง locked ต้องแสดงเหตุผลหรือเงื่อนไขจากข้อมูลจริง
+- แสดง indicator เมื่อได้รับ item จากตัวละครนั้นแล้ว
+- การเลือกจุดบนแผนที่เปิด Quest Detail ไม่เริ่ม Duel ทันที
+- ใช้ฉากและ assets ใน `assets/story/follow-you/` เป็นหลัก
+- อย่าใช้ภาพ placeholder generic แทน artwork ที่มีอยู่โดยไม่จำเป็น
+
+**C. Adventure Side Panel / Quick Actions**
+ให้เข้าถึงระบบหลักได้ทันที:
+- Deck Preparation
+- Collection / Quest Items
+- Character Codex
+- Battle Records
+- Chapter Selection (เฉพาะ chapter ที่ระบบอนุญาต)
+
+บน Desktop อาจเป็น side panel หรือ compact cards  
+บน Mobile ให้ปรับเป็น bottom navigation / collapsible panel ตามความเหมาะสม ห้ามทำให้แผนที่เล็กจนใช้งานไม่ได้
+
+**D. Quest / Character Detail**
+เมื่อเลือกตัวละครจากแผนที่ ให้เปิด detail panel/modal/page ที่แสดง:
+- ภาพตัวละครและชื่อ
+- บทเกริ่น/ข้อความก่อนต่อสู้จาก Story data
+- รางวัลที่จะได้รับ (เฉพาะข้อมูลจริง)
+- สถานะ: Available / Cleared / Locked
+- ปุ่ม “Prepare Deck” หรือ “Choose Deck” (ถ้าจำเป็น)
+- ปุ่ม “Challenge” เพื่อเริ่ม duel
+- หากเคลียร์แล้ว ให้แสดงสถานะและทางเลือก replay ตาม behavior ที่ระบบรองรับ
+- ห้ามให้การกดจุดบนแผนที่เริ่มการต่อสู้โดยไม่ผ่านการยืนยัน
+
+### 5.3 Deck Preparation
+
+ผู้เล่นใช้เด็คของตัวเองใน Story duels ปกติ จึงต้องมีทางเข้าเตรียมเด็คก่อนสู้
+
+เสนอให้มี:
+- แสดงเด็คที่เลือกใช้อยู่
+- จำนวนการ์ดใน Main Deck และ Evolution Deck
+- ปุ่มไปหน้า Deck Editor เดิม
+- ตรวจสอบ deck validity ด้วยกฎ validation ที่มีอยู่แล้ว
+- เลือกเด็คก่อนเริ่ม duel ถ้าระบบเดิมรองรับ
+- แสดงคำเตือนหากเด็คไม่ถูกต้อง พร้อมเหตุผลจาก validator
+- ห้ามสร้างกฎ deck ใหม่หรือแก้ deck rules ในงานนี้
+- Opening duel ใช้ fixed deck ตาม data ปัจจุบัน ต้องไม่แสดง UX ที่ทำให้เข้าใจว่าผู้เล่นเลือกเด็คได้ในด่านนี้
+
+### 5.4 Collection / Quest Items
+
+แสดงของวิเศษ 5 ชิ้น:
+1. BALL VRCZ Tumbler
+2. TOON VRCZ Shirt
+3. NU VRCZ Ball
+4. ADD VRCZ Hat
+5. Relic Stand
+
+แนวทาง:
+- แสดงเป็น item collection 5 slots
+- แยก acquired / not acquired ตาม progress จริงจาก server
+- มีภาพ item ถ้ามี asset ที่ถูกต้อง
+- แสดงผู้มอบ/Quest ที่เกี่ยวข้อง
+- แสดง progress รวม x/5
+- ไม่ hardcode progress ใน client และไม่สร้างสถานะจำลอง
+
+### 5.5 Character Codex
+
+เสนอเป็นหน้ารวบรวมตัวละครที่ผู้เล่นพบใน Story:
+- ภาพตัวละคร
+- ชื่อและ card reference
+- สถานะ discovered / not discovered (ถ้ามี data รองรับ)
+- ข้อมูลเรื่องราวที่มีอยู่จริง
+- ไม่จำเป็นต้องทำระบบ codex backend ใหม่ในรอบแรก หากยังไม่มี data source ให้เริ่มเป็น UI entry ที่ซ่อน/disabled หรือทำเฉพาะข้อมูลจาก Story JSON โดยไม่บันทึก progress ปลอม
+
+### 5.6 Battle Records
+
+เสนอแสดง:
+- ตัวละครที่เคยท้าดวล
+- ผลการต่อสู้
+- จำนวนครั้ง / วันที่ (ถ้า API ส่งข้อมูล)
+- รางวัลที่ได้รับ
+- Replay action ตาม behavior เดิม
+
+ก่อนทำ ต้องตรวจสอบว่ามี API / persisted record ที่ใช้ได้จริงหรือไม่ ถ้าไม่มี ให้ระบุว่าเป็น phase ถัดไป ห้ามสร้างข้อมูลสถิติปลอม
+
+### 5.7 Chapter Selection
+
+- แสดง Chapter ที่มีใน Story JSON
+- Chapter 1 แสดงตามสถานะจริง
+- Chapter 2 locked จนกว่าจะได้ item ครบตามระบบ
+- ห้าม hardcode ปลดล็อก Chapter 2 ใน UI
+- หากยังไม่มี chapter selection API ให้ใช้ flow เดิมหรือทำเป็น read-only display ก่อน
+
+---
+
+## 6. Suggested User Journey
+
+1. ผู้เล่นเข้า Main Lobby
+2. เลือก Story Mode / Follow You
+3. เข้าสู่ Story Adventure Hub
+4. เห็นภาพโลก แผนที่ Chapter และ progress
+5. เลือกจุดหมายบน World Map
+6. อ่านรายละเอียดตัวละคร/Quest และดูรางวัล
+7. กดเตรียมเด็ค (ถ้าเป็น duel ที่ใช้เด็คของผู้เล่น)
+8. ยืนยัน Challenge
+9. เข้า duel screen เดิม
+10. เมื่อชนะ กลับไป Story flow และอัปเดต item/progress จาก server
+11. เมื่อเก็บครบ 5 ชิ้น ระบบปลดล็อก Chapter 2 ตาม logic ที่มีอยู่
+12. ผู้เล่นสามารถกลับ hub, เลือก Quest ที่ยังไม่เคลียร์ หรือ replay ตาม behavior เดิม
+
+Flow diagram:
+
+```text
+Main Lobby
+   |
+   v
+Story Mode Entry
+   |
+   v
+Adventure Hub
+   |-------------------------------|
+   |               |               |
+World Map      Deck Prep        Quick Menus
+   |               |          /    |    \
+   v               v      Collection Codex Records
+Quest Detail
+   |
+   v
+Challenge Confirmation
+   |
+   v
+Existing Story Duel
+   |
+   v
+Existing Story Result / Reward
+   |
+   v
+Adventure Hub (updated server progress)
+```
+
+---
+
+## 7. Visual Design Guidance
+
+### 7.1 Mood
+
+- Fantasy adventure, magical, welcoming, mysterious, playful
+- Follow You เป็นตัวละครนำทาง / companion ของผู้เล่น
+- ฉากหลังมี depth และบรรยากาศ ไม่ใช่พื้นหลังเรียบ ๆ
+- แผนที่ควรดูเหมือนสถานที่ที่เดินทางไปได้จริง
+- ใช้ UI frame / panels ที่เข้ากับโลกแฟนตาซี แต่ต้องไม่หนักจนอ่านยาก
+
+### 7.2 Hierarchy
+
+ลำดับความสำคัญ:
+1. World / map
+2. Current story objective + progress
+3. Character quest points
+4. Continue / Challenge action
+5. Deck / Collection / Codex / Records tools
+
+### 7.3 Avoid
+
+- หน้า Dashboard ที่เต็มไปด้วยกล่องสี่เหลี่ยม
+- ตารางรายชื่อศัตรูเป็นองค์ประกอบหลัก
+- ปุ่มจำนวนมากที่ไม่มีลำดับความสำคัญ
+- ข้อความยาวทับบนภาพ
+- สีสดจัดจนเสียบรรยากาศ หรือสีมืดจนอ่านยาก
+- ใช้ emoji แทน artwork ตัวละครใน production UI
+- ใช้ generic fantasy image แทน asset ของเกม
+- ทำให้ผู้เล่นสับสนระหว่างจุดหมายที่เลือกได้กับจุดที่ locked
+
+### 7.4 Motion
+
+เสนอให้ใช้ animation อย่างพอดี:
+- จุด Quest ที่พร้อมเล่นมี subtle glow/pulse
+- item ที่ได้รับแล้วมี reward reveal สั้น ๆ
+- hover/selected state ของจุดหมาย
+- transition ระหว่าง Hub กับ Quest Detail
+- loading state ที่ไม่ทำให้ผู้เล่นเข้าใจว่าคลิกไม่ติด
+
+ต้องคำนึงถึง performance โดยเฉพาะมือถือ Android และไม่ใส่ particle/animation หนักเกินไป
+
+---
+
+## 8. Responsive Requirements
+
+ต้องออกแบบ mobile-first เพราะผู้เล่นจำนวนหนึ่งใช้โทรศัพท์
+
+### Desktop / Wide
+- World map เป็นพื้นที่หลัก
+- Story header อยู่ด้านบน
+- Quick actions อยู่ด้านข้างหรือแถบล่าง
+- Quest detail เป็น side panel ได้
+
+### Mobile / Portrait
+- Story header แบบ compact
+- World map ต้องเห็นและกดจุด Quest ได้สะดวก
+- Quick actions ใช้ bottom navigation หรือ expandable drawer
+- Quest detail ใช้ bottom sheet/full-screen panel
+- ปุ่ม Challenge และ Prepare Deck ต้องไม่ถูกบัง
+- ห้ามใช้ hover เป็น interaction สำคัญเพียงอย่างเดียว
+
+### Mobile / Landscape
+- ตรวจสอบ layout ที่มีอยู่ใน `public/play.html`
+- รักษาความสามารถในการใช้งาน ไม่ให้ UI บังพื้นที่สำคัญ
+- หลีกเลี่ยงการบังคับให้ผู้เล่น scroll แนวนอน
+
+---
+
+## 9. Data / State Mapping Requirements
+
+ใช้ data source จริง ห้ามสร้าง duplicate state ที่แยกจาก Campaign backend
+
+ข้อมูลที่ควร map:
+- Story title / cover / chapter / nodes: `db/story/follow-you.json`
+- Duel IDs: `opening-godwa`, `pk`, `guideten`, `lalaping`, `bobo`, `asuna`, `final-godwa`
+- Quest target IDs: `pk`, `guideten`, `lalaping`, `bobo`, `asuna`
+- Item IDs: `tumbler`, `shirt`, `orb`, `cap`, `relic-stand`
+- Item display names: ใช้จาก JSON
+- Enemy deck overrides: `story_enemy_decks` / existing story deck service
+- Chapter unlock / item ownership / duel state: ใช้ server campaign progress API ที่มีอยู่จริง
+
+ก่อน implement ให้ Claude trace API response และ client state ปัจจุบัน แล้วทำ mapping table สั้น ๆ ว่าแต่ละ UI component ใช้ field ไหนจากแหล่งใด
+
+ถ้า field ที่จำเป็นไม่มี:
+1. แจ้งเจ้าของว่าข้อมูลขาดอะไร
+2. เสนอ API/data change แยกต่างหาก
+3. อย่าเพิ่ม migration หรือเปลี่ยน API contract โดยไม่ได้รับอนุญาต
+
+---
+
+## 10. Implementation Plan
+
+### Phase 0 — Audit (ต้องทำก่อน)
+- ตรวจ Story screens ปัจจุบันใน `public/play.html`
+- ตรวจ `src/engine/story-flow.ts`
+- ตรวจ campaign API และ progress persistence
+- ตรวจ asset mapping จริง
+- ตรวจ navigation จาก Main Lobby
+- สรุปสิ่งที่ reuse ได้ / สิ่งที่ต้องปรับ / สิ่งที่ยังไม่มี
+- ห้ามแก้ code ก่อนสรุปผล audit สั้น ๆ
+
+### Phase 1 — Design Prototype
+- ทำ Story Adventure Hub mockup/preview
+- วาง World Map + 5 Quest markers
+- วาง Story header/progress
+- วาง Quick Actions
+- วาง Quest Detail interaction
+- แสดง desktop + mobile responsive
+- ใช้ actual story art assets เท่าที่มี
+- ส่ง preview ให้ Owner ตรวจ
+
+### Phase 2 — Frontend Implementation
+หลัง Owner ยืนยัน prototype:
+- ปรับ Story Home/Hub เดิม
+- เชื่อม World Map markers กับ Story target data
+- เชื่อม Quest Detail กับ existing campaign flow
+- เพิ่ม/ปรับ Deck Preparation entry โดย reuse deck editor/validation
+- เพิ่ม Collection view โดยใช้ progress จาก server
+- เพิ่ม Codex/Records เฉพาะส่วนที่มี data/API รองรับ
+- เพิ่ม responsive behavior และ states
+
+### Phase 3 — QA
+ทดสอบ:
+- Story switch OFF: ผู้เล่นทั่วไปยังไม่เห็น/เข้าไม่ได้
+- Owner preview path ทำงานตามเดิม
+- Story switch ON: entry แสดงถูกต้อง
+- New player / no progress
+- Continue existing progress
+- Quest available / cleared / locked
+- Select each of five targets
+- Quest detail does not auto-start duel
+- Deck preparation and invalid deck state
+- Opening duel fixed-deck behavior
+- Win / loss / retry / rematch
+- Reward ownership and progress update
+- Chapter 2 unlock after all 5 items
+- Mobile portrait / landscape
+- No regression to normal PvP / Lobby / Admin
+
+---
+
+## 11. Acceptance Criteria
+
+ถือว่างานรอบแรกเสร็จเมื่อ:
+- [ ] Story Mode ใช้ Fantasy Adventure World visual direction
+- [ ] Layout เป็น Hybrid Hub + World Map
+- [ ] Main Lobby entry ทำงานกับ feature flag เดิม
+- [ ] Adventure Hub แสดง Follow You / Chapter / progress จากข้อมูลจริง
+- [ ] World Map แสดง Quest targets ทั้ง 5 ตาม data จริง
+- [ ] Quest markers แสดงสถานะถูกต้อง
+- [ ] กด Quest marker แล้วเห็นรายละเอียดก่อนเริ่มต่อสู้
+- [ ] ผู้เล่นเข้า Deck Preparation ได้โดย reuse ระบบเดิม
+- [ ] Collection แสดงไอเทม 5 ชิ้นตาม progress จริง
+- [ ] Existing Story duel flow ไม่เสีย
+- [ ] Chapter 2 lock/unlock ตาม server logic
+- [ ] Responsive บนมือถือ
+- [ ] ไม่มี mock progress / fake battle records
+- [ ] ไม่มีการเปลี่ยน game rules / economy / deck rules
+- [ ] Tests ที่เกี่ยวข้องผ่าน และสรุปผลให้ Owner
+
+---
+
+## 12. Hard Constraints — ห้ามทำโดยไม่ได้รับอนุญาต
+
+1. **ห้าม Deploy** จนกว่า Owner จะพิมพ์คำว่า “Deploy”
+2. ห้าม push เข้า `main` เพราะ main auto-deploys ผ่าน Vercel
+3. ทำงานบน feature branch เท่านั้น
+4. ห้าม merge PR เอง
+5. ห้ามเปิด Story feature flag ให้ผู้เล่นทั่วไป
+6. ห้ามเปลี่ยน game rules, HP, ATK, LP, deck rules, rewards หรือ economy
+7. ห้ามเปลี่ยน server-authoritative campaign / duel behavior เพื่อให้ UI ทำงานง่ายขึ้น
+8. ห้ามเปลี่ยน DB/API contract หรือเพิ่ม migration โดยไม่ได้รับอนุญาต
+9. ห้ามสร้าง Story/Campaign system ซ้ำ
+10. ห้ามแทนที่ artwork จริงด้วยภาพ generic หรือ AI-generated โดยไม่ได้รับอนุญาต
+11. ห้ามลบ/ย้าย assets เดิมโดยไม่ตรวจ references
+12. ห้ามเพิ่ม paid service / ค่าใช้จ่ายใหม่โดยไม่ถาม
+13. ห้ามแก้ unrelated modules ใน PR นี้
+
+---
+
+## 13. Expected Handoff from Claude
+
+ก่อนเริ่ม coding:
+1. รายงาน audit ของ Story UI / API / assets
+2. ระบุไฟล์ที่จะเปลี่ยน
+3. ระบุ data source ของแต่ละ UI section
+4. ทำ mockup/preview ให้ Owner ตรวจ
+
+หลัง Owner อนุมัติแบบ:
+1. Implement บน feature branch
+2. สรุปไฟล์ที่เปลี่ยนและเหตุผล
+3. รายงาน test commands และผลจริง
+4. แนบ preview URL หรือภาพหน้าจอ
+5. ระบุ known limitations
+6. หยุดรอ Owner ตรวจและสั่งงานต่อ
+
+**อย่าถือว่าเอกสารนี้เป็นคำสั่งให้ deploy หรือเปิด Story Mode ต่อสาธารณะ**
+
+---
+
+## 14. Reference Files
+
+- `CLAUDE.md` — repository rules, Story status, deployment constraints
+- `db/story/follow-you.json` — source of truth for Follow You story content, targets, rewards, chapters
+- `src/engine/story-flow.ts` — client story flow
+- `src/server/campaign*.ts` — server campaign flow/progress
+- `src/server/story-decks.ts` — enemy deck integration
+- `public/play.html` — current game and Story UI screens
+- `assets/story/follow-you/` — Story art
+- `docs/story/art-manifest.md` — art notes
+- `docs/story/art-map.tsv` — art mapping
+- `docs/story/DECK-BUILDING-RULES.md` — enemy deck rules
+- `docs/story/enemy-decks.md` — hand-built Story enemy decks
+
+---
+
+## 15. Owner's Current Direction — One-line Summary
+
+**Build a beautiful Fantasy Adventure World for Follow You, using a Hybrid Hub + World Map layout: the world map is the visual centerpiece, while deck preparation, quest items, character information, and battle records remain easy to access. Reuse the existing Story Mode system and real assets. Prototype first, get Owner approval, then implement on a feature branch. Never deploy without the Owner's explicit “Deploy”.**
