@@ -617,3 +617,152 @@ Continue Follow You Story
 ## 15. Owner's Current Direction — One-line Summary
 
 **Build Story Mode to support multiple stories in the future, with Follow You as the only currently available story. Players enter a story and progress through its Chapters; target selection appears only at the appropriate in-story node. Before every Story Duel that uses the player's deck, the player must be able to review, select, and optionally edit their own Main Deck and Evolution Deck, then confirm it before the duel. Reuse the existing deck editor, selection, and validation systems. Only explicitly designated Fixed Deck duels (such as Follow You's opening GOD WA duel) bypass player deck preparation. Prototype first, get Owner approval, then implement on a feature branch. Never deploy without the Owner's explicit “Deploy”.**
+
+---
+
+## 16. Shared Story Features — Product Scope & Priority
+
+This section defines the recommended additions for the Story Mode experience. These are shared capabilities for the multi-story architecture, not separate stories or a request to build every feature immediately.
+
+### 16.1 P0 — Core experience for the first implementation
+
+**A. Story Selection Architecture (future-ready, current content remains Follow You only)**
+- Build the entry and progress model so additional stories can be added through story data/configuration rather than creating a separate UI/system for each story.
+- Each story must own its identity, cover/art references, Chapters, narrative progression, quest state, map/target choices, rewards, and player progress.
+- The current Story Selection screen must show Follow You only because it is the only playable story today.
+- Do not create placeholder stories, fake cards, or expose the five Follow You opponents as independent stories.
+- Do not invent a new DB/API contract. First inspect whether the current campaign data and persistence can support story-scoped progress. If not, document the gap and request approval before changing DB/API.
+
+**B. Story Journal (lightweight panel)**
+- Provide a quick-access journal showing the current story, Chapter, latest important event, and current objective.
+- Use existing Story JSON and persisted progress only.
+- Do not create a second progress store or fabricate history. If historical event data is unavailable, show only current objective/progress and report the limitation.
+
+**C. Quest Log (lightweight panel)**
+- Show Main Quest and available objectives with clear states such as Available, In Progress, Completed, and Locked, but only where those states can be derived from existing story data/progress.
+- For Follow You, the five item targets appear only after reaching the designated in-story target-selection node.
+- Avoid duplicating the World Map: Quest Log is a compact status/reference view; the map remains the visual exploration/selection surface.
+
+**D. Battle Briefing**
+- Before the Deck Preparation step, show a concise opponent/encounter briefing: opponent identity/art, story context, known difficulty or battle conditions only when real data exists, and the reward.
+- The briefing must not reveal hidden information or invent difficulty labels/conditions.
+- Quest Detail → Battle Briefing → Deck Preparation → Challenge Confirmation → existing Duel flow.
+- Fixed Deck encounters must be clearly identified and explain that the player cannot change the deck for that encounter.
+
+**E. Battle Result & Continue**
+- After a duel, clearly show win/loss, reward earned, and updated objective/story progress using the existing result and server response.
+- Provide Retry/Rematch/Continue actions only when supported by the existing flow and current state.
+- Do not create a parallel reward or result system.
+
+**F. Save & Resume**
+- The player must be able to leave and resume the current Story from the persisted progress already supported by the campaign system.
+- Confirm that progress is server-persisted and correctly scoped to the player and story.
+- Do not claim a save succeeded until the existing server flow confirms it.
+
+### 16.2 P1 — Add after the core loop is stable
+
+**A. Character Codex**
+- A reference panel for characters encountered in the current story.
+- Start with data already available in Story JSON/assets.
+- Mark undiscovered characters only if discovery state is supported; otherwise omit that status.
+- Codex entries must not become story-selection entries.
+
+**B. Reward Gallery / Collection**
+- A visual collection of story items and rewards already earned.
+- Use actual ownership/progress data. Locked/unearned items may be shown only if the Story data defines them.
+- Follow You's five quest rewards and Chapter 2 unlock state must remain consistent with server progress.
+
+**C. Story Replay**
+- Allow replay of already-viewed scenes only if existing state/data can safely support it.
+- Replay must not award duplicate rewards, repeat progression mutations, or trigger duels accidentally.
+- If safe replay is not supported, document it as a later enhancement rather than altering campaign behavior.
+
+### 16.3 P2 — Optional expansion after P0/P1
+
+- **Companion presentation:** show the story's companion/guide (for Follow You, the puppy form) as a visual guide or ambient character. Do not create a new companion gameplay/stat system.
+- **World exploration:** add optional locations and environmental interactions only when story content and assets support them.
+- **Story achievements:** add achievements only with defined conditions and reliable persisted state. Do not create fake counters or alter rewards/economy.
+
+### 16.4 Recommended Navigation
+
+Keep the primary experience focused and avoid turning Story Mode into a dashboard.
+
+- Story Entry: Story Selection (Follow You only today).
+- Inside a selected Story: Chapter/narrative progression.
+- At the designated node: In-Story Adventure Hub / World Map.
+- Contextual quick panels: Journal, Quest Log, Collection, and Codex (only where supported).
+- Before each player-deck duel: Quest Detail / Battle Briefing → Deck Preparation → Confirm → Duel.
+- After duel: Result → updated progress → Continue.
+
+Journal and Quest Log should be compact panels/tabs, not mandatory full-screen steps. Do not add all proposed features to the top-level navigation.
+
+---
+
+## 17. Multi-Story Architecture Rules
+
+These rules apply to the shared Story Mode system now and to future stories:
+
+1. Treat a Story as a data-driven content package with a stable story ID; do not identify a story solely by its display name.
+2. Keep story-specific Chapters, scenes/nodes, quest targets, map configuration, rewards, and progress scoped to that story.
+3. Shared UI components should render from the selected Story's data rather than hardcoding Follow You-specific content into reusable components.
+4. Follow You is the only currently playable Story and must remain the only entry shown to players until another Story is explicitly supplied and approved.
+5. The five opponents (PK, Guide ten, LALAPING, BOBO, ASUNA) are Follow You quest targets, not Story entries.
+6. Do not build a generic content-authoring CMS, multi-story database migration, or new API as part of this UI task unless separately approved.
+7. Preserve existing Follow You IDs, progress, rewards, chapter unlock conditions, and campaign behavior.
+8. Before implementation, provide a short architecture note identifying which existing structures already support multiple stories and which limitations would require a future approved change.
+
+---
+
+## 18. Claude Execution Directive — Continue Work Through GitHub Handoff
+
+Claude: use this document as the current Owner-approved direction together with `CLAUDE.md`. Continue the work in the repository, not just as a chat recommendation.
+
+### Required workflow
+
+**Step 1 — Re-read and audit**
+- Read `CLAUDE.md` and this entire handoff.
+- Inspect the current Story implementation, campaign persistence, feature flag, deck selection/editor/validator, duel/result flow, Story assets, and relevant tests.
+- Verify the actual current branch and working tree before editing. Do not assume old branch state or commit SHAs are current.
+- Produce a concise audit: reusable components, missing capabilities, affected files, data sources, risks, and tests.
+
+**Step 2 — Design proposal / preview**
+- Prepare the Story Entry and in-story Adventure Hub/World Map design using the real repository assets.
+- Include desktop, mobile portrait, and mobile landscape behavior.
+- Include the P0 core journey and show how Journal/Quest Log/Battle Briefing fit without clutter.
+- Provide a preview or screenshots and wait for explicit Owner approval before major implementation.
+
+**Step 3 — Implement only after approval**
+- Work only on a dedicated feature branch; never work directly on `main`.
+- Implement the approved design by reusing existing Story, campaign, deck editor, deck selection, validator, duel, reward, and persistence systems.
+- Every player-deck Story Duel must require Deck Preparation and explicit confirmation, even when keeping the currently selected deck unchanged.
+- Only a Story-data-defined Fixed Deck encounter may bypass player Deck Preparation.
+- Implement P0 first. P1/P2 remain staged unless the Owner explicitly asks to include them in the approved scope.
+- Keep Story Mode feature-flag behavior unchanged and OFF for public players unless the Owner separately authorizes enabling it.
+
+**Step 4 — QA and GitHub delivery**
+- Run relevant automated tests and the applicable Story/browser E2E checks. If a test hangs or cannot run, report it accurately; do not mark it passed.
+- Test new player, resume progress, target selection timing, all five Follow You targets, deck confirmation/editor/validation, fixed-deck opening duel, win/loss/retry, reward/progress persistence, Chapter 2 unlock, feature flag OFF/owner preview, responsive layouts, and regression to normal PvP/Lobby/Admin.
+- Commit the approved changes to the feature branch and push them to GitHub.
+- Open or update a Draft PR with a clear summary, screenshots/preview, test results, changed files, and known limitations.
+- Keep the handoff document updated if implementation decisions materially change.
+
+### Stop conditions / prohibited actions
+
+- Do not deploy, merge, push to `main`, enable the public Story feature flag, or close the Draft PR.
+- Do not change game rules, HP, ATK, LP, deck rules, rewards/economy, server-authoritative behavior, DB/API contracts, or add migrations without explicit Owner approval.
+- Do not create fake progress, fake battle records, placeholder stories, or unsupported feature states.
+- Do not modify unrelated modules or add paid services.
+- If a requirement cannot be met within the existing architecture, stop that part, document the exact blocker and proposed options, and ask the Owner. Do not silently work around it.
+
+### Required completion report
+
+When the approved scope is complete, report:
+1. GitHub branch and Draft PR URL.
+2. Commit SHA(s).
+3. Files changed and purpose.
+4. Implemented P0 items; explicitly list deferred P1/P2 items.
+5. Test commands and exact pass/fail/blocked results.
+6. Preview/screenshots and known limitations.
+7. Confirmation that no merge, deployment, public feature-flag change, DB/API change, or game-rule change was made unless separately approved.
+
+**The target is a reviewable, tested GitHub Draft PR. “Done” means the work is pushed to the feature branch and documented in GitHub; it does not mean merged or deployed.**
