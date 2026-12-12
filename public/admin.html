@@ -36,7 +36,7 @@ header .hbw{display:flex;gap:10px;align-items:center}header .hb{display:none;pad
 <div id="shell"><nav id="nav"></nav><main id="app"></main></div><div class="nvb" id="nvb"></div><div id="msg"></div>
 <script>
 let FR={};const DEFF='/assets/frame/frame.webp';const frameFor=(t,c,l)=>FR['card:'+c]||(t==='character'&&[40,70,99].includes(+l)&&FR['level:'+l])||FR['type:'+t]||DEFF;async function loadFr(){try{FR=Object.fromEntries((await api('/frames')).map(f=>[f.scope,'/'+f.path]))}catch{FR={}}}
-let tok=sessionStorage.getItem('t')||'',me=null,cur=null,filter={status:'',q:''};
+let tok=sessionStorage.getItem('t')||'',me=null,cur=null,filter={status:'',q:'',cat:''};
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t,ok){const m=$('#msg');m.textContent=t;m.className=ok?'ok':'err';m.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>m.style.display='none',3500)}
@@ -49,16 +49,30 @@ const img=c=>esc(c.image_path?(c.image_path.startsWith('media/')?'/'+c.image_pat
 function login(){document.body.classList.add('out');document.body.classList.remove('nv');$('#who').textContent='';$('#nav').innerHTML='';app.innerHTML=`<h3>เข้าสู่ระบบ</h3><label>อีเมล</label><input id="e" type="email" style="width:100%"><label>รหัสผ่าน</label><input id="p" type="password" style="width:100%"><div class="row"><button class="pri" id="go">เข้าสู่ระบบ</button></div>`;
  $('#go').onclick=async()=>{try{const r=await api('/login',J('POST',{email:$('#e').value,password:$('#p').value}));tok=r.token;sessionStorage.setItem('t',tok);start()}catch(e){toast(e.message)}}}
 async function start(){try{me=await api('/me');$('#who').innerHTML=`${esc(me.email)} · ${esc(me.role)} · <a href="#" id="lo" style="color:#9cf">ออก</a>`;$('#lo').onclick=async e=>{e.preventDefault();await api('/logout',{method:'POST'});tok='';sessionStorage.removeItem('t');login()};await loadFr();document.body.classList.remove('out');nav();go('n1',()=>openList(''))}catch{login()}}
+const CT=[
+ {k:'l15',n:'Character Lv.15 — Starter',d:'การ์ดตัวละครเริ่มต้น (ผูก Fusion / Story / Synergy ได้)',p:{card_type:'character',level:15}},
+ {k:'l40',n:'Character Lv.40',d:'วิวัฒนาการขั้น 1 (อยู่ในเด็ควิวัฒนาการ)',p:{card_type:'evolution',level:40}},
+ {k:'l70',n:'Character Lv.70',d:'วิวัฒนาการขั้น 2',p:{card_type:'evolution',level:70}},
+ {k:'l99',n:'Character Lv.99',d:'วิวัฒนาการขั้น 3',p:{card_type:'evolution',level:99}},
+ {k:'spell',n:'Spell — การ์ดเวทมนตร์',d:'เอนจินอ่านเวทตาม ID การ์ด; ใส่ Effect ได้ตามทะเบียน',p:{card_type:'spell'}},
+ {k:'trap',n:'Trap — การ์ดกับดัก',d:'เอนจินอ่านกับดักตาม ID การ์ด',p:{card_type:'trap'}},
+ {k:'sig',n:'Signature — เร็ว ๆ นี้',d:'Signature คือ Spell/Trap ที่ตั้งค่า support ได้ในการ์ดที่มีอยู่แล้ว (39 ใบ) ยังสร้างใหม่จากที่นี่ไม่ได้',soon:1},
+ {k:'other',n:'ประเภทอื่น (item / fusion)',d:'ฟอร์มเต็มแบบเดิม — CMS รองรับ แต่เอนจินยังไม่ใช้ item',p:{card_type:'fusion'}}];
+const CATS=[['','ทุกประเภท'],['l15','Lv.15 Starter'],['l40','Lv.40'],['l70','Lv.70'],['l99','Lv.99'],['spell','Spell'],['trap','Trap'],['sig','Signature']];
+const isSig=c=>(['spell','trap'].includes(c.card_type))&&(c.has_support||/^(SPL-(01[1-9]|02\d|03[0-5])|TRP-(01[1-9]|02[0-4]))$/.test(c.character_id||''));
+const inCat=(c,k)=>!k||(k==='l15'?c.card_type==='character'&&+c.level===15:k==='l40'||k==='l70'||k==='l99'?+c.level===+k.slice(1)&&c.card_type!=='spell'&&c.card_type!=='trap':k==='spell'?c.card_type==='spell'&&!isSig(c):k==='trap'?c.card_type==='trap'&&!isSig(c):isSig(c));
+function chooseType(){app.textContent='';const b=document.createElement('button');b.textContent='← กลับ';b.onclick=list;const h=document.createElement('h3');h.textContent='➕ สร้างการ์ดใหม่ — เลือกประเภทก่อน';app.append(b,h);
+ const g=document.createElement('div');g.className='dsh';for(const t of CT){const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('small');d.className='tile';n.style.fontSize='14px';n.textContent=t.n;s.textContent=t.d;d.append(n,s);if(t.soon)d.style.opacity='.55';else d.onclick=()=>edit(null,t.p);g.appendChild(d)}app.appendChild(g)}
 async function list(){
- const cs=await api(`/cards?status=${filter.status}&q=${encodeURIComponent(filter.q)}`);
- app.innerHTML=`<div class="row"><input id="q" placeholder="ค้นหาชื่อ/Character ID" value="${esc(filter.q)}"><select id="st"><option value="">ทุกสถานะ</option>${['draft','in_review','approved','published','archived'].map(s=>`<option ${filter.status===s?'selected':''}>${s}</option>`).join('')}</select>
+ const all=await api(`/cards?status=${filter.status}&q=${encodeURIComponent(filter.q)}`),cs=all.filter(c=>inCat(c,filter.cat));
+ app.innerHTML=`<div class="row"><input id="q" placeholder="ค้นหาชื่อ/Character ID" value="${esc(filter.q)}"><select id="st"><option value="">ทุกสถานะ</option>${['draft','in_review','approved','published','archived'].map(s=>`<option ${filter.status===s?'selected':''}>${s}</option>`).join('')}</select><select id="ct">${CATS.map(([k,l])=>`<option value="${esc(k)}" ${filter.cat===k?'selected':''}>${esc(l)}</option>`).join('')}</select>
  ${can('write')?'<button class="pri" id="new">+ การ์ดใหม่</button>':''}</div>
  <div id="items">${cs.map(c=>`<div class="card" data-id="${esc(c.id)}"><img src="${img(c)}" alt=""><div><div class="t">${esc(c.chain_name?c.chain_name+" · ":"")}${esc(c.name)}<span class="badge ${esc(c.status)}">${esc(c.status)}</span></div>
  <div class="s">${esc(c.character_id)} · Lv.${esc(c.level??'-')} · ${esc(c.card_type)}</div><div class="s">❤ ${esc(c.hp??'-')} 🔥 ${esc(c.atk??'-')} 🛡 ${esc(c.def??0)}${c.has_combo?' · ⚡combo':''}</div></div></div>`).join('')||'<p>ยังไม่มีการ์ด</p>'}</div>
  <h4 id="s-ie">นำเข้า / ส่งออก</h4><div class="row"><button id="xj">ส่งออก JSON</button><button id="xc">ส่งออก CSV</button>${can('import')?'<input type="file" id="imp" accept=".json,.csv"><button id="dry">ตรวจไฟล์ (ไม่บันทึก)</button><button class="pri" id="doimp">นำเข้า</button><button id="seed">นำเข้าการ์ดตัวอย่าง 48 ใบ</button><button id="seed2">นำเข้าการ์ดวิวัฒนาการ + ฟิวชั่น</button><button id="seed3">นำเข้ากับดัก 10 ใบ</button><button id="seed4">นำเข้าเวทมนตร์ 10 ใบ</button>':''}</div><pre id="ir" hidden></pre>
  <h4>ประวัติการแก้ไข</h4><table id="au"></table>`;
- $('#q').onchange=e=>{filter.q=e.target.value;list()};$('#st').onchange=e=>{filter.status=e.target.value;list()};
- if($('#new'))$('#new').onclick=()=>edit();
+ $('#q').onchange=e=>{filter.q=e.target.value;list()};$('#st').onchange=e=>{filter.status=e.target.value;list()};$('#ct').onchange=e=>{filter.cat=e.target.value;list()};
+ if($('#new'))$('#new').onclick=chooseType;
  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>edit(el.dataset.id));
  const dl=async(p,n)=>{const r=await fetch('/api'+p,{headers:{authorization:'Bearer '+tok}});const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()};
  $('#xj').onclick=()=>dl('/export.json','cards.json');$('#xc').onclick=()=>dl('/export.csv','cards.csv');
@@ -67,15 +81,15 @@ async function list(){
    $('#ir').hidden=false;$('#ir').textContent=JSON.stringify(r,null,2);toast(r.ok?(dry?'ไฟล์ถูกต้อง':'นำเข้าแล้ว (ทั้งหมดเป็น Draft)'):'มีแถวผิด ไม่มีการบันทึก',r.ok);if(r.ok&&!dry)setTimeout(list,900)}catch(e){toast(e.message)}};
  if($('#dry')){$('#dry').onclick=()=>run(true);$('#doimp').onclick=()=>run(false);const sd=(f,b)=>async()=>{try{const t=await (await fetch('/db/seed/'+f)).text();const r=await api('/import',{method:'POST',headers:{'content-type':'application/json'},body:t});$('#ir').hidden=false;$('#ir').textContent=JSON.stringify(r,null,2);toast(r.ok?'นำเข้า '+r.created+' ใบ (Draft)':'มีแถวผิด ไม่มีการบันทึก',r.ok);if(r.ok)setTimeout(list,900)}catch(e){toast(e.message)}};$('#seed').onclick=sd('toon-cards.json');$('#seed2').onclick=sd('support-cards.json');$('#seed3').onclick=sd('trap-cards.json');$('#seed4').onclick=sd('spell-cards.json')}
  api('/audit').then(a=>$('#au')&&($('#au').innerHTML=a.slice(0,10).map(r=>`<tr><td>${new Date(r.at).toLocaleString('th-TH')}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td></tr>`).join('')))}
-async function edit(id){
- cur=id?await api('/cards/'+id):{card_type:'character',def:0,has_combo:false,effects:[]};
+async function edit(id,preset){
+ cur=id?await api('/cards/'+id):{card_type:'character',def:0,has_combo:false,effects:[],...(preset||{})};
  let fx=(cur.effects||[]).map(e=>prepFx({...e}));
  const ro=id&&cur.status!=='draft'||!can('write');const f=(k,l,t='text')=>`<div><label>${esc(l)}</label><input data-k="${esc(k)}" type="${esc(t)}" value="${esc(cur[k])}" ${ro?'disabled':''}></div>`;
  const nx={draft:[['in_review','ส่งตรวจ']],in_review:[['approved','อนุมัติ'],['draft','ตีกลับ']],approved:[['published','เผยแพร่'],['draft','ตีกลับ']],published:[['archived','เก็บถาวร'],['draft','ถอนเป็นร่างเพื่อแก้']],archived:[['draft','กู้เป็นร่าง']]}[cur.status]||[];
  app.innerHTML=`<div class="row"><button id="back">← กลับ</button>${id?`<span class="badge ${esc(cur.status)}" style="align-self:center">${esc(cur.status)} · v${esc(cur.version_no)}</span>`:''}</div>
  <div class="row" style="align-items:flex-start"><div id="pv" style="width:130px;flex:none"></div><div style="flex:1"><label>รูป (JPG/PNG/WEBP ≤5MB)</label><input type="file" id="up" accept="image/*" ${ro?'disabled':''}>
  <label>โหมดรูป</label><select id="rm" ${ro?'disabled':''}><option value="art_only">ภาพเปล่า (วางตัวเลขจากข้อมูล)</option><option value="full">ภาพเต็ม (ตัวเลขฝังในรูป)</option></select></div></div>
- <div class="g">${f('character_id','Character ID')}${f('name','ชื่อ')}
+ <div class="g">${f('character_id','Character ID')}${f('name','ชื่อ')}${f('name_en','ชื่อภาษาอังกฤษ (ไม่บังคับ)')}
  <div><label>ประเภท</label><select data-k="card_type" ${ro?'disabled':''}>${['character','evolution','spell','trap','item','fusion'].map(t=>`<option ${cur.card_type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
  ${f('level','Level','number')}${f('chain_key','สายวิวัฒนาการ (chain)')}${f('evolves_from','ร่างก่อนหน้า (Character ID)')}${f('hp','HP','number')}${f('atk','ATK 🔥','number')}${f('def','DEF 🛡','number')}
  ${f('atk_icon','ไอคอน ATK (เช่น fire, water)')}${f('shop_price_points','ราคาร้านค้า (แต้ม)','number')}${f('shop_price_vrcoin','ราคาร้านค้า (Vrcoin)','number')}${f('element','Element')}${f('race','Race')}${f('class','Class')}</div>
@@ -259,7 +273,7 @@ async function siteImgs(){const d=await api('/site-images'),w=can('write');
   g('.sib').onclick=async()=>{try{const f=g('.sif').files[0];let mid;if(f){const r=await api('/media',{method:'POST',headers:{'content-type':f.type,'x-filename':f.name,'x-render-mode':'art_only'},body:f});mid=r.id}
    await api('/site-images/'+sl,J('PUT',{media_id:mid,title:g('.sit')?g('.sit').value:'',subtitle:g('.sis')?g('.sis').value:'',link:g('.sik').value,active:g('.sia').checked}));toast('บันทึกแล้ว',1);siteImgs()}catch(e){toast(e.message)}};
   if(g('.sic'))g('.sic').onclick=async()=>{if(!confirm('ล้างภาพนี้? เกมจะกลับไปใช้ภาพเดิม'))return;try{await api('/site-images/'+sl,{method:'DELETE'});siteImgs()}catch(e){toast(e.message)}}})}
-function go(key,fn){document.querySelectorAll('#nav [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===key));document.body.classList.remove('nv');return fn()}
+function go(key,fn){document.querySelectorAll('#nav [data-nk]').forEach(b=>b.classList.toggle('on',b.dataset.nk===key));document.body.classList.remove('nv');return fn()}
 function soon(title,why){app.textContent='';const h=document.createElement('h3'),p=document.createElement('p'),q=document.createElement('p');h.textContent=title+' — เร็ว ๆ นี้';p.style.color='#bbb';p.textContent=why;q.style.cssText='color:#9a8bb8;font-size:13px';q.textContent='หน้านี้ยังไม่มีระบบหลังบ้านรองรับ จึงยังแก้ไขหรือบันทึกอะไรไม่ได้ (ยังไม่ได้ใช้ในเกม)';app.append(h,p,q)}
 async function openSys(a){await sys();const e=document.getElementById(a);if(e)e.scrollIntoView()}
 async function openList(status,focus){filter.status=status||'';await list();if(focus){const e=document.getElementById(focus);if(e)e.scrollIntoView()}}
@@ -286,7 +300,7 @@ function nav(){const N=$('#nav');N.textContent='';const W=can('write'),U=can('us
   ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
  ];
  for(const [t,items] of G){const d=document.createElement('details'),s=document.createElement('summary');d.open=true;s.textContent=t;d.appendChild(s);
-  for(const [k,id,lb,fn,sn] of items){const b=document.createElement('button');b.dataset.k=k;if(id)b.id=id;b.textContent=lb;if(sn)b.className='soon';b.onclick=()=>go(k,fn);d.appendChild(b)}
+  for(const [k,id,lb,fn,sn] of items){const b=document.createElement('button');b.dataset.nk=k;if(id)b.id=id;b.textContent=lb;if(sn)b.className='soon';b.onclick=()=>go(k,fn);d.appendChild(b)}
   N.appendChild(d)}
  $('#hb').onclick=()=>document.body.classList.toggle('nv');$('#nvb').onclick=()=>document.body.classList.remove('nv')}
 const FT=[['character','ตัวละคร'],['evolution','วิวัฒนาการ'],['fusion','ฟิวชั่น'],['spell','เวทมนตร์'],['trap','กับดัก'],['item','ไอเท็ม/อื่นๆ']];

@@ -1,0 +1,2 @@
+ALTER TABLE cards DROP CONSTRAINT IF EXISTS cards_name_en_len;
+ALTER TABLE cards DROP COLUMN IF EXISTS name_en;
