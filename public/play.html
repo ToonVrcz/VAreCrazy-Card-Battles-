@@ -1598,12 +1598,12 @@ function deckEditor(d,st){const cnt={},ecnt={};d.cards.forEach(id=>cnt[id]=(cnt[
  const mainList=[...DEFS].filter(x=>!isForm(x)).sort(sorter),evoList=[...DEFS].filter(x=>isForm(x)).sort(sorter);
  $('#md').className='on';$('#md').innerHTML=`<div class="box dbx"><div id="dh" class="bar" style="position:sticky;top:-10px;z-index:2;flex-direction:column;align-items:stretch"></div>
  <div style="display:flex;gap:6px;margin:6px 0"><input id="dn" maxlength="24" style="flex:1;min-width:0;font-size:16px;padding:6px;border-radius:8px;border:1px solid #6b4a9a;background:#120620;color:#fff" value=""><button id="dsv" class="g" style="padding:6px 12px">บันทึก</button></div>
+ <div class="acts" id="dact" style="margin:4px 0"></div>
  <div class="acts" style="margin:4px 0"><button data-tab="main">เด็คหลัก (40)</button><button data-tab="evo">🧬 เด็คอีโว (Lv.40/70)</button></div>
  <div id="dev" style="display:none;text-align:center;margin:4px 0"></div>
  <label class="srq"><span aria-hidden="true">🔍</span><input id="dq" type="search" placeholder="ค้นหาการ์ด (ชื่อ / รหัส)" aria-label="ค้นหาการ์ด" autocomplete="off"><button type="button" id="dqx" aria-label="ล้างคำค้น">✕</button></label>
  <div id="dty" style="margin:6px 0">${catRows([['all','all'],['L15','L15'],['L40','L40'],['L70','L70'],['L99','L99']],[['spell','spell'],['trap','trap'],['sig','sig'],['elem','elem'],['rare','rare'],['evolution','evolution'],['fusion','fusion']],ty)}</div>
- ${W?'<div class="cwrap"><div id="dl"></div><aside id="sp" class="sp"></aside></div>':'<div id="dl"></div>'}
- <div class="acts" id="dact"></div></div>`;
+ ${W?'<div class="cwrap"><div id="dl"></div><aside id="sp" class="sp"></aside></div>':'<div id="dl"></div>'}</div>`;
  $('#dn').value=name;$('#dq').value=q||'';
  const head=()=>{const c=idsOf(cnt),pr=deckProblem(c),l15=c.filter(id=>BY[id].type==='character'&&BY[id].level===15).length,ev=auto?null:idsOf(ecnt),ep=evoProblem(ev),n=auto?formsOf(chainsOf(c.map(id=>BY[id])),true).length:ev.length;
   const ck=[[c.length===DK.size,`ครบ ${DK.size} ใบ (${c.length}/${DK.size})`],[l15>=DK.min15,`มี Lv.15 อย่างน้อย ${+DK.min15} ใบ (ตอนนี้ ${l15})`],[!ep,auto?'เด็คอีโว: อัตโนมัติ':`เด็คอีโวถูกต้อง (${n}/${DK.evoMax})`]],bad=ck.filter(x=>!x[0]).length;
