@@ -2193,20 +2193,30 @@ document.addEventListener('keydown',e=>{if(!STV||STV.mode!=='scene'||!$('#stv'))
 
 /* Replay (owner 2026-12-14): every time Story Mode is opened the player can watch the story again from the very beginning. Scenes only: no duels, no rewards, saved progress untouched.
    Only what the profile has already unlocked is shown (a duel's "after" scenes need that duel cleared; chapter 2 needs chapter 1 finished), so it never spoils. */
-function stReplayList(sc,cleared){const out=[];let stop=false;
- for(const ch of sc.chapters){if(stop)break;let allHub=true;
+/* Replay menu (owner 2026-12-14): each character's story is replayed on its own, not all in one run. */
+function stReplayGroups(sc,cleared){const out=[];
+ for(const [ci,ch] of sc.chapters.entries()){const own=[];let hub=null,stop=false;
   for(const n of ch.nodes){if(stop)break;
-   if(n.kind==='scene')out.push(n);
-   else if(n.kind==='hub'){for(const t of n.targets){out.push(...t.before);if(cleared.has(t.duel))out.push(...t.after);else allHub=false}if(!allHub)stop=true}
-   else if(n.kind==='duel'&&!cleared.has(n.duel))stop=true}}
+   if(n.kind==='scene')own.push(n);
+   else if(n.kind==='hub')hub=n;
+   else if(n.kind==='duel'&&!cleared.has(n.duel))stop=true}
+  if(own.length)out.push({name:ci===0?'ตอนเปิดเรื่อง':ch.title,list:own});
+  if(hub){for(const t of hub.targets){const l=[...t.before];if(cleared.has(t.duel))l.push(...t.after);if(l.length)out.push({name:t.label,list:l})}
+   if(!hub.targets.every(t=>cleared.has(t.duel)))break}
+  if(stop)break}
  return out}
+function stReplayPlay(list){if(!list.length)return;STV.rp=list;STV.rpi=0;STV.li=0;STV.mode=null;stScene(list[0])}
 async function stReplay(id){
  try{const g=await API('/story/'+encodeURIComponent(id));
-  const list=stReplayList(g.script,new Set(g.cleared));if(!list.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
-  STV={id,script:g.script,cleared:new Set(g.cleared),items:g.items,daily:g.daily,li:0,mode:null,rp:list,rpi:0};stScene(list[0])}catch(e){toast(e.message)}}
+  const cl=new Set(g.cleared),groups=stReplayGroups(g.script,cl);if(!groups.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
+  STV={id,script:g.script,cleared:cl,items:g.items,daily:g.daily,li:0,mode:'end',rp:null,rpi:0,groups};stReplayMenu()}catch(e){toast(e.message)}}
+function stReplayMenu(){const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
+ const p=stE('div','stv-panel');p.append(stE('h3','stv-h','ดูเนื้อเรื่องย้อนหลัง'),stE('p','','เลือกดูทีละตัวละคร เฉพาะที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
+ for(const g of STV.groups)a.append(stBtn(g.name,()=>stReplayPlay(g.list),'g'));
+ a.append(stBtn('ดูทั้งหมดตั้งแต่แรก',()=>stReplayPlay(STV.groups.flatMap(g=>g.list))));p.append(a);r.append(p)}
 function stReplayEnd(){const id=STV.id;STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','จบเนื้อเรื่องที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
- a.append(stBtn('ดูอีกครั้งตั้งแต่แรก',()=>stReplay(id),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
+ a.append(stBtn('เลือกดูตัวละครอื่น',()=>stReplayMenu(),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
 /* Story reward (owner 2026-12-14): after the story is finished the player may draw ONE rare-tier card, once only. Uses the same summoning stage as the draw page. */
 async function stRareDraw(sid){
  stClose();const m=$('#md');m.className='on drstage';m.textContent='';
