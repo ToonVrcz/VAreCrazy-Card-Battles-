@@ -2212,7 +2212,8 @@ function stReplayGroups(sc,cleared){const out=[];
 function stReplayPlay(list){if(!list.length)return;STV.rp=list;STV.rpi=0;STV.li=0;STV.mode=null;stScene(list[0])}
 async function stReplay(id){
  try{const g=await API('/story/'+encodeURIComponent(id));
-  const cl=new Set(g.cleared),groups=stReplayGroups(g.script,cl);if(!groups.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
+  let own=false;try{own=localStorage.getItem('vcz_story_all')==='1'}catch(e){}
+  const cl=new Set(own?(g.script.duels||[]).map(d=>d.id):g.cleared),groups=stReplayGroups(g.script,cl);if(!groups.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
   STV={id,script:g.script,cleared:cl,items:g.items,daily:g.daily,li:0,mode:'end',rp:null,rpi:0,groups};stReplayMenu()}catch(e){toast(e.message)}}
 function stReplayMenu(){const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','ดูเนื้อเรื่องย้อนหลัง'),stE('p','','เลือกดูทีละตัวละคร เฉพาะที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
