@@ -608,6 +608,11 @@ body:not(.storyon) [data-story]{display:none!important}
 #md .bar{z-index:6!important}
 /* shop v2 (2026-12-14): categories, clean tiles, gold-frame buttons, group-art banner */
 .shtabs{display:flex;gap:6px;margin:6px 0}.shtabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;font-size:13px;background:linear-gradient(180deg,#34195a,#1d0c36);border:1.5px solid #6b4a9a;border-radius:12px;color:#d9c9f0}.shtabs button i{font-style:normal;font-size:18px}.shtabs button.on{background:linear-gradient(180deg,#7a3fc0,#4a2380);border-color:#ffd54a;color:#fff3c4;box-shadow:0 0 10px #ffd54a55}
+/* Guide, landscape / desktop (owner 2026-12-15): bigger page, full-bleed background */
+@media(min-aspect-ratio:13/10) and (min-width:700px){body:not(.ingame) #md.on.gdv{background:linear-gradient(180deg,#12061fa0,#12061fe0),url(/assets/lobby/hero.jpg) center/cover no-repeat,#12061f!important;align-items:center;padding:24px}
+body:not(.ingame) #md.on.gdv .gdb{max-width:min(1060px,88vw);max-height:90vh;padding:clamp(24px,4vh,48px) clamp(28px,5vw,72px);border:2px solid #d8aa3f;border-radius:18px;box-shadow:0 0 40px #a05cff55,0 10px 40px #000a;background:#1b0b2ee8}
+.gdb h3{font-size:clamp(28px,3.6vw,46px)!important;margin:8px 0 14px!important}.gdb>small{font-size:clamp(14px,1.3vw,18px)}.gdb p{font-size:clamp(18px,1.9vw,27px)!important;line-height:1.75}
+.gdb .acts{margin-top:22px}.gdb .acts button{font-size:clamp(16px,1.6vw,22px);padding:12px 26px}}
 .shsub{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}.shsub button{flex:none;padding:6px 12px;font-size:13px;border-radius:20px;background:#2a1244;border:1px solid #6b4a9a;color:#d9c9f0}.shsub button.on{background:#5b2d90;border-color:#ffd54a;color:#fff3c4}
 .shnote{text-align:center;font-size:12px;color:#bba;margin:2px 0}
 .shg{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}.shc{position:relative;gap:4px;padding:6px 6px 8px}.shc .shw{position:relative}.shc .shi{display:block;aspect-ratio:10/11}.shc .shb{position:absolute;left:4px;bottom:4px;background:#10061dd9;border:1px solid #d8aa3f;color:#ffe9a0;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700}.shc .shb.full{border-color:#7dffa0;color:#7dffa0}
@@ -1260,8 +1265,8 @@ const GSTEPS=[['ยินดีต้อนรับ 👋','เกมการ�
  ['จัดเด็ค 🃏','แท็บ "เด็ค": เด็คหลัก 40 ใบ (ซ้ำได้ไม่เกิน 3 ใบ, ตัวละคร Lv.15 อย่างน้อย 3 ใบ) และ "เด็คอีโว" แยกต่างหากไม่เกิน 15 ใบ สำหรับร่าง Lv.40/70/99 — ถ้าไม่จัดเอง ระบบใช้ ⭐ เด็คมือใหม่ (เด็คสำเร็จที่สมดุล เล่นง่าย) ให้'],
  ['คลังการ์ดและร้านค้า 📚🛒','การ์ดพื้นฐาน (ตัวละคร Lv.15, เวท, กับดัก) ใช้ได้ฟรี ส่วนการ์ดอีโว Lv.40/70/99 ซื้อได้ที่ร้านค้าด้วย Point หรือ Coin (ได้จากการเล่น PvP) การ์ดที่ซื้อจะอยู่ใน "คลังการ์ด"'],
  ['เล่นกับเพื่อน 🌐','กด "สร้างห้อง" แล้วส่งลิงก์หรือรหัส 5 ตัวให้เพื่อน เมื่อเพื่อนเข้าห้อง เกมจะเริ่มทันที ถ้าหลุดเชื่อมต่อ กลับเข้าห้องเดิมได้ แต่หายเกิน 2 นาทีจะถือว่าแพ้']];
-function guide(i){const g=GSTEPS[i],last=i===GSTEPS.length-1;$('#md').className='on';
- $('#md').innerHTML=`<div class="box" style="text-align:center"><small style="color:#bba">คู่มือ ${+i+1}/${GSTEPS.length}</small><h3 style="margin:4px 0">${esc(g[0])}</h3><p style="font-size:13px;text-align:left">${esc(g[1])}</p><div class="acts"><button class="r" id="gsk">${last?'ปิด':'ข้าม'}</button><button class="g" id="gtu">▶ เริ่มสอนเล่น (≈3 นาที)</button>${i?'<button id="gpv">ก่อนหน้า</button>':''}${last?'':'<button id="gnx">ถัดไป</button>'}</div></div>`;
+function guide(i){const g=GSTEPS[i],last=i===GSTEPS.length-1;$('#md').className='on gdv';
+ $('#md').innerHTML=`<div class="box gdb" style="text-align:center"><small style="color:#bba">คู่มือ ${+i+1}/${GSTEPS.length}</small><h3 style="margin:4px 0">${esc(g[0])}</h3><p style="font-size:13px;text-align:left">${esc(g[1])}</p><div class="acts"><button class="r" id="gsk">${last?'ปิด':'ข้าม'}</button><button class="g" id="gtu">▶ เริ่มสอนเล่น (≈3 นาที)</button>${i?'<button id="gpv">ก่อนหน้า</button>':''}${last?'':'<button id="gnx">ถัดไป</button>'}</div></div>`;
  $('#gsk').onclick=()=>{guideDone();lobby(guide.msg||'')};$('#gtu').onclick=()=>{guideDone();TUT.begin()};if($('#gpv'))$('#gpv').onclick=()=>guide(i-1);if($('#gnx'))$('#gnx').onclick=()=>guide(i+1);if(last)guideDone()}
 const fdt=t=>{try{return new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'short',timeStyle:'short'})}catch(e){return''}};
 function more(){$('#md').className='on';
