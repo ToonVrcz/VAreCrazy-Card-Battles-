@@ -620,6 +620,14 @@ body:not(.ingame) #md.on:not(.lbc) .box .acts button:active,body:not(.ingame) #m
 body:not(.ingame) #md.on:not(.lbc) .box .acts button:disabled{opacity:.55;filter:grayscale(.6)}
 
 .pgside{position:absolute;border:2px solid #d8aa3f;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#2a1244,#150826 65%,#0d0518);box-shadow:0 0 18px #a05cff55,inset 0 0 22px #0008}.pgside::before{content:'';position:absolute;inset:-24px;background:url(/assets/lobby/char/group-side.webp) center/cover;filter:blur(16px) brightness(.4) saturate(1.2)}.pgside img{position:relative;display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+
+/* Manga reader: continuous comic panels and speech balloons */
+#stv.manga{position:fixed;inset:0;z-index:30;display:block;overflow-y:auto;overflow-x:hidden;background:#11131b;color:#211b17;padding-bottom:28px;overscroll-behavior:contain}
+#stv.manga .mn-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:9px 14px;background:#101522f2;border-bottom:1px solid #596071;color:#f4e7c9;backdrop-filter:blur(12px)}#stv.manga .mn-top b{font:600 14px Georgia,serif}#stv.manga .mn-top span{margin-left:auto;color:#c7c0b4;font-size:12px}
+#stv.manga .mn-book{width:min(100%,860px);margin:0 auto;padding:16px 12px}#stv.manga .mn-chapter{text-align:center;color:#d9c9a5;font:italic 13px Georgia,serif;letter-spacing:.12em;margin-bottom:14px}#stv.manga .mn-panel{margin:0 auto 18px;background:#f4efe4;border:5px solid #090a0e;box-shadow:0 8px 22px #0008;overflow:hidden;position:relative}#stv.manga .mn-art{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;background:#17151c}
+#stv.manga .mn-dialogues{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px 16px;background:linear-gradient(#f8f4eb,#e8dfcf)}#stv.manga .mn-bubble{position:relative;display:flex;align-items:flex-start;gap:9px;max-width:82%;padding:10px 14px;border:2px solid #211d1a;border-radius:48% 42% 44% 38% / 24% 28% 22% 26%;background:#fffdf7;color:#171411;font-size:clamp(15px,2.3vw,19px);font-weight:600;line-height:1.5;box-shadow:2px 3px 0 #302a24}#stv.manga .mn-bubble:after{content:'';position:absolute;bottom:-10px;left:28px;width:14px;height:14px;background:#fffdf7;border-left:2px solid #211d1a;border-bottom:2px solid #211d1a;transform:skew(-28deg) rotate(-35deg)}#stv.manga .mn-bubble.right{margin-left:auto;border-radius:42% 48% 38% 44% / 28% 24% 26% 22%}#stv.manga .mn-bubble.right:after{left:auto;right:28px;transform:skew(28deg) rotate(-35deg)}
+#stv.manga .mn-face{width:42px;height:42px;flex:none;border:2px solid #28221c;border-radius:50%;object-fit:cover;background:#d7cbb5}#stv.manga .mn-speaker{display:block;margin-bottom:2px;color:#815b22;font-size:11px;font-weight:800}#stv.manga .mn-narration{max-width:90%;margin:10px auto;padding:9px 16px;background:#242631;color:#f4e8ce;border:1px solid #b59a65;text-align:center;font:italic 14px/1.6 Georgia,serif;box-shadow:0 3px 10px #0008}#stv.manga .mn-next{position:sticky;bottom:12px;z-index:5;display:block;width:min(92%,420px);min-height:52px;margin:10px auto 20px;border:2px solid #d9b76c;border-radius:12px;background:linear-gradient(#f5d88d,#c28d35);color:#241707;font-size:16px;font-weight:900;box-shadow:0 6px 18px #0009}
+@media(orientation:landscape) and (min-width:700px){#stv.manga .mn-book{width:min(100%,1120px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:18px;align-items:center}#stv.manga .mn-panel{grid-column:1;grid-row:1 / span 2;margin:0}#stv.manga .mn-dialogues{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;align-self:stretch;border:4px solid #090a0e;padding:18px}#stv.manga .mn-bubble{max-width:100%;font-size:clamp(14px,1.5vw,18px)}#stv.manga .mn-next{position:static;grid-column:2;width:100%;margin:12px auto}}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -2180,15 +2188,16 @@ function storyStep(){const st=VCZE.storyFlow.stepAt(STV.script,STV.cur,STV.clear
  if(st.kind==='scene')return stScene(st.scene);if(st.kind==='hub')return stHub(st);if(st.kind==='duel')return stBrief(st);return stEndPage(st)}
 
 function stScene(sc){
- STV.mode='scene';const r=stRoot('scene'),L=sc.lines[STV.li]||sc.lines[sc.lines.length-1];
- const art=sc.img||sc.bg;if(art){r.append(stImg(STV.id,art,'stv-bgb',''));r.append(stImg(STV.id,art,'stv-bg',L?L.who:''))}r.append(stE('div','stv-dim'));
- const top=stE('div','stv-top');top.append(stBtn('‹',()=>storyHome()),stBtn('ข้าม ▸▸',()=>stNext()));r.append(top);
- const nar=!L||L.who==='ผู้บรรยาย';
- if(L&&L.portrait&&!nar){const p=stImg(STV.id,L.portrait,'stv-por',L.who);r.append(p)}
- const tb=stE('div','stv-tb');if(!nar)tb.append(stE('span','stv-nm',L.who));tb.append(stE('p','stv-tx'+(nar?' nar':''),L?L.text:''),stE('span','stv-nx','▼'));r.append(tb);
- r.style.setProperty('--tbh',(tb.offsetHeight||150)+'px');
- r.onclick=()=>stTap()}
-function stTap(){if(STV&&STV.rp){const sc=STV.rp[STV.rpi];if(!sc)return;if(STV.li+1<sc.lines.length){STV.li++;stScene(sc)}else{STV.rpi++;STV.li=0;if(STV.rpi<STV.rp.length)stScene(STV.rp[STV.rpi]);else stReplayEnd()}return}const st=VCZE.storyFlow.stepAt(STV.script,STV.cur,STV.cleared);if(st.kind!=='scene')return;if(STV.li+1<st.scene.lines.length){STV.li++;stScene(st.scene)}else stNext()}
+ STV.mode='scene';const replay=Array.isArray(STV.rp),panels=[];
+ if(replay){let i=STV.rpi;while(i<STV.rp.length)panels.push(STV.rp[i++]);STV._mangaEnd=i}
+ else{let cur=STV.cur;for(let i=0;i<80;i++){const step=VCZE.storyFlow.stepAt(STV.script,cur,STV.cleared);if(step.kind!=='scene')break;panels.push(step.scene);const next=VCZE.storyFlow.advance(STV.script,cur,STV.cleared);if(JSON.stringify(next)===JSON.stringify(cur))break;cur=next}STV._mangaEnd=cur}
+ const r=stRoot('manga'),top=stE('header','mn-top');top.append(stBtn('‹',()=>storyHome()),stE('b','',STV.script.title||'FOLLOW YOU'),stE('span','',replay?'อ่านทบทวน':'MANGA READER'));r.append(top);
+ const book=stE('main','mn-book');book.append(stE('div','mn-chapter',replay?'STORY RECAP':'FOLLOW YOU · STORY CHAPTER'));
+ panels.forEach((panel,idx)=>{const wrap=stE('section','mn-panel');wrap.setAttribute('aria-label','ช่องการ์ตูน '+(idx+1));const art=panel.img||panel.bg;if(art)wrap.append(stImg(STV.id,art,'mn-art','ฉาก '+art));const lines=Array.isArray(panel.lines)?panel.lines:[],dialogs=stE('div','mn-dialogues');
+  lines.forEach((line,j)=>{const narrator=!line.who||line.who==='ผู้บรรยาย';if(narrator){dialogs.append(stE('div','mn-narration',line.text||''));return}const bubble=stE('div','mn-bubble'+(j%2?' right':''));if(line.portrait)bubble.append(stImg(STV.id,line.portrait,'mn-face',line.who));const copy=stE('div');copy.append(stE('span','mn-speaker',line.who),stE('span','',line.text||''));bubble.append(copy);dialogs.append(bubble)});wrap.append(dialogs);book.append(wrap)});
+ r.append(book);const next=stE('button','mn-next',replay?'อ่านหน้าถัดไป ↓':'อ่านต่อ ↓');next.onclick=()=>stMangaAdvance();r.append(next);r.scrollTop=0}
+function stMangaAdvance(){if(!STV)return;if(Array.isArray(STV.rp)){STV.rpi=STV._mangaEnd||STV.rp.length;if(STV.rpi<STV.rp.length)stScene(STV.rp[STV.rpi]);else stReplayEnd();return}if(STV._mangaEnd)STV.cur=STV._mangaEnd;STV.li=0;storyStep()}
+function stTap(){stMangaAdvance()}
 document.addEventListener('keydown',e=>{if(!STV||STV.mode!=='scene'||!$('#stv'))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();stTap()}else if(e.key==='Escape')storyHome()});
 
 /* Replay (owner 2026-12-14): every time Story Mode is opened the player can watch the story again from the very beginning. Scenes only: no duels, no rewards, saved progress untouched.
