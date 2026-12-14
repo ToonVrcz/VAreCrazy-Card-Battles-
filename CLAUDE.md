@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-14, night 6, story scene fit DEPLOYED, Story switch still OFF)
+Web only (no migration, edge v59 unchanged). Story scene art now `object-fit:contain` over a blurred copy (`.stv-bgb`) so heads are no longer cropped; dialogue portrait smaller and raised above the text box (portrait viewport: scene at top, portrait ~24vw).
+
 ## Status (2026-12-14, night 5, chapter 2 dialogue DEPLOYED, Story switch still OFF)
 Deployed 2026-12-14: no migration (next new migration = 082); edge `api` v59 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s45` (commit 24d19b7); rollback ref, do not delete: `s44` (v58). Chapter 2 scenes now have full draft dialogue (my text, owner will edit; `db/story/follow-you.json`, export `docs/story/DIALOGUE.md`).
 
