@@ -2005,7 +2005,7 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
  let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;mark(document.body)},120)}).observe(document.body,{childList:true,subtree:true});mark(document.body);
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}})})();
 
-try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1')}catch(e){}
+try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1');if(/[?&]storyall=1\b/.test(location.search))localStorage.setItem('vcz_story_all','1')}catch(e){}
 if(STP)document.body.classList.add('storyon');   /* owner preview while the Admin switch is OFF */
 API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP)}).catch(()=>{});   /* Admin switch decides for everyone */
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
@@ -2213,7 +2213,8 @@ async function stReplay(id){
 function stReplayMenu(){const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','ดูเนื้อเรื่องย้อนหลัง'),stE('p','','เลือกดูทีละตัวละคร เฉพาะที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
  for(const g of STV.groups)a.append(stBtn(g.name,()=>stReplayPlay(g.list),'g'));
- a.append(stBtn('ดูทั้งหมดตั้งแต่แรก',()=>stReplayPlay(STV.groups.flatMap(g=>g.list))));p.append(a);r.append(p)}
+ let own=false;try{own=localStorage.getItem('vcz_story_all')==='1'}catch(e){}
+ if(own)a.append(stBtn('ดูทั้งหมดตั้งแต่แรก',()=>stReplayPlay(STV.groups.flatMap(g=>g.list))));p.append(a);r.append(p)}
 function stReplayEnd(){const id=STV.id;STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','จบเนื้อเรื่องที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
  a.append(stBtn('เลือกดูตัวละครอื่น',()=>stReplayMenu(),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
