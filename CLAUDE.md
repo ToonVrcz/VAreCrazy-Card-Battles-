@@ -51,6 +51,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-14, night 8, story dialogue revision DEPLOYED, Story switch still OFF)
+Deployed 2026-12-14: no migration (next new migration = 082); edge `api` v60 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s46` (commit fe22681); rollback ref, do not delete: `s45` (v59). Chapters 1-2 dialogue + portraits in `db/story/follow-you.json` revised per the owner's handoff (Copter stays in the other dimension until the ritual; ritual restores Follow You and returns Copter; GOD WA motive). IDs/routes/duels untouched. Per-character dialogue files: `docs/story/dialogue/`.
+- Image mismatches still open (3 new images generated in Figma AI, 3 credits, total 58, NOT yet downloaded: figma.com blocked in sandbox and PC offline): ch2 post-duel scene reuses `op-08` (poison scene); `op-11` shows POV hands holding the cub; `c2-victory` shows the cub instead of the adult wolf. Replace when the files can be downloaded.
+
 ## Status (2026-12-14, night 7, story portrait layout DEPLOYED, Story switch still OFF)
 Web only (no migration, edge v59 unchanged). Portrait phones: scene image (16:9) + dialogue box are stacked and centered (`@media(max-aspect-ratio:1/1)` rules near `.stv-bg` in play.html); speaker portrait sits left of the text box.
 
