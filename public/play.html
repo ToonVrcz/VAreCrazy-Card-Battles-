@@ -74,6 +74,16 @@ a.bl{display:block;background:#5b2d90;color:#fff;border-radius:8px;padding:10px 
 body:not(.ingame) #md.on{background:radial-gradient(80% 36% at 50% 100%,#8a3bff33,transparent 72%),linear-gradient(180deg,#12061f00 0,#12061f00 calc(var(--bh) * .55),#12061f var(--bh)),url(/assets/lobby/hero.jpg) center top/auto var(--bh) no-repeat,#12061f;--bh:clamp(150px,34vh,320px);align-items:flex-start;padding:clamp(54px,17vh,170px) 10px 10px;overflow:auto}
 body:not(.ingame) #md.on::before{content:"";position:fixed;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:linear-gradient(180deg,#12061f,transparent 55%),url(/assets/arena/floor.jpg) center/cover;opacity:.5;mix-blend-mode:screen;z-index:0}
 body:not(.ingame) #md.on .box{position:relative;z-index:1;max-width:min(520px,100%);margin:0 auto;padding:12px;border:2px solid transparent;border-radius:16px;background:linear-gradient(180deg,#2b1248f5,#150826f5);background-clip:padding-box;box-shadow:0 0 0 2px #d8aa3f,0 0 0 5px #5a3a0e,0 0 40px 4px #7a2bd066,inset 0 0 30px #a05cff22,0 14px 34px #000c;max-height:calc(100vh - clamp(64px,17vh,180px));backdrop-filter:blur(3px)}
+/* Summoning stage (owner 2026-12-14): one background for the random-draw page and the Story rare-draw reward; portrait gets its own art */
+body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
+@media (orientation:portrait){body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-tall.webp) center/cover no-repeat,#0b0716}}
+body:not(.ingame) #md.on.drstage::before{display:none}
+/* the game's own draw page inside the landscape / portrait page frames shares the same stage */
+body:not(.ingame) #md.on.pg.pg-draw .pgbx{background:url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
+body:not(.ingame) #md.on.pg.pg-draw .pgbx>.box{background:linear-gradient(180deg,#2b1248b8,#150826d0)}
+body:not(.ingame) #md.pvf[data-pv=draw] .pvmn{background:url(/assets/draw/draw-bg-tall.webp) center/cover no-repeat,#0b0716}
+body:not(.ingame) #md.pvf[data-pv=draw] .pvmn>.box{background:linear-gradient(180deg,#2b1248b8,#150826d0)!important}
+body:not(.ingame) #md.on.drstage .box{background:linear-gradient(180deg,#2b1248d9,#150826e6);background-clip:padding-box}
 body:not(.ingame) #md.on .box h3{font-size:19px;letter-spacing:.5px;background:linear-gradient(180deg,#fff3c4,#e8b43c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px #000)}
 body:not(.ingame) #md.on .tile{background:linear-gradient(180deg,#34195a,#1d0c36);border:1px solid #b8892f88;border-radius:10px;box-shadow:inset 0 0 14px #a05cff22}
 body:not(.ingame) #md.on .hintl{background:linear-gradient(180deg,#4a3500,#2f2000);border:1px solid #e2b440;border-radius:10px;color:#ffe9a0}
@@ -1601,7 +1611,7 @@ async function shop(lv=40,msg=''){$('#md').className='on';$('#md').innerHTML='<d
  document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{const t=scGet();detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=async()=>{await shop(lv);scSet(t)}});
  document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>shopConfirm(items.find(x=>x.id===el.dataset.b),lv,cap))}
 /** Random draw (owner 2026-12-08): spend Point on 1 or 10 random Spell/Trap cards from the pool. */
-async function drawView(msg=''){$('#md').className='on';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
+async function drawView(msg=''){$('#md').className='on drstage';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
  const P=d.price,cap=d.maxCopies,left=d.pool.filter(c=>c.owned<cap).length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
  $('#md').innerHTML=`<div class="box" style="max-width:480px"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ดเวท/กับดัก</h3></div>
@@ -2039,8 +2049,9 @@ async function storyHome(msg){
    const cp=stE('div','stm-herocopy');cp.append(stE('div','stm-eb','THE FIRST CHRONICLE'),stE('h1','stm-h1',s.title),stE('div','stm-eb','A JOURNEY BEGINS'));
    const pg=stE('div','stm-prog'),hd=stE('div','stm-proghead');hd.append(stE('b','','CHAPTER 01 · ความคืบหน้า '+(s.items.total?Math.round(100*s.items.have/s.items.total):0)+'%'),stE('span','',stDaily(l.daily)));
    const tr=stE('div','stm-track'),f=stE('span');f.style.width=(s.items.total?Math.round(100*s.items.have/s.items.total):0)+'%';tr.append(f);pg.append(hd,tr);
-   const a=stE('div','stm-acts');const b=stBtn(s.items.have>0?'CONTINUE STORY  ›':'START STORY  ›',()=>storyOpen(s.id),'stm-pri');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);a.append(b);
-   cp.append(pg,a,stE('p','stm-sub','ชนะรับ +'+l.daily.perWin+' Point ต่อดวล (ตามกติกาเดิม)'));h.append(art,cp);m.append(h)});
+   const a=stE('div','stm-acts');const b=stBtn(s.items.have>0?'CONTINUE STORY  ›':'START STORY  ›',()=>storyOpen(s.id),'stm-pri');b.setAttribute('aria-label','เล่นเรื่อง '+s.title);a.append(b);a.append(stBtn('↺ ดูเนื้อเรื่องตั้งแต่แรก',()=>stReplay(s.id),'stm-sec'));
+   cp.append(pg,a,stE('p','stm-sub','ชนะรับ +'+l.daily.perWin+' Point ต่อดวล (ตามกติกาเดิม)'));h.append(art,cp);m.append(h);
+   API('/story/'+encodeURIComponent(s.id)+'/rare-draw').then(rd=>{if(rd.eligible&&a.isConnected)a.append(stBtn(rd.claimed?'🎁 ดูการ์ดรางวัลจบเรื่อง':'🎁 สุ่มการ์ดหายาก (1 ครั้ง)',()=>stRareDraw(s.id)))}).catch(()=>{})});
   }catch(e){m.textContent='';m.append(stE('p','stm-sub','โหลด Story Mode ไม่ได้ในตอนนี้ (เซิร์ฟเวอร์ยังไม่รองรับหรือเชื่อมต่อไม่ได้) ลองใหม่ภายหลัง'))}}
 
 /* Adventure Hub = world map. Markers open Quest Detail only; nothing starts a duel from here. */
@@ -2054,7 +2065,7 @@ function stHub(st){
  const hubN=STV.script.chapters.flatMap(c=>c.nodes).find(n=>n.kind==='hub'),tmap=id=>{const x=hubN&&hubN.targets.find(y=>y.id===id);return x&&x.map?[x.map.x,x.map.y]:null};   /* position from story data, STM_POS = fallback */
  st.state.forEach(t=>{const pos=(stLand()?STM_ML:STM_MP)[t.id]||tmap(t.id)||STM_POS[t.id]||[50,50],b=stE('button','stm-mk'+(t.cleared?' ok':''));b.style.left=pos[0]+'%';b.style.top=pos[1]+'%';b.setAttribute('aria-label',(t.cleared?'เคลียร์แล้ว ':'เควส ')+t.label);
   b.append(stPortrait(t.id),stE('span','stm-mkl',(t.cleared?'✓ ':'')+t.label));b.onclick=()=>stQuest(st,t.id);map.append(b)});
- const ft=stE('div','stm-mapft');ft.append(stE('span','','เลือกจุดหมายเพื่ออ่านรายละเอียดภารกิจก่อนออกเดินทาง'),stBtn('ดูภารกิจใน Chapter  ›',()=>stChapters(),'stm-pri stm-chbtn'));map.append(ft);
+ const ft=stE('div','stm-mapft');ft.append(stE('span','','เลือกจุดหมายเพื่ออ่านรายละเอียดภารกิจก่อนออกเดินทาง'),stBtn('↺ ดูเนื้อเรื่องตั้งแต่แรก',()=>stReplay(STV.id),'stm-chbtn'),stBtn('ดูภารกิจใน Chapter  ›',()=>stChapters(),'stm-pri stm-chbtn'));map.append(ft);
  lay.append(nav,map);m.append(lay);
  if(st.state.every(t=>t.cleared)){const a=stE('div','stm-acts');a.append(stBtn('ได้ครบ 5 ชิ้นแล้ว ไปต่อ  ›',()=>stNext(),'stm-pri'));m.append(a)}}
 
@@ -2151,11 +2162,42 @@ function stScene(sc){
  const tb=stE('div','stv-tb');if(!nar)tb.append(stE('span','stv-nm',L.who));tb.append(stE('p','stv-tx'+(nar?' nar':''),L?L.text:''),stE('span','stv-nx','▼'));r.append(tb);
  r.style.setProperty('--tbh',(tb.offsetHeight||150)+'px');
  r.onclick=()=>stTap()}
-function stTap(){const st=VCZE.storyFlow.stepAt(STV.script,STV.cur,STV.cleared);if(st.kind!=='scene')return;if(STV.li+1<st.scene.lines.length){STV.li++;stScene(st.scene)}else stNext()}
+function stTap(){if(STV&&STV.rp){const sc=STV.rp[STV.rpi];if(!sc)return;if(STV.li+1<sc.lines.length){STV.li++;stScene(sc)}else{STV.rpi++;STV.li=0;if(STV.rpi<STV.rp.length)stScene(STV.rp[STV.rpi]);else stReplayEnd()}return}const st=VCZE.storyFlow.stepAt(STV.script,STV.cur,STV.cleared);if(st.kind!=='scene')return;if(STV.li+1<st.scene.lines.length){STV.li++;stScene(st.scene)}else stNext()}
 document.addEventListener('keydown',e=>{if(!STV||STV.mode!=='scene'||!$('#stv'))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();stTap()}else if(e.key==='Escape')storyHome()});
 
+/* Replay (owner 2026-12-14): every time Story Mode is opened the player can watch the story again from the very beginning. Scenes only: no duels, no rewards, saved progress untouched.
+   Only what the profile has already unlocked is shown (a duel's "after" scenes need that duel cleared; chapter 2 needs chapter 1 finished), so it never spoils. */
+function stReplayList(sc,cleared){const out=[];let stop=false;
+ for(const ch of sc.chapters){if(stop)break;let allHub=true;
+  for(const n of ch.nodes){if(stop)break;
+   if(n.kind==='scene')out.push(n);
+   else if(n.kind==='hub'){for(const t of n.targets){out.push(...t.before);if(cleared.has(t.duel))out.push(...t.after);else allHub=false}if(!allHub)stop=true}
+   else if(n.kind==='duel'&&!cleared.has(n.duel))stop=true}}
+ return out}
+async function stReplay(id){
+ try{const g=await API('/story/'+encodeURIComponent(id));
+  const list=stReplayList(g.script,new Set(g.cleared));if(!list.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
+  STV={id,script:g.script,cleared:new Set(g.cleared),items:g.items,daily:g.daily,li:0,mode:null,rp:list,rpi:0};stScene(list[0])}catch(e){toast(e.message)}}
+function stReplayEnd(){const id=STV.id;STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
+ const p=stE('div','stv-panel');p.append(stE('h3','stv-h','จบเนื้อเรื่องที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
+ a.append(stBtn('ดูอีกครั้งตั้งแต่แรก',()=>stReplay(id),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
+/* Story reward (owner 2026-12-14): after the story is finished the player may draw ONE rare-tier card, once only. Uses the same summoning stage as the draw page. */
+async function stRareDraw(sid){
+ stClose();const m=$('#md');m.className='on drstage';m.textContent='';
+ const box=stE('div','box');box.style.cssText='max-width:420px;text-align:center';m.append(box);
+ const back=()=>{closeM();storyHome()},mk=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;return b};
+ const done=c=>{box.textContent='';box.append(stE('h3','','🎁 รางวัลจบเรื่อง'));const x=BY[c.id]||{};
+  if(x.img){const im=stE('img','');im.src=x.img;im.alt=c.name;im.style.cssText='width:min(52vw,210px);border-radius:12px;margin:8px auto;display:block';box.append(im)}
+  box.append(stE('p','',c.name),stE('p','','ได้รับการ์ดหายากแล้ว · ใช้ได้ในทุกเด็ค ไม่ผูกกับตัวละคร'));const a=stE('div','acts');a.append(mk('จัดเด็ค',()=>deckList(),true),mk('กลับ',back));box.append(a)};
+ try{const st=await API('/story/'+encodeURIComponent(sid)+'/rare-draw');
+  if(st.claimed&&st.card)return done(st.card);
+  if(!st.eligible){box.append(stE('h3','','🎁 รางวัลจบเรื่อง'),stE('p','','เล่น Story ให้จบก่อน แล้วจะสุ่มการ์ดหายากได้ 1 ครั้ง'));const a=stE('div','acts');a.append(mk('กลับ',back));box.append(a);return}
+  box.append(stE('h3','','🎁 สุ่มการ์ดหายาก'),stE('p','','ขอบคุณที่เล่น Story จนจบ! คุณสุ่มการ์ดระดับหายากได้ 1 ครั้งเท่านั้น'),stE('p','','ได้แบบสุ่ม จากพูลการ์ดสุ่มระดับหายาก'));
+  const a=stE('div','acts'),go=mk('✨ สุ่มเลย',async()=>{go.disabled=true;try{const r=await API('/story/'+encodeURIComponent(sid)+'/rare-draw',{method:'POST'});try{await refreshMe()}catch(e){}reveal(BY[r.card.id]||r.card,()=>{m.className='on drstage';m.textContent='';m.append(box);done(r.card)})}catch(e){go.disabled=false;toast(e.message)}},true);
+  a.append(go,mk('ไว้ก่อน',back));box.append(a)}catch(e){box.append(stE('p','','เปิดไม่ได้: '+e.message));const a=stE('div','acts');a.append(mk('กลับ',back));box.append(a)}}
 function stEndPage(st){STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
- const p=stE('div','stv-panel');p.append(stE('h3','stv-h',st.text));const a=stE('div','stv-acts');a.append(stBtn('กลับหน้าหลัก',()=>{stClose();lobby()},'g'));p.append(a);r.append(p)}
+ const p=stE('div','stv-panel');p.append(stE('h3','stv-h',st.text));const a=stE('div','stv-acts');a.append(stBtn('กลับหน้าหลัก',()=>{stClose();lobby()},'g'));p.append(a);r.append(p);
+ API('/story/'+encodeURIComponent(STV.id)+'/rare-draw').then(rd=>{if(rd.eligible&&$('#stv'))a.prepend(stBtn(rd.claimed?'🎁 ดูการ์ดรางวัลจบเรื่อง':'🎁 สุ่มการ์ดหายาก (1 ครั้ง)',()=>stRareDraw(STV.id),'stm-pri'))}).catch(()=>{})}
 
 async function storyDuel(duelId){
  if(!STV||!STV.dp||!STV.dp.ok||STV.dp.duel!==duelId)return;   // every Story duel needs Deck Preparation + an explicit confirm
