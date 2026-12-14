@@ -2005,7 +2005,7 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
  let q=0;new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;mark(document.body)},120)}).observe(document.body,{childList:true,subtree:true});mark(document.body);
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}})})();
 
-try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1')}catch(e){}
+try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1');if(/[?&]storyall=1\b/.test(location.search))localStorage.setItem('vcz_story_all','1')}catch(e){}
 if(STP)document.body.classList.add('storyon');   /* owner preview while the Admin switch is OFF */
 API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP)}).catch(()=>{});   /* Admin switch decides for everyone */
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
@@ -2193,20 +2193,31 @@ document.addEventListener('keydown',e=>{if(!STV||STV.mode!=='scene'||!$('#stv'))
 
 /* Replay (owner 2026-12-14): every time Story Mode is opened the player can watch the story again from the very beginning. Scenes only: no duels, no rewards, saved progress untouched.
    Only what the profile has already unlocked is shown (a duel's "after" scenes need that duel cleared; chapter 2 needs chapter 1 finished), so it never spoils. */
-function stReplayList(sc,cleared){const out=[];let stop=false;
- for(const ch of sc.chapters){if(stop)break;let allHub=true;
+/* Replay menu (owner 2026-12-14): each character's story is replayed on its own, not all in one run. */
+function stReplayGroups(sc,cleared){const out=[];
+ for(const [ci,ch] of sc.chapters.entries()){const own=[];let hub=null,stop=false;
   for(const n of ch.nodes){if(stop)break;
-   if(n.kind==='scene')out.push(n);
-   else if(n.kind==='hub'){for(const t of n.targets){out.push(...t.before);if(cleared.has(t.duel))out.push(...t.after);else allHub=false}if(!allHub)stop=true}
-   else if(n.kind==='duel'&&!cleared.has(n.duel))stop=true}}
+   if(n.kind==='scene')own.push(n);
+   else if(n.kind==='hub')hub=n;
+   else if(n.kind==='duel'&&!cleared.has(n.duel))stop=true}
+  if(own.length)out.push({name:ci===0?'ตอนเปิดเรื่อง':ch.title,list:own});
+  if(hub){for(const t of hub.targets){const l=[...t.before];if(cleared.has(t.duel))l.push(...t.after);if(l.length)out.push({name:t.label,list:l})}
+   if(!hub.targets.every(t=>cleared.has(t.duel)))break}
+  if(stop)break}
  return out}
+function stReplayPlay(list){if(!list.length)return;STV.rp=list;STV.rpi=0;STV.li=0;STV.mode=null;stScene(list[0])}
 async function stReplay(id){
  try{const g=await API('/story/'+encodeURIComponent(id));
-  const list=stReplayList(g.script,new Set(g.cleared));if(!list.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
-  STV={id,script:g.script,cleared:new Set(g.cleared),items:g.items,daily:g.daily,li:0,mode:null,rp:list,rpi:0};stScene(list[0])}catch(e){toast(e.message)}}
+  const cl=new Set(g.cleared),groups=stReplayGroups(g.script,cl);if(!groups.length){toast('ยังไม่มีเนื้อเรื่องให้ดู');return}
+  STV={id,script:g.script,cleared:cl,items:g.items,daily:g.daily,li:0,mode:'end',rp:null,rpi:0,groups};stReplayMenu()}catch(e){toast(e.message)}}
+function stReplayMenu(){const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
+ const p=stE('div','stv-panel');p.append(stE('h3','stv-h','ดูเนื้อเรื่องย้อนหลัง'),stE('p','','เลือกดูทีละตัวละคร เฉพาะที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
+ for(const g of STV.groups)a.append(stBtn(g.name,()=>stReplayPlay(g.list),'g'));
+ let own=false;try{own=localStorage.getItem('vcz_story_all')==='1'}catch(e){}
+ if(own)a.append(stBtn('ดูทั้งหมดตั้งแต่แรก',()=>stReplayPlay(STV.groups.flatMap((g,i,A)=>[{lines:[{who:'ผู้บรรยาย',text:(i?'▬ จบ: '+A[i-1].name+' · ':'')+'▬ เริ่ม: '+g.name+' ▬'}]},...g.list]))));p.append(a);r.append(p)}
 function stReplayEnd(){const id=STV.id;STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','จบเนื้อเรื่องที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
- a.append(stBtn('ดูอีกครั้งตั้งแต่แรก',()=>stReplay(id),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
+ a.append(stBtn('เลือกดูตัวละครอื่น',()=>stReplayMenu(),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
 /* Story reward (owner 2026-12-14): after the story is finished the player may draw ONE rare-tier card, once only. Uses the same summoning stage as the draw page. */
 async function stRareDraw(sid){
  stClose();const m=$('#md');m.className='on drstage';m.textContent='';
@@ -2234,6 +2245,13 @@ async function storyDuel(duelId){
   try{localStorage.setItem('vcz_story_ctx',STV.id)}catch(e){}
   STV.dp=null;stClose();closeM();startPoll()}catch(e){toast(e.message)}}
 
+/* defeat art: the scene played right before that duel (the confrontation); no new art needed */
+function stDuelArt(sc,duelId){let key=null;
+ for(const ch of sc.chapters){let prev=null;for(const n of ch.nodes){
+  if(n.kind==='scene')prev=n;
+  else if(n.kind==='duel'&&n.duel===duelId&&prev)key=prev.img||prev.bg||null;
+  else if(n.kind==='hub'){for(const t of n.targets)if(t.duel===duelId&&t.before.length){const l=t.before[t.before.length-1];key=l.img||l.bg||null}}}}
+ return key}
 /* End of a story duel replaces the PvP end box: outcome, Point, item (by name), and where to go next. There is no rematch box. */
 async function storyEnd(){
  const c=ON&&ON.campaign;if(!c||!G||G.winner===null)return;
@@ -2242,6 +2260,7 @@ async function storyEnd(){
  if(!ON||ON.sEnd!==key)return;
  const d=script&&script.duels.find(x=>x.id===c.duel),w=G.winner===0,res=c.result||{},m=$('#md');
  m.className='on';m.textContent='';const box=stE('div','box govr'+(w?' win':''));box.style.textAlign='center';
+ if(!w&&script){const key=stDuelArt(script,c.duel);if(key){const im=stImg(c.story,key,'',d?d.enemyName:'');im.style.cssText='width:100%;max-height:34vh;object-fit:cover;border-radius:12px;margin:0 0 8px;filter:grayscale(.55) brightness(.7) sepia(.25) hue-rotate(-20deg);box-shadow:0 0 0 2px #7a2a2a';box.append(im)}}
  box.append(stE('h2','',w?'🎉 ชนะ!':'💀 แพ้'));if(d)box.append(stE('p','',w?'คุณเอาชนะ '+d.enemyName+' ได้':d.enemyName+' ชนะไปก่อน'));
  const gst=stE('div','gst');[['เทิร์น',G.turn],['LP คุณ',G.players[0].lp],['LP ศัตรู',G.players[1].lp]].forEach(x=>{const s=stE('span','',x[0]+' ');s.append(stE('b','',String(x[1])));gst.append(s)});box.append(gst);
  const pl=t=>{const p=stE('p','',t);p.style.color='#ffd54a';box.append(p)};
@@ -2251,9 +2270,9 @@ async function storyEnd(){
  const a=stE('div','acts'),btn=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;a.append(b)};
  const need=()=>{if(!STV||STV.id!==c.story)STV={id:c.story,script,cleared:new Set(),items:[],daily:null,li:0,mode:null}};
  if(w)btn('ไปต่อ ▶',()=>{stLeave();storyOpen(c.story)},true);
- else btn('ลองใหม่ (เตรียมเด็ค)',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
+ else btn('เริ่มใหม่',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
  if(!(d&&d.fixedDeck))btn('จัดเด็ค',()=>{stLeave();deckList()});
- btn('กลับหน้าหลัก',()=>{stLeave();lobby()});
+ btn('ไปที่ Lobby',()=>{stLeave();lobby()});
  box.append(a);m.append(box)}
 {const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(ON&&ON.campaign&&G&&G.winner!==null)storyEnd()}catch(e){}return x}}
 
