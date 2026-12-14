@@ -54,6 +54,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 ## Status (2026-12-14, night 6, story scene fit DEPLOYED, Story switch still OFF)
 Web only (no migration, edge v59 unchanged). Story scene art now `object-fit:contain` over a blurred copy (`.stv-bgb`) so heads are no longer cropped; dialogue portrait smaller and raised above the text box (portrait viewport: scene at top, portrait ~24vw).
 
+## Status (2026-12-14, Story Manga Reader — branch only, NOT merged/deployed)
+- Branch: `feat/story-manga-reader-current`. Reworks Story Mode scene reading in `public/play.html` from one-at-a-time Visual Novel dialogue into continuous manga pages: existing scene art as comic panels, character speech balloons with portraits, separate narration captions, vertical reading flow, and responsive landscape layout. Existing script, dialogue, duel flow, rewards, and chapter progression are intended to remain unchanged.
+- Not yet verified in a real browser/device; no automated browser test run for this change. Check portrait + landscape, long dialogue, image fallbacks, replay, hub target scenes, and transitions into/out of duels before merge.
+- Do not merge/deploy until Toon reviews the preview and explicitly says "Deploy". Story feature switch remains OFF.
+
 ## Status (2026-12-14, night 5, chapter 2 dialogue DEPLOYED, Story switch still OFF)
 Deployed 2026-12-14: no migration (next new migration = 082); edge `api` v59 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s45` (commit 24d19b7); rollback ref, do not delete: `s44` (v58). Chapter 2 scenes now have full draft dialogue (my text, owner will edit; `db/story/follow-you.json`, export `docs/story/DIALOGUE.md`).
 
