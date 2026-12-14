@@ -1,6 +1,6 @@
 # Asset Request #4 — Logo, Play button, menu icons, button frames (for Ball)
 
-Branch: `feat/story-hub-modern-rpg-impl` (PR #53). Style: same dark-purple gothic + gold as the approved lobby (see `assets/lobby/lobby-art.jpg` for the current look, `assets/lobby/old/lobby-art-v1.jpg` for the original concept).
+Branch: `feat/story-hub-modern-rpg-impl` (PR #53). Style: same dark-purple gothic + gold as the approved lobby (see `assets/lobby/lobby-art.jpg` for the current look).
 
 ## General rules
 - PNG with **real transparent background** (no baked checkerboard, no dark box around it).
