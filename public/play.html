@@ -2214,7 +2214,7 @@ function stReplayMenu(){const r=stRoot('page'),top=stE('div','stv-top');top.appe
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','ดูเนื้อเรื่องย้อนหลัง'),stE('p','','เลือกดูทีละตัวละคร เฉพาะที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
  for(const g of STV.groups)a.append(stBtn(g.name,()=>stReplayPlay(g.list),'g'));
  let own=false;try{own=localStorage.getItem('vcz_story_all')==='1'}catch(e){}
- if(own)a.append(stBtn('ดูทั้งหมดตั้งแต่แรก',()=>stReplayPlay(STV.groups.flatMap(g=>g.list))));p.append(a);r.append(p)}
+ if(own)a.append(stBtn('ดูทั้งหมดตั้งแต่แรก',()=>stReplayPlay(STV.groups.flatMap((g,i,A)=>[{lines:[{who:'ผู้บรรยาย',text:(i?'▬ จบ: '+A[i-1].name+' · ':'')+'▬ เริ่ม: '+g.name+' ▬'}]},...g.list]))));p.append(a);r.append(p)}
 function stReplayEnd(){const id=STV.id;STV.mode='end';const r=stRoot('page'),top=stE('div','stv-top');top.append(stBtn('‹ กลับ',()=>storyHome()));r.append(top);
  const p=stE('div','stv-panel');p.append(stE('h3','stv-h','จบเนื้อเรื่องที่ปลดล็อกแล้ว'));const a=stE('div','stv-acts');
  a.append(stBtn('เลือกดูตัวละครอื่น',()=>stReplayMenu(),'g'),stBtn('กลับ Story Mode',()=>storyHome()));p.append(a);r.append(p)}
