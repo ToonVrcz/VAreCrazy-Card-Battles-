@@ -53,6 +53,11 @@ describe('campaign settlement', () => {
     const w = await world(), p0 = await pts(w), m = meta('opening-godwa', false); await settle(w, m);
     expect(m.campaignResult).toEqual({ won: true, paid: 0, firstClear: true, item: null }); expect(await pts(w)).toBe(p0); expect(await ledger(w)).toEqual([]); expect((await prog(w)).length).toBe(1);
   }, 60000);
+  it('a LOSS in the scripted opening duel still clears it (story goes on to the poison scene), no Point, no item', async () => {
+    const w = await world(), p0 = await pts(w), m = meta('opening-godwa', false); m.campaign.scripted = true; await settle(w, m, 1);
+    expect(m.campaignResult).toEqual({ won: false, paid: 0, firstClear: false, item: null, advance: true }); expect(await pts(w)).toBe(p0); expect(await ledger(w)).toEqual([]);
+    expect(await prog(w)).toEqual([{ duel_id: 'opening-godwa', wins: 0 }]);
+  }, 60000);
   it('cap: 95 paid today -> next win pays 5; 100 -> pays 0 yet still clears and grants the item', async () => {
     const w = await world(); await fill(w, 95); const m = meta('pk', true, 'tumbler'); await settle(w, m);
     expect(m.campaignResult.paid).toBe(5); const m2 = meta('bobo', true, 'cap'); await settle(w, m2);
