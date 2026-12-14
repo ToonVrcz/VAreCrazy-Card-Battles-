@@ -2266,10 +2266,10 @@ async function storyEnd(){
  const pl=t=>{const p=stE('p','',t);p.style.color='#ffd54a';box.append(p)};
  if(w&&d&&d.pays){if(res.paid>0)pl('🎁 +'+res.paid+' Point');else pl('Point วันนี้เต็มแล้ว (100/100)')}
  if(w&&res.item&&script)pl('✨ ได้รับ '+stItemName(script,res.item));
- if(!w){const p=stE('p','','ลองปรับเด็คแล้วสู้ใหม่ได้ ไม่เสียอะไร');p.style.color='#bba';box.append(p)}
+ if(!w){const p=stE('p','',res.advance?'แม้จะแพ้ เรื่องราวก็ดำเนินต่อไป':'ลองปรับเด็คแล้วสู้ใหม่ได้ ไม่เสียอะไร');p.style.color='#bba';box.append(p)}
  const a=stE('div','acts'),btn=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;a.append(b)};
  const need=()=>{if(!STV||STV.id!==c.story)STV={id:c.story,script,cleared:new Set(),items:[],daily:null,li:0,mode:null}};
- if(w)btn('ไปต่อ ▶',()=>{stLeave();storyOpen(c.story)},true);
+ if(w||res.advance)btn('ไปต่อ ▶',()=>{stLeave();storyOpen(c.story)},true);
  else btn('เริ่มใหม่',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
  if(!(d&&d.fixedDeck))btn('จัดเด็ค',()=>{stLeave();deckList()});
  btn('ไปที่ Lobby',()=>{stLeave();lobby()});

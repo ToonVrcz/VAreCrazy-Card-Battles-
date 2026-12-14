@@ -4,13 +4,19 @@ import type { RoomMeta } from '../engine/turn-timer.ts';
 import type { CampaignMeta } from './campaign-bot.ts';
 import { CAMPAIGN, dailyUsed } from './campaign-rules.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
-export interface CampaignResult { won: boolean; paid: number; firstClear: boolean; item: string | null }
+export interface CampaignResult { won: boolean; paid: number; firstClear: boolean; item: string | null; advance?: boolean }
 
 export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Game, meta: RoomMeta & { campaign: CampaignMeta; campaignResult?: CampaignResult }): Promise<void> {
   if (g.winner === null || meta.campaignResult) return;
   const pid = profiles?.[0] ?? null, c = meta.campaign;
   const log = (won: boolean) => pid ? tx.query(`INSERT INTO campaign_duel_log(player_id,story_id,duel_id,won,turns) VALUES ($1,$2,$3,$4,$5)`, [pid, c.story, c.duel, won, g.turn ?? 0]) : Promise.resolve();   // battle record (display only)
-  if (g.winner !== 0 || !pid) { await log(false); meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
+  if (g.winner !== 0 || !pid) {
+    await log(false);
+    // Scripted opening duel (fixed deck): the story happens whether the player wins or loses (GOD WA throws the poison bottle either way), so a loss still clears it. No Point, no item.
+    if (c.scripted && pid) await tx.query(`INSERT INTO campaign_progress(player_id,story_id,duel_id,wins) VALUES ($1,$2,$3,0) ON CONFLICT (player_id,story_id,duel_id) DO NOTHING`, [pid, c.story, c.duel]);
+    meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null, ...(c.scripted && pid ? { advance: true } : {}) };
+    return;
+  }
   // The player row lock serialises two simultaneous wins of one player, so the daily cap read below cannot be raced past.
   const locked = (await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
   if (!locked) { meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null }; return; }
