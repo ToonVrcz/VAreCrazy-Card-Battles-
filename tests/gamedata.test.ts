@@ -116,7 +116,7 @@ describe('per-card story links and fusion partners', () => {
     await g.setCardMeta(ed, 'GUIDE-015', { fusion_partners: [{ partner: 'ping', hp: 10, atk: 5 }] });
     const ok = await g.fusionPair(true, 'PING-015', 'GUIDE-015', ['PING-015', 'GUIDE-015', 'BOB-015']);
     expect(ok.ok).toBe(true); expect(ok.bonuses[0]).toMatchObject({ owner: 'GUIDE-015', hp: 10, atk: 5 });
-    expect(ok.stacked).toMatchObject({ top: 'PING-015', one_slot: true, hp: 10 + 5 + 10, atk: 2 + 1 + 5 });  // top 100% + bottom 50% + pair bonus
+    expect(ok.stacked).toMatchObject({ top: 'PING-015', one_slot: true, hp: 10 + 3 + 10, atk: 2 + 0 + 5 });  // top 100% + bottom 30% (fusion balance, migration 069) + pair bonus HP+10/ATK+5
     expect((await g.fusionPair(false, 'PING-015', 'GUIDE-015', ['PING-015', 'GUIDE-015'])).errors.join()).toMatch(/เวท Fusion/);
     expect((await g.fusionPair(true, 'PING-015', 'GUIDE-015', ['GUIDE-015'])).errors.join()).toMatch(/ไม่ได้อยู่บนมือ/);
     expect((await g.fusionPair(true, 'BOB-015', 'GUIDE-015', ['BOB-015', 'GUIDE-015'])).ok).toBe(false);

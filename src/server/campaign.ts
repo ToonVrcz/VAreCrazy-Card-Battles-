@@ -31,6 +31,15 @@ export class Campaign {
     return { script: publicScript(s), cleared, items: itemsOf(s, cleared), daily: await this.daily(pid) };
   }
 
+  /** Battle records: per-duel win/loss totals + the most recent finished duels (display only). */
+  async records(key: string | undefined, storyId: string) {
+    const pid = await this.eco.resolveRequired(key);
+    if (!getScript(storyId)) throw new AppError(404, 'ไม่พบเรื่องนี้');
+    const per = (await this.db.query(`SELECT duel_id, count(*) FILTER (WHERE won)::int AS wins, count(*) FILTER (WHERE NOT won)::int AS losses, max(finished_at) AS last FROM campaign_duel_log WHERE player_id=$1 AND story_id=$2 GROUP BY duel_id`, [pid, storyId])).rows;
+    const recent = (await this.db.query(`SELECT duel_id, won, turns, finished_at FROM campaign_duel_log WHERE player_id=$1 AND story_id=$2 ORDER BY finished_at DESC, id DESC LIMIT 30`, [pid, storyId])).rows;
+    return { perDuel: per, recent };
+  }
+
   /** Starts a duel of a story: seat 0 is the player (own deck, or the script's fixed deck for the opening duel), seat 1 the server bot with the script's enemy deck. */
   async startDuel(key: string | undefined, storyId: string, duelId: string, deck?: unknown, evo?: unknown) {
     const pid = await this.eco.resolveRequired(key);

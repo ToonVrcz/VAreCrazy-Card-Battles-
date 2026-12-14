@@ -38,6 +38,18 @@ const ALLOW: Allow[] = ([
   ["public/play.html", "d.flavor?sec('fl','💬','เรื่องราวของการ์ด',`<p><i>${esc(d.flavor)}</i></p>`):''", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "innerHTML: html", why("card detail html assembled from sec() sections (all escaped inside)")],
   ["public/play.html", "computed-property assignment: by[c.id]||{c,n:0}", why("draw-result tally map by[cardId] = {card, count}: plain data object, never a DOM node")],
+  ["public/admin.html", "computed-property assignment: by[d.card_id]||[]", why("story-deck admin (reviewed 2026-12-13): plain data map keyed by card id, never a DOM node")],
+  ["public/admin.html", "w?`<button data-k=\"${k}\" data-i=\"${esc(i)}\" data-d=\"-1\">−</button>`:''", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "m[i]", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "w?`<button data-k=\"${k}\" data-i=\"${esc(i)}\" data-d=\"1\">+</button>`:''", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "k", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "innerHTML: `<h3>📖 ${esc(owner.name)} — ${isNew?'เด็คใหม่':esc(S.name||S.key)}</h3> <div class=\"row\"><button id=\"sdb\">‹ ก", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "tot(S.deck)", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "lv15()", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "rows(S.deck,'deck')", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "tot(S.evo)", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "rows(S.evo,'evo')", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
+  ["public/admin.html", "computed-property assignment: (m[id]||0)+1", why("story-deck admin (reviewed 2026-12-13): plain data map keyed by card id, never a DOM node")],
 ] as [string, string, string][]).map(([file, code, w]) => ({ file, code, why: w })));   // helper-built markup reviewed 2026-12-08: every piece is esc()/numeric; the lint cannot follow a helper that takes markup as a parameter
 
 describe('XSS allowlist lint (replaces the old deny-list regexes)', () => {

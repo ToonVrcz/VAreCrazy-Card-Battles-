@@ -23,7 +23,7 @@ export const counterState = (len: number, max: number) => (len > max ? 'over' : 
 
 export interface Warning { code: string; field: 'description'; message: string }
 const hasAny = (t: string, words: string[]) => words.some(w => t.includes(w));
-const TRIGGER_WORDS: Record<string, string[]> = { on_summon: ['เรียก'], on_attack: ['โจมตี'], on_evolve: ['วิวัฒนาการ'], on_destroyed: ['ทำลาย'], to_graveyard: ['สุสาน'], turn_start: ['เริ่มเทิร์น'], turn_end: ['จบเทิร์น'] };
+const TRIGGER_WORDS: Record<string, string[]> = { on_summon: ['เรียก', 'อัญเชิญ'], on_attack: ['โจมตี'], on_evolve: ['วิวัฒนาการ'], on_destroyed: ['ทำลาย'], to_graveyard: ['สุสาน'], turn_start: ['เริ่มเทิร์น'], turn_end: ['จบเทิร์น'] };
 const ENEMY = ['ศัตรู', 'ฝ่ายตรงข้าม', 'คู่ต่อสู้'];
 
 /** Warn-only: does the Thai description agree with the System Configuration? Heuristic word/number matching, never edits anything. */
@@ -44,7 +44,7 @@ export function consistencyWarnings(s: Partial<SystemConfig>, description: strin
   if (repeating && s.use_limit === 'once_per_turn' && !perTurn) w('limit_turn', 'ขีดจำกัดในระบบคือ 1 ครั้ง/เทิร์น แต่ข้อความไม่พูดถึง');
   if (repeating && s.use_limit === 'once_per_game' && !perGame) w('limit_game', 'ขีดจำกัดในระบบคือ 1 ครั้ง/เกม แต่ข้อความไม่พูดถึง');
   if (s.use_limit === 'none' && (perTurn || perGame)) w('limit_extra', 'ข้อความพูดถึงขีดจำกัดการใช้ แต่ในระบบเป็น ไม่จำกัด');
-  const enemyText = hasAny(t, ENEMY);
+  const enemyText = hasAny(t, ENEMY) && !t.includes('ในเทิร์นของคู่ต่อสู้');   // "in the opponent's turn" is a condition, not a target
   if (s.target === 'enemy1' && !enemyText) w('target_enemy', 'เป้าหมายในระบบคือฝ่ายตรงข้าม แต่ข้อความไม่พูดถึง');
   if (s.target && s.target !== 'enemy1' && enemyText && s.trigger !== 'on_attack' && s.action !== 'protect') w('target_side', 'ข้อความพูดถึงฝ่ายตรงข้าม แต่เป้าหมายในระบบเป็นฝ่ายเรา');
   if (s.cost === 'discard_hand_1' && !t.includes('ทิ้ง')) w('cost_missing', 'ต้นทุนในระบบคือทิ้งการ์ดจากมือ แต่ข้อความไม่พูดถึง');

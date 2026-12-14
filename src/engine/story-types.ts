@@ -4,7 +4,7 @@ import type { BotLevel } from './bot.ts';
 export type Line = { who: string; text: string; portrait?: string; spoiler?: boolean };
 /** bg / img are art keys: /assets/story/<story id>/<key>.webp */
 export type SceneNode = { kind: 'scene'; bg?: string; img?: string; lines: Line[]; spoiler?: boolean };
-export type Target = { id: string; label: string; card: string; before: SceneNode[]; duel: string; after: SceneNode[] };
+export type Target = { id: string; label: string; card: string; before: SceneNode[]; duel: string; after: SceneNode[]; map?: { x: number; y: number } };   // map = marker position on the hub world map, in % (0-100)
 export type HubNode = { kind: 'hub'; prompt: string; targets: Target[] };
 export type Node = SceneNode | HubNode | { kind: 'duel'; duel: string } | { kind: 'end'; text: string };
 export type DuelDef = { id: string; enemyName: string; enemyCard: string; deck: string[]; evo?: string[]; level: BotLevel; playerDeck?: string[]; pays: boolean; item?: string; bonusLp?: number; bonusDraw?: number };

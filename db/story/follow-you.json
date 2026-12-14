@@ -619,6 +619,7 @@
       {
        "id": "pk",
        "label": "PK",
+       "map": { "x": 55, "y": 76 },
        "card": "PK-015",
        "before": [
         {
@@ -666,6 +667,7 @@
       {
        "id": "guideten",
        "label": "Guide ten",
+       "map": { "x": 49, "y": 27 },
        "card": "1GOKU-015",
        "before": [
         {
@@ -719,6 +721,7 @@
       {
        "id": "lalaping",
        "label": "LALAPING",
+       "map": { "x": 67, "y": 54 },
        "card": "LALAPING-015",
        "before": [
         {
@@ -776,6 +779,7 @@
       {
        "id": "bobo",
        "label": "BOBO",
+       "map": { "x": 24, "y": 48 },
        "card": "BOBO-015",
        "before": [
         {
@@ -823,6 +827,7 @@
       {
        "id": "asuna",
        "label": "ASUNA",
+       "map": { "x": 82, "y": 35 },
        "card": "ASUNA-015",
        "before": [
         {
