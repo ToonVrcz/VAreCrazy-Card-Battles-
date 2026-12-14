@@ -1992,7 +1992,7 @@ function stLeave(){clearInterval(poll);clearRoom();ON=null;G=null;snap=null;clos
 function stDaily(d){return d?'Point จากสตอรี่วันนี้ '+d.used+'/'+d.cap:''}
 
 /* ---- Modern Fantasy RPG shell (owner-approved mockup): entry -> adventure hub (world map) -> quest detail -> battle briefing -> deck preparation -> confirm -> duel ---- */
-const STM_POS={bobo:[24,48],guideten:[49,27],lalaping:[67,54],asuna:[82,35],pk:[55,76]};   /* client-side layout of the 5 quest markers (not story data) */
+const STM_POS={bobo:[24,48],guideten:[49,27],lalaping:[67,54],asuna:[82,35],pk:[55,76]},STM_ML={guideten:[24,26],lalaping:[52,42],asuna:[86,51],bobo:[21,66],pk:[75,82]},STM_MP={guideten:[41,30],asuna:[71,40],bobo:[32,53],lalaping:[64,69],pk:[42,85]};   /* client-side layout of the 5 quest markers (not story data) */
 const STM_HERO={'follow-you':'hub-04'};
 const stLv={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
 const ST_TABS=[['✧','การผจญภัย','adv'],['▤','บันทึก','journal'],['☷','ภารกิจ','quests'],['♞','ตัวละคร','chars'],['✦','รางวัล','rewards']];
@@ -2052,7 +2052,7 @@ function stHub(st){
  [['✧','การผจญภัย',null],['▤','บันทึกเรื่องราว','journal'],['☷','ภารกิจ','quests'],['♞','ตัวละคร','chars'],['✦','รางวัล','rewards']].forEach(([ic,t,k],i)=>{const b=stE('button','stm-nav'+(i===0?' on':''));b.append(stE('span','stm-ni',ic),stE('span','',t));b.onclick=()=>{if(k==='rewards')stRewards();else if(k)stDrawer(k)};nav.append(b)});
   const map=stE('div','stm-map');map.append(stImgFirst(STV.id,[stLand()?'map-wide':'map-tall','hub-04'],'stm-mapimg','แผนที่โลก'),stE('div','stm-shade'),stE('div','stm-maplabel','VARECRAZY LAND / WORLD MAP'));
  const hubN=STV.script.chapters.flatMap(c=>c.nodes).find(n=>n.kind==='hub'),tmap=id=>{const x=hubN&&hubN.targets.find(y=>y.id===id);return x&&x.map?[x.map.x,x.map.y]:null};   /* position from story data, STM_POS = fallback */
- st.state.forEach(t=>{const pos=tmap(t.id)||STM_POS[t.id]||[50,50],b=stE('button','stm-mk'+(t.cleared?' ok':''));b.style.left=pos[0]+'%';b.style.top=pos[1]+'%';b.setAttribute('aria-label',(t.cleared?'เคลียร์แล้ว ':'เควส ')+t.label);
+ st.state.forEach(t=>{const pos=(stLand()?STM_ML:STM_MP)[t.id]||tmap(t.id)||STM_POS[t.id]||[50,50],b=stE('button','stm-mk'+(t.cleared?' ok':''));b.style.left=pos[0]+'%';b.style.top=pos[1]+'%';b.setAttribute('aria-label',(t.cleared?'เคลียร์แล้ว ':'เควส ')+t.label);
   b.append(stPortrait(t.id),stE('span','stm-mkl',(t.cleared?'✓ ':'')+t.label));b.onclick=()=>stQuest(st,t.id);map.append(b)});
  const ft=stE('div','stm-mapft');ft.append(stE('span','','เลือกจุดหมายเพื่ออ่านรายละเอียดภารกิจก่อนออกเดินทาง'),stBtn('ดูภารกิจใน Chapter  ›',()=>stChapters(),'stm-pri stm-chbtn'));map.append(ft);
  lay.append(nav,map);m.append(lay);
