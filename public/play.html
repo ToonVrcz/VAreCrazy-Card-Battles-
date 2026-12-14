@@ -732,21 +732,25 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 {const x=document.getElementById('sxb');if(x){x.classList.toggle('off',!SFX.on());x.onclick=()=>SFX.set(!SFX.on())}}
 /* Centre pop-up that says what just happened when a trap fires / an action is cancelled (the small toast was easy to miss). Text only via textContent. */
 let LATK=null;
-function popEv(e,pop){const me=e.p===0,nm=e.card||'';
+function popEv(e,pop,evs){const me=e.p===0,nm=e.card||'';
+ const fxTxt=n=>{const d=DEFS.find(x=>x.name===n);const t=d&&d.text?String(d.text).replace(/\s+/g,' ').trim():'';return t.length>150?t.slice(0,148)+'…':t},
+  fxTg=n=>[...new Set((evs||[]).filter(x=>x.src===n&&x.card&&x.card!==n).map(x=>x.card))].slice(0,4);
  if(e.t==='attack')LATK=e;
+ if(e.t==='cast'&&nm){const d=DEFS.find(x=>x.name===nm),tg=fxTg(nm),tx=fxTxt(nm);   // every spell says what it does, to the caster and to the opponent
+  pop.push(['✨',me?'คุณใช้เวทมนตร์!':'ศัตรูใช้เวทมนตร์!',nm+(tx?' · ผล: '+tx:'')+(tg.length?' · ได้ผลกับ: '+tg.join(', '):''),d&&d.img?[{src:d.img,cap:'เวทมนตร์: '+nm}]:[]]);return}
  if(e.t==='trap_fired'){const im=[],cd=(n,id)=>(id&&BY[id])||DEFS.find(x=>x.name===n),tc=cd(nm,e.cid),ac=LATK&&LATK.p!==e.p&&LATK.card?cd(LATK.card,LATK.cid):null;   // show the attacking card and the trap that answered it
   if(ac&&ac.img)im.push({src:ac.img,cap:'ผู้โจมตี: '+ac.name});if(tc&&tc.img)im.push({src:tc.img,cap:'กับดัก: '+tc.name});
-  pop.push(['🪤',(me?'กับดักของคุณทำงาน!':'กับดักของศัตรูทำงาน!'),nm?'กับดัก: '+nm:'',im])}
+  {const tx=fxTxt(nm),tg=fxTg(nm);pop.push(['🪤',(me?'กับดักของคุณทำงาน!':'กับดักของศัตรูทำงาน!'),nm?'กับดัก: '+nm+(tx?' · ผล: '+tx:'')+(tg.length?' · ได้ผลกับ: '+tg.join(', '):''):'',im])}}
  else if(e.t==='evolve_cancelled')pop.push(['⚡',me?'วิวัฒนาการของคุณถูกยกเลิก!':'วิวัฒนาการของศัตรูถูกยกเลิก!',(nm?nm+' ไม่เปลี่ยนร่าง · ':'')+'การ์ดอีโวที่ใช้ลงสุสาน · ไม่ต้องสังเวยตัวละคร (กับดักขัดขวางการเติบโต)'])
  else if(e.t==='attack_cancelled')pop.push(['🛡️',me?'การโจมตีของคุณถูกยกเลิก!':'การโจมตีของศัตรูถูกยกเลิก!',nm||''])}
 let POPT=0;
 function showPop(pop){if(!pop.length)return;let d=document.getElementById('bigpop');if(!d){d=document.createElement('div');d.id='bigpop';d.onclick=()=>d.remove();document.body.appendChild(d)}
  d.textContent='';pop.slice(-3).forEach(x=>{const r=document.createElement('div');r.className='bp';const a=document.createElement('b');a.textContent=x[0]+' '+x[1];r.appendChild(a);if(x[2]){const t=document.createElement('small');t.textContent=x[2];r.appendChild(t)}if(x[3]&&x[3].length){const w=document.createElement('div');w.className='bpi';x[3].forEach(m=>{if(!/^\/(assets|media)\//.test(m.src||''))return;const c=document.createElement('div'),i=document.createElement('img');i.src=m.src;i.alt='';const q=document.createElement('span');q.textContent=m.cap;c.append(i,q);w.appendChild(c)});if(w.children.length)r.appendChild(w)}d.appendChild(r)});
- clearTimeout(POPT);POPT=setTimeout(()=>{const z=document.getElementById('bigpop');if(z)z.remove()},4200)}
+ clearTimeout(POPT);POPT=setTimeout(()=>{const z=document.getElementById('bigpop');if(z)z.remove()},5200)}
 let SQ=0,SQK='',SW=false;
 function sfxEvents(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(SQK!==k){SQK=k;SQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));SW=G.winner!==null&&G.winner!==undefined;return}
  const M={draw:'draw',summon:'summon',set:'set',set_trap:'set',cast:'cast',attack:'attack',hit_detail:'hit',destroyed:'destroyed',heal:'heal',evolve:'evolve',fuse:'fuse',trap_fired:'trap',revive:'heal',turn_start:'turn'},seen=new Set(),pop=[];
- evs.filter(e=>(e.id||0)>SQ).forEach(e=>{popEv(e,pop);const n=M[e.t];if(n&&!seen.has(n)){seen.add(n);SFX(n)}});showPop(pop);SQ=Math.max(SQ,...evs.map(e=>e.id||0));
+ const nw=evs.filter(e=>(e.id||0)>SQ);nw.forEach(e=>{popEv(e,pop,nw);const n=M[e.t];if(n&&!seen.has(n)){seen.add(n);SFX(n)}});showPop(pop);SQ=Math.max(SQ,...evs.map(e=>e.id||0));
  if(!SW&&G.winner!==null&&G.winner!==undefined){SW=true;SFX(G.winner===0?'win':'lose');gfxEnd(G.winner===0)}}
 let HF=0,HFK='';
 /** Battle numbers: every hit_detail event shows the damage on the target, green = element advantage, red = disadvantage, with how much the element changed it and the ATK/DEF buffs/debuffs behind it. */
