@@ -192,6 +192,11 @@ button[data-g]::after,#exb::after,#lgb::after,.fbb::after{content:'';position:ab
 
 /* Profile, landscape: stats fit one screen; avatar + account open as a panel that slides up from the bottom (owner 2026-12-15) */
 #md.pg.pg-profile .pgbx>.box{position:relative!important;overflow:hidden!important;column-count:auto!important;columns:auto!important}
+/* Page frames (owner 2026-12-15): plain empty background + the separate logo PNG instead of art with frames/characters baked in */
+#md.on.pg .cv[class*="pgart-"]{background:radial-gradient(ellipse 80% 60% at 50% 0%,#40186f 0%,#1d0b34 55%,#0b0414 100%)!important}
+#md.on.pg .cv[class*="pgart-"]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(0deg,#a05cff22,transparent);pointer-events:none}
+.pglogo{position:absolute;left:14px;top:4px;width:260px;height:auto;pointer-events:none;filter:drop-shadow(0 2px 8px #000a)}
+.pgside.pgtall::before{display:none}.pgside.pgtall img{height:100%;width:100%;object-fit:cover;-webkit-mask-image:none;mask-image:none}
 .pfmain{height:100%;overflow:auto;column-count:2;column-gap:28px;padding-bottom:46px;box-sizing:border-box}
 .pfmain>div:first-child,.pfmain>p,.pfmain>.pfh,.pfmain>.pfg2{column-span:all}.pfmain>.pfp{break-inside:avoid}
 .pfmore{position:absolute;left:0;right:0;bottom:0;height:40px;border-radius:12px 12px 0 0!important;background:linear-gradient(180deg,#4a2478,#2b1248)!important;border:2px solid #d8aa3f!important;border-bottom:0!important;color:#ffe9a0;font-size:14px}
@@ -1186,11 +1191,12 @@ function iconize(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
 new MutationObserver(()=>{const m=$('#md');if(m&&!document.body.classList.contains('ingame')){iconize(m);siApply(m)}if(typeof tutFabSync==='function')tutFabSync()}).observe(document.getElementById('md'),{childList:true,subtree:true});
 function pgWrap(){if(pvOn()){pvWrap();return}const m=$('#md');if(!m||!lobbyWide()||document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.children.length!==1)return;
  const b=m.firstElementChild;if(!b.classList||!b.classList.contains('box'))return;const h=b.querySelector('h3'),k=b.classList.contains('dbx')?['deck']:h&&PGK.find(x=>x[1].test(h.textContent));if(!k)return;const d=PGD[k[0]];
+ const LI=d.i.filter(g=>!PGN.includes(g)),LH=LI.length?LI.length*52+16:0,LT=892-LH,SH=(LI.length?LT-8:892)-108;
  m.className='on lbc pg pg-'+k[0];m.dataset.pg=k[0];
  const cv=document.createElement('div');cv.className='cv pgart-'+k[0];
- cv.innerHTML=`${nvBar(+d.n[0],+d.n[6],d.t)}<div class="pgside" style="left:8px;top:108px;width:346px;height:${Math.max(150,+d.l[1]-8-108)}px"><img src="/assets/lobby/char/group-side.webp" alt=""></div>${pgText(k[0])}${PGN.map((g,i)=>`<button class="c-nv" data-go="${esc(g)}" style="left:${+d.n[i]-58}px" aria-label="${esc(NVL[g][1])}">${nvPlate(g,g===k[0])}</button>`).join('')}
+ cv.innerHTML=`<img class="pglogo" src="/assets/lobby/ui/logo-landscape.png" alt="VAreCrazy Card Battle">${nvBar(+d.n[0],+d.n[6],d.t)}<div class="pgside pgtall" style="left:8px;top:108px;width:346px;height:${SH}px"><img src="/assets/lobby/char/side-tall.webp" alt=""></div>${pgText(k[0])}${PGN.map((g,i)=>`<button class="c-nv" data-go="${esc(g)}" style="left:${+d.n[i]-58}px" aria-label="${esc(NVL[g][1])}">${nvPlate(g,g===k[0])}</button>`).join('')}
  <section class="cp c-tr" style="left:${+d.t}px;width:${1664-d.t}px" aria-label="ยอดคงเหลือ">${ME.ok?`<span><i class="vi vi-point"></i> ${esc(ME.points)}</span><span><i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span>`:'<span>ออฟไลน์</span>'}${sndBtns()}<button class="cg" id="pgh" aria-label="คู่มือ"><i class="vi vi-help"></i></button></section>
- <section class="cp pgl" style="left:${+d.l[0]}px;top:${+d.l[1]}px;width:${+d.l[2]}px;height:${+d.l[3]}px">${d.i.map(g=>`<button data-go="${esc(g)}"><i class="vi vi-${esc(PGL[g][0])}"></i> ${esc(PGL[g][1])}</button>`).join('')}</section>
+ ${LI.length?`<section class="cp pgl" style="left:${+d.l[0]}px;top:${LT}px;width:${+d.l[2]}px;height:${LH}px">${LI.map(g=>`<button data-go="${esc(g)}"><i class="vi vi-${esc(PGL[g][0])}"></i> ${esc(PGL[g][1])}</button>`).join('')}</section>`:''}
  ${k[0]==='col'?`<section class="cp" style="left:965px;top:110px;width:232px;height:56px;padding:6px 14px;font-size:22px;font-weight:600;text-align:center">อีโว ${esc(ownedForms())}/${esc(DEFS.filter(isForm).length)}</section>`:''}
  <div class="pgbx" style="left:${+d.b[0]}px;top:${+d.b[1]}px;width:${+d.b[2]}px;height:${+d.b[3]}px"></div>`;
  cv.querySelector('.pgbx').appendChild(b);m.appendChild(cv);iconize(b);new MutationObserver(()=>iconize(b)).observe(b,{childList:true,subtree:true});lobbyK();
