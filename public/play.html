@@ -2245,6 +2245,13 @@ async function storyDuel(duelId){
   try{localStorage.setItem('vcz_story_ctx',STV.id)}catch(e){}
   STV.dp=null;stClose();closeM();startPoll()}catch(e){toast(e.message)}}
 
+/* defeat art: the scene played right before that duel (the confrontation); no new art needed */
+function stDuelArt(sc,duelId){let key=null;
+ for(const ch of sc.chapters){let prev=null;for(const n of ch.nodes){
+  if(n.kind==='scene')prev=n;
+  else if(n.kind==='duel'&&n.duel===duelId&&prev)key=prev.img||prev.bg||null;
+  else if(n.kind==='hub'){for(const t of n.targets)if(t.duel===duelId&&t.before.length){const l=t.before[t.before.length-1];key=l.img||l.bg||null}}}}
+ return key}
 /* End of a story duel replaces the PvP end box: outcome, Point, item (by name), and where to go next. There is no rematch box. */
 async function storyEnd(){
  const c=ON&&ON.campaign;if(!c||!G||G.winner===null)return;
@@ -2253,6 +2260,7 @@ async function storyEnd(){
  if(!ON||ON.sEnd!==key)return;
  const d=script&&script.duels.find(x=>x.id===c.duel),w=G.winner===0,res=c.result||{},m=$('#md');
  m.className='on';m.textContent='';const box=stE('div','box govr'+(w?' win':''));box.style.textAlign='center';
+ if(!w&&script){const key=stDuelArt(script,c.duel);if(key){const im=stImg(c.story,key,'',d?d.enemyName:'');im.style.cssText='width:100%;max-height:34vh;object-fit:cover;border-radius:12px;margin:0 0 8px;filter:grayscale(.55) brightness(.7) sepia(.25) hue-rotate(-20deg);box-shadow:0 0 0 2px #7a2a2a';box.append(im)}}
  box.append(stE('h2','',w?'🎉 ชนะ!':'💀 แพ้'));if(d)box.append(stE('p','',w?'คุณเอาชนะ '+d.enemyName+' ได้':d.enemyName+' ชนะไปก่อน'));
  const gst=stE('div','gst');[['เทิร์น',G.turn],['LP คุณ',G.players[0].lp],['LP ศัตรู',G.players[1].lp]].forEach(x=>{const s=stE('span','',x[0]+' ');s.append(stE('b','',String(x[1])));gst.append(s)});box.append(gst);
  const pl=t=>{const p=stE('p','',t);p.style.color='#ffd54a';box.append(p)};
@@ -2262,9 +2270,9 @@ async function storyEnd(){
  const a=stE('div','acts'),btn=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;a.append(b)};
  const need=()=>{if(!STV||STV.id!==c.story)STV={id:c.story,script,cleared:new Set(),items:[],daily:null,li:0,mode:null}};
  if(w)btn('ไปต่อ ▶',()=>{stLeave();storyOpen(c.story)},true);
- else btn('ลองใหม่ (เตรียมเด็ค)',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
+ else btn('เริ่มใหม่',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
  if(!(d&&d.fixedDeck))btn('จัดเด็ค',()=>{stLeave();deckList()});
- btn('กลับหน้าหลัก',()=>{stLeave();lobby()});
+ btn('ไปที่ Lobby',()=>{stLeave();lobby()});
  box.append(a);m.append(box)}
 {const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(ON&&ON.campaign&&G&&G.winner!==null)storyEnd()}catch(e){}return x}}
 
