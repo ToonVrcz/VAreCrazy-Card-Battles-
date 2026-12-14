@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
 import { Economy } from '../src/server/economy';
-import { Campaign } from '../src/server/campaign';
+import { Campaign, storyDrawTier } from '../src/server/campaign';
 
 async function world() {
   const db = new PGlite(); await migrateUp(db);
@@ -16,6 +16,14 @@ const clear = (db: any, id: string, duel: string) => db.query(`INSERT INTO campa
 const seed = (db: any) => db.query(`DELETE FROM cards WHERE character_id IN ('SPL-R01','SPL-R02')`).then(() => db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,status,support,in_draw,draw_tier) VALUES
  ('SPL-R01','r1','spell','x','published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb,true,'rare'),
  ('SPL-R02','r2','spell','x','published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb,true,'rare')`));
+
+describe('story draw tier boost (owner 2026-12-14: +10% higher tier)', () => {
+  it('rolls map to 90% rare, 7.5% epic, 2.5% legendary', () => {
+    expect(storyDrawTier(0)).toBe('rare'); expect(storyDrawTier(89.99)).toBe('rare');
+    expect(storyDrawTier(90)).toBe('epic'); expect(storyDrawTier(97.49)).toBe('epic');
+    expect(storyDrawTier(97.5)).toBe('legendary'); expect(storyDrawTier(99.99)).toBe('legendary');
+  });
+});
 
 describe('story rare draw (one per profile)', () => {
   it('migration 081 up and down are reversible', async () => {
@@ -35,7 +43,7 @@ describe('story rare draw (one per profile)', () => {
     expect((await w.camp.rareDraw(w.key, 'follow-you')).eligible).toBe(true);
     await seed(w.db);
     const r = await w.camp.claimRareDraw(w.key, 'follow-you');
-    expect(r.ok).toBe(true); expect(r.card.tier).toBe('rare'); expect(r.card.owned).toBe(1);
+    expect(r.ok).toBe(true); expect(['rare', 'epic', 'legendary']).toContain(r.card.tier); expect(r.card.owned).toBe(1);
     expect((await w.db.query(`SELECT qty FROM player_cards WHERE player_id=$1 AND card_id=$2`, [w.id, r.card.id])).rows[0].qty).toBe(1);
     const st = await w.camp.rareDraw(w.key, 'follow-you');
     expect(st).toMatchObject({ eligible: true, claimed: true, card: { id: r.card.id } });
@@ -44,7 +52,7 @@ describe('story rare draw (one per profile)', () => {
   }, 60000);
   it('a profile with every rare card at 3 copies is refused without using up the claim', async () => {
     const w = await world(); await clear(w.db, w.id, 'final-godwa'); await seed(w.db);
-    const ids = (await w.db.query(`SELECT character_id id FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL AND draw_tier='rare'`)).rows.map((x: any) => x.id);
+    const ids = (await w.db.query(`SELECT character_id id FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL AND draw_tier IN ('rare','epic','legendary')`)).rows.map((x: any) => x.id);
     for (const c of ids) await w.db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,3) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=3`, [w.id, c]);
     expect(ids.length).toBeGreaterThan(0);
     await expect(w.camp.claimRareDraw(w.key, 'follow-you')).rejects.toMatchObject({ code: 409 });

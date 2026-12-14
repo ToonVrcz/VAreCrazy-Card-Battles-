@@ -10,6 +10,9 @@ import type { Script } from '../engine/story-types.ts';
 
 const itemsOf = (s: Script, cleared: string[]) => s.duels.filter(d => d.item && cleared.includes(d.id)).map(d => d.item as string);
 
+/** Story reward draw tier for a roll in [0,100): 90% rare, +10% higher tier (7.5% epic, 2.5% legendary; owner 2026-12-14). */
+export function storyDrawTier(roll: number): 'rare' | 'epic' | 'legendary' { return roll < 90 ? 'rare' : roll < 97.5 ? 'epic' : 'legendary'; }
+
 export class Campaign {
   private eco: Economy; private rooms: Rooms;
   constructor(private svc: CardService) { this.eco = new Economy(svc); this.rooms = new Rooms(svc); }
@@ -72,10 +75,13 @@ export class Campaign {
       if (!fin || !(await tx.query(`SELECT 1 FROM campaign_progress WHERE player_id=$1 AND story_id=$2 AND duel_id=$3`, [pid, storyId, fin])).rows.length) throw new AppError(403, 'ต้องเล่น Story จบก่อนถึงจะสุ่มได้');
       if ((await tx.query(`SELECT 1 FROM campaign_rewards WHERE player_id=$1 AND story_id=$2 AND kind='rare_draw'`, [pid, storyId])).rows.length) throw new AppError(409, 'คุณใช้สิทธิ์สุ่มการ์ดหายากของเรื่องนี้ไปแล้ว');
       const inv = await this.eco.inventory(pid, tx);
-      const pool: any[] = (await tx.query(`SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL AND draw_tier='rare' ORDER BY character_id`)).rows;
+      const pool: any[] = (await tx.query(`SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL AND draw_tier IN ('rare','epic','legendary') ORDER BY character_id`)).rows;
       const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
       if (!ok.length) throw new AppError(409, 'คุณมีการ์ดหายากในพูลครบทุกใบแล้ว (สิทธิ์ยังไม่ถูกใช้)');
-      const c = ok[randomInt(ok.length)], owned = (inv.get(c.id) ?? 0) + 1;
+      // Owner 2026-12-14: +10% chance of a higher tier than rare. Wanted tier first, then rare, then whatever is left.
+      const want = storyDrawTier(randomInt(10000) / 100), tiers = [want, 'rare', 'epic', 'legendary'];
+      const cand = ok.filter(c => c.tier === tiers.find(t => ok.some(x => x.tier === t)));
+      const c = cand[randomInt(cand.length)], owned = (inv.get(c.id) ?? 0) + 1;
       await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
       await tx.query(`INSERT INTO campaign_rewards(player_id,story_id,kind,card_id) VALUES ($1,$2,'rare_draw',$3)`, [pid, storyId, c.id]);
       await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story_rare_draw',0,0,$2)`, [pid, c.id]);
