@@ -608,6 +608,13 @@ body:not(.storyon) [data-story]{display:none!important}
 #md .bar{z-index:6!important}
 /* shop v2 (2026-12-14): categories, clean tiles, gold-frame buttons, group-art banner */
 .shtabs{display:flex;gap:6px;margin:6px 0}.shtabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;font-size:13px;background:linear-gradient(180deg,#34195a,#1d0c36);border:1.5px solid #6b4a9a;border-radius:12px;color:#d9c9f0}.shtabs button i{font-style:normal;font-size:18px}.shtabs button.on{background:linear-gradient(180deg,#7a3fc0,#4a2380);border-color:#ffd54a;color:#fff3c4;box-shadow:0 0 10px #ffd54a55}
+
+/* Card text (owner 2026-12-15): wrap between whole words, keep text off the edges, no type frame on the detail picture */
+.dtl .dsc,.sp,.shc .shm,.shc .shn{word-break:normal;overflow-wrap:break-word;line-break:auto;text-wrap:pretty}
+.dtl .dtbd{padding:0 8px}.dtl .dsc{padding:10px 16px}.dtl .dsc p{margin:5px 0}.sp .spx,.sp .spf{padding:0 4px}.shc .shm{padding:0 8px;line-height:1.45}.shc{padding:8px!important}
+/* Element badge on the card picture, bottom-right (owner 2026-12-15) */
+.elw{display:block;position:relative;width:100%}.elw>img{display:block}
+.elb2{position:absolute;right:4px;bottom:4px;z-index:3;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;background:radial-gradient(circle,#1a0a2cf0,#10061dd9);border:2px solid var(--ec,#ffd54a);box-shadow:0 0 6px var(--ec,#ffd54a),0 1px 3px #000;pointer-events:none}
 .ccr{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:3px 0}.ccr>i{font-style:normal;font-size:11px;color:#bba;min-width:54px}
 .cc{--c:#c9b8e8;padding:2px 9px;font-size:12px;line-height:1.5;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#1a0a2c);border:1px solid color-mix(in srgb,var(--c) 75%,#000);color:#f1e8ff}.cc.on{background:var(--c);color:#150826;font-weight:700;border-color:#fff}
 .cc[data-c=L15]{--c:#5fd16a}.cc[data-c=L40]{--c:#4a9bff}.cc[data-c=L70]{--c:#b56cff}.cc[data-c=L99]{--c:#ff9d2e}.cc[data-c=spell]{--c:#36c5d6}.cc[data-c=trap]{--c:#ff5a7a}.cc[data-c=sig]{--c:#ffd54a}.cc[data-c=elem]{--c:#20c997}.cc[data-c=rare]{--c:#e86bd9}.cc[data-c=evolution]{--c:#8fb4ff}.cc[data-c=fusion]{--c:#ff8a5c}
@@ -795,6 +802,13 @@ const gfxBody=()=>{document.body.classList.toggle('vg-ng',gfxOn());let a=documen
   a.innerHTML=h+'</div>';document.body.insertBefore(a,document.body.firstChild)}
  else if(!gfxOn()&&a)a.remove();vgPlace()};
 /** Level/rarity frames for card tiles on lobby/collection/shop/deck pages: tag the tile that wraps a known card image. */
+/* Element badge scan: shop / collection / deck tiles show the element icon on the picture so nobody has to open the card. */
+let EIM=null;
+function elbScan(){if(typeof BY==='undefined')return;if(!EIM){EIM={};for(const k in BY){const c=BY[k];if(c&&c.img)EIM[c.img]=c}}
+ document.querySelectorAll('#md .shw>img.shi,#md .cgrid>div>img,#md .dcg>img').forEach(im=>{let w=im.parentElement;if(w.querySelector(':scope>.elb2'))return;const c=EIM[im.getAttribute('src')],e=c&&c.element&&FXE[c.element];if(!e)return;
+  if(!w.classList.contains('shw')){const x=document.createElement('span');x.className='elw';im.replaceWith(x);x.appendChild(im);w=x}
+  const b=document.createElement('span');b.className='elb2';b.textContent=e[0];b.style.setProperty('--ec',e[1]);b.title='ธาตุ'+(ELN[c.element]||c.element);b.setAttribute('role','img');b.setAttribute('aria-label','ธาตุ'+(ELN[c.element]||c.element));w.appendChild(b)})}
+{let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{elbScan()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}
 let VGIM=null;function vgScan(){if(!gfxOn()||typeof BY==='undefined')return;if(!VGIM){VGIM={};for(const k in BY){const c=BY[k];if(c&&c.img)VGIM[c.img]=c}}
  document.querySelectorAll('#app img[src],#md img[src]').forEach(im=>{const t=im.parentElement;if(!t||t.hasAttribute('data-vgs')||t.closest('.c,.dtc'))return;const c=VGIM[im.getAttribute('src')];if(!c)return;
   t.setAttribute('data-vgs','1');const lv=c.type==='character'&&[15,40,70,99].includes(+c.level)?+c.level:0,r=FEAT.rare.includes(c.id)?'rare':FEAT.board.includes(c.id)?'board':'';
@@ -1353,9 +1367,9 @@ function spHtml(c,o){o=o||{};const d=BY[c.id]||c,sg=d.support?null:sigFor(d),ow=
  meta=x=>`${esc(TN[x.type]||x.type)}${x.level?' Lv.'+esc(x.level):''}${x.hp?` · ♥${esc(x.hp)} ⚔${esc(x.atk)} ◈${esc(x.def??0)}`:''}`,
  free=x=>x.support||isForm(x)?(own(x.id)?'มี ×'+own(x.id):'ยังไม่มี · ซื้อที่ร้านค้า'):'ใช้ได้ฟรี',
  ctr=x=>{if(!o.ctr)return'';const k=o.ctr(x);return`<div class="dcc"><button aria-label="ลด" data-m="${esc(x)}" ${k.dis?'disabled':''}>−</button><b data-n="${esc(x)}">${esc(k.n)}</b><button aria-label="เพิ่ม" data-p="${esc(x)}" ${k.dis?'disabled':''}>+</button></div>`},
- sub=(x,lead)=>`<div class="sps"><img src="${esc(x.img||'')}" data-sp="${esc(x.id)}" alt=""><div><b>${esc(lead)}${esc(dn(x))}</b><div class="spf">${meta(x)} · ${esc(free(x))}</div>${x.text?`<p class="spx">${esc(x.text)}</p>`:''}${x.support?ctr(x.id):''}${x.support&&!own(x.id)?'<button class="spb" data-shop="1">ไปซื้อที่ร้านค้า</button>':''}</div></div>`;
+ sub=(x,lead)=>`<div class="sps"><img src="${esc(x.img||'')}" data-sp="${esc(x.id)}" alt=""><div><b>${esc(lead)}${esc(dn(x))}</b><div class="spf">${meta(x)} · ${esc(free(x))}</div>${x.text?`<p class="spx">${esc(thw(x.text))}</p>`:''}${x.support?ctr(x.id):''}${x.support&&!own(x.id)?'<button class="spb" data-shop="1">ไปซื้อที่ร้านค้า</button>':''}</div></div>`;
  return`<div class="spt"><img class="spm" src="${esc(d.img||'')}" data-full="${esc(d.id)}" alt=""><div><b>${esc(dn(d))}</b><div class="spf">${meta(d)}</div><div class="spf">${esc(free(d))}</div>${o.nomain?'':ctr(d.id)}</div></div>
- ${d.text?`<p class="spx">${esc(d.text)}</p>`:''}${cardInfo(d).slice(0,3).map(t=>`<p class="spf">${esc(t)}</p>`).join('')}
+ ${d.text?`<p class="spx">${esc(thw(d.text))}</p>`:''}${cardInfo(d).slice(0,3).map(t=>`<p class="spf">${esc(t)}</p>`).join('')}
  ${sg?sub(sg,'✨ Signature: '):''}${ow?sub(ow,'เจ้าของ: '):''}${rel(d)}<button class="spb" data-full="${esc(d.id)}">ดูรายละเอียดเต็ม</button>`}
 function spWire(o){const r=$('#sp');if(!r)return;r.onclick=e=>{const g=k=>e.target.closest(k),s=g('[data-sp]'),b=g('[data-shop]'),f=g('[data-full]'),pl=g('[data-p]'),mi=g('[data-m]');if(s)o.pick(s.dataset.sp);else if(b)shop(b.dataset.shop&&KL[b.dataset.shop]?b.dataset.shop:'sig');else if(f)o.full(f.dataset.full);else if(pl&&o.bump)o.bump(pl.dataset.p,1);else if(mi&&o.bump)o.bump(mi.dataset.m,-1)}}
 const SETG=[['evo','🧬 Evo'],['fus','🔗 Fusion'],['elem','🌐 ธาตุ'],['sty','📖 Story'],['syn','🏷 Synergy'],['sig','✨ Signature']],SETT={evo:'สายวิวัฒนาการ',fus:'Fusion',elem:'ธาตุ (กระดาน + ตัวละคร)',sty:'Story',syn:'Synergy',sig:'Signature (การ์ด + เจ้าของ)'};
@@ -1490,19 +1504,22 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
    const ew=evoWhy(u,i);if(ew&&(u.card.level>15||e>=0)&&!me.evolved)b.push(['วิวัฒนาการไม่ได้: '+ew,()=>{closeM();toast(ew)},'evo']);else if(e>=0&&f>=0&&!me.evolved)b.push(['วิวัฒนาการ',()=>{mode={k:'evo',slot:i,evo:e,form:f,need:RL().sacrifice[nx],sac:[]};closeM();render()},'evo'])}
   if(bt){const why=atkWhy(me.field[i]);if(why)b.push(['โจมตีไม่ได้: '+why,()=>{closeM();toast(why)},'attack']);else b.push(['โจมตี',()=>{mode={k:'attack',from:i};closeM();render()},'attack'])}}
  return b}
+/* Thai word-aware wrapping (owner 2026-12-15): a zero-width break opportunity after each Thai word so lines wrap between whole words. */
+const THS=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'word'}):null;
+function thw(t){t=String(t==null?'':t);if(!THS||!/[\u0E00-\u0E7F]/.test(t))return t;let o='';for(const g of THS.segment(t)){o+=g.segment;if(g.isWordLike&&/[\u0E00-\u0E7F]$/.test(g.segment))o+='\u200B'}return o}
 function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
  if(!full&&LANDING()&&(z==='h'||z==='f'||z==='x')){closeM();SELD={z,i,id:c.id};render();return}
  const b=acts(d,z,i);
  const u0=z==='f'||z==='x'?(G.players[z==='f'?0:1]).field[i]:null,chr=d.type==='character',sec=(k,ic,t,h)=>h?`<section class="dsc s-${esc(k)}"><h5>${esc(ic)} ${esc(t)}</h5>${h}</section>`:'',
-  ci=cardInfo(d),pick=ch=>ci.filter(t=>t.startsWith(ch)).map(t=>t.replace(/^\S+\s*/,'')),
-  fxs=(d.fx||[]).map(x=>`<span class="fxn">• ${esc(x.t)}${x.ok?'':' <small style="color:#f3e2b0">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</small>'}</span>`).join(''),
+  ci=cardInfo(d),pick=ch=>ci.filter(t=>t.startsWith(ch)).map(t=>thw(t.replace(/^\S+\s*/,''))),
+  fxs=(d.fx||[]).map(x=>`<span class="fxn">• ${esc(thw(x.t))}${x.ok?'':' <small style="color:#f3e2b0">⚠ ยังไม่เปิดใช้งานในช่วงทดสอบ</small>'}</span>`).join(''),
   sv=u0?{hp:u0.hp+'/'+u0.maxHp,atk:u0.atk+u0.bonusAtk+(u0.auraAtk||0),def:u0.def+u0.bonusDef+(u0.auraDef||0)}:{hp:d.hp??'-',atk:d.atk??'-',def:d.def??0},
-  gm=ci.filter(t=>t.startsWith('📖')),sy=pick('🎮'),evo=pick('⚡'),fu=fusionBlock(d).replace(/<p>⛓/g,'<p>⛓'),
+  gm=ci.filter(t=>t.startsWith('📖')).map(thw),sy=pick('🎮'),evo=pick('⚡'),fu=fusionBlock(d).replace(/<p>⛓/g,'<p>⛓'),
   rel=relatedCards(d),relG=rel.map(g=>`<div class="rg"><small>${esc(g[0])}</small><div class="rr">${g[1].map(c=>`<button class="rc" data-rel="${esc(c.id)}"><img src="${esc(c.img||'')}" alt="" loading="lazy"><span>${esc(dn(c))}</span>${c.level?`<small>Lv.${esc(c.level)}</small>`:''}</button>`).join('')}</div></div>`).join(''),
-  html=`<div class="box dtl"><div class="dtc"${vgA(d)}>${VCZ.svg(card,{})}</div><div class="dtr"><div class="dth">${DST.length?'<button id="bk" class="bkb">‹ ย้อนกลับ</button>':''}<h4 class="dtn">${esc(dn(d))}${d.chainName&&dn(d)!==d.name?`<small>${esc(d.name)}</small>`:''}</h4><button id="zm" class="rnd" aria-label="ขยายรูป">🔍</button><button id="cl" class="rnd x" aria-label="ปิด">✕</button></div>
+  html=`<div class="box dtl"><div class="dtc">${VCZ.svg(card,{})}</div><div class="dtr"><div class="dth">${DST.length?'<button id="bk" class="bkb">‹ ย้อนกลับ</button>':''}<h4 class="dtn">${esc(dn(d))}${d.chainName&&dn(d)!==d.name?`<small>${esc(d.name)}</small>`:''}</h4><button id="zm" class="rnd" aria-label="ขยายรูป">🔍</button><button id="cl" class="rnd x" aria-label="ปิด">✕</button></div>
  <div class="dtbd"><div class="dtb"><span>${esc(TN[d.type]||d.type)}</span>${chr?`<span>Lv.${esc(d.level)}</span>${d.chain?`<span>สาย ${esc(chName(d.chain))}</span>`:''}`:''}${chr&&d.element?`<button class="elb" data-el="${esc(d.element)}" style="--ec:${esc((FXE[d.element]||['','#ffd54a'])[1])}">${ELI(d.element)} ธาตุ${esc(ELN[d.element]||d.element)} · ดูแพ้/ชนะ ›</button>`:''}</div>
  ${chr?`<div class="dts"><div><small>เลือด (HP)</small><span><i class="vi vi-hp"></i><b>${esc(sv.hp)}</b></span>${u0&&u0.maxHp!==d.hp?`<small class="bsv">ฐาน ${esc(d.hp)}</small>`:''}</div><div><small>พลังโจมตี (ATK)</small><span><i class="vi vi-atk"></i><b>${esc(sv.atk)}</b></span>${u0&&sv.atk!==d.atk?`<small class="bsv">ฐาน ${esc(d.atk)}</small>`:''}</div><div><small>พลังป้องกัน (DEF)</small><span><i class="vi vi-def"></i><b>${esc(sv.def)}</b></span>${u0&&sv.def!==(d.def??0)?`<small class="bsv">ฐาน ${esc(d.def??0)}</small>`:''}</div></div>${u0?'<p class="bsn">ค่าบนสนามตอนนี้ (รวมบัฟ/ออร่า) · "ฐาน" คือค่าเดิมของการ์ด</p>':''}`:''}
- ${sec('ab','❗',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อความการ์ด',(d.text?`<p>${esc(d.text)}</p>`:'')+fxs)}
+ ${sec('ab','❗',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อความการ์ด',(d.text?`<p>${esc(thw(d.text))}</p>`:'')+fxs)}
  ${sec('evo','⚡','วิวัฒนาการ',evo.map(t=>`<p>${esc(t)}</p>`).join(''))}
  ${sec('st','📖','Story (คู่เนื้อเรื่อง)',gm.map(t=>`<p>${esc(t.replace(/^\S+\s*/,''))}</p>`).join(''))}
  ${sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(t=>`<p>${esc(t)}</p>`).join(''))}
@@ -1625,7 +1642,7 @@ let SHCAT='cards';
 const PACKS=[{id:'spelltrap',icon:'🎲',name:'สุ่มการ์ดเวท/กับดัก',desc:'การ์ดเวทและกับดักใช้ได้ทุกเด็ค ไม่ผูกกับตัวละคร',open:()=>drawView()},{id:'soon-pack',icon:'📦',name:'แพ็กธีมใหม่',desc:'แพ็กตามตัวละคร/ธาตุ จะเปิดในอนาคต',soon:1}];
 const SOONS=[['🖼️','กรอบการ์ด','ยังไม่เปิดขาย'],['🎭','สกิน','ยังไม่เปิดขาย'],['🪪','ของตกแต่งโปรไฟล์','ยังไม่เปิดขาย'],['✨','เวท/กับดัก Signature พิเศษ','ชุดพิเศษด้วย Point/Coin จะเปิดในอนาคต']];
 function shTile(i,cap,lv){const d=BY[i.id]||{},co=lv==='sig'?charOf(d):null,full=i.owned>=cap,cur=i.price?(i.price.currency==='points'?'Point':'Coin'):'',have=i.price?(i.price.currency==='points'?ME.points:ME.vrcoin):0,lack=i.price?Math.max(0,i.price.amount-have):0,why=!i.price?'ยังไม่เปิดขาย':full?`มีครบ ${cap} ใบ`:lack?`ขาดอีก ${lack} ${cur}`:'';
- const st=i.type==='character'?`<div class="shs"><span class="h">♥ ${esc(d.hp??'-')}</span><span class="a">⚔ ${esc(d.atk??'-')}</span><span class="f">◈ ${esc(d.def??0)}</span></div>${d.chainName&&d.chainName!==dn(d)?`<small class="shm">${esc(d.chainName)}</small>`:''}`:`<small class="shm">${esc(d.type==='trap'?'กับดัก':'เวทมนตร์')}${d.text?' · '+esc(d.text):''}</small>`;
+ const st=i.type==='character'?`<div class="shs"><span class="h">♥ ${esc(d.hp??'-')}</span><span class="a">⚔ ${esc(d.atk??'-')}</span><span class="f">◈ ${esc(d.def??0)}</span></div>${d.chainName&&d.chainName!==dn(d)?`<small class="shm">${esc(d.chainName)}</small>`:''}`:`<small class="shm">${esc(d.type==='trap'?'กับดัก':'เวทมนตร์')}${d.text?' · '+esc(thw(d.text)):''}</small>`;
  return`<div class="shc"><div class="shw"><img class="shi" src="${esc(d.img||'')}" data-pv="${esc(i.id)}" alt="">${infoBtn()}<span class="shb ${full?'full':''}">${esc(i.owned)}/${esc(cap)}</span></div><b class="shn">${esc(dn(d.id?d:i))}</b>${co?`<small class="shm" style="color:#ffe9a0">✨ คู่กับ ${esc(dn(co))}</small>`:''}${st}${i.price?`<button data-b="${esc(i.id)}" class="shbuy ${why?'':'g'}" ${why?'disabled':''}>${why?esc(why):esc(i.price.amount)+(i.price.currency==='points'?' Ⓟ':' 🪙')}</button>`:`<button class="shbuy" disabled>ยังไม่เปิดขาย</button>`}</div>`}
 async function shop(lv=40,msg=''){$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center">กำลังโหลดร้านค้า…</div>';
  let sh;try{await refreshMe();sh=await API('/shop')}catch(e){lobby('เปิดร้านค้าไม่ได้: '+e.message);return}
