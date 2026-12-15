@@ -24,7 +24,7 @@ async function world() {
 describe('Story Mode on/off switch', () => {
   it('starts OFF: public flag false, story API hidden without the preview header, open with it', async () => {
     const w = await world();
-    expect((await w.call('GET', '/api/play/features')).data).toEqual({ story: false });
+    expect((await w.call('GET', '/api/play/features')).data).toEqual({ story: false, tournament: false });
     expect((await w.call('GET', '/api/play/story', { key: w.key })).status).toBe(404);
     expect((await w.call('GET', '/api/play/story', { key: w.key, headers: { 'x-story-preview': '1' } })).status).toBe(200);
   }, 60000);
@@ -33,7 +33,7 @@ describe('Story Mode on/off switch', () => {
     expect((await w.call('PUT', '/api/admin/story', { key: w.key, body: { enabled: true } })).status).toBeGreaterThanOrEqual(401);
     expect((await w.call('GET', '/api/admin/story', { token: w.token })).data).toEqual({ enabled: false });
     expect((await w.call('PUT', '/api/admin/story', { token: w.token, body: { enabled: true } })).data).toEqual({ enabled: true });
-    expect((await w.call('GET', '/api/play/features')).data).toEqual({ story: true });
+    expect((await w.call('GET', '/api/play/features')).data).toEqual({ story: true, tournament: false });
     expect((await w.call('GET', '/api/play/story', { key: w.key })).status).toBe(200);
     await w.call('PUT', '/api/admin/story', { token: w.token, body: { enabled: false } });
     expect((await w.call('GET', '/api/play/story', { key: w.key })).status).toBe(404);
