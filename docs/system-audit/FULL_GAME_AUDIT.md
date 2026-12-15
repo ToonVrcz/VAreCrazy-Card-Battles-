@@ -52,3 +52,8 @@ Load test for 100 concurrent players (not done; edge CPU limits and 1.5 s pollin
 50 rooms / 100 players, each seat polls `Rooms.view` every 1.5 s, bots act on their turn, 60 s, in-memory PGlite (no Supabase, no network).
 Result: 3985 polls (66/s) + 2274 acts, **0 errors**; poll p50 1 ms / p95 3 ms / p99 5 ms; act p50 4 ms / p95 7 ms / p99 9 ms; avg poll payload ~7 KB.
 **Limits (do not read this as a capacity proof):** PGlite is one in-process connection with no network latency, so it does not model Supabase Postgres connection limits, edge cold starts/CPU limits, or Vercel rewrite latency. It only shows the app layer has no O(n) blow-up or lock error at this size. Real infrastructure load test (against a staging Supabase project) is still required before the 30 Dec beta. Note: avg poll payload ~7 KB x 66 polls/s ~ 0.5 MB/s egress at 100 players.
+
+## P3 fixes proposed on branch `fix/audit-p3-fusion` (NOT merged/deployed; waits for owner "Deploy")
+- E-02: Fusion pieces taken from the hand must be Lv.15 (checked after the Signature/special-summon checks so existing error order is unchanged).
+- E-03: engine default `fusionStack.bottom` 50 -> 30 to equal the production rule `fusion_stack_stats.bottom_card_percent=30` (production games already use 30 via config; only code paths without config, e.g. local tests/tutorial, change). HP/ATK of cards untouched.
+- Needs `public/engine.js` rebuild (done) and an edge bundle rebuild at deploy time.
