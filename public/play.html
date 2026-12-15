@@ -935,7 +935,8 @@ function targets(){const t={f1:[],f0:[],b1:[],h:[],lp1:false};if(!mode)return t;
  if(mode.k==='evo')me.field.forEach((u,i)=>u&&i!==mode.slot&&!mode.sac.includes(i)&&(!RL().sacrificeSameLevel||u.card.level===me.field[mode.slot].card.level)&&t.f0.push(i));return t}
 let SELD=null,AKF={};
 const LANDING=()=>document.body.classList.contains('land')&&document.body.classList.contains('ingame');
-function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);if(!l)return;const k=Math.min(innerWidth/1672,innerHeight/941);b.style.setProperty('--k',k);b.style.setProperty('--ox',(innerWidth-1672*k)/2+'px');b.style.setProperty('--oy',(innerHeight-941*k)/2+'px')}
+const PHCROP=110;
+function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);if(!l){b.classList.remove('phl');return}const W=innerWidth,H=innerHeight;let k=Math.min(W/1672,H/941),cr=0;/* Phone landscape (short and wide screen): the 1672x941 canvas leaves unused side bars. Trim up to PHCROP canvas px off the decorative top (spectator art; the HUD below stays whole) and scale up. */if(H<=520&&W/H>1.85){const kc=Math.min(W/1672,H/(941-PHCROP));if(kc>k){k=kc;cr=Math.max(0,941-H/k)}}b.classList.toggle('phl',cr>0);b.style.setProperty('--k',k);b.style.setProperty('--ox',(W-1672*k)/2+'px');b.style.setProperty('--oy',(cr>0?-cr*k:(H-941*k)/2)+'px')}
 addEventListener('resize',()=>{if(G){fit();render()}});
 try{if(localStorage.getItem('vcz_eco')==='1')document.body.classList.add('eco')}catch(e){}
 const lpw=v=>Math.max(0,Math.min(100,+v||0));
