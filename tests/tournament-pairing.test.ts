@@ -59,3 +59,26 @@ describe('tournament pairing', () => {
     expect(first.size).toBeGreaterThan(5);
   });
 });
+
+import { planTournament, estimateTime } from '../src/engine/tournament-pairing';
+describe('tournament plan and time estimate (shown before creating a room)', () => {
+  it('plans every round with matches and byes', () => {
+    expect(planTournament(6)).toEqual([
+      { round: 1, players: 6, matches: 3, byes: 0, bestOf: 1 },
+      { round: 2, players: 3, matches: 1, byes: 1, bestOf: 3 },
+      { round: 3, players: 2, matches: 1, byes: 0, bestOf: 3 }]);
+    expect(planTournament(10).map(r => [r.players, r.matches, r.byes])).toEqual([[10, 5, 0], [5, 2, 1], [3, 1, 1], [2, 1, 0]]);
+    expect(planTournament(32).length).toBe(5);
+  });
+  it('estimates minutes: bo1 = prep + one game, bo3 between 2 and 3 games', () => {
+    const e = estimateTime(4, 300, 60, 8);   // 2 rounds, both Bo3
+    expect(e.rounds).toBe(2);
+    expect(e.maxMatches).toBe(2);
+    expect(e.firstOutMin).toBe(5 + 3 * 8 + 2);          // round 1 worst case: prep 5 + 3 games + 2 breaks of 1
+    expect(e.totalMin[0]).toBe(2 * (5 + 2 * 8 + 1));      // best case
+    expect(e.totalMin[1]).toBe(2 * (5 + 3 * 8 + 2));      // worst case
+  });
+  it('no break minutes when deck change between games is off', () => {
+    expect(estimateTime(4, 300, 0, 8).firstOutMin).toBe(5 + 3 * 8);
+  });
+});

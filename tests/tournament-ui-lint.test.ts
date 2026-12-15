@@ -33,7 +33,9 @@ describe('play.html tournament pages (Task 12)', () => {
     }
   });
   it('spectating uses the existing spectateRoom', () => {
-    expect(fn('bracketHtml') + fn('tourneyView')).toContain('spectateRoom(');
+    expect(fn('tnCell')).toContain('spectateRoom(');
+    expect(fn('tnLive')).toContain('spectateRoom(');   // finished players get a list of live matches to watch
+    expect(fn('tourneyView')).toContain('tnLive(');
   });
 
   describe('prep screen, bar and warnings (Task 13)', () => {

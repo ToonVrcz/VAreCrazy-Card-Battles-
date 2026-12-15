@@ -31,3 +31,27 @@ export function pairRound(players: string[], hadBye: ReadonlySet<string>, rnd: (
   for (let i = 0; i < a.length; i += 2) pairs.push([a[i], a[i + 1]]);
   return { pairs, bye };
 }
+
+export interface RoundPlan { round: number; players: number; matches: number; byes: number; bestOf: 1 | 3 }
+
+/** Every round of a `size`-player event: who is left, how many matches, how many byes (the odd one out), and the format. */
+export function planTournament(size: number): RoundPlan[] {
+  const rounds = roundCount(size), out: RoundPlan[] = [];
+  let left = Math.max(1, Math.floor(size));
+  for (let r = 1; r <= rounds; r++) {
+    out.push({ round: r, players: left, matches: Math.floor(left / 2), byes: left % 2, bestOf: bestOfFor(r, rounds) });
+    left = Math.ceil(left / 2);
+  }
+  return out;
+}
+
+export interface TimeEstimate { rounds: number; maxMatches: number; firstOutMin: number; totalMin: [number, number] }
+
+/** Rough minutes: each match = prep window + games (+ breaks between Bo3 games). `gameMin` is an assumed length of one game. Total = rounds run one after another. */
+export function estimateTime(size: number, prepSec: number, betweenSec: number, gameMin: number): TimeEstimate {
+  const plan = planTournament(size), prep = prepSec / 60, br = betweenSec / 60;
+  const worst = (p: RoundPlan) => p.bestOf === 3 ? prep + 3 * gameMin + 2 * br : prep + gameMin;
+  const best = (p: RoundPlan) => p.bestOf === 3 ? prep + 2 * gameMin + br : prep + gameMin;
+  return { rounds: plan.length, maxMatches: plan.length, firstOutMin: worst(plan[0]),
+    totalMin: [plan.reduce((s, p) => s + best(p), 0), plan.reduce((s, p) => s + worst(p), 0)] };
+}
