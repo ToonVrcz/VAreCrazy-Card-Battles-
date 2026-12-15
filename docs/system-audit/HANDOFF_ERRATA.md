@@ -4,7 +4,7 @@ Checked against `main` and a read-only look at production. Use these corrections
 
 | Handoff says | Verified |
 |---|---|
-| Seed files total **114** rows (52 char + 10 spell + 10 trap + 2 support + 40 draw) | The seed has more files. `db/seed/*-cards.json` = **177** rows: 52 character, 69 spell (spell 10, draw 20, signature 25, element 14), 54 trap (trap 10, draw 20, signature 14, element 10), 1 evolution, 1 fusion. The handoff omitted `signature-cards.json` (39) and `element-cards.json` (24). |
+| Seed files total **114** rows (52 char + 10 spell + 10 trap + 2 support + 40 draw) | The seed has more files. `db/seed/*cards*.json` = **180** rows (52 character, 72 spell, 55 trap, 1 evolution, 1 fusion; counted by `scripts/audit-card-runtime.ts`, plus 1 row in `counter-trap.json`). The handoff omitted `signature-cards.json` (39), `signature-cards-b.json` (3) and `element-cards.json` (24). |
 | Production has 70 cards (snapshot 2026-11-19) | Production now has **185** cards, all `published`: 52 character, 71 spell, 60 trap, 1 evolution, 1 fusion. The 8 not in seed JSON come from migrations (e.g. counter-traps, 074). The 70-card export is historical only. |
 | Character levels Lv15 42 / Lv40 7 / Lv70 3 / Lv99 0 | Seed has 52 characters across levels; do not size the catalog from the 70-row export. |
 | Tournament "feature flag exists and can be switched" (current value unknown) | `feature_flags.tournament = false` (OFF); `story = true`. Migrations 082/083 are applied in production. |
