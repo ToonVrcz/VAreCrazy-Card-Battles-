@@ -159,6 +159,16 @@ export class Rooms {
     await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, decks=$4::jsonb, version=$5, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta), JSON.stringify(o.decks), row.version + 1]);
   }
 
+  /** Admin override: closes a tournament room that is still playing. `loserSeat` forfeits (the other seat is shown as the winner). The room is marked as rewarded first so the normal
+   *  settle path can never count this game; the caller decides the match result. A room that is not playing is left alone. Runs inside the caller's transaction. */
+  async adminFinish(tx: Tx, code: string, loserSeat: 0 | 1): Promise<void> {
+    const row = (await tx.query<any>(`SELECT status, state, meta, version FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
+    if (!row || row.status !== 'playing') return;
+    const g = row.state as Game, meta = row.meta as RoomMeta;
+    forfeit(g, loserSeat, 'left', meta); meta.rewarded = true;
+    await tx.query(`UPDATE play_rooms SET state=$2::jsonb, meta=$3::jsonb, status='finished', version=$4, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta), row.version + 1]);
+  }
+
   /** Ends every running story duel of this player as a loss (they started another one, so the old one can never be finished). */
   private async abandonCampaign(tx: Tx, pid: string) {
     const rows = (await tx.query<any>(`SELECT code, state, meta, profiles, version FROM play_rooms WHERE status='playing' AND meta->'campaign' IS NOT NULL AND profiles->>0 = $1 FOR UPDATE`, [pid])).rows;

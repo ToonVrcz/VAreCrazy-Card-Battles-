@@ -41,6 +41,13 @@ export class Tournaments {
     return r.config as TConfig;
   }
 
+  /** Re-checks a saved deck pair against the current card pool, the player's inventory and the tournament's limits. null = still legal, otherwise the Thai reason (used by the admin entry list). */
+  async deckProblem(pid: string, deck: unknown, evo: unknown, cfg: TConfig): Promise<string | null> {
+    if (!Array.isArray(deck) || !deck.length) return 'ยังไม่ได้ส่งเด็ค';
+    try { await this.checked(pid, deck, evo ?? [], cfg); return null; }
+    catch (e) { if (e instanceof AppError) return e.message; throw e; }
+  }
+
   async list(pkey?: string) {
     const pid = pkey ? await this.eco.resolve(pkey) : null;
     const rows = (await this.db.query<any>(`SELECT t.id, t.name, t.size, t.status, t.rounds, t.config, t.champion_player_id,
