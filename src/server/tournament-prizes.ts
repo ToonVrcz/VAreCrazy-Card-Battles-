@@ -8,7 +8,7 @@ type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> }
  *  Safe to call again and for a tournament that has not finished (then it does nothing). Must run inside a transaction. */
 export async function payPrizes(tx: Tx, tid: string): Promise<void> {
   const t = (await tx.query<TournamentRow>(`SELECT * FROM tournaments WHERE id=$1 FOR UPDATE`, [tid])).rows[0];
-  if (!t || t.status !== 'finished' || !t.champion_player_id) return;
+  if (!t || t.status !== 'finished' || !t.champion_player_id || t.kind === 'friendly') return;   // friendly rooms have no prizes and no trophies
   const champ = t.champion_player_id, cfg = t.config as TConfig;
   const real = (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE tournament_id=$1 AND p0 IS NOT NULL AND p1 IS NOT NULL AND result_reason IS DISTINCT FROM 'bye' ORDER BY round, slot`, [tid])).rows;
   const ok = new Set((await tx.query<any>(`SELECT player_id FROM tournament_entries WHERE tournament_id=$1 AND status NOT IN ('dq','removed')`, [tid])).rows.map(r => r.player_id as string));

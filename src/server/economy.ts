@@ -112,7 +112,7 @@ export class Economy {
 
   /** Tournaments the player won (place 1), newest first, at most 10. Names only: no ids of other players. */
   private async trophies(id: string): Promise<{ tournamentId: string; name: string; place: 1 }[]> {
-    const rows = (await this.db.query<any>(`SELECT p.tournament_id, t.name FROM tournament_prizes p JOIN tournaments t ON t.id=p.tournament_id WHERE p.player_id=$1 AND p.place=1 ORDER BY p.paid_at DESC, t.created_at DESC LIMIT 10`, [id])).rows;
+    const rows = (await this.db.query<any>(`SELECT p.tournament_id, t.name FROM tournament_prizes p JOIN tournaments t ON t.id=p.tournament_id WHERE p.player_id=$1 AND p.place=1 AND t.kind='official' ORDER BY p.paid_at DESC, t.created_at DESC LIMIT 10`, [id])).rows;
     return rows.map(r => ({ tournamentId: r.tournament_id as string, name: r.name as string, place: 1 as const }));
   }
 

@@ -3,7 +3,9 @@ import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { validateTournamentDeck } from '../engine/tournament-rules.ts';
 import { GRACE_MS } from '../engine/tournament-time.ts';
-import { completeMatch } from './tournament-flow.ts';
+import { completeMatch, drawRound } from './tournament-flow.ts';
+import { TOURNAMENT_SIZES, roundCount } from '../engine/tournament-pairing.ts';
+import { normalizeConfig } from './tournament-types.ts';
 import { applyGameResult } from './tournament-settle.ts';
 import type { TConfig, TournamentRow, EntryRow, EntryStatus, TStatus, MatchRow } from './tournament-types.ts';
 
@@ -50,12 +52,74 @@ export class Tournaments {
 
   async list(pkey?: string) {
     const pid = pkey ? await this.eco.resolve(pkey) : null;
-    const rows = (await this.db.query<any>(`SELECT t.id, t.name, t.size, t.status, t.rounds, t.config, t.champion_player_id,
+    const rows = (await this.db.query<any>(`SELECT t.id, t.name, t.size, t.status, t.rounds, t.config, t.champion_player_id, t.kind, t.season, t.host_player_id, (SELECT name FROM players WHERE id=t.host_player_id) host_name,
         (SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status<>'removed') entries,
         (SELECT e.status FROM tournament_entries e WHERE e.tournament_id=t.id AND e.player_id=$1::uuid) mine
-      FROM tournaments t WHERE t.status<>'draft' ORDER BY (t.status IN ('registration','checkin','running')) DESC, t.created_at DESC LIMIT 50`, [pid])).rows;
-    return { tournaments: rows.map(r => ({ id: r.id as string, name: r.name as string, size: r.size as number, status: r.status as TStatus, rounds: r.rounds as number | null,
+      FROM tournaments t WHERE t.status<>'draft' AND (t.kind='official' OR t.status IN ('checkin','running'))
+      ORDER BY (t.status IN ('registration','checkin','running')) DESC, t.created_at DESC LIMIT 60`, [pid])).rows;
+    return { tournaments: rows.map(r => ({ id: r.id as string, name: r.name as string, size: r.size as number, status: r.status as TStatus, rounds: r.rounds as number | null, kind: (r.kind ?? 'official') as 'official' | 'friendly', season: (r.season ?? null) as string | null,
+      hostName: (r.host_name ?? null) as string | null, isHost: !!pid && r.host_player_id === pid,
       entries: r.entries as number, plannedStart: (r.config as TConfig).plannedStart, prizes: (r.config as TConfig).prizes, mine: (r.mine ?? null) as EntryStatus | null })) };
+  }
+
+  /** A player opens a friendly room: no prizes, the host is already inside, everybody else registers and presses ready (= check-in with a deck); the host starts when it is full and all are ready. */
+  async createFriendly(pkey: string, b: { name?: unknown; size?: unknown; maxLevel?: unknown; prepSeconds?: unknown }): Promise<{ id: string }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    const name = String(b.name ?? '').trim().replace(/\s+/g, ' ').slice(0, 40), size = Number(b.size);
+    if (!name) throw new AppError(422, 'ต้องตั้งชื่อห้อง');
+    if (!(TOURNAMENT_SIZES as readonly number[]).includes(size)) throw new AppError(422, `จำนวนผู้เล่นต้องเป็น ${TOURNAMENT_SIZES.join('/')}`);
+    const config = normalizeConfig({ cardRules: { maxLevel: b.maxLevel }, prepSeconds: b.prepSeconds });
+    return this.db.transaction(async (tx: Tx) => {
+      await tx.query(`SELECT 1 FROM players WHERE id=$1 FOR UPDATE`, [pid]);   // serialises one host's concurrent creates
+      if ((await tx.query<any>(`SELECT 1 FROM tournaments WHERE kind='friendly' AND host_player_id=$1 AND status IN ('checkin','running')`, [pid])).rows.length) throw new AppError(409, 'คุณมีห้องแข่งที่ยังเปิดอยู่แล้ว ยกเลิกหรือแข่งให้จบก่อน');
+      if ((await tx.query<any>(`SELECT count(*)::int c FROM tournaments WHERE kind='friendly' AND status='checkin'`)).rows[0].c >= 100) throw new AppError(409, 'ห้องแข่งกระชับมิตรเต็มระบบ ลองใหม่ภายหลัง');
+      const id = (await tx.query<any>(`INSERT INTO tournaments(name,size,status,config,created_by,kind,host_player_id) VALUES ($1,$2,'checkin',$3::jsonb,'player','friendly',$4) RETURNING id`, [name, size, JSON.stringify(config), pid])).rows[0].id as string;
+      await tx.query(`INSERT INTO tournament_entries(tournament_id, player_id) VALUES ($1,$2)`, [id, pid]);
+      return { id };
+    });
+  }
+
+  async hostCancel(pkey: string, id: string): Promise<{ ok: true }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    return this.db.transaction(async (tx: Tx) => {
+      const t = await this.lock(tx, id);
+      if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
+      if (t.status !== 'checkin') throw new AppError(409, 'ยกเลิกไม่ได้แล้ว (เริ่มแข่งไปแล้ว)');
+      await tx.query(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE id=$1`, [id]);
+      return { ok: true as const };
+    });
+  }
+
+  /** Host starts a friendly room: it must be full and every seat checked in (ready). Draws round 1 exactly like the admin start. */
+  async hostStart(pkey: string, id: string): Promise<{ players: number; rounds: number }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    return this.db.transaction(async (tx: Tx) => {
+      const t = await this.lock(tx, id);
+      if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
+      if (t.status !== 'checkin') throw new AppError(409, 'เริ่มแข่งไม่ได้ในตอนนี้');
+      const c = (await tx.query<any>(`SELECT count(*)::int n, count(*) FILTER (WHERE status='checked_in')::int ready FROM tournament_entries WHERE tournament_id=$1 AND status<>'removed'`, [id])).rows[0];
+      if (c.n !== t.size || c.ready !== c.n) throw new AppError(409, `ต้องมีผู้เล่นครบ ${t.size} คนและทุกคนกดพร้อมก่อน (ตอนนี้ ${c.n}/${t.size} คน พร้อม ${c.ready})`);
+      const rounds = roundCount(c.n);
+      await tx.query(`UPDATE tournament_entries SET status='active' WHERE tournament_id=$1 AND status='checked_in'`, [id]);
+      await tx.query(`UPDATE tournaments SET status='running', rounds=$2, current_round=0, started_at=now() WHERE id=$1`, [id, rounds]);
+      await drawRound(tx, id);
+      return { players: c.n, rounds };
+    });
+  }
+
+  /** Ranking hall of fame: finished official tournaments (one per season) with their top three by name and avatar. */
+  async hall() {
+    const ts = (await this.db.query<any>(`SELECT id, name, season, size, finished_at, config FROM tournaments WHERE kind='official' AND status='finished' AND champion_player_id IS NOT NULL ORDER BY finished_at DESC NULLS LAST, created_at DESC LIMIT 20`)).rows;
+    const seasons = [];
+    for (const t of ts) {
+      const r = (await this.db.query<any>(`SELECT p.name, COALESCE(um.storage_path, cm.storage_path) path, CASE WHEN p.id=$2::uuid THEN 1 ELSE e.final_place END place
+        FROM tournament_entries e JOIN players p ON p.id=e.player_id
+        LEFT JOIN avatars a ON a.id=p.avatar_id AND a.active LEFT JOIN media_assets um ON um.id=a.media_id LEFT JOIN cards c ON c.character_id=a.card_id LEFT JOIN media_assets cm ON cm.id=c.media_id
+        WHERE e.tournament_id=$1 AND e.status NOT IN ('removed','dq') AND (p.id=$2::uuid OR e.final_place IN (2,3)) ORDER BY 3, p.name, p.id`, [t.id, (await this.db.query<any>(`SELECT champion_player_id c FROM tournaments WHERE id=$1`, [t.id])).rows[0].c])).rows;
+      seasons.push({ id: t.id as string, name: t.name as string, season: (t.season ?? null) as string | null, size: t.size as number, finishedAt: t.finished_at ? new Date(t.finished_at).toISOString() : null,
+        prizes: (t.config as TConfig).prizes, podium: r.map(x => ({ place: x.place as number, name: x.name as string, avatar: x.path ? '/' + (x.path as string) : null })) });
+    }
+    return { seasons };
   }
 
   async register(pkey: string, id: string): Promise<{ ok: true }> {
@@ -77,6 +141,7 @@ export class Tournaments {
     return this.db.transaction(async (tx: Tx) => {
       const t = await this.lock(tx, id);
       if (t.status !== 'registration' && t.status !== 'checkin') throw new AppError(409, 'ถอนตัวไม่ได้แล้ว');
+      if (t.kind === 'friendly' && t.host_player_id === pid) throw new AppError(409, 'เจ้าของห้องถอนตัวไม่ได้ ให้ยกเลิกห้องแทน');
       const r = await tx.query(`DELETE FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2 AND status IN ('registered','checked_in') RETURNING 1`, [id, pid]);
       if (!r.rows.length) throw new AppError(404, 'คุณยังไม่ได้สมัครทัวร์นาเมนต์นี้');
       return { ok: true as const };
@@ -133,7 +198,7 @@ export class Tournaments {
   async get(pkey: string | undefined, id: string) {
     const pid = pkey ? await this.eco.resolve(pkey) : null;
     await this.tick(id);
-    const t = UUID.test(id) ? (await this.db.query<any>(`SELECT t.*, (SELECT name FROM players WHERE id=t.champion_player_id) champion FROM tournaments t WHERE t.id=$1 AND t.status<>'draft'`, [id])).rows[0] : undefined;
+    const t = UUID.test(id) ? (await this.db.query<any>(`SELECT t.*, (SELECT name FROM players WHERE id=t.champion_player_id) champion, (SELECT name FROM players WHERE id=t.host_player_id) host_name FROM tournaments t WHERE t.id=$1 AND t.status<>'draft'`, [id])).rows[0] : undefined;
     if (!t) throw new AppError(404, 'ไม่พบทัวร์นาเมนต์');
     const cfg = t.config as TConfig;
     const entries = (await this.db.query<any>(`SELECT e.player_id, e.status, e.final_place, p.name FROM tournament_entries e JOIN players p ON p.id=e.player_id WHERE e.tournament_id=$1 AND e.status<>'removed' ORDER BY e.registered_at, e.player_id`, [id])).rows;
@@ -143,7 +208,7 @@ export class Tournaments {
     let myMatch: Awaited<ReturnType<Tournaments['myMatch']>> | null = null;
     if (mine && pkey && t.status === 'running') { try { myMatch = await this.myMatch(pkey, id); } catch (e) { if (!(e instanceof AppError && e.code === 404)) throw e; } }
     return { now: Date.now(),
-      tournament: { id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
+      tournament: { kind: (t.kind ?? 'official') as 'official' | 'friendly', season: (t.season ?? null) as string | null, isHost: !!pid && t.host_player_id === pid, hostName: (t.host_name ?? null) as string | null, id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
         settings: { prizes: cfg.prizes, prepSeconds: cfg.prepSeconds, betweenGameSeconds: cfg.betweenGameSeconds, turnSec: cfg.turnSec, cardRules: cfg.cardRules, rulesText: cfg.rulesText, plannedStart: cfg.plannedStart } },
       players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid })),
       matches: matches.map(m => ({ id: m.id as string, round: m.round as number, slot: m.slot as number, bestOf: m.best_of as number, status: m.status as string, gameNo: m.game_no as number, wins: m.wins as number[],

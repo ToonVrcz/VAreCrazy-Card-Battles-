@@ -29,22 +29,24 @@ export class TournamentAdmin {
     return s;
   }
 
-  async create(u: User, b: { name?: unknown; size?: unknown; config?: unknown }): Promise<{ id: string }> {
+  async create(u: User, b: { name?: unknown; size?: unknown; config?: unknown; season?: unknown }): Promise<{ id: string }> {
     this.need(u);
     const name = TournamentAdmin.name(b.name), size = TournamentAdmin.size(b.size), config = normalizeConfig(b.config);
-    const id = (await this.db.query<any>(`INSERT INTO tournaments(name,size,config,created_by) VALUES ($1,$2,$3::jsonb,$4) RETURNING id`, [name, size, JSON.stringify(config), u.email])).rows[0].id as string;
+    const season = String(b.season ?? '').trim().slice(0, 40) || null;
+    const id = (await this.db.query<any>(`INSERT INTO tournaments(name,size,config,created_by,season) VALUES ($1,$2,$3::jsonb,$4,$5) RETURNING id`, [name, size, JSON.stringify(config), u.email, season])).rows[0].id as string;
     await this.audit(u, 'create', id, { name, size });
     return { id };
   }
 
   /** Name, size and settings can change only while the tournament is a draft or open for registration (settings are frozen once check-in opens). */
-  async update(u: User, id: string, b: { name?: unknown; size?: unknown; config?: unknown }): Promise<{ ok: true }> {
+  async update(u: User, id: string, b: { name?: unknown; size?: unknown; config?: unknown; season?: unknown }): Promise<{ ok: true }> {
     this.need(u);
     const t = await this.row(id);
     if (t.status !== 'draft' && t.status !== 'registration') throw new AppError(409, 'แก้ไขไม่ได้แล้ว (เปิดเช็คอินหรือเริ่มแข่งแล้ว)');
     const name = b.name === undefined ? t.name : TournamentAdmin.name(b.name), size = b.size === undefined ? t.size : TournamentAdmin.size(b.size);
     const config = b.config === undefined ? t.config : normalizeConfig({ ...t.config, ...(b.config as object) });
-    await this.db.query(`UPDATE tournaments SET name=$2, size=$3, config=$4::jsonb WHERE id=$1`, [id, name, size, JSON.stringify(config)]);
+    const season = b.season === undefined ? t.season ?? null : String(b.season).trim().slice(0, 40) || null;
+    await this.db.query(`UPDATE tournaments SET name=$2, size=$3, config=$4::jsonb, season=$5 WHERE id=$1`, [id, name, size, JSON.stringify(config), season]);
     await this.audit(u, 'update', id, { name, size });
     return { ok: true };
   }
@@ -61,7 +63,7 @@ export class TournamentAdmin {
 
   async list(u: User): Promise<{ tournaments: (TournamentRow & { entries: number })[] }> {
     this.need(u);
-    return { tournaments: (await this.db.query<any>(`SELECT t.*, (SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status<>'removed') entries FROM tournaments t ORDER BY t.created_at DESC`)).rows };
+    return { tournaments: (await this.db.query<any>(`SELECT t.*, (SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status<>'removed') entries FROM tournaments t WHERE t.kind='official' ORDER BY t.created_at DESC`)).rows };
   }
 
   async get(u: User, id: string): Promise<{ tournament: TournamentRow; entries: (EntryRow & { name: string })[]; matches: MatchRow[] }> {

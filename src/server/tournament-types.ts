@@ -16,7 +16,7 @@ export type TStatus = 'draft' | 'registration' | 'checkin' | 'running' | 'finish
 export type EntryStatus = 'registered' | 'checked_in' | 'active' | 'eliminated' | 'removed' | 'dq' | 'winner';
 export type MatchStatus = 'prep' | 'playing' | 'done';
 export type ResultReason = 'played' | 'walkover' | 'dq' | 'admin' | 'bye';
-export interface TournamentRow { id: string; name: string; status: TStatus; size: number; config: TConfig; rounds: number | null; current_round: number; created_by: string | null; created_at: string; started_at: string | null; finished_at: string | null; champion_player_id: string | null }
+export interface TournamentRow { kind?: 'official' | 'friendly'; season?: string | null; host_player_id?: string | null; id: string; name: string; status: TStatus; size: number; config: TConfig; rounds: number | null; current_round: number; created_by: string | null; created_at: string; started_at: string | null; finished_at: string | null; champion_player_id: string | null }
 export interface EntryRow { tournament_id: string; player_id: string; registered_at: string; checked_in_at: string | null; deck: string[] | null; evo: string[] | null; had_bye: boolean; status: EntryStatus; final_place: number | null }
 export interface MatchRow { id: string; tournament_id: string; round: number; slot: number; best_of: 1 | 3; p0: string | null; p1: string | null; status: MatchStatus; game_no: number; wins: number[]; games: { gameNo: number; winnerSeat: number | null; reason: string | null; turns: number }[]; ready: boolean[]; room_code: string | null; prep_deadline: string | null; winner_player_id: string | null; result_reason: ResultReason | null }
 

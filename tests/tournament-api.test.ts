@@ -109,3 +109,21 @@ describe('tournament API: full flow over HTTP', () => {
     expect((await call('GET', `/api/play/tournaments/${id}/register`, { key: P(0).key, token: adminToken })).status).toBe(404);   // GET is not a register
   });
 });
+
+describe('tournament API: friendly rooms and hall', () => {
+  it('create over HTTP (key needed), join+ready, host-only start/cancel, hall route is not an :id', async () => {
+    await setFlag(true);
+    expect((await call('POST', '/api/play/tournaments/friendly', { body: { name: 'x', size: 4 } })).status).toBe(401);
+    const c = await call('POST', '/api/play/tournaments/friendly', { key: P(0).key, body: { name: 'ห้องเพื่อน', size: 4 } }); expect(c.status).toBe(201);
+    const id = c.data.id as string;
+    for (let i = 1; i < 4; i++) expect((await call('POST', `/api/play/tournaments/${id}/register`, { key: P(i).key })).status).toBe(200);
+    for (let i = 0; i < 3; i++) expect((await call('POST', `/api/play/tournaments/${id}/checkin`, { key: P(i).key, body: { deck: w.deck, evo: [] } })).status).toBe(200);
+    expect((await call('POST', `/api/play/tournaments/${id}/host-start`, { key: P(0).key })).status).toBe(409);   // one seat is not ready
+    expect((await call('POST', `/api/play/tournaments/${id}/checkin`, { key: P(3).key, body: { deck: w.deck, evo: [] } })).status).toBe(200);
+    expect((await call('POST', `/api/play/tournaments/${id}/host-start`, { key: P(1).key })).status).toBe(403);   // not the host
+    const s = await call('POST', `/api/play/tournaments/${id}/host-start`, { key: P(0).key }); expect(s.status).toBe(200); expect(s.data).toEqual({ players: 4, rounds: 2 });
+    expect((await call('POST', `/api/play/tournaments/${id}/host-cancel`, { key: P(0).key })).status).toBe(409);
+    const h = await call('GET', '/api/play/tournaments/hall', { key: P(0).key }); expect(h.status).toBe(200); expect(Array.isArray(h.data.seasons)).toBe(true);
+    expect((await call('GET', '/api/admin/tournaments')).status).toBe(401);
+  });
+});
