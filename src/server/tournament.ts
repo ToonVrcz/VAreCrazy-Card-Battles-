@@ -2,7 +2,9 @@ import { AppError, type CardService } from './service.ts';
 import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { validateTournamentDeck } from '../engine/tournament-rules.ts';
-import type { TConfig, TournamentRow, EntryRow, EntryStatus, TStatus } from './tournament-types.ts';
+import { GRACE_MS } from '../engine/tournament-time.ts';
+import { completeMatch } from './tournament-flow.ts';
+import type { TConfig, TournamentRow, EntryRow, EntryStatus, TStatus, MatchRow } from './tournament-types.ts';
 
 type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -87,7 +89,7 @@ export class Tournaments {
     });
   }
 
-  /** Replace the saved decks: while checked in before the start (Task 7 adds the match preparation window). */
+  /** Replace the saved decks: while checked in before the start, or in the preparation window of the player's own match. A deck change in preparation clears that player's Ready. */
   async setDeck(pkey: string, id: string, deck: unknown, evo: unknown): Promise<{ ok: true }> {
     const pid = await this.eco.resolveRequired(pkey), cfg = await this.configOf(id);
     const d = await this.checked(pid, deck, evo, cfg);
@@ -95,9 +97,80 @@ export class Tournaments {
       const t = await this.lock(tx, id);
       const e = (await tx.query<EntryRow>(`SELECT status FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2 FOR UPDATE`, [id, pid])).rows[0];
       if (!e) throw new AppError(404, 'คุณยังไม่ได้สมัครทัวร์นาเมนต์นี้');
-      if (!(t.status === 'checkin' && e.status === 'checked_in')) throw new AppError(409, 'เปลี่ยนเด็คไม่ได้ในตอนนี้');
+      let inPrep: MatchRow | undefined;
+      if (t.status === 'running' && e.status === 'active')
+        inPrep = (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE tournament_id=$1 AND status='prep' AND (p0=$2 OR p1=$2) FOR UPDATE`, [id, pid])).rows[0];
+      if (!(t.status === 'checkin' && e.status === 'checked_in') && !inPrep) throw new AppError(409, 'เปลี่ยนเด็คไม่ได้ในตอนนี้');
       await tx.query(`UPDATE tournament_entries SET deck=$3::jsonb, evo=$4::jsonb WHERE tournament_id=$1 AND player_id=$2`, [id, pid, JSON.stringify(d.deck), JSON.stringify(d.evo)]);
+      if (inPrep) { const seat = inPrep.p0 === pid ? 0 : 1; await tx.query(`UPDATE tournament_matches SET ready[$2]=false WHERE id=$1`, [inPrep.id, seat + 1]); }   // a new deck means pressing Ready again
       return { ok: true as const };
     });
+  }
+
+  /** Reads both seats' saved decks and creates the match's room (once). Runs inside the caller's transaction on a locked match row; `world` was loaded beforehand. */
+  private async startRoom(tx: Tx, t: TournamentRow, m: MatchRow, world: Awaited<ReturnType<Rooms['loadPool']>>): Promise<string> {
+    const es = (await tx.query<EntryRow>(`SELECT player_id, deck, evo FROM tournament_entries WHERE tournament_id=$1 AND player_id IN ($2,$3)`, [t.id, m.p0, m.p1])).rows;
+    const seat = (pid: string | null) => { const e = es.find(x => x.player_id === pid); return { m: e?.deck ?? null, e: e?.evo ?? null }; };
+    const code = await this.rooms.createTournamentRoom(tx, { tid: t.id, matchId: m.id, players: [m.p0!, m.p1!], decks: [seat(m.p0), seat(m.p1)], turnMs: t.config.turnSec ? t.config.turnSec * 1000 : null, gameNo: m.game_no,
+      name: `${t.name} R${m.round}`, world: { pool: world.pool, pairs: world.pairs, story: world.story } });
+    await tx.query(`UPDATE tournament_matches SET status='playing', room_code=$2, ready='{t,t}' WHERE id=$1`, [m.id, code]);
+    return code;
+  }
+
+  /** Ready: re-checks the saved decks against the card limits and the player's inventory, then marks this seat ready. When both seats are ready the room is created (exactly once). */
+  async ready(pkey: string, id: string): Promise<{ ok: true; started: boolean }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    await this.tick(id);
+    const cfg = await this.configOf(id);
+    const e = (await this.db.query<EntryRow>(`SELECT deck, evo FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2 AND status='active'`, [id, pid])).rows[0];
+    if (!e) throw new AppError(409, 'คุณไม่ได้อยู่ในรอบแข่งขัน');
+    await this.checked(pid, e.deck, e.evo ?? [], cfg);
+    const world = await this.rooms.loadPool();
+    return this.db.transaction(async (tx: Tx) => {
+      const t = await this.lock(tx, id);
+      if (t.status !== 'running') throw new AppError(409, 'ทัวร์นาเมนต์ไม่ได้กำลังแข่งอยู่');
+      const m = (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE tournament_id=$1 AND status='prep' AND (p0=$2 OR p1=$2) FOR UPDATE`, [id, pid])).rows[0];
+      if (!m) throw new AppError(409, 'ตอนนี้ไม่มีแมตช์ที่ต้องกด Ready');
+      const seat = m.p0 === pid ? 0 : 1, ready = [m.ready[0], m.ready[1]]; ready[seat] = true;
+      if (ready[0] && ready[1] && !m.room_code) { await this.startRoom(tx, t, m, world); return { ok: true as const, started: true }; }
+      await tx.query(`UPDATE tournament_matches SET ready=$2::boolean[] WHERE id=$1`, [m.id, `{${ready.join(',')}}`]);
+      return { ok: true as const, started: false };
+    });
+  }
+
+  /** The caller's latest match: stage, deadline, opponent name, and (once the room exists) the room code and the caller's own seat token. Safe to call repeatedly and after a reload. */
+  async myMatch(pkey: string, id: string) {
+    const pid = await this.eco.resolveRequired(pkey);
+    await this.tick(id);
+    const m = UUID.test(id) ? (await this.db.query<any>(`SELECT m.*, (SELECT name FROM players WHERE id = CASE WHEN m.p0=$2::uuid THEN m.p1 ELSE m.p0 END) opp,
+        (SELECT tokens FROM play_rooms r WHERE r.code=m.room_code) tokens
+      FROM tournament_matches m JOIN tournaments t ON t.id=m.tournament_id AND t.status<>'draft'
+      WHERE m.tournament_id=$1 AND (m.p0=$2::uuid OR m.p1=$2::uuid) ORDER BY m.round DESC LIMIT 1`, [id, pid])).rows[0] : undefined;
+    if (!m) throw new AppError(404, 'คุณไม่มีแมตช์ในทัวร์นาเมนต์นี้');
+    const seat = (m.p0 === pid ? 0 : 1) as 0 | 1, hasRoom = !!m.room_code && Array.isArray(m.tokens);
+    return { matchId: m.id as string, round: m.round as number, bestOf: m.best_of as number, gameNo: m.game_no as number, wins: m.wins as number[], status: m.status as 'prep' | 'playing' | 'done',
+      prepDeadline: m.prep_deadline ? new Date(m.prep_deadline).toISOString() : null, opponent: (m.opp ?? null) as string | null, ready: m.ready as boolean[],
+      code: hasRoom ? (m.room_code as string) : null, token: hasRoom ? ((m.tokens as (string | null)[])[seat] ?? null) : null, seat: hasRoom ? seat : null };
+  }
+
+  /** Lazy progress (there is no cron): settles every preparation window that ended more than the server grace ago.
+   *  Both ready → creates the missing room; one ready → the other loses by walkover; neither → the player who checked in first advances. When a round's last match is decided the next round is drawn. */
+  async tick(id: string): Promise<void> {
+    if (!UUID.test(id)) return;
+    const due = (await this.db.query<any>(`SELECT m.id FROM tournament_matches m JOIN tournaments t ON t.id=m.tournament_id AND t.status='running'
+      WHERE m.tournament_id=$1 AND m.status='prep' AND m.prep_deadline + make_interval(secs => $2) < now() ORDER BY m.round, m.slot`, [id, GRACE_MS / 1000])).rows;
+    if (!due.length) return;
+    const world = await this.rooms.loadPool();
+    for (const d of due) {
+      await this.db.transaction(async (tx: Tx) => {
+        const t = (await tx.query<TournamentRow>(`SELECT * FROM tournaments WHERE id=$1 AND status='running' FOR UPDATE`, [id])).rows[0];
+        const m = t && (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE id=$1 AND status='prep' AND prep_deadline + make_interval(secs => $2) < now() FOR UPDATE`, [d.id, GRACE_MS / 1000])).rows[0];
+        if (!t || !m) return;   // someone else settled it first
+        if (m.ready[0] && m.ready[1]) { if (!m.room_code) await this.startRoom(tx, t, m, world); return; }
+        if (m.ready[0] || m.ready[1]) { await completeMatch(tx, m.id, (m.ready[0] ? m.p0 : m.p1)!, 'walkover'); return; }
+        const ci = (await tx.query<any>(`SELECT player_id FROM tournament_entries WHERE tournament_id=$1 AND player_id IN ($2,$3) ORDER BY checked_in_at ASC NULLS LAST, (player_id=$2) DESC LIMIT 1`, [id, m.p0, m.p1])).rows[0];
+        await completeMatch(tx, m.id, ci.player_id, 'walkover');
+      });
+    }
   }
 }

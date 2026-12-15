@@ -127,6 +127,24 @@ export class Rooms {
     });
   }
 
+  /** Tournament game: a public room that starts straight in `playing` with both seats filled from the saved tournament decks (nothing is auto-filled; an empty Evolution deck stays empty).
+   *  Runs inside the caller's transaction, so the card pool (`world`) must be loaded by the caller beforehand. `first` fixes who moves first (default random). Returns the room code. */
+  async createTournamentRoom(tx: Tx, o: { tid: string; matchId: string; players: [string, string]; decks: [SeatDeck, SeatDeck]; turnMs: number | null; gameNo: number; name?: string; first?: 0 | 1;
+    world: { pool: CardDef[]; pairs: FusionPair[]; story: StoryLink[] } }): Promise<string> {
+    const { pool, pairs, story } = o.world, byId = new Map(pool.map(c => [c.id, c])), now = Date.now();
+    const row = { profiles: o.players, decks: o.decks, tournament: true };
+    const g = await this.buildGame(tx, row, pool, pairs, story, byId, o.first);
+    const meta = { ...newMeta(now, o.turnMs ?? undefined), matchId: randomUUID(), startedAt: now, kicked: [], tournament: { tid: o.tid, matchId: o.matchId, gameNo: o.gameNo } } as any;
+    const tokens = [newToken(), newToken()];
+    for (let i = 0; i < 8; i++) {
+      const code = newCode();
+      const r = await tx.query(`INSERT INTO play_rooms(code,status,tokens,decks,profiles,name,is_public,turn_ms,meta,state,version) VALUES ($1,'playing',$2::jsonb,$3::jsonb,$4::jsonb,$5,true,$6,$7::jsonb,$8::jsonb,1) ON CONFLICT DO NOTHING RETURNING code`,
+        [code, JSON.stringify(tokens), JSON.stringify(o.decks), JSON.stringify(o.players), (o.name ?? 'Tournament').slice(0, ROOM.nameMax), o.turnMs, JSON.stringify(meta), JSON.stringify(g)]);
+      if (r.rows.length) return code;
+    }
+    throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
+  }
+
   /** Ends every running story duel of this player as a loss (they started another one, so the old one can never be finished). */
   private async abandonCampaign(tx: Tx, pid: string) {
     const rows = (await tx.query<any>(`SELECT code, state, meta, profiles, version FROM play_rooms WHERE status='playing' AND meta->'campaign' IS NOT NULL AND profiles->>0 = $1 FOR UPDATE`, [pid])).rows;
@@ -180,8 +198,8 @@ export class Rooms {
   }
 
   /** Builds a fresh game for the two seats of a room row (decks/profiles as stored). Used by Start and Rematch. */
-  private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>) {
-      const first = rnd(2) as 0 | 1, pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
+  private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>, firstSeat?: 0 | 1) {
+      const first = firstSeat ?? (rnd(2) as 0 | 1), pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
       // Build each seat: chosen main deck (else random), chosen evo deck (else every owned form that fits the main deck's chains, max 15)
       const sets: { main: CardDef[]; extra: CardDef[] }[] = [];
       for (let s = 0; s < 2; s++) {
@@ -189,6 +207,12 @@ export class Rooms {
         const auto = (chains: string[]) => pool.filter(c => c.type === 'character' && (c.level ?? 0) > 15 && c.chain && chains.includes(c.chain) && inv.has(c.id)).sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
           .flatMap(c => Array.from({ length: Math.min(inv.get(c.id)!, ECONOMY.maxCopies) }, () => c)).slice(0, EVO_RULES.max);
         const mainOk = sd.m && !validateDeck(sd.m, byId), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
+        if (row.tournament) {   // tournament seats are played exactly as saved: no random main deck, no auto-filled Evolution deck
+          if (!mainOk) throw new AppError(409, 'เด็คของผู้เล่นใช้ไม่ได้แล้ว');
+          if (sd.e && sd.e.length && !evoOk) throw new AppError(409, 'เด็คอีโวลูชันของผู้เล่นใช้ไม่ได้แล้ว');
+          sets.push({ main: deckFromIds(sd.m!, byId), extra: sd.e && sd.e.length ? deckFromIds(sd.e, byId) : [] });
+          continue;
+        }
         if (mainOk) {
           const main = deckFromIds(sd.m!, byId), chains = [...new Set(main.filter(c => c.type === 'character' && c.chain).map(c => c.chain!))];
           sets.push({ main, extra: evoOk ? deckFromIds(sd.e!, byId) : auto(chains).map(c => ({ ...c })) });

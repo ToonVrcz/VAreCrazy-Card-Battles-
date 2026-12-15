@@ -113,3 +113,140 @@ describe('tournament start guards', () => {
     await expect(w.ta.start(w.admin, '00000000-0000-0000-0000-000000000000', {})).rejects.toMatchObject({ code: 404 });
   });
 });
+
+describe('prep and ready', () => {
+  const keyOf = (pid: string) => w.players.find(p => p.id === pid)!.key;
+  const match = async (id: string, round = 1, slot = 0) => (await matches(id)).find(m => m.round === round && m.slot === slot)!;
+  const room = async (code: string) => (await w.db.query<any>(`SELECT * FROM play_rooms WHERE code=$1`, [code])).rows[0];
+  const expire = (mid: string) => w.db.query(`UPDATE tournament_matches SET prep_deadline = now() - interval '6 seconds' WHERE id=$1`, [mid]);
+  const sixP = async (evo: string[] = []) => {
+    const id = await openTournament(w, 6, 'checkin'); await checkInAll(w, id, 6, evo); await w.ta.start(w.admin, id, {}); return id;
+  };
+
+  it('ready by one player does not start; ready by both creates exactly one public room with both profiles', async () => {
+    const id = await sixP(); const m = await match(id);
+    expect(await w.tour.ready(keyOf(m.p0), id)).toEqual({ ok: true, started: false });
+    let cur = await match(id); expect(cur.status).toBe('prep'); expect(cur.room_code).toBeNull(); expect(cur.ready).toEqual([true, false]);
+    expect(await w.tour.ready(keyOf(m.p1), id)).toEqual({ ok: true, started: true });
+    cur = await match(id); expect(cur.status).toBe('playing'); expect(cur.room_code).toMatch(/^[A-Z0-9]{5}$/);
+    const r = await room(cur.room_code);
+    expect(r.is_public).toBe(true); expect(r.status).toBe('playing'); expect(r.profiles).toEqual([m.p0, m.p1]);
+    expect(r.meta.tournament).toMatchObject({ tid: id, matchId: m.id, gameNo: 1 });
+    expect(r.tokens[0]).toBeTruthy(); expect(r.tokens[1]).toBeTruthy(); expect(r.tokens[0]).not.toBe(r.tokens[1]);
+  });
+
+  it('both players press ready at the same time → one room, same code for both', async () => {
+    const id = await sixP(); const m = await match(id);
+    await Promise.all([w.tour.ready(keyOf(m.p0), id), w.tour.ready(keyOf(m.p1), id)]);
+    const cur = await match(id); expect(cur.room_code).toBeTruthy();
+    expect((await w.db.query<any>(`SELECT count(*)::int c FROM play_rooms WHERE meta->'tournament'->>'matchId'=$1`, [m.id])).rows[0].c).toBe(1);
+    const a = await w.tour.myMatch(keyOf(m.p0), id), b = await w.tour.myMatch(keyOf(m.p1), id);
+    expect(a.code).toBe(cur.room_code); expect(b.code).toBe(cur.room_code); expect([a.seat, b.seat]).toEqual([0, 1]);
+  });
+
+  it('a second ready press by the same player changes nothing', async () => {
+    const id = await sixP(); const m = await match(id);
+    await w.tour.ready(keyOf(m.p0), id); await w.tour.ready(keyOf(m.p0), id);
+    expect((await match(id)).ready).toEqual([true, false]);
+  });
+
+  it('myMatch returns the same code and token twice and from a fresh Tournaments instance', async () => {
+    const id = await sixP(); const m = await match(id);
+    const before = await w.tour.myMatch(keyOf(m.p0), id);
+    expect(before).toMatchObject({ status: 'prep', code: null, token: null, seat: null, round: 1, bestOf: 1, gameNo: 1, ready: [false, false] });
+    expect(before.opponent).toBe(w.players.find(p => p.id === m.p1)!.name);
+    await w.tour.ready(keyOf(m.p0), id); await w.tour.ready(keyOf(m.p1), id);
+    const a = await w.tour.myMatch(keyOf(m.p1), id), b = await w.tour.myMatch(keyOf(m.p1), id);
+    const { Tournaments } = await import('../src/server/tournament');
+    const c = await new Tournaments(w.svc).myMatch(keyOf(m.p1), id);
+    expect(a.code).toBeTruthy(); expect(a.token).toBeTruthy(); expect(a.seat).toBe(1);
+    expect(b).toEqual(a); expect(c).toEqual(a);
+    expect(a.token).toBe((await room(a.code!)).tokens[1]);
+  });
+
+  it('myMatch of a stranger is 404', async () => {
+    const id = await openTournament(w, 4, 'checkin'); await checkInAll(w, id, 4); await w.ta.start(w.admin, id, {});
+    await expect(w.tour.myMatch(w.players[9].key, id)).rejects.toMatchObject({ code: 404 });
+  });
+
+  it('setDeck in prep is accepted; a Lv.70 evolution card is refused; once the game started setDeck is refused', async () => {
+    const id = await sixP(); const m = await match(id), k = keyOf(m.p0);
+    await w.tour.setDeck(k, id, w.deck, w.evo40.slice(0, 2));
+    expect((await w.db.query<any>(`SELECT evo FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2`, [id, m.p0])).rows[0].evo).toEqual(w.evo40.slice(0, 2));
+    await expect(w.tour.setDeck(k, id, w.deck, [w.evo70[0]])).rejects.toMatchObject({ code: 400 });
+    await w.tour.ready(k, id); await w.tour.ready(keyOf(m.p1), id);
+    await expect(w.tour.setDeck(k, id, w.deck, [])).rejects.toMatchObject({ code: 409 });
+  });
+
+  it('changing the deck in prep clears that player ready flag', async () => {
+    const id = await sixP(); const m = await match(id), k = keyOf(m.p0);
+    await w.tour.ready(k, id); await w.tour.setDeck(k, id, w.deck, []);
+    expect((await match(id)).ready).toEqual([false, false]);
+  });
+
+  it('ready is refused (400) when the saved deck is no longer legal', async () => {
+    const id = await sixP(w.evo40.slice(0, 1)); const m = await match(id);
+    await w.db.query(`DELETE FROM player_cards WHERE player_id=$1 AND card_id=$2`, [m.p0, w.evo40[0]]);
+    await expect(w.tour.ready(keyOf(m.p0), id)).rejects.toMatchObject({ code: 400 });
+    expect((await match(id)).ready).toEqual([false, false]);
+  });
+
+  it('tick before deadline+grace changes nothing; after it the player who did not ready loses by walkover', async () => {
+    const id = await sixP(); const m = await match(id);
+    await w.tour.ready(keyOf(m.p1), id);
+    await w.db.query(`UPDATE tournament_matches SET prep_deadline = now() - interval '2 seconds' WHERE id=$1`, [m.id]);   // inside the 5 s grace
+    await w.tour.tick(id); expect((await match(id)).status).toBe('prep');
+    await expire(m.id); await w.tour.tick(id);
+    const cur = await match(id);
+    expect(cur).toMatchObject({ status: 'done', winner_player_id: m.p1, result_reason: 'walkover' });
+    expect((await entry(id, m.p0)).status).toBe('eliminated'); expect((await entry(id, m.p1)).status).toBe('active');
+  });
+
+  it('tick with neither ready: the player who checked in first advances', async () => {
+    const id = await sixP(); const m = await match(id);
+    await w.db.query(`UPDATE tournament_entries SET checked_in_at = now() + interval '1 hour' WHERE tournament_id=$1 AND player_id=$2`, [id, m.p0]);
+    await expire(m.id); await w.tour.tick(id);
+    expect(await match(id)).toMatchObject({ status: 'done', winner_player_id: m.p1, result_reason: 'walkover' });
+  });
+
+  it('tick when both are ready but the room was not made creates it', async () => {
+    const id = await sixP(); const m = await match(id);
+    await w.db.query(`UPDATE tournament_matches SET ready='{t,t}' WHERE id=$1`, [m.id]); await expire(m.id);
+    await w.tour.tick(id);
+    const cur = await match(id); expect(cur.status).toBe('playing'); expect(cur.room_code).toBeTruthy();
+  });
+
+  it('when every round-1 match is done, tick draws round 2 automatically', async () => {
+    const id = await sixP();
+    for (const m of (await matches(id))) await expire(m.id);
+    await w.tour.tick(id);
+    const all = await matches(id);
+    expect(all.filter(m => m.round === 1).every(m => m.status === 'done')).toBe(true);
+    expect(all.filter(m => m.round === 2)).toHaveLength(2);   // 3 winners → 1 match + 1 bye
+    expect((await w.ta.get(w.admin, id)).tournament.current_round).toBe(2);
+  });
+
+  it('tick draws round 2 only once even if called twice', async () => {
+    const id = await sixP();
+    for (const m of (await matches(id))) await expire(m.id);
+    await Promise.all([w.tour.tick(id), w.tour.tick(id)]);
+    expect((await matches(id)).filter(m => m.round === 2)).toHaveLength(2);
+  });
+
+  it('the tournament room keeps an empty evolution deck empty (no auto fill)', async () => {
+    const id = await sixP([]); const m = await match(id);
+    await w.tour.ready(keyOf(m.p0), id); await w.tour.ready(keyOf(m.p1), id);
+    const r = await room((await match(id)).room_code);
+    for (const s of [0, 1]) expect(r.state.players[s].extra).toHaveLength(0);
+  });
+
+  it('a normal (non-tournament) room with no evolution deck still gets the auto fill', async () => {
+    const c = await w.rooms.create(w.deck, undefined, w.players[0].key, { name: 'x', public: false });
+    const j = await w.rooms.join(c.code, w.deck, undefined, w.players[1].key);
+    await w.rooms.ready(c.code, j.token, true);
+    await w.rooms.start(c.code, c.token);
+    const r = await room(c.code);
+    const n = (r.state.players[0].extra).length;
+    expect(n).toBeGreaterThan(0);
+  });
+});

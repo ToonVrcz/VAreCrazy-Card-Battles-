@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { AppError } from './service.ts';
 import { pairRound, roundCount } from '../engine/tournament-pairing.ts';
 import { payPrizes } from './tournament-prizes.ts';
-import type { TournamentRow } from './tournament-types.ts';
+import type { TournamentRow, MatchRow } from './tournament-types.ts';
 
 export type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 export const secureRnd = (n: number) => randomInt(n);
@@ -36,4 +36,19 @@ export async function finishTournament(tx: Tx, tid: string): Promise<void> {
   if (champ) await tx.query(`UPDATE tournament_entries SET status='winner', final_place=1 WHERE tournament_id=$1 AND player_id=$2`, [tid, champ]);
   await tx.query(`UPDATE tournaments SET status='finished', finished_at=now(), champion_player_id=$2 WHERE id=$1`, [tid, champ]);
   await payPrizes(tx, tid);
+}
+
+/** Records the result of a match: marks it done, eliminates the loser, and when it was the last open match of the current round draws the next one (or finishes).
+ *  A no-op for a match that is already done (so a repeated call, e.g. a settle that runs twice, cannot advance anything twice). Must run inside a transaction. */
+export async function completeMatch(tx: Tx, matchId: string, winner: string, reason: NonNullable<MatchRow['result_reason']>): Promise<void> {
+  const m = (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE id=$1 FOR UPDATE`, [matchId])).rows[0];
+  if (!m || m.status === 'done') return;
+  if (winner !== m.p0 && winner !== m.p1) throw new AppError(400, 'ผู้ชนะต้องเป็นผู้เล่นในแมตช์นี้');
+  const loser = winner === m.p0 ? m.p1 : m.p0;
+  await tx.query(`UPDATE tournament_matches SET status='done', winner_player_id=$2, result_reason=$3 WHERE id=$1`, [matchId, winner, reason]);
+  if (loser) await tx.query(`UPDATE tournament_entries SET status='eliminated' WHERE tournament_id=$1 AND player_id=$2 AND status='active'`, [m.tournament_id, loser]);
+  const t = (await tx.query<TournamentRow>(`SELECT * FROM tournaments WHERE id=$1 FOR UPDATE`, [m.tournament_id])).rows[0];
+  if (!t || t.status !== 'running' || t.current_round !== m.round) return;
+  const open = (await tx.query<any>(`SELECT count(*)::int c FROM tournament_matches WHERE tournament_id=$1 AND round=$2 AND status<>'done'`, [m.tournament_id, m.round])).rows[0].c;
+  if (open === 0) await drawRound(tx, m.tournament_id);
 }
