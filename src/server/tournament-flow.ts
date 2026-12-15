@@ -49,8 +49,9 @@ export async function completeMatch(tx: Tx, matchId: string, winner: string, rea
   if (winner !== m.p0 && winner !== m.p1) throw new AppError(400, 'ผู้ชนะต้องเป็นผู้เล่นในแมตช์นี้');
   const loser = winner === m.p0 ? m.p1 : m.p0;
   await tx.query(`UPDATE tournament_matches SET status='done', winner_player_id=$2, result_reason=$3 WHERE id=$1`, [matchId, winner, reason]);
-  if (loser) await tx.query(`UPDATE tournament_entries SET status='eliminated' WHERE tournament_id=$1 AND player_id=$2 AND status='active'`, [m.tournament_id, loser]);
   const t = (await tx.query<TournamentRow>(`SELECT * FROM tournaments WHERE id=$1 FOR UPDATE`, [m.tournament_id])).rows[0];
+  const place = t?.rounds ? (m.round >= t.rounds ? 2 : m.round === t.rounds - 1 ? 3 : null) : null;   // final loser 2, semi-final loser 3 (payPrizes recomputes this when the tournament ends)
+  if (loser) await tx.query(`UPDATE tournament_entries SET status='eliminated', final_place=$3 WHERE tournament_id=$1 AND player_id=$2 AND status='active'`, [m.tournament_id, loser, place]);
   if (!t || t.status !== 'running' || t.current_round !== m.round) return;
   const open = (await tx.query<any>(`SELECT count(*)::int c FROM tournament_matches WHERE tournament_id=$1 AND round=$2 AND status<>'done'`, [m.tournament_id, m.round])).rows[0].c;
   if (open === 0) await drawRound(tx, m.tournament_id);
