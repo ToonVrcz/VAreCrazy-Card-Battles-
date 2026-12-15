@@ -63,7 +63,7 @@ body.vg-ng.ingame .bar .lpb>i,body.vg-ng.ingame .bar [class*=lp] i{box-shadow:in
 :focus-visible{outline-offset:2px}
 
 /* ---- whole game: card tiles on lobby/collection/shop/deck pages ---- */
-body.vg-ng [data-vgs][data-vglv],body.vg-ng [data-vgs][data-vgr]{position:relative;--vgc:#e09a4a;--vgg:#e09a4a88;outline:3px solid var(--vgc);outline-offset:0;border-radius:8px;box-shadow:0 0 10px 1px var(--vgg)}
+body.vg-ng [data-vgs][data-vglv],body.vg-ng [data-vgs][data-vgr]{position:relative;--vgc:#e09a4a;--vgg:#e09a4a88;outline:none;box-shadow:none}
 body.vg-ng [data-vgs][data-vglv="40"]{--vgc:#e4ecfa;--vgg:color-mix(in srgb,var(--el,#9fb4d0) 85%,transparent)}
 body.vg-ng [data-vgs][data-vglv="70"]{--vgc:#ffd54a;--vgg:color-mix(in srgb,var(--el,#f0c75a) 90%,transparent)}
 body.vg-ng [data-vgs][data-vglv="99"]{--vgc:#ffe9a0;--vgg:#ffe9a0cc}
@@ -89,7 +89,7 @@ body.vg-ng .c[data-vgt=fusion]{border-image:linear-gradient(135deg,#ffd54a,#ff6b
 @keyframes vg-trapglow{from{box-shadow:0 0 0 1px #000,inset 0 0 6px 1px var(--vgc),0 0 6px 1px var(--vgg)}to{box-shadow:0 0 0 1px #000,inset 0 0 10px 2px var(--vgc),0 0 16px 4px var(--vgg)}}
 body.vg-ng .dtc[data-vgt]{position:relative;filter:drop-shadow(0 0 10px var(--vgg))}
 body.vg-ng .dtc[data-vgt]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6%/4%;z-index:2;box-shadow:inset 0 0 0 2px var(--vgc),inset 0 0 14px 2px var(--vgc)}
-body.vg-ng [data-vgs][data-vgt]{position:relative;outline:3px solid var(--vgc);outline-offset:0;border-radius:8px;box-shadow:0 0 10px 1px var(--vgg)}
+body.vg-ng [data-vgs][data-vgt]{position:relative;outline:none;box-shadow:none}
 html[data-gfx=low] body.vg-ng .c[data-vgt],html[data-gfx=off] body.vg-ng .c[data-vgt],body.eco.vg-ng .c[data-vgt]{animation:none}
 html[data-gfx=low] body.vg-ng .c[data-vgt]::after,html[data-gfx=off] body.vg-ng .c[data-vgt]::after,body.eco.vg-ng .c[data-vgt]::after{display:none}
 @media (prefers-reduced-motion:reduce){body.vg-ng .c[data-vgt],body.vg-ng .c[data-vgt]::after{animation:none!important}}
