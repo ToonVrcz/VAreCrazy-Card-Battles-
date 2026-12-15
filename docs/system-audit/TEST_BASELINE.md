@@ -4,7 +4,7 @@ Audited ref: `main` @ `4c24bb0` + splash merge (branch `audit/full-game-2026-12-
 
 | Check | Command | Result |
 |---|---|---|
-| Full suite | `npx vitest run` | **106 files passed (106); 961 tests passed, 1 skipped, 0 failed**; 778 s |
+| Full suite | `npx vitest run` | **107 files passed (107); 963 tests passed, 1 skipped, 0 failed** (re-run after adding migration 084 + `tests/rls-public-tables.test.ts`; first run was 106 files / 961 tests, 778 s) |
 | Browser bundle | `npx esbuild src/play-entry.ts --bundle --format=iife --global-name=VCZE --minify --charset=utf8` vs `public/engine.js` | byte-identical (`cmp`) |
 | Admin tools bundle | `npx esbuild src/admin-entry.ts ... --global-name=VCZX` vs `public/admin-tools.js` | byte-identical |
 | XSS lint | `npx vitest run tests/xss-allowlist-lint.test.ts` | 124 pass (earlier this session) |

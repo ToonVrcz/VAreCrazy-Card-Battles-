@@ -1,5 +1,7 @@
 # Engine Rule Audit
 
+> **⚠️ PARTLY OUTDATED (checked 2026-12-15).** Since this audit: hand max is **10** (migration 025; overflow draws go to the graveyard, drawing the last deck card loses); direct attacks on the player are capped at **60 LP** (`RULES.directCap`); Evolution/Fusion share one special summon per turn; element matrix is v3. Read `src/engine/game.ts` / `config.ts` for current truth.
+
 > **AUDIT ONLY.** Behaviour below was read from source (`src/engine/game.ts` unless stated) **and** run through the real engine (`scripts/card-balance-verify.ts`, raw output in `docs/card-balance/engine-probe-output.json`). Documentation was not used as evidence. Tests: 28 files in `tests/` (grep finds 359 `it/describe` blocks); the last complete `npm test` run earlier in this work was 303/304 with the single failure fixed afterwards; **a full run was not repeated for this audit (UNVERIFIED that the suite is fully green now)**.
 
 ## 1. Rule table (verified)
@@ -8,7 +10,7 @@
 |---|---|---|
 | **LP** | Both players start at `RULES.lp = 100` (hard-coded constant). LP drops only by a **direct attack** (full effective ATK, DEF ignored) or nothing else: effects/spells/traps hit units only. LP 0 = loss. | `game.ts` line 12, 65-67, 122-124, attack case 347-362 |
 | **LP per room** | **Not adjustable.** The room owner can set only name, public/private and **turn time (30-300 s)**. No `lp` option exists in `Rooms.create`, `/api/play/rooms`, the lobby UI or any local/remote branch (grep of all branches). The DB `game_rules.starting_lp = 8000` (status proposed) and `combat.ts DEFAULT_RULES.startingLp = 8000` are unused by the game. | `rooms.ts` 55-72 (`create` opts), `api.ts` rooms POST, `turn-timer.ts TURN_RANGE`; see finding E-1 |
-| **Setup** | 40-card main deck shuffled with the seeded RNG, 5-card start hand, hand max 5. Drawing with a full hand does nothing (the card stays in the deck). | `createGame`; `draw()` line 72-79 |
+| **Setup** | 40-card main deck shuffled with the seeded RNG, 5-card start hand, hand max 5 *(historical; now 10, and a draw with a full hand sends the card to the graveyard)*. | `createGame`; `draw()` line 72-79 |
 | **Turn system** | `startTurn`: reset summon/evolve flags and `attacked`, poison tick (5 dmg, 3 turns), TRP-007, `turn_start` effects, draw 1 (deck empty = loss). Phases: main -> battle -> end via `next`. `endTurn`: TRP-006, `turn_end` effects, temporary ATK removed, active player switches. | lines 205-222 |
 | **Summon** | Only Lv15 characters from hand, 1 per turn, free, into an empty slot of 7. A summoned unit cannot attack that turn. Lv40+ cannot be summoned ("เรียกได้เฉพาะตัวละคร Lv.15"). | case `summon` line 280-288 |
 | **Attack** | Battle phase only; not on turn 1; each unit once per turn; not on the turn it arrived; locked units (TRP-004) cannot. Target a unit; the player can be attacked only when the enemy has **no units** at all. Defender counter-attacks (same formula) if both survive. | case `attack` 347-368 |
