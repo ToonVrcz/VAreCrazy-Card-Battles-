@@ -1,0 +1,158 @@
+{
+  "global": {
+    "color": {
+      "gold": {
+        "100": {
+          "value": "#fff3c4",
+          "type": "color"
+        },
+        "200": {
+          "value": "#ffe9a0",
+          "type": "color"
+        },
+        "300": {
+          "value": "#ffd978",
+          "type": "color"
+        },
+        "400": {
+          "value": "#ffd54a",
+          "type": "color"
+        },
+        "500": {
+          "value": "#e2b440",
+          "type": "color"
+        },
+        "600": {
+          "value": "#d8aa3f",
+          "type": "color"
+        },
+        "900": {
+          "value": "#5a3a0e",
+          "type": "color"
+        }
+      },
+      "purple": {
+        "500": {
+          "value": "#6b4a9a",
+          "type": "color"
+        },
+        "600": {
+          "value": "#4a3270",
+          "type": "color"
+        },
+        "700": {
+          "value": "#34195a",
+          "type": "color"
+        },
+        "800": {
+          "value": "#2a1244",
+          "type": "color"
+        },
+        "850": {
+          "value": "#1b0b2e",
+          "type": "color"
+        },
+        "900": {
+          "value": "#150826",
+          "type": "color"
+        },
+        "950": {
+          "value": "#12061f",
+          "type": "color"
+        }
+      },
+      "text": {
+        "gold": {
+          "value": "#f3e2b0",
+          "type": "color"
+        },
+        "muted": {
+          "value": "#cdbfe6",
+          "type": "color"
+        }
+      },
+      "status": {
+        "ok": {
+          "value": "#7dffa0",
+          "type": "color"
+        },
+        "danger": {
+          "value": "#ff6b6b",
+          "type": "color"
+        },
+        "danger-soft": {
+          "value": "#ff8a80",
+          "type": "color"
+        }
+      }
+    },
+    "radius": {
+      "sm": {
+        "value": "8px",
+        "type": "sizing"
+      },
+      "md": {
+        "value": "10px",
+        "type": "sizing"
+      },
+      "lg": {
+        "value": "12px",
+        "type": "sizing"
+      },
+      "xl": {
+        "value": "14px",
+        "type": "sizing"
+      },
+      "pill": {
+        "value": "999px",
+        "type": "sizing"
+      }
+    },
+    "space": {
+      "1": {
+        "value": "4px",
+        "type": "sizing"
+      },
+      "2": {
+        "value": "8px",
+        "type": "sizing"
+      },
+      "3": {
+        "value": "12px",
+        "type": "sizing"
+      },
+      "4": {
+        "value": "16px",
+        "type": "sizing"
+      },
+      "6": {
+        "value": "24px",
+        "type": "sizing"
+      }
+    },
+    "font": {
+      "ui": {
+        "value": "Kanit, sans-serif",
+        "type": "fontFamilies"
+      },
+      "display": {
+        "value": "Cinzel, serif",
+        "type": "fontFamilies"
+      }
+    },
+    "layout": {
+      "tap-min": {
+        "value": "44px",
+        "type": "sizing"
+      },
+      "phone-portrait": {
+        "value": "390px",
+        "type": "sizing"
+      },
+      "phone-landscape": {
+        "value": "844px",
+        "type": "sizing"
+      }
+    }
+  }
+}

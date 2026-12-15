@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype · Tournament Hub (HTML/CSS)</title>
+<link rel="stylesheet" href="../dist/tokens.css">
+<style>
+/* A throwaway prototype. All colors, radii, spacing and fonts come from design/dist/tokens.css. Not used by the live game. */
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:var(--vcz-font-ui);color:var(--vcz-color-text-gold);background:radial-gradient(90% 60% at 50% 0,var(--vcz-color-purple-700),var(--vcz-color-purple-900) 60%,var(--vcz-color-purple-950))}
+.hero{display:flex;align-items:center;justify-content:center;gap:var(--vcz-space-2);padding:var(--vcz-space-4)}
+.hero img{width:72px;height:72px;border-radius:var(--vcz-radius-pill);border:2px solid var(--vcz-color-gold-600);object-fit:cover}
+h1{margin:0;font:700 28px var(--vcz-font-display);color:var(--vcz-color-gold-400);text-align:center}
+.sub{color:var(--vcz-color-text-muted);font-size:12px;text-align:center}
+.wrap{display:grid;gap:var(--vcz-space-3);padding:var(--vcz-space-3)}
+.panel{background:var(--vcz-color-purple-850);border:1.5px solid var(--vcz-color-purple-600);border-radius:var(--vcz-radius-xl);padding:var(--vcz-space-3)}
+.panel h2{margin:0 0 var(--vcz-space-2);font-size:14px;color:var(--vcz-color-gold-300)}
+.row{display:flex;justify-content:space-between;padding:var(--vcz-space-1) 0;font-size:13px}
+.ok{color:var(--vcz-color-status-ok)}
+.btn{min-height:var(--vcz-layout-tap-min);width:100%;border:0;border-radius:var(--vcz-radius-lg);background:linear-gradient(var(--vcz-color-gold-300),var(--vcz-color-gold-600));color:var(--vcz-color-gold-900);font:600 15px var(--vcz-font-ui)}
+@media(min-aspect-ratio:1/1){.wrap{grid-template-columns:1fr 1fr}.btn{grid-column:1/-1}}
+</style></head><body>
+<div class="hero"><img src="../../assets/lobby/char/tn-toon.webp" alt=""><img src="../../assets/lobby/char/tn-ball.webp" alt=""><div><h1>Tournament</h1><div class="sub">Prototype ออกแบบด้วย HTML/CSS</div></div><img src="../../assets/lobby/char/tn-nu.webp" alt=""><img src="../../assets/lobby/char/tn-add.webp" alt=""></div>
+<div class="wrap">
+ <div class="panel"><h2>🎁 รางวัล</h2><div class="row"><span>🥇 อันดับ 1</span><b>1,000 Point</b></div><div class="row"><span>🥈 อันดับ 2</span><b>500 Point</b></div><div class="row"><span>สถานะ</span><b class="ok">● เปิดรับสมัคร</b></div></div>
+ <div class="panel"><h2>⚔ รูปแบบการแข่งขัน</h2><div class="row"><span>ระบบ</span><b>Single Elimination</b></div><div class="row"><span>รอบสุดท้าย 2 รอบ</span><b>Bo3</b></div><div class="row"><span>ผู้เล่น</span><b>4 – 32 คน</b></div></div>
+ <button class="btn">สมัครเข้าร่วม</button>
+</div></body></html>
