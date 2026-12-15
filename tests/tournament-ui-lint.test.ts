@@ -35,4 +35,38 @@ describe('play.html tournament pages (Task 12)', () => {
   it('spectating uses the existing spectateRoom', () => {
     expect(fn('bracketHtml') + fn('tourneyView')).toContain('spectateRoom(');
   });
+
+  describe('prep screen, bar and warnings (Task 13)', () => {
+    it('prep screen puts Ready and Edit deck before the deck list (first screenful)', () => {
+      const src = fn('tourneyPrep');
+      expect(src).not.toBe('');
+      const ready = src.indexOf('tnReadyBtn'), edit = src.indexOf('tnEditBtn'), list = src.indexOf('tnDeckPick(');
+      expect(ready).toBeGreaterThan(-1); expect(edit).toBeGreaterThan(-1); expect(list).toBeGreaterThan(-1);
+      expect(ready).toBeLessThan(list); expect(edit).toBeLessThan(list);
+    });
+    it('the sticky bar is mounted on document.body (every page, both orientations) and shifts content', () => {
+      expect(fn('tourneyBar')).toContain('document.body');
+      expect(html).toContain('#tnbar{position:fixed;top:0');
+      expect(html).toContain('body.tnbaron{padding-top');
+    });
+    it('warning banner says what is missing', () => {
+      expect(html).toContain('ยังไม่ได้กด Ready');
+      expect(html).toContain('เด็คยังไม่ผ่านกติกา');
+      const w = fn('warnOnce');
+      expect(w).toContain('navigator.vibrate'); expect(w).toContain('tnBeep');
+      expect(html).toMatch(/vcz_tn_mute/);
+    });
+    it('warnings use the shared engine steps and fire once per step', () => {
+      const src = fn('tnWarnCheck');
+      expect(src).toContain('dueStep'); expect(src).toContain('warnOnce(');
+    });
+    it('no inline event-handler strings in the tournament code', () => {
+      const all = ['tourneyPrep', 'tourneyBar', 'warnOnce', 'tnWarnCheck', 'tnDeckPick'].map(fn).join('\n');
+      expect(all).not.toMatch(/\bon(click|change|input)\s*=\s*["'`]/);
+    });
+    it('hands over to the room using code/token/seat and the deck editor returns to the prep screen', () => {
+      expect(fn('tnEnterRoom')).toMatch(/ON=\{code:/);
+      expect(html).toContain('tnDeckBack()');
+    });
+  });
 });

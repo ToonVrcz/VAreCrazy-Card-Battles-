@@ -73,6 +73,7 @@ describe('tournament API: full flow over HTTP', () => {
     expect(g.data.myMatch.token).toBeNull();
     expect(g.data.matches.filter((m: any) => m.mine)).toHaveLength(1); expect(g.data.matches.every((m: any) => m.winSeat === null)).toBe(true); expect(g.data.matches.every((m: any) => m.roomCode === null)).toBe(true);
     const my = await call('GET', `/api/play/tournaments/${id}/my-match`, { key: P(0).key }); expect(my.status).toBe(200); expect(my.data.status).toBe('prep');
+    expect(typeof my.data.now).toBe('number'); expect(my.data.windowSec).toBe(300); expect(my.data.youReady).toBe(false); expect([0, 1]).toContain(my.data.youSeat);
 
     const lv = await A('GET', `/api/admin/tournaments/${id}/live`); expect(lv.status).toBe(200); expect(lv.data.matches).toHaveLength(2);
     const m1 = (await w.db.query<any>(`SELECT * FROM tournament_matches WHERE tournament_id=$1 AND round=1 ORDER BY slot`, [id])).rows[0];

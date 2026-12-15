@@ -73,7 +73,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
         const tn = new Tournaments(svc);
         if (!a[1] && m === 'GET') return send(res, 200, await tn.list(pkey));
         if (a[1] && !a[2] && m === 'GET') return send(res, 200, await tn.get(pkey, a[1]));
-        if (a[1] && a[2] === 'my-match' && m === 'GET') return send(res, 200, await tn.myMatch(pkey ?? '', a[1]));
+        if (a[1] && a[2] === 'my-match' && m === 'GET') return send(res, 200, { ...(await tn.myMatch(pkey ?? '', a[1])), now: Date.now() });   // now: lets the client correct its clock for the countdown
         if (a[1] && m === 'POST') {
           if (a[2] === 'register') return send(res, 200, await tn.register(pkey ?? '', a[1]));
           if (a[2] === 'withdraw') return send(res, 200, await tn.withdraw(pkey ?? '', a[1]));

@@ -183,9 +183,9 @@ export class Tournaments {
       FROM tournament_matches m JOIN tournaments t ON t.id=m.tournament_id AND t.status<>'draft'
       WHERE m.tournament_id=$1 AND (m.p0=$2::uuid OR m.p1=$2::uuid) ORDER BY m.round DESC LIMIT 1`, [id, pid])).rows[0] : undefined;
     if (!m) throw new AppError(404, 'คุณไม่มีแมตช์ในทัวร์นาเมนต์นี้');
-    const seat = (m.p0 === pid ? 0 : 1) as 0 | 1, hasRoom = !!m.room_code && Array.isArray(m.tokens);
+    const cfg = await this.configOf(id), seat = (m.p0 === pid ? 0 : 1) as 0 | 1, hasRoom = !!m.room_code && Array.isArray(m.tokens);
     return { matchId: m.id as string, round: m.round as number, bestOf: m.best_of as number, gameNo: m.game_no as number, wins: m.wins as number[], status: m.status as 'prep' | 'playing' | 'done',
-      prepDeadline: m.prep_deadline ? new Date(m.prep_deadline).toISOString() : null, opponent: (m.opp ?? null) as string | null, ready: m.ready as boolean[],
+      prepDeadline: m.prep_deadline ? new Date(m.prep_deadline).toISOString() : null, windowSec: (m.game_no === 1 ? cfg.prepSeconds : cfg.betweenGameSeconds) as number, opponent: (m.opp ?? null) as string | null, ready: m.ready as boolean[], youReady: !!(m.ready as boolean[])[seat], youSeat: seat,
       code: hasRoom ? (m.room_code as string) : null, token: hasRoom ? ((m.tokens as (string | null)[])[seat] ?? null) : null, seat: hasRoom ? seat : null };
   }
 
