@@ -129,7 +129,7 @@ describe('Bo3', () => {
     expect((await room(d.room_code)).status).toBe('playing');
   });
 
-  it('a Bo3 final decided 2-1 marks the champion and pays nothing yet', async () => {
+  it('a Bo3 final decided 2-1 marks the champion and records the places (default prizes are zero, so no money moves)', async () => {
     const id = await started(4, 4);
     const [a, b] = await matches(id);
     await play(id, a.id, [0, 0]); await play(id, b.id, [0, 0]);
@@ -139,7 +139,7 @@ describe('Bo3', () => {
     const t = await tour(id);
     expect(t).toMatchObject({ status: 'finished', champion_player_id: fin.p0 });
     expect((await mrow(fin.id)).games).toHaveLength(3);
-    expect((await w.db.query<any>(`SELECT count(*)::int c FROM tournament_prizes WHERE tournament_id=$1`, [id])).rows[0].c).toBe(0);
+    expect((await w.db.query<any>(`SELECT place FROM tournament_prizes WHERE tournament_id=$1 AND player_id=$2`, [id, fin.p0])).rows[0].place).toBe(1);
     expect((await entry(id, fin.p0)).status).toBe('winner');
   });
 });
