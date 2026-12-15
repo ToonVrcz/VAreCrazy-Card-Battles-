@@ -5,6 +5,7 @@ import { validateTournamentDeck } from '../engine/tournament-rules.ts';
 import { GRACE_MS } from '../engine/tournament-time.ts';
 import { completeMatch, drawRound } from './tournament-flow.ts';
 import { TOURNAMENT_SIZES, roundCount } from '../engine/tournament-pairing.ts';
+const FRIENDLY_TTL_H = 6;
 import { normalizeConfig } from './tournament-types.ts';
 import { applyGameResult } from './tournament-settle.ts';
 import type { TConfig, TournamentRow, EntryRow, EntryStatus, TStatus, MatchRow } from './tournament-types.ts';
@@ -50,7 +51,13 @@ export class Tournaments {
     catch (e) { if (e instanceof AppError) return e.message; throw e; }
   }
 
+  /** Friendly rooms nobody started within FRIENDLY_TTL_H hours are cancelled, so abandoned rooms cannot fill the open-room cap. */
+  private async expireFriendly(): Promise<void> {
+    await this.db.query(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE kind='friendly' AND status='checkin' AND created_at < now() - make_interval(hours => $1)`, [FRIENDLY_TTL_H]);
+  }
+
   async list(pkey?: string) {
+    await this.expireFriendly();
     const pid = pkey ? await this.eco.resolve(pkey) : null;
     const rows = (await this.db.query<any>(`SELECT t.id, t.name, t.size, t.status, t.rounds, t.config, t.champion_player_id, t.kind, t.season, t.host_player_id, (SELECT name FROM players WHERE id=t.host_player_id) host_name,
         (SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status<>'removed') entries,
@@ -69,6 +76,7 @@ export class Tournaments {
     if (!name) throw new AppError(422, 'ต้องตั้งชื่อห้อง');
     if (!(TOURNAMENT_SIZES as readonly number[]).includes(size)) throw new AppError(422, `จำนวนผู้เล่นต้องเป็น ${TOURNAMENT_SIZES.join('/')}`);
     const config = normalizeConfig({ cardRules: { maxLevel: b.maxLevel }, prepSeconds: b.prepSeconds });
+    await this.expireFriendly();
     return this.db.transaction(async (tx: Tx) => {
       await tx.query(`SELECT 1 FROM players WHERE id=$1 FOR UPDATE`, [pid]);   // serialises one host's concurrent creates
       if ((await tx.query<any>(`SELECT 1 FROM tournaments WHERE kind='friendly' AND host_player_id=$1 AND status IN ('checkin','running')`, [pid])).rows.length) throw new AppError(409, 'คุณมีห้องแข่งที่ยังเปิดอยู่แล้ว ยกเลิกหรือแข่งให้จบก่อน');
@@ -183,14 +191,24 @@ export class Tournaments {
 
   /** Starts the current game of a match whose seats are both ready: game 1 creates the room, later games rebuild the same room (the previous loser moves first). Decks are read from the entries now,
    *  so a change made in the preparation window is what gets played. Runs inside the caller's transaction on a locked match row; `world` was loaded beforehand. */
-  private async startGame(tx: Tx, t: TournamentRow, m: MatchRow, world: Awaited<ReturnType<Rooms['loadPool']>>): Promise<void> {
+  /** Starts the next game of a match. Returns false when it did not start: a seat whose saved deck is no longer legal (card removed from the pool, level above the tournament limit) loses that game by walkover; both illegal → Ready is cleared and the deadline decides. */
+  private async startGame(tx: Tx, t: TournamentRow, m: MatchRow, world: Awaited<ReturnType<Rooms['loadPool']>>): Promise<boolean> {
     const es = (await tx.query<EntryRow>(`SELECT player_id, deck, evo FROM tournament_entries WHERE tournament_id=$1 AND player_id IN ($2,$3)`, [t.id, m.p0, m.p1])).rows;
     const seat = (pid: string | null) => { const e = es.find(x => x.player_id === pid); return { m: e?.deck ?? null, e: e?.evo ?? null }; };
     const decks: [{ m: string[] | null; e: string[] | null }, { m: string[] | null; e: string[] | null }] = [seat(m.p0), seat(m.p1)], w = { pool: world.pool, pairs: world.pairs, story: world.story };
+    const byId = new Map(world.pool.map(c => [c.id, c])), bad: (0 | 1)[] = [];
+    for (const sd of [0, 1] as const) { const pid = sd === 0 ? m.p0 : m.p1, d = decks[sd]; if (!d.m || !pid || validateTournamentDeck(d.m, d.e ?? [], byId, await this.eco.inventory(pid, tx), t.config.cardRules)) bad.push(sd); }
+    if (bad.length === 2) { await tx.query(`UPDATE tournament_matches SET ready='{f,f}' WHERE id=$1`, [m.id]); return false; }
+    if (bad.length === 1) {
+      const win = (1 - bad[0]) as 0 | 1;
+      if (m.game_no === 1) await completeMatch(tx, m.id, (win === 0 ? m.p0 : m.p1)!, 'walkover'); else await applyGameResult(tx, m, win, 'walkover', 0);
+      return false;
+    }
     let code = m.room_code;
     if (!code) code = await this.rooms.createTournamentRoom(tx, { tid: t.id, matchId: m.id, players: [m.p0!, m.p1!], decks, turnMs: t.config.turnSec ? t.config.turnSec * 1000 : null, gameNo: m.game_no, name: `${t.name} R${m.round}`, world: w });
     else { const last = m.games[m.games.length - 1]; await this.rooms.startTournamentGame(tx, code, { first: (last ? 1 - last.winnerSeat : 0) as 0 | 1, gameNo: m.game_no, decks, world: w }); }
     await tx.query(`UPDATE tournament_matches SET status='playing', room_code=$2, ready='{t,t}' WHERE id=$1`, [m.id, code]);
+    return true;
   }
 
   /** One tournament for the player screens: settings that matter to players, the entry list (names only), the bracket (names, scores, results; a room code only while its game is running so anyone can watch),
@@ -233,7 +251,7 @@ export class Tournaments {
       const m = (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE tournament_id=$1 AND status='prep' AND (p0=$2 OR p1=$2) FOR UPDATE`, [id, pid])).rows[0];
       if (!m) throw new AppError(409, 'ตอนนี้ไม่มีแมตช์ที่ต้องกด Ready');
       const seat = m.p0 === pid ? 0 : 1, ready = [m.ready[0], m.ready[1]]; ready[seat] = true;
-      if (ready[0] && ready[1]) { await this.startGame(tx, t, m, world); return { ok: true as const, started: true }; }
+      if (ready[0] && ready[1]) return { ok: true as const, started: await this.startGame(tx, t, m, world) };
       await tx.query(`UPDATE tournament_matches SET ready=$2::boolean[] WHERE id=$1`, [m.id, `{${ready.join(',')}}`]);
       return { ok: true as const, started: false };
     });
@@ -263,7 +281,7 @@ export class Tournaments {
     if (!due.length) return;
     const world = await this.rooms.loadPool();
     for (const d of due) {
-      await this.db.transaction(async (tx: Tx) => {
+      try { await this.db.transaction(async (tx: Tx) => {
         const t = (await tx.query<TournamentRow>(`SELECT * FROM tournaments WHERE id=$1 AND status='running' FOR UPDATE`, [id])).rows[0];
         const m = t && (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE id=$1 AND status='prep' AND ((ready[1] AND ready[2]) OR prep_deadline + make_interval(secs => $2) < now()) FOR UPDATE`, [d.id, GRACE_MS / 1000])).rows[0];
         if (!t || !m) return;   // someone else settled it first
@@ -276,7 +294,7 @@ export class Tournaments {
         }
         if (m.game_no === 1) await completeMatch(tx, m.id, (winner === 0 ? m.p0 : m.p1)!, 'walkover');   // never showed up for the match
         else await applyGameResult(tx, m, winner, 'walkover', 0);                                          // missed one between-game window: loses that game only
-      });
+      }); } catch (e) { if (!(e instanceof AppError)) throw e; }   // one stuck match must never block the others or the pages that call tick
     }
   }
 }
