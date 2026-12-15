@@ -24,7 +24,7 @@ Let the owner run live, scheduled elimination tournaments for his community (the
 - Works in portrait and landscape with the same functions; no button a player needs requires scrolling.
 
 ## Non-goals (this version)
-- Swiss, round robin, double elimination, a fixed pre-drawn bracket tree, seasons / leagues, entry fees, Discord notifications, replays, player-created tournaments, ranking-based seeding.
+- Swiss, round robin, double elimination, a fixed pre-drawn bracket tree, seasons / leagues, entry fees, Discord notifications, push or e-mail reminders while the page is closed, replays, player-created tournaments, ranking-based seeding.
 - Card wagering of any kind (owner rejected it before).
 - Realtime push: polling is enough (the game already polls every 1.5 s).
 
@@ -68,6 +68,16 @@ Owner's rule: pair by player count; the **remainder (the odd player out) wins by
 - If a player is removed / disqualified / walks over during a round, the pairing of the *next* round simply uses whoever is left; nothing in the structure has to be rebuilt. A removed player's opponent advances.
 - Benefit of drawing per round: no fixed tree to keep consistent, and a late dropout cannot break the bracket.
 
+## Time-running-out warnings (owner round 3)
+Both windows (preparation before a match, and between Bo3 games) show warnings so nobody loses by walkover without noticing.
+- **Countdown** is always visible on the preparation screen and in the big button on the tournament page ("เหลือ 02:30").
+- **Warning steps** at **2 minutes**, **1 minute** and **30 seconds** left (for short windows only the steps that still fit; a window of 60 s or less gets 30 s and 10 s). Each step shows: a banner on the preparation screen that turns red from 30 s, a short vibration on phones (where the browser allows it), and a short sound (muted by the device's silent mode; a mute toggle is remembered per browser). The banner says exactly what is missing: "ยังไม่ได้กด Ready" or "เด็คยังไม่ผ่านกติกา".
+- **Anywhere in the game**: a player who is on another page (lobby, collection, shop) while their window is running gets a **sticky bar at the top** with the countdown and a "ไปที่แมตช์" button, on every page, portrait and landscape. It appears the moment the match becomes playable ("แมตช์ของคุณพร้อมแล้ว") and again at the warning steps.
+- **Out of the page** (tab closed / phone locked): a web push or e-mail would need new infrastructure and permissions, so it is **not in this version**. The tournament page and the admin page show who has not pressed Ready, so the admin can message players on Discord. This is listed in "Later".
+- **Admin view**: the admin panel shows every running window with its countdown and who is not ready yet, with an **extend time (+1 / +3 minutes)** button for a single match, because real events always have a player with a connection problem.
+- Server is the clock: warnings are computed from `prep_deadline` returned by the server (client only displays), and a short grace of 5 s after the deadline is applied so a press sent just in time is not lost.
+- Timer text and steps are fixed in code (not admin-configurable) in this version.
+
 ## Card limits (owner round 2)
 Goal: no inequality from very high-level cards. In this game the main deck holds only Lv.15 characters and non-character cards; **evolved forms (Lv.40, Lv.70, Lv.99) live in the Evolution deck**, so the limit mostly applies there.
 - Per tournament the admin sets `cardRules` in `config`:
@@ -102,7 +112,7 @@ All tables have RLS enabled like the other tables; all access goes through the s
 - List page: cards for Live / Upcoming / Finished (name, size, status, time, prize preview).
 - Detail page, sticky top area (no scrolling needed for the key action): name, status, one big action button that changes with state: **Register** / **Check in** / **Go to my match** / **Watch** / **Withdraw**. Under it: prizes, rules text, then the bracket.
 - Bracket view: columns = rounds drawn so far (the next round shows "random draw when this round ends"), horizontally pannable, my path highlighted, each live match has a Watch button; finished matches show the score (e.g. 2-1); bye players are marked "BYE".
-- **Match preparation screen** (opens from the big button): countdown of the deck window, my deck summary with an **Edit deck** button (the normal deck editor with the tournament's card limits and a red mark on forbidden cards), opponent name, and a **Ready** button. No scrolling needed to reach Ready or Edit deck.
+- **Match preparation screen** (opens from the big button): countdown of the deck window with the warning banner (see Time-running-out warnings), my deck summary with an **Edit deck** button (the normal deck editor with the tournament's card limits and a red mark on forbidden cards), opponent name, and a **Ready** button. No scrolling needed to reach Ready or Edit deck.
 - After a tournament game ends the normal result screen shows plus "Back to tournament" and the Bo3 score; no Point reward line.
 - Admin CMS tab "Tournaments": create form (name, size from the allowed list, prizes, turn seconds, **deck time per match and between games, card limits (highest level, banned cards, Evolution deck size)**, rules text), then a control panel with the state buttons and the entry / match lists with the override actions.
 
@@ -131,7 +141,7 @@ Bracket  R1 | R2 | Semi | Final   (swipe)
 5. End-to-end test with bots in a local run (8 and 6 players), preview link, then the owner's decision.
 
 ## Tests
-Unit: for N in {4,6,8,10,12,16,18,24,32} the round sizes match the table, each round has at most one bye, nobody gets a second bye while someone has none, every player appears exactly once per round, and round count is `ceil(log2 N)`. Card limits: Lv.99 and Lv.70 rejected with the default, a banned card rejected, an empty Evolution deck stays empty (no auto-fill). Integration (PGlite): registration limits, deck change allowed in the preparation window and refused after it, between-game deck window, duplicate entry refused, check-in rejects an illegal deck, Start refuses < 4, a full 6-player run to the final, walkover, Bo3 loser-first, prizes paid once even if `payPrizes` is called twice, tournament game never writes `pvp_matches` or PvP Point. The four XSS / CSP test files must keep passing.
+Unit: for N in {4,6,8,10,12,16,18,24,32} the round sizes match the table, each round has at most one bye, nobody gets a second bye while someone has none, every player appears exactly once per round, and round count is `ceil(log2 N)`. Warning steps: the list of steps for windows of 300 s, 60 s and 15 s; deadline grace of 5 s; admin extend moves the deadline. Card limits: Lv.99 and Lv.70 rejected with the default, a banned card rejected, an empty Evolution deck stays empty (no auto-fill). Integration (PGlite): registration limits, deck change allowed in the preparation window and refused after it, between-game deck window, duplicate entry refused, check-in rejects an illegal deck, Start refuses < 4, a full 6-player run to the final, walkover, Bo3 loser-first, prizes paid once even if `payPrizes` is called twice, tournament game never writes `pvp_matches` or PvP Point. The four XSS / CSP test files must keep passing.
 
 ## Risks and open points (the builder decides unless noted)
 - A deck window lets a player see nothing about the opponent's deck (the opponent's deck is never sent during preparation), so changing the deck cannot be used to counter-pick. Decks are shown only after the game starts, like normal rooms.
