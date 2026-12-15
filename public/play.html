@@ -382,6 +382,7 @@ body.eco.ingame.land .pln{background-image:none!important;background-color:#1a0a
 body.ingame.land #app{position:fixed;left:var(--ox,0px);top:var(--oy,0px);width:1672px;height:941px;max-width:none;min-height:0;margin:0;padding:0;display:block;overflow:hidden;transform:scale(var(--k,1));transform-origin:0 0;font-size:22px;
  background:linear-gradient(180deg,transparent 180px,#12061f 256px),url(/assets/arena/spectators.jpg) 0 0/1672px 256px no-repeat,#12061f}
 body.ingame.land{overflow:hidden;height:100%}
+body.ingame.land.phl #app{background:linear-gradient(180deg,transparent calc(var(--cr,0px) + 180px),#12061f calc(var(--cr,0px) + 256px)),url(/assets/arena/spectators.jpg) 0 var(--cr,0px)/1672px 256px no-repeat,#12061f}
 body.ingame.land::before,body.ingame.land::after{display:none}
 body.ingame.land #app>*{position:absolute;margin:0;box-sizing:border-box}
 body.ingame.land .lo{display:block}
@@ -936,7 +937,7 @@ function targets(){const t={f1:[],f0:[],b1:[],h:[],lp1:false};if(!mode)return t;
 let SELD=null,AKF={};
 const LANDING=()=>document.body.classList.contains('land')&&document.body.classList.contains('ingame');
 const PHCROP=110;
-function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);if(!l){b.classList.remove('phl');return}const W=innerWidth,H=innerHeight;let k=Math.min(W/1672,H/941),cr=0;/* Phone landscape (short and wide screen): the 1672x941 canvas leaves unused side bars. Trim up to PHCROP canvas px off the decorative top (spectator art; the HUD below stays whole) and scale up. */if(H<=520&&W/H>1.85){const kc=Math.min(W/1672,H/(941-PHCROP));if(kc>k){k=kc;cr=Math.max(0,941-H/k)}}b.classList.toggle('phl',cr>0);b.style.setProperty('--k',k);b.style.setProperty('--ox',(W-1672*k)/2+'px');b.style.setProperty('--oy',(cr>0?-cr*k:(H-941*k)/2)+'px')}
+function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);if(!l){b.classList.remove('phl');return}const W=innerWidth,H=innerHeight;let k=Math.min(W/1672,H/941),cr=0;/* Phone landscape (short and wide screen): the 1672x941 canvas leaves unused side bars. Trim up to PHCROP canvas px off the decorative top (spectator art; the HUD below stays whole) and scale up. */if(H<=520&&W/H>1.85){const kc=Math.min(W/1672,H/(941-PHCROP));if(kc>k){k=kc;cr=Math.max(0,941-H/k)}}b.classList.toggle('phl',cr>0);b.style.setProperty('--cr',cr+'px');b.style.setProperty('--k',k);b.style.setProperty('--ox',(W-1672*k)/2+'px');b.style.setProperty('--oy',(cr>0?-cr*k:(H-941*k)/2)+'px')}
 addEventListener('resize',()=>{if(G){fit();render()}});
 try{if(localStorage.getItem('vcz_eco')==='1')document.body.classList.add('eco')}catch(e){}
 const lpw=v=>Math.max(0,Math.min(100,+v||0));
