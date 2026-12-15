@@ -69,4 +69,36 @@ describe('play.html tournament pages (Task 12)', () => {
       expect(html).toContain('tnDeckBack()');
     });
   });
+
+  describe('admin page (Task 14)', () => {
+    const admin = readFileSync(new URL('../public/admin.html', import.meta.url), 'utf8');
+    const afn = (name: string) => {
+      const i = admin.indexOf(`function ${name}(`);
+      if (i < 0) return '';
+      const rest = admin.slice(i + 1), m = rest.search(/\n(async )?function /);
+      return admin.slice(i, m < 0 ? undefined : i + 1 + m);
+    };
+    const names = ['tournamentPage', 'tournamentDetail', 'tdForm', 'tdLive'];
+    it('sidebar contains the Tournament item for super admins', () => {
+      expect(admin).toMatch(/\['tourn','tourn','🏆 Tournament',tournamentPage\]/);
+    });
+    it('page functions exist and use the admin routes', () => {
+      for (const n of names) expect(afn(n), n).not.toBe('');
+      const all = names.map(afn).join('\n');
+      for (const r of ['/admin/tournaments', '/admin/tournament-flag', '/admin/tournament-matches/', "'/open'", "'/start'", "'/cancel'", "'/dq'", "'/remove'", '/live', '/entries']) expect(all, r).toContain(r.replace(/'/g, ''));
+    });
+    it('form has all nine sizes, level choices, prizes, banned picker by card name, evo max and the two windows', () => {
+      const f = afn('tdForm') + admin.slice(admin.indexOf('const TSZ'), admin.indexOf('const TSZ') + 200);
+      expect(f).toContain('[4,6,8,10,12,16,18,24,32]'); expect(f).toContain('[15,40,70,99]');
+      for (const k of ['first', 'second', 'semi', 'participation', 'prepSeconds', 'betweenGameSeconds', 'maxEvoCards', 'banned', 'turnSec']) expect(f, k).toContain(k);
+      expect(f).toMatch(/\.name/);   // the picker shows card names
+    });
+    it('live panel: 3 s refresh, +1 / +3 minute buttons, set result, not-ready names', () => {
+      const l = afn('tdLive') + afn('tournamentDetail');
+      expect(l).toContain('3000'); expect(l).toContain('+1 นาที'); expect(l).toContain('+3 นาที'); expect(l).toContain('/result'); expect(l).toContain('notReady');
+    });
+    it('every interpolation in the tournament admin functions goes through esc()', () => {
+      for (const n of names) for (const m of afn(n).matchAll(/\$\{([^}]*)\}/g)) expect(/^esc\(/.test(m[1].trim()), `${n}: \${${m[1]}}`).toBe(true);
+    });
+  });
 });

@@ -344,6 +344,87 @@ async function storyPage(){const d=await api('/admin/story');
  app.innerHTML=`<h3>📖 Story Mode (Follow You)</h3><p style="font-size:12px;color:#b9a">สวิตช์เปิด/ปิดโหมดเนื้อเรื่องสำหรับผู้เล่นทุกคน · ปิดอยู่ = ปุ่ม Story ไม่โผล่ในเกม และเซิร์ฟเวอร์ไม่รับคำขอ (ดูคนเดียวได้ด้วยลิงก์ /play?story=1 บนเครื่องที่เปิดไว้) · เกมที่กำลังเล่นอยู่ไม่ถูกตัดกลางคัน</p>
  <p>สถานะ: <b style="color:${d.enabled?'#7CFC00':'#f66'}">${d.enabled?'เปิดให้ทุกคน':'ปิดอยู่'}</b> <button id="ste">${d.enabled?'ปิด Story Mode':'เปิด Story Mode'}</button></p>`;
  $('#ste').onclick=async()=>{if(!d.enabled&&!confirm('เปิด Story Mode ให้ผู้เล่นทุกคน?'))return;try{await api('/admin/story',J('PUT',{enabled:!d.enabled}));toast(d.enabled?'ปิด Story Mode แล้ว':'เปิด Story Mode แล้ว',1);storyPage()}catch(e){toast(e.message)}}}
+/* ===== Tournament (admin): list + flag, create/edit form, entries, live panel. DOM is built with textContent only. ===== */
+const TSZ=[4,6,8,10,12,16,18,24,32],TLV=[15,40,70,99];
+const TDST={draft:'ร่าง',registration:'เปิดรับสมัคร',checkin:'เปิดเช็คอิน',running:'กำลังแข่ง',finished:'จบแล้ว',cancelled:'ยกเลิก'};
+const tdE=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=String(txt);return e};
+const tdBtn=(txt,fn,cls)=>{const b=tdE('button',cls||'',txt);b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){toast(e.message)}b.disabled=false};return b};
+let TDT=null,TDC=null;
+const tdStop=()=>{clearInterval(TDT);TDT=null};
+async function tournamentPage(){tdStop();app.textContent='กำลังโหลด…';
+ let L,F;try{[L,F]=await Promise.all([api('/admin/tournaments'),api('/admin/tournament-flag')])}catch(e){app.textContent='';return toast(e.message)}
+ app.textContent='';app.append(tdE('h3','','🏆 Tournament (แข่งแพ้คัดออก)'),tdE('p','','สวิตช์เปิด/ปิดสำหรับผู้เล่นทุกคน · ปิดอยู่ = ปุ่มทัวร์นาเมนต์ไม่โผล่ในเกม (ดูคนเดียวได้ด้วย /play?tournament=1) · เกมที่กำลังแข่งอยู่ไม่ถูกตัดกลางคัน'));
+ const fl=tdE('p'),st=tdE('b','',F.enabled?'เปิดให้ทุกคน':'ปิดอยู่');st.style.color=F.enabled?'#7CFC00':'#f66';fl.append('สถานะ: ',st,' ',tdBtn(F.enabled?'ปิด Tournament':'เปิด Tournament',async()=>{if(!F.enabled&&!confirm('เปิด Tournament ให้ผู้เล่นทุกคน?'))return;await api('/admin/tournament-flag',J('PUT',{enabled:!F.enabled}));toast(F.enabled?'ปิดแล้ว':'เปิดแล้ว',1);tournamentPage()}));app.append(fl);
+ app.append(tdBtn('➕ สร้างทัวร์นาเมนต์ใหม่',()=>tdForm(null),'g'));
+ const box=tdE('div');box.style.marginTop='8px';
+ if(!L.tournaments.length)box.append(tdE('p','','ยังไม่มีทัวร์นาเมนต์'));
+ for(const t of L.tournaments){const c=tdE('div','card');c.style.cursor='pointer';c.append(tdE('b','',t.name),tdE('span','s',' · '+t.size+' คน · สมัคร '+t.entries+' · '+(TDST[t.status]||t.status)));c.onclick=()=>tournamentDetail(t.id);box.append(c)}
+ app.append(box)}
+async function tdForm(t){tdStop();
+ if(!TDC){try{TDC=(await api('/admin/story-decks')).cards}catch(e){TDC=[]}}
+ const c=(t&&t.config)||{},pz=c.prizes||{},cr=c.cardRules||{maxLevel:40,banned:[],maxEvoCards:15},banned=new Set(cr.banned||[]);
+ app.textContent='';app.append(tdE('h3','',t?'✏️ แก้ไข: '+t.name:'➕ สร้างทัวร์นาเมนต์'));
+ const F=tdE('div');F.style.cssText='display:grid;gap:8px;max-width:560px';
+ const fld=(lbl,el)=>{const w=tdE('label');w.append(tdE('span','s',lbl),el);w.style.display='grid';return w},inp=(v,type,ph)=>{const i=tdE('input');i.type=type||'text';i.value=v??'';if(ph)i.placeholder=ph;return i};
+ const nm=inp(t?t.name:'','text','ชื่อทัวร์นาเมนต์');nm.maxLength=60;
+ const sz=tdE('select');for(const n of TSZ){const o=tdE('option','',n+' คน');o.value=n;if(t&&t.size===n||!t&&n===8)o.selected=true;sz.append(o)}
+ const prep=inp(c.prepSeconds??300,'number'),btw=inp(c.betweenGameSeconds??60,'number'),turn=inp(c.turnSec??'','number','ว่าง = ค่าปกติของเกม');
+ prep.min=60;prep.max=900;btw.min=0;btw.max=300;
+ const lv=tdE('select');for(const n of TLV){const o=tdE('option','','เลเวลสูงสุด '+n);o.value=n;if(n===(cr.maxLevel??40))o.selected=true;lv.append(o)}
+ const evo=inp(cr.maxEvoCards??15,'number');evo.min=0;evo.max=15;
+ const rules=tdE('textarea');rules.rows=3;rules.maxLength=1000;rules.value=c.rulesText||'';const when=inp(c.plannedStart||'','text','เช่น 20 ธ.ค. 20:00 (แสดงอย่างเดียว)');
+ F.append(fld('ชื่อ',nm),fld('จำนวนผู้เล่น (4/6/8/10/12/16/18/24/32)',sz),fld('เวลาจัดเด็คก่อนแมตช์ (วินาที 60–900)',prep),fld('เวลาระหว่างเกม Bo3 (วินาที 15–300, 0 = เปลี่ยนเด็คไม่ได้)',btw),fld('เวลาต่อเทิร์น (วินาที)',turn),fld('เลเวลการ์ดสูงสุด',lv),fld('เด็คอีโวสูงสุด (ใบ)',evo));
+ const PZ=[['first','🥇 แชมป์'],['second','🥈 รองแชมป์'],['semi','🥉 รอบรองชนะเลิศ (ตกรอบ)'],['participation','เข้าร่วม']],pin=new Map();
+ const pg=tdE('div');pg.append(tdE('b','','รางวัล (Point / Coin)'));
+ for(const [k,l] of PZ){const r=tdE('div','row');r.style.alignItems='center';const a=inp((pz[k]||{}).points||0,'number'),b=inp((pz[k]||{}).coin||0,'number');a.min=0;b.min=0;a.style.width=b.style.width='110px';r.append(tdE('span','',l+' '),a,tdE('span','s',' Point '),b,tdE('span','s',' Coin'));pin.set(k,[a,b]);pg.append(r)}
+ F.append(pg);
+ const bp=tdE('div');bp.append(tdE('b','','การ์ดต้องห้าม (เลือกตามชื่อ)'));const chips=tdE('div'),q=inp('','search','ค้นหาชื่อการ์ด'),res=tdE('div');res.style.cssText='max-height:180px;overflow:auto;border:1px solid #4a3270;border-radius:8px;padding:4px';
+ const nmOf=id=>{const x=TDC.find(z=>z.id===id);return x?x.name:id};
+ const drawChips=()=>{chips.textContent='';for(const id of banned){const s=tdE('span','s',nmOf(id)+' ✕ ');s.style.cssText='cursor:pointer;border:1px solid #f66;border-radius:99px;padding:1px 8px;margin:2px;display:inline-block';s.onclick=()=>{banned.delete(id);drawChips();drawRes()};chips.append(s)}};
+ const drawRes=()=>{res.textContent='';const k=q.value.trim().toLowerCase();let n=0;for(const x of TDC){if(banned.has(x.id)||(k&&!String(x.name).toLowerCase().includes(k)))continue;if(++n>60)break;const r=tdE('div','',x.name+(x.level?' (Lv.'+x.level+')':''));r.style.cssText='cursor:pointer;padding:3px 4px';r.onclick=()=>{banned.add(x.id);drawChips();drawRes()};res.append(r)}if(!n)res.append(tdE('div','s','ไม่พบการ์ด'))};
+ q.oninput=drawRes;drawChips();drawRes();bp.append(chips,q,res);F.append(bp,fld('กติกาเพิ่มเติม (แสดงให้ผู้เล่นเห็น)',rules),fld('กำหนดการ (ข้อความ)',when));
+ const row=tdE('div','row');
+ row.append(tdBtn(t?'บันทึก':'สร้าง',async()=>{const P=Object.fromEntries(PZ.map(([k])=>[k,{points:+pin.get(k)[0].value||0,coin:+pin.get(k)[1].value||0}]));
+  const body={name:nm.value,size:+sz.value,config:{prizes:P,turnSec:turn.value===''?null:+turn.value,prepSeconds:+prep.value,betweenGameSeconds:+btw.value,cardRules:{maxLevel:+lv.value,banned:[...banned],maxEvoCards:+evo.value},rulesText:rules.value,plannedStart:when.value||null}};
+  const r=t?await api('/admin/tournaments/'+t.id,J('PUT',body)):await api('/admin/tournaments',J('POST',body));toast('บันทึกแล้ว',1);tournamentDetail(t?t.id:r.id)},'g'),tdBtn('ยกเลิก',()=>t?tournamentDetail(t.id):tournamentPage()));
+ F.append(row);app.append(F)}
+function tdLive(box,L){box.textContent='';if(!L.matches.length){box.append(tdE('p','s','ไม่มีแมตช์ที่กำลังเตรียม/แข่ง'));return}
+ for(const m of L.matches){const c=tdE('div','card');c.style.cssText='display:block;cursor:default';
+  const a=m.players[0],b=m.players[1],t=tdE('div'),cd=tdE('b','',m.secondsLeft===null?'':m.secondsLeft+' วิ');cd.dataset.left=m.secondsLeft===null?'':m.secondsLeft;cd.className='tdcd';
+  t.append(tdE('b','','รอบ '+m.round+' · '),(a.name||'—')+' vs '+(b.name||'—'),' · '+(m.bestOf===3?'Bo3 เกม '+m.gameNo+' ('+m.wins[0]+'–'+m.wins[1]+')':'Bo1')+' · '+(m.status==='prep'?'เตรียมเด็ค ':'กำลังแข่ง '),cd);c.append(t);
+  if(m.status==='prep'){c.append(tdE('div','s','ยังไม่ Ready: '+(m.notReady.length?m.notReady.join(', '):'— (พร้อมทั้งคู่)')));
+   const r=tdE('div','row');r.append(tdBtn('+1 นาที',async()=>{await api('/admin/tournament-matches/'+m.id+'/extend',J('POST',{seconds:60}));toast('ต่อเวลาแล้ว',1)}),tdBtn('+3 นาที',async()=>{await api('/admin/tournament-matches/'+m.id+'/extend',J('POST',{seconds:180}));toast('ต่อเวลาแล้ว',1)}));c.append(r)}
+  if(m.roomCode)c.append(tdE('div','s','ห้อง: '+m.roomCode));
+  const w=tdE('div','row');for(const p of m.players){if(!p.id)continue;w.append(tdBtn('ให้ '+(p.name||'?')+' ชนะ',async()=>{if(!confirm('ตัดสินให้ '+(p.name||'?')+' ชนะแมตช์นี้?'))return;await api('/admin/tournament-matches/'+m.id+'/result',J('POST',{winnerPlayerId:p.id}));toast('บันทึกผลแล้ว',1)},'r'))}c.append(w);box.append(c)}}
+async function tournamentDetail(id){tdStop();app.textContent='กำลังโหลด…';
+ let D,E;try{[D,E]=await Promise.all([api('/admin/tournaments/'+id),api('/admin/tournaments/'+id+'/entries')])}catch(e){app.textContent='';toast(e.message);return tournamentPage()}
+ const t=D.tournament,E2=E.entries;app.textContent='';const root=tdE('div');root.id='tdv';app.append(root);
+ const hd=tdE('h3','','🏆 '+t.name+' · '+t.size+' คน · '+(TDST[t.status]||t.status));root.append(hd);
+ const acts=tdE('div','row');acts.append(tdBtn('‹ รายการ',()=>tournamentPage()));
+ const post=(p,b)=>api('/admin/tournaments/'+id+p,J('POST',b||{}));
+ if(t.status==='draft'||t.status==='registration')acts.append(tdBtn('✏️ แก้ไขกติกา',()=>tdForm(t)));
+ if(t.status==='draft')acts.append(tdBtn('📢 เปิดรับสมัคร',async()=>{await post('/open',{stage:'registration'});tournamentDetail(id)},'g'));
+ if(t.status==='registration')acts.append(tdBtn('🛬 เปิดเช็คอิน (ล็อกกติกา)',async()=>{if(!confirm('เปิดเช็คอิน? แก้กติกาไม่ได้อีก'))return;await post('/open',{stage:'checkin'});tournamentDetail(id)},'g'));
+ const drop=new Set();
+ if(t.status==='checkin')acts.append(tdBtn('▶ เริ่มแข่ง (สุ่มคู่รอบแรก)',async()=>{const n=E2.filter(e=>e.status==='checked_in'&&!drop.has(e.playerId)).length;if(!confirm('เริ่มแข่งด้วย '+n+' คน? คนที่ยังไม่เช็คอินจะถูกตัดออก'))return;await post('/start',{drop:[...drop]});toast('เริ่มแข่งแล้ว',1);tournamentDetail(id)},'g'));
+ if(t.status==='registration'||t.status==='checkin'||t.status==='running')acts.append(tdBtn('⛔ ยกเลิกทัวร์นาเมนต์',async()=>{if(!confirm('ยกเลิกทัวร์นาเมนต์นี้? ย้อนกลับไม่ได้'))return;await post('/cancel');tournamentDetail(id)},'r'));
+ root.append(acts);
+ const c=t.config||{},cr=c.cardRules||{},pz=c.prizes||{},pt=k=>(pz[k]?pz[k].points:0)+' P + '+(pz[k]?pz[k].coin:0)+' C';
+ root.append(tdE('p','s','กติกา: เลเวลสูงสุด '+cr.maxLevel+' · อีโวสูงสุด '+cr.maxEvoCards+' · ห้ามใช้ '+((cr.banned||[]).length)+' ใบ · เตรียมเด็ค '+c.prepSeconds+' วิ · ระหว่างเกม '+c.betweenGameSeconds+' วิ · รางวัล 🥇 '+pt('first')+' · 🥈 '+pt('second')+' · 🥉 '+pt('semi')+' · เข้าร่วม '+pt('participation')));
+ if(t.status==='checkin'){const n=E2.filter(e=>e.status==='checked_in').length;root.append(tdE('p','s','เช็คอินแล้ว '+n+' คน — เริ่มได้เมื่อเป็น 4/6/8/10/12/16/18/24/32 คน ถ้าไม่ตรง ติ๊ก "ตัดออก" ที่ผู้เล่นด้านล่าง'))}
+ const lv=tdE('div');lv.id='tdlive';if(t.status==='running'){root.append(tdE('h4','','แมตช์ที่กำลังดำเนินอยู่ (รีเฟรชทุก 3 วินาที)'),lv)}
+ root.append(tdE('h4','','ผู้เล่น ('+E2.filter(e=>e.status!=='removed').length+')'));
+ const tb=tdE('table');tb.style.width='100%';const hr=tdE('tr');for(const x of ['ชื่อ','สถานะ','เด็ค','จัดการ'])hr.append(tdE('th','',x));tb.append(hr);
+ for(const e of E2){const r=tdE('tr');r.append(tdE('td','',e.name),tdE('td','',e.status+(e.finalPlace?' · อันดับ '+e.finalPlace:'')),tdE('td','',e.status==='removed'?'—':e.deckValid?'✔ ผ่าน':'✖ '+(e.reason||'ไม่ผ่าน')));
+  const a=tdE('td');
+  if(t.status==='checkin'&&e.status==='checked_in'){const l=tdE('label','s'),k=tdE('input');k.type='checkbox';k.onchange=()=>{if(k.checked)drop.add(e.playerId);else drop.delete(e.playerId)};l.append(k,' ตัดออก');a.append(l)}
+  if(e.status!=='removed'&&e.status!=='eliminated'&&e.status!=='dq'&&e.status!=='winner'&&t.status!=='finished'&&t.status!=='cancelled'){
+   if(t.status==='running')a.append(tdBtn('DQ',async()=>{if(!confirm('ตัดสิทธิ์ '+e.name+'? คู่แข่งจะชนะทันที'))return;await post('/dq',{playerId:e.playerId});tournamentDetail(id)},'r'));
+   else a.append(tdBtn('นำออก',async()=>{if(!confirm('นำ '+e.name+' ออกจากทัวร์นาเมนต์?'))return;await post('/remove',{playerId:e.playerId});tournamentDetail(id)},'r'))}
+  r.append(a);tb.append(r)}
+ root.append(tb);
+ if(t.status==='running'){const EVERY=3000;let tick=0,L=null;const paint=()=>{if(L)tdLive(lv,L)},load=async()=>{try{const x=await api('/admin/tournaments/'+id+'/live');if(x.tournament.status!==t.status){tournamentDetail(id);return}L=x;paint()}catch(e){}};
+  load();TDT=setInterval(()=>{if(!document.getElementById('tdv')){tdStop();return}tick++;if(tick%(EVERY/1000)===0)load();else document.querySelectorAll('#tdlive .tdcd').forEach(s=>{const v=+s.dataset.left;if(s.dataset.left!==''&&v>0){s.dataset.left=v-1;s.textContent=(v-1)+' วิ'}})},1000)}}
 async function avatars(){const d=await api('/avatars'),w=can('write');
  app.innerHTML=`<h3>🧑‍🎤 อวาตาร์ผู้เล่น (${esc(d.items.length)})</h3><p style="font-size:12px;color:#b9a">รูปโปรไฟล์ที่ผู้เล่นเลือกได้ — เริ่มต้นใช้รูปจากการ์ดตัวละคร Lv.15 · อัปโหลดเพิ่มได้ (JPG/PNG/WEBP ภาพสี่เหลี่ยมจัตุรัสจะสวยที่สุด) · ปิดใช้งาน = ผู้เล่นเลือกใหม่ไม่ได้ (คนที่ใช้อยู่ยังเห็นรูปเดิม)</p>
  ${w?`<div class="row" style="align-items:center"><input id="avl" placeholder="ชื่อรูป" maxlength="40"><input id="avf" type="file" accept="image/png,image/jpeg,image/webp"><button id="avu" class="g">อัปโหลดเพิ่ม</button><button id="avs">🔄 ซิงค์จากการ์ด Lv.15</button></div>`:''}
@@ -459,7 +540,7 @@ function nav(){const N=$('#nav');N.textContent='';const W=can('write'),U=can('us
   ['🧭 ภาพรวม (Overview)',[['dash',null,'📊 Dashboard',dashboard],['recent',null,'🕘 กิจกรรมล่าสุด',auditPage],['review',null,'📝 รอตรวจสอบ',()=>openList('in_review')],['health',null,'🩺 สถานะระบบ / ความเข้ากันได้',()=>soon('สถานะระบบ / ความเข้ากันได้','จะบอกว่าข้อมูลใดเอนจินเกมใช้จริง เมื่อตรวจสอบกับเอนจินครบแล้ว'),1]]],
   ['🃏 การ์ด (Card Studio)',[['n1','n1','🃏 ทุกการ์ด',()=>openList('')],...(W?[['create',null,'➕ สร้างการ์ด',async()=>{await openList('');const n=$('#new');if(n)n.click()}]]:[]),['types',null,'🗂 ประเภทการ์ด / เทมเพลต',()=>soon('ประเภทการ์ด / เทมเพลต','การเพิ่มประเภทการ์ดใหม่ต้องแก้เอนจินเกมด้วย ยังไม่เปิดให้ทำจากหน้านี้'),1],['fxb',null,'⚡ Effect Builder',async()=>{await openList('');toast('Effect Builder อยู่ในหน้าแก้ไขการ์ด: เลือกการ์ด แล้วดูส่วน "ความสามารถ"',true)}],['n5','n5','🖼 กรอบการ์ด',frames],['n8','n8','🧑‍🎤 อวาตาร์',avatars],['n9','n9','🖼 รูปในเกม',siteImgs],['n10','n10','🎉 กิจกรรม / ประกาศ',eventsAdmin],['n11','n11','🧪 ทดสอบการ์ดในเกม',testGame],['n12','n12','🐞 รายงานปัญหา',feedbackAdmin],['media',null,'📁 คลังสื่อ',()=>soon('คลังสื่อ','ตอนนี้อัปโหลดรูปได้ในหน้าแก้ไขการ์ด กรอบ อวาตาร์ และรูปในเกม ยังไม่มีคลังรวม'),1],['ie',null,'⇅ นำเข้า / ส่งออก',()=>openList('','s-ie')]]],
   ['🧬 ระบบเกม (Game Systems)',[['evo',null,'🧬 Evolution Chains',()=>soon('Evolution Chains','ยังไม่มีหน้าแก้ไขสายวิวัฒนาการ (ดูได้ผ่านการ์ดแต่ละใบ)'),1],['n7','n7','🧩 ตั้งค่าละเอียด (Fusion / Story / สังกัด ต่อการ์ด)',bulkMeta],['fus',null,'🔗 สูตร Fusion',()=>openSys('s-fusion')],['story',null,'📖 Story',()=>openSys('s-story')],['aff',null,'🏷 สังกัด & Synergy',()=>openSys('s-aff')],['elem',null,'🔥 ธาตุ (Elements)',()=>soon('ธาตุ (Elements)','ตารางธาตุต้องแก้ในโค้ดและ build ใหม่ ยังแก้จากหน้านี้ไม่ได้'),1],['cls',null,'👤 Class / Race / Gender',()=>soon('Class / Race / Gender','ตอนนี้ตั้งค่า Gender ได้ในหน้า "ตั้งค่าละเอียด" ส่วน Class / Race ยังไม่มีระบบ'),1]]],
-  ['⚙ กติกา (Game Rules)',[['n4','n4','⚙ กติกา (Rules overview)',()=>openSys('s-rules')],...(W?[['bal',null,'⚖️ บาลานซ์ / เทียร์',balancePage],['sdk',null,'📖 Story Deck ศัตรู',storyDecks]]:[]),['deck',null,'✅ ตรวจเด็ค',()=>openSys('s-deck')],...(U?[['n6','n6','🛒 Economy / Shop / ผู้เล่น',economy]]:[]),...(U?[['beta','beta','🧪 เบต้าเทสต์ (ลิงก์)',betaPage],['story','story','📖 Story Mode เปิด/ปิด',storyPage]]:[])]],
+  ['⚙ กติกา (Game Rules)',[['n4','n4','⚙ กติกา (Rules overview)',()=>openSys('s-rules')],...(W?[['bal',null,'⚖️ บาลานซ์ / เทียร์',balancePage],['sdk',null,'📖 Story Deck ศัตรู',storyDecks]]:[]),['deck',null,'✅ ตรวจเด็ค',()=>openSys('s-deck')],...(U?[['n6','n6','🛒 Economy / Shop / ผู้เล่น',economy]]:[]),...(U?[['beta','beta','🧪 เบต้าเทสต์ (ลิงก์)',betaPage],['story','story','📖 Story Mode เปิด/ปิด',storyPage],['tourn','tourn','🏆 Tournament',tournamentPage]]:[])]],
   ['🚀 การเผยแพร่ (Publishing)',[...[['draft','Draft'],['in_review','Review'],['approved','Approved'],['published','Published'],['archived','Archived']].map(([s,l])=>['pub-'+s,null,'• '+l,()=>openList(s)]),['audit',null,'📜 Audit History',auditPage]]],
   ['👥 ผู้ดูแล (Administration)',[...(U?[['n2','n2','👥 ผู้ใช้ & สิทธิ์',users],['sd',null,'⭐ เด็คแนะนำ',sharedDecks],['gfx',null,'🎨 กราฟิก (สีธาตุ/ฉาก)',gfxPage]]:[]),['n3','n3','🔑 บัญชีฉัน',account]]]
  ];
