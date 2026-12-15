@@ -1,5 +1,7 @@
 # VAreCrazy Card Battle — Handoff Summary (for ChatGPT)
 
+> **⚠️ HISTORICAL (2026-11-11).** Several numbers below are outdated; `CLAUDE.md` is the current source of truth. Corrections: hand max 10; PvP win 50 / loss 10 Point (not 200), every 50th match +10 Coin; migrations now 001–083; direct attack cap 60 LP.
+
 Date: 2026-11-11 · Owner: Toon (works mostly from a phone → keep replies short, **reply in Thai**).
 
 ## 1. Project in one paragraph
@@ -23,7 +25,7 @@ Stack: **TypeScript + Supabase (Postgres + Edge Function) + Vercel**. Avoid anyt
 - `src/server/` — api.ts (routes), rooms.ts (online rooms, 1.5 s polling, timers processed lazily on poll/act), economy.ts (players/wallet/shop), admin services.
 - `src/edge/index.ts` — Supabase edge entry (Deno). `src/universe/` — Universe contract + adapter (unused).
 - `public/play.html`, `public/admin.html` — vanilla JS pages. `public/engine.js` is a **generated** browser bundle.
-- `db/migrations/NNN_*.up.sql|down.sql` — 001…013, all applied to production. `db/seed/*.json` — cards, elements, fusion pairs.
+- `db/migrations/NNN_*.up.sql|down.sql` — 001…013 at the time of writing (now 001–083), all applied to production. `db/seed/*.json` — cards, elements, fusion pairs.
 - `assets/` — card art (.jpg), card back, frames.
 - `vercel.json` — rewrites: `/` → admin, `/play` → play.html, `/api/*` → Supabase function, `/media/*` → Supabase storage.
 - `tests/` — vitest + PGlite (in-memory Postgres).
@@ -39,7 +41,7 @@ Stack: **TypeScript + Supabase (Postgres + Edge Function) + Vercel**. Avoid anyt
 - Rollback: Vercel dashboard rollback for web; for the edge function rebuild the bundle from an older commit and redeploy.
 
 ## 6. Game design (decided by Toon)
-- 2 players · LP 100 · hand max 5 · 7 field slots + 5 back-row slots (spell/trap).
+- 2 players · LP 100 · hand max 10 (was 5) · 7 field slots + 5 back-row slots (spell/trap).
 - Main deck 40 cards (max 3 copies, at least 3 Lv.15 characters).
 - Phases: main → battle → end. First player cannot attack on turn 1.
 - Damage = ATK − DEF (min 1), with counter-attack. Element multiplier 1.5 / 0.75.
@@ -51,7 +53,7 @@ Stack: **TypeScript + Supabase (Postgres + Edge Function) + Vercel**. Avoid anyt
 
 ## 7. Economy
 - Guest profile (secret key in browser, hashed in DB); starter 500 points.
-- PvP match (≥ 6 turns) = 200 points; every 10th match = +10 Vrcoin.
+- PvP match (≥ 6 turns): win 50 / loss 10 Point; every 50th match = +10 Coin (was 200 points / every 10th).
 - Shop: Lv.40 = 500 points; Lv.70 = 100 Vrcoin; Lv.99 price not set. Max 3 copies per card. Prices editable in Admin.
 
 ## 8. Online play

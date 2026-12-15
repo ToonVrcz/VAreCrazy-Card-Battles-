@@ -501,6 +501,7 @@ function step(g: Game, a: Action): Game {
       };
       const top = piece(a.top, a.topField), bot = piece(a.bottom, a.bottomField);
       if (fc.type !== 'fusion') fail('ต้องใช้การ์ดฟิวชั่น'); if (me.sigUsed) fail('เทิร์นที่ใช้ Signature แล้ว อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ไม่ได้'); if (me.evolved) fail('อัญเชิญพิเศษ (อีโว/ฟิวชั่น) ได้ 1 ครั้งต่อเทิร์น');
+      for (const [pc, ff] of [[top, a.topField], [bot, a.bottomField]] as const) if (!ff && pc.level !== 15) fail('ต้องเป็นตัวละคร Lv.15');
       const handIdx = [a.fusion, ...(a.topField ? [] : [a.top]), ...(a.bottomField ? [] : [a.bottom])], fieldIdx = [...(a.topField ? [a.top] : []), ...(a.bottomField ? [a.bottom] : [])];
       if (new Set(handIdx).size !== handIdx.length || new Set(fieldIdx).size !== fieldIdx.length) fail('ต้องเลือกการ์ดคนละใบ');
       const b = fusionBonus(g, top, bot) ?? fail('การ์ดสองใบนี้ไม่ได้ติ๊กเป็นคู่ Fusion กัน');

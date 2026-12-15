@@ -23,7 +23,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   elements: Object.fromEntries(Object.entries(elementsJson.elements as Record<string, { strong: string[] }>).map(([k, v]) => [k, [...v.strong]])),
   synergy: DEFAULT_SYNERGY,
   fusionAny: null,
-  fusionStack: { top: 100, bottom: 50 },
+  fusionStack: { top: 100, bottom: 30 },
 };
 /** Keys of game_rules that feed a game, with the shape check used when an admin edits them. Returns an error message or null. */
 export const CONFIG_RULE_KEYS = ['starting_lp', 'hand_max', 'evolution_sacrifice', 'evolution_sacrifice_same_level', 'element_multiplier', 'element_matrix', 'synergy_cap', 'fusion_any_pair', 'fusion_stack_stats'] as const;
