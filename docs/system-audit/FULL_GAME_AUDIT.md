@@ -1,0 +1,34 @@
+# FULL GAME AUDIT — Phase 0 + Phase 1 (2026-12-15)
+
+Scope: verify `FULL_GAME_AUDIT_CLAUDE_HANDOFF.md` (PR #54) against current source and a **read-only** look at production (SELECT / advisor only; nothing written, nothing deployed, no merge to main).
+Ref: `main` 4c24bb0 (+ docs/story/splash merges). Status per finding: CONFIRMED (evidence), REFUTED, or UNVERIFIED.
+
+## Executive summary
+- Automated baseline is green: 961 tests pass, bundles match source.
+- **One real P1 (security config):** 5 production tables have RLS off and `anon`/`authenticated` hold full grants (see S-01).
+- The handoff has factual errors about seed counts and Tournament/migration status (H-01..H-04). Several "historical risks" are already fixed.
+- No gameplay/balance/HP/ATK change was made or proposed here.
+
+## Findings
+| ID | Sev | Status | Finding | Evidence | Proposed fix (not applied) |
+|---|---|---|---|---|---|
+| S-01 | **P1** | CONFIRMED (config); exploitability UNVERIFIED | `public.shared_decks`, `card_balance`, `gfx_config`, `avatars`, `site_images` have **RLS disabled**; `anon` and `authenticated` have SELECT/INSERT/UPDATE/DELETE/TRUNCATE on them. If PostgREST exposes `public` (default), anyone with the public anon key could rewrite/truncate them (e.g. `gfx_config` colours, shared decks, avatars, site images). All other tables have RLS on with no policy (= deny). | Supabase security advisor `rls_disabled_in_public` (5 tables); `information_schema.role_table_grants`. Created by migrations 034/035/054/057/073 without `ENABLE ROW LEVEL SECURITY`. | New migration: `ALTER TABLE … ENABLE ROW LEVEL SECURITY` on the 5 tables (+ optionally `REVOKE ALL … FROM anon, authenticated`). The app uses the service/server connection so it should be unaffected; test on a disposable DB first. Needs owner OK to apply. |
+| S-02 | P3 | CONFIRMED | Pair-limit anti-farming is **fail-open**: if the history query errors, the limit is skipped and only logged. | `src/server/rooms.ts` `eligible()` catch block | Acceptable by design (game must finish); add alert/metric. |
+| A-02 | — | REFUTED as open risk | PvP settlement is idempotent: `meta.rewarded` guard under `SELECT … FOR UPDATE` on the room row; surrender/timeout seat unpaid; same/guest profile unpaid; pair cap 3/day with `pg_advisory_xact_lock`; Story & Tournament games bypass PvP rewards. | `rooms.ts` `settle`, `eligible`; tests "a finished PvP match pays both profiles once…", "a surrendering player is never paid…" pass | none. Remaining unknown: real two-player production match behaviour (14 `pvp_matches` rows exist). |
+| A-03 | — | Partly verified | Admin routes call server-side `need(u, perm)` (`src/server/api.ts:15`); 18 `/api/admin/*` routes checked by grep, all use `need`. XSS lint (124 tests) passes. Full permission matrix not exhaustively enumerated. | `api.ts` | Add a generated test that every `/api/admin/*` route rejects a no-permission user. |
+| A-04 | — | REFUTED | `public/engine.js` and `public/admin-tools.js` are byte-identical to a fresh build. Edge bundle not compared (needs deployed body). | `cmp` | none |
+| A-05 | P3 | PARTLY | Production migration list ends at `083_tournament_friendly`; matches repo (001–083, 020 skipped, 015 applied as `014_level_frames`). Production names show some different order/names (e.g. 078/079 recorded as `story_enemy_decks`/`story_deck_library`). `CLAUDE.md` "next migration = 084" is correct; the top of CLAUDE.md "Never deploy…" text and older status blocks are fine. | `list_migrations` | none |
+| A-06 | P2 | CONFIRMED (unchanged) | Effect trigger `combo` is still registered as **unsupported** ("เอนจินยังไม่มี Combo"); `once_per_game` is per **unit instance** (`u.used[k]`), not per player per match. | `effect-registry.ts:28`; `game.ts:317,330` | Keep marked unsupported; propose engine work separately. Document semantics. |
+| A-11 | P2 | CONFIRMED | No `.github/` directory and no CI; `package.json` has only `test`/`dev`; no typecheck/lint. Full suite takes ~13 min. | repo tree | Add CI only with owner approval (note: Vercel CI exists but isn't configured here). |
+| A-12 | P3 | CONFIRMED | Docs drift: `docs/system-audit/ENGINE_RULE_AUDIT.md` says hand max 5 and "draw with full hand does nothing"; code/production `hand_max` = 10 and overflow goes to graveyard (CLAUDE.md). `HANDOFF-CHATGPT.md` still says PvP = 200 points, evolution etc. (dated 2026-11-11). | `RULES.handMax:10` in `game.ts:20`; prod `game_rules.hand_max=10` | Mark old docs "historical" or refresh. |
+| H-01 | P3 | CONFIRMED error in handoff | Handoff says seeds total **114** rows. Actual `db/seed/*-cards.json`: 52 characters + 69 spells + 54 traps + 2 support = **177** (it omitted `signature-cards.json` 39 and `element-cards.json` 24). Production: 52 char, 71 spell, 60 trap, 1 evo, 1 fusion = **185**, all `published`. Difference (8) is explained by migrations (e.g. counter-traps 074) not in seed JSON. | seed count script; prod SELECT | Don't use 114/70 as the catalog size. |
+| H-02 | P3 | CONFIRMED error | Handoff says Tournament flag "can be switched" and lists 083 as unverified; prod `feature_flags`: `tournament=false`, `story=true`. Migrations 082/083 are applied in production. | prod SELECT, `list_migrations` | none |
+| H-03 | P3 | CONFIRMED | Handoff's "Lv15 42 / Lv40 7 / Lv70 3" refers to older numbers; production has 52 published characters (all levels). | prod SELECT | none |
+| H-04 | info | CONFIRMED | `game_rules` has 32 rows in prod; includes `fusion_any_pair.enabled=false`, `hand_max=10`, `element_matrix` includes `alchemy`/`wind` (the 2026-11-19 snapshot's "absent" note is stale). | prod SELECT | refresh the snapshot docs |
+| D-01 | P2 | UNVERIFIED | Seed JSON vs production drift for Fusion partners/Story/Synergy/draw tiers exists (CLAUDE.md says client seed mirrors prod since 2026-12-08). Not diffed card by card in this pass. | — | Phase 3 per-card runtime map |
+
+## Not done yet (honest limits)
+Phase 2 deep dives (every admin route's permission, upload/path validation, economy ledger race tests), Phase 3 per-card runtime compatibility CSV, Evolution/Fusion property tests, Tournament browser e2e, migration down/up replay, balance review (Phase 4). No fix was implemented; no production data changed.
+
+## Recommendation per subsystem
+Engine/combat: READY (tests green, no new defect found). PvP settlement: READY pending a real two-player production match. Economy: READY (no race found in code read; ledger deep-test pending). Story: READY (switch ON). Tournament: NOT YET enabled (flag OFF) — run its browser e2e before turning on. Database exposure: **NOT READY until S-01 is fixed.**
