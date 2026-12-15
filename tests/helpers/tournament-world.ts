@@ -5,6 +5,7 @@ import { CardService } from '../../src/server/service';
 import { Rooms } from '../../src/server/rooms';
 import { Economy } from '../../src/server/economy';
 import { TournamentAdmin } from '../../src/server/tournament-admin';
+import { Tournaments } from '../../src/server/tournament';
 import { seedPool, legalDeck } from './seed-pool';
 
 const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
@@ -25,6 +26,18 @@ export async function tournamentWorld(n: number) {
     players.push({ key: p.key, id, name: 'P' + (i + 1) });
   }
   const ev = (lv: number) => forms.filter(c => c.level === lv).map(c => c.id);
-  return { db, svc, admin, rooms: new Rooms(svc), eco, ta: new TournamentAdmin(svc), players, deck, evo40: ev(40), evo70: ev(70), pool };
+  return { db, svc, admin, rooms: new Rooms(svc), eco, ta: new TournamentAdmin(svc), tour: new Tournaments(svc), players, deck, evo40: ev(40), evo70: ev(70), pool };
 }
 export type TWorld = Awaited<ReturnType<typeof tournamentWorld>>;
+
+/** Creates a tournament and moves it to the given stage ('registration' | 'checkin'). */
+export async function openTournament(w: TWorld, size: number, stage: 'registration' | 'checkin' = 'registration', config: unknown = {}) {
+  const { id } = await w.ta.create(w.admin, { name: 'Cup', size, config });
+  await w.ta.open(w.admin, id, 'registration');
+  if (stage === 'checkin') await w.ta.open(w.admin, id, 'checkin');
+  return id;
+}
+/** Registers the first `n` world players and checks them all in with the world's legal deck and no Evolution deck. */
+export async function checkInAll(w: TWorld, id: string, n = w.players.length, evo: string[] = []) {
+  for (const p of w.players.slice(0, n)) { await w.tour.register(p.key, id); await w.tour.checkIn(p.key, id, w.deck, evo); }
+}

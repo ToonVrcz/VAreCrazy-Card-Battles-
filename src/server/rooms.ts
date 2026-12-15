@@ -62,7 +62,7 @@ export class Rooms {
   private async checkDecks(deck: unknown, evo: unknown, key: string | undefined, pool: CardDef[]): Promise<{ pid: string | null; d: SeatDeck }> {
     return this.checkDecksFor(await this.eco.resolve(key), deck, evo, pool);
   }
-  private async checkDecksFor(pid: string | null, deck: unknown, evo: unknown, pool: CardDef[]): Promise<{ pid: string | null; d: SeatDeck }> {
+  async checkDecksFor(pid: string | null, deck: unknown, evo: unknown, pool: CardDef[]): Promise<{ pid: string | null; d: SeatDeck }> {
     const byId = new Map(pool.map(c => [c.id, c]));
     let m: string[] | null = null, e: string[] | null = null;
     if (deck !== undefined && deck !== null) { const err = validateDeck(deck, byId); if (err) throw new AppError(400, err); m = deck as string[];
