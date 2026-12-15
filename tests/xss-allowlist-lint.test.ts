@@ -24,6 +24,9 @@ const ALLOW: Allow[] = ([
 ] as [string, string, string][]).map(([file, code, w]) => ({ file, code: KIND + code, why: w })).concat(([
   ["public/play.html", "computed-property assignment: c", why("starter-deck map by[element] = card: plain data object keyed by a card element string, never a DOM node")],
   ["public/play.html", "L.join('<br>')", why("buffHtml: every row is built from esc()/numeric pieces (reviewed 2026-12-08); join only concatenates them")],
+  ["public/play.html", "concat: items.join('')", why("nxsHtml (beginner next-steps card): items are static literals with no user data")],
+  ["public/play.html", "nxsHtml(nbg||(!ON&&!SP&&!ch&&bgN()<=5))", why("nxsHtml returns a static card; only booleans/numbers decide which literal items show")],
+  ["public/play.html", "innerHTML: `<div class=\"box govr${w?' win':''}\" style=\"text-align:center\"><h2>${SP?(w?'จบเกม: ฝั่งล่างชนะ':'จบเกม: ฝั่งบน", why("game-over modal: same template as before plus the static nxsHtml next-steps card")],
   ["public/play.html", "buffHtml(u)", why("buffHtml helper: output composed only of esc()/numeric pieces")],
   ["public/play.html", "dpH(s)", why("dpH helper (detail panel): composed of esc()/numeric pieces")],
   ["public/play.html", "innerHTML: `${bdTag()}<div class=\"bar bn\"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่า", why("main board template: every piece is esc()/numeric or the helpers above (bdTag, cell, landUI, dpH, buffHtml)")],

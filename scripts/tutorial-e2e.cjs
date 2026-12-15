@@ -12,7 +12,7 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.goto(BASE + '/play'); await p.waitForFunction(() => typeof TUT !== 'undefined' && DEFS.length > 0, null, { timeout: 20000 }); await p.waitForTimeout(1200);
       await p.evaluate(() => TUT.begin()); await p.waitForSelector('#tutp', { timeout: 8000 });
       ok(`${w}: tutorial popup shows`, /ยินดีต้อนรับ/.test(await p.textContent('#tutp')));
-      ok(`${w}: skip button always present`, !!(await p.$('#tutp .r')));
+      ok(`${w}: skip button always present`, !!(await p.$('#tutsk')));
       // lock: tapping a hand card must do nothing while a non-interactive step is shown
       const before = await p.evaluate(() => G.players[0].field.filter(Boolean).length);
       await p.evaluate(() => { document.querySelector('.hand .c')?.click() });
@@ -37,8 +37,8 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.click('#tutp .g'); await p.waitForTimeout(300);
       ok(`${w}: overlay gone after "ดูผลเกม", game continues`, !(await p.$('#tut')) && await p.evaluate(() => !!G));
       // skip path
-      await p.evaluate(() => { localStorage.removeItem('vcz_tut'); TUT.begin() }); await p.waitForSelector('#tutp .r');
-      await p.click('#tutp .r'); await p.waitForTimeout(300);
+      await p.evaluate(() => { localStorage.removeItem('vcz_tut'); TUT.begin() }); await p.waitForSelector('#tutsk');
+      await p.click('#tutsk'); await p.waitForTimeout(300);
       ok(`${w}: skip removes the lock`, !(await p.$('#tut')) && await p.evaluate(() => localStorage.getItem('vcz_tut') === '1'));
     }
     ok('no page errors', errs.length === 0, errs.join('|'));
