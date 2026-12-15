@@ -380,9 +380,9 @@ body.ingame #nx:disabled{border-color:#5a3a0e;box-shadow:none}
 body.eco *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 body.eco.ingame.land .pln{background-image:none!important;background-color:#1a0a2e}
 body.ingame.land #app{position:fixed;left:var(--ox,0px);top:var(--oy,0px);width:1672px;height:941px;max-width:none;min-height:0;margin:0;padding:0;display:block;overflow:hidden;transform:scale(var(--k,1));transform-origin:0 0;font-size:22px;
- --room:url(/assets/arena/arena-bg.jpg?v=1215);background:url(/assets/lobby/ui/logo-landscape.png) 753px 40px/164px 75px no-repeat,url(/assets/arena/big-toon.png?v=1217) 8px 50px/300px 225px no-repeat,url(/assets/arena/big-ball.png?v=1217) 276px 58px/300px 225px no-repeat,url(/assets/arena/big-nu.png?v=1217) 1100px 58px/300px 225px no-repeat,url(/assets/arena/big-add.png?v=1217) 1372px 50px/300px 225px no-repeat,var(--room) 0 0/1672px 941px no-repeat,#12061f}
+ --room:url(/assets/arena/arena-bg.jpg?v=1215);background:url(/assets/lobby/ui/logo-landscape.png) 352px 140px/205px 93px no-repeat,var(--room) 0 0/1672px 941px no-repeat,#12061f}
 body.ingame.land{overflow:hidden;height:100%}
-body.ingame.land.phl #app{background:url(/assets/lobby/ui/logo-landscape.png) 753px 40px/164px 75px no-repeat,url(/assets/arena/big-toon.png?v=1217) 8px 50px/300px 225px no-repeat,url(/assets/arena/big-ball.png?v=1217) 276px 58px/300px 225px no-repeat,url(/assets/arena/big-nu.png?v=1217) 1100px 58px/300px 225px no-repeat,url(/assets/arena/big-add.png?v=1217) 1372px 50px/300px 225px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
+body.ingame.land.phl #app{background:url(/assets/lobby/ui/logo-landscape.png) 352px 140px/205px 93px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
 body.ingame.land.bel-fire #app{--room:url(/assets/arena/room-fire.jpg?v=1217)}
 body.ingame.land.bel-water #app{--room:url(/assets/arena/room-water.jpg?v=1217)}
 body.ingame.land.bel-lightning #app{--room:url(/assets/arena/room-lightning.jpg?v=1217)}
@@ -949,7 +949,7 @@ function targets(){const t={f1:[],f0:[],b1:[],h:[],lp1:false};if(!mode)return t;
  if(mode.k==='evo')me.field.forEach((u,i)=>u&&i!==mode.slot&&!mode.sac.includes(i)&&(!RL().sacrificeSameLevel||u.card.level===me.field[mode.slot].card.level)&&t.f0.push(i));return t}
 let SELD=null,AKF={};
 const LANDING=()=>document.body.classList.contains('land')&&document.body.classList.contains('ingame');
-const PHCROP=36;
+const PHCROP=110;
 function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);if(!l){b.classList.remove('phl');return}const W=innerWidth,H=innerHeight;let k=Math.min(W/1672,H/941),cr=0;/* Phone landscape (short and wide screen): the 1672x941 canvas leaves unused side bars. Trim up to PHCROP canvas px off the decorative top (spectator art; the HUD below stays whole) and scale up. */if(H<=520&&W/H>1.85){const kc=Math.min(W/1672,H/(941-PHCROP));if(kc>k){k=kc;cr=Math.max(0,941-H/k)}}b.classList.toggle('phl',cr>0);b.style.setProperty('--cr',cr+'px');b.style.setProperty('--k',k);b.style.setProperty('--ox',(W-1672*k)/2+'px');b.style.setProperty('--oy',(cr>0?-cr*k:(H-941*k)/2)+'px')}
 addEventListener('resize',()=>{if(G){fit();render()}});
 try{if(localStorage.getItem('vcz_eco')==='1')document.body.classList.add('eco')}catch(e){}
