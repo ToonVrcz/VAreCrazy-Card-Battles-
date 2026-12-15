@@ -1,6 +1,6 @@
-# Tournament system — design (DRAFT, awaiting owner approval)
+# Tournament system — design (approved by the owner 2026-12-15; implemented and deployed with the switch OFF)
 
-Owner: Toon. Date: 2026-12-15. Nothing is built yet; this document is what the owner approves before any code.
+Owner: Toon. Date: 2026-12-15. Implemented; see the addendum at the end for the owner requests made after approval.
 
 ## Intent
 Let the owner run live, scheduled elimination tournaments for his community (the arena art already says "VAreCrazy LIVE TOURNAMENT"): players register, check in, get a bracket, play their matches in the existing online rooms, the public watches (Discord / stream), winners get Point / Coin prizes and a trophy on the profile.
@@ -150,3 +150,9 @@ Unit: for N in {4,6,8,10,12,16,18,24,32} the round sizes match the table, each r
 - The lazy-tick design means a stuck match only resolves when someone polls; players of that match poll, and the admin page polls, so this is acceptable. Revisit if real events show otherwise.
 - Trophy art (a small icon / title banner) needs an asset request to Ball (ChatGPT); this version ships with a plain text + emoji trophy.
 - Prize amounts, planned dates and rules text are entered per tournament in the Admin; there are no hard-coded numbers.
+
+## Addendum 2026-12-15 (owner requests after approval) — implemented, deployed with the switch OFF
+- **Entrance:** a button at the top of the Ranking page; under it a hall of fame (places 1-3 of each Season, finished official events, newest 20).
+- **Friendly rooms:** any player creates one (name, size, card level, prep window), no prizes and no trophy; it is a waiting lobby (kind `friendly`, status `checkin`); the host starts only when the room is full and everyone pressed Ready; the host cancels instead of withdrawing; one open room per host, at most 100 open rooms. Admin events stay `official` with prizes and a `season` label.
+- **Information before creating a room:** rounds, matches per round, byes, Bo1/Bo3, matches per player and an estimated time (assumed 8 min per game); the same box is shown in the waiting room.
+- **Bracket table:** all rounds as columns (World Cup style); undrawn rounds show placeholders. Players who finished can watch live matches from a list (public rooms).
