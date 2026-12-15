@@ -51,6 +51,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-15, night 15, audit P3 fusion fixes DEPLOYED)
+Deployed 2026-12-15: no migration (next new migration = 085). Edge `api` v64 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s50` (commit 00339d8); rollback refs, do not delete: `s49` (v63), `s48`, `s47`. Web: merged `fix/audit-p3-fusion` to main.
+- E-02: Fusion pieces from the hand must be Lv.15. E-03: engine default `fusionStack.bottom` 50 -> 30 (production already used 30 via rule). HP/ATK untouched. Full suite 108 files / 980 pass.
+- Local load sim `scripts/load-sim.ts` (100 players, 0 errors; PGlite only, real infra load test still needed before 30 Dec). Audit docs on branch `audit/full-game-2026-12-15` (not merged).
+
 ## Status (2026-12-15, night 14, security audit S-01 APPLIED)
 Migration 084 (`084_rls_public_tables`) applied to production on 2026-12-15 (owner OK): RLS enabled and anon/authenticated grants revoked on `shared_decks`, `card_balance`, `gfx_config`, `avatars`, `site_images`. No web/edge change (edge `api` v63 unchanged). Next new migration = 085. Verified after apply: all 5 tables `relrowsecurity=true`, 0 API grants, security advisor no longer lists `rls_disabled_in_public`; `/api/play/features`, `/avatars`, `/decks/shared`, `/gfx-config` still 200. Audit docs + errata: `docs/system-audit/FULL_GAME_AUDIT.md`, `TEST_BASELINE.md`, `HANDOFF_ERRATA.md` (branch `audit/full-game-2026-12-15`, not merged to main). Full suite: 107 files / 963 tests pass.
 
