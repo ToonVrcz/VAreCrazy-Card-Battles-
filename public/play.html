@@ -676,6 +676,76 @@ body.tnmine [data-tourney]{box-shadow:0 0 0 2px #ffd978;animation:tnpulse 1.4s i
 #tnv .tn-p.l{opacity:.55}
 #tnv .tn-w{margin-top:4px;min-height:34px;width:100%;border-radius:8px;border:1px solid #d8aa3f;background:#241238;color:#ffd978;font-size:13px}
 #tnv .tn-note{font-size:12px;color:#bba8d4;margin:6px 0}
+/* ---- Tournament hub (reference look: purple night, gold title, 4 streamers) ---- */
+#tnv{background:radial-gradient(120% 70% at 70% 0,#3b1a6e 0,#1a0b36 45%,#0c0519 100%)}
+#tnv .tn-hub{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#tnv .tn-hero{position:relative;flex:0 0 auto;height:132px;overflow:hidden;border-bottom:2px solid #d8aa3f66;background:radial-gradient(60% 90% at 78% 8%,#7a3fd3aa,#0000 70%),radial-gradient(40% 50% at 86% 24%,#e8d6ffcc 0 9%,#0000 10%),linear-gradient(#25104a,#120726)}
+#tnv .tn-faces{position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;height:100%;pointer-events:none}
+#tnv .tn-faces img{height:78%;margin-left:-14px;filter:drop-shadow(0 4px 8px #000a)}#tnv .tn-faces img:first-child{margin-left:2px;height:66%}#tnv .tn-faces img:nth-child(2){height:100%;z-index:2}
+#tnv .tn-ht{position:absolute;right:8px;top:6px;left:46%;text-align:center}
+#tnv .tn-crown{font-size:22px;line-height:1;filter:drop-shadow(0 0 8px #ffc94d)}
+#tnv .tn-title{font-weight:800;font-size:25px;line-height:1.05;font-style:italic;background:linear-gradient(#fff3c4,#ffc94d 55%,#c58a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2a00)}
+#tnv .tn-sub{font-size:10px;color:#e6d8ff;margin-top:2px}
+#tnv .tn-hacts{flex:0 0 auto;display:flex;gap:8px;padding:8px 10px;background:#12091f}
+#tnv .tn-btn{flex:1;min-height:44px;border-radius:12px;border:2px solid #d8aa3f;background:linear-gradient(#6a2fc4,#3b157a);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:inset 0 0 12px #b98cff55,0 0 10px #8a4cff55}
+#tnv .tn-btn.gold{background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500}
+#tnv .tn-btn.ghost{background:#1b0b2e;color:#ffd978}
+#tnv .tn-nav{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#12091f;border-bottom:1px solid #3a2358}
+#tnv .tn-nav button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid #3a2358;background:#1b0b2e;color:#d9cbe8;font:inherit;font-size:13px}
+#tnv .tn-nav button.on{border-color:#ffd978;color:#ffd978;background:linear-gradient(#3b1a6e,#241238);font-weight:700}
+#tnv .tn-main{flex:1 1 auto;min-height:0;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch;display:grid;gap:10px;grid-template-columns:1fr;align-content:start}
+#tnv .tn-pn{border:1.5px solid #d8aa3f88;border-radius:12px;padding:8px 10px;background:linear-gradient(#21103f,#150a2b);box-shadow:inset 0 0 18px #6a2fc433}
+#tnv .tn-pn h3{margin:0 0 6px;font-size:14px;color:#ffd978;text-align:center}
+#tnv .tn-pn .rw{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px solid #ffffff12}#tnv .tn-pn .rw:last-child{border:0}
+#tnv .tn-pn .rw b{color:#ffd978}
+#tnv .tn-seas{text-align:center}
+#tnv .tn-seas .bd{display:inline-block;padding:2px 18px;background:linear-gradient(#5a2aa8,#3b157a);border:1.5px solid #d8aa3f;border-radius:6px;color:#ffd978;font-weight:800;font-size:15px}
+#tnv .tn-seas .st{margin-top:6px;display:inline-block;padding:3px 14px;border-radius:99px;border:1.5px solid #58d68d;color:#8be9b0;font-size:13px;background:#0e2a1a}
+#tnv .tn-seas .st.live{border-color:#ff6b6b;color:#ff9b9b;background:#2a0e12}#tnv .tn-seas .st.off{border-color:#7a6a99;color:#bba8d4;background:#1b0b2e}
+#tnv .tn-brk{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0}
+#tnv .tn-bc{display:flex;flex-direction:column;justify-content:space-around;gap:6px;align-self:stretch}
+#tnv .tn-bc i{display:block;width:44px;height:20px;border-radius:4px;background:#4a2a8a;border:1px solid #b98cff}
+#tnv .tn-bx{font-size:30px;filter:drop-shadow(0 0 8px #ffc94d)}
+#tnv .tn-champs{display:flex;justify-content:space-around;gap:6px}
+#tnv .tn-ch{text-align:center;font-size:12px;min-width:0;flex:1}
+#tnv .tn-ch .av{width:52px;height:52px;border-radius:50%;margin:0 auto 3px;border:2.5px solid #d8aa3f;background:#2a1448 center/cover;display:flex;align-items:center;justify-content:center;font-size:20px;color:#7a6a99;overflow:hidden;box-shadow:0 0 10px #d8aa3f66}
+#tnv .tn-ch .av img{width:100%;height:100%;object-fit:cover}
+#tnv .tn-ch.em .av{border-color:#5a4a7a;box-shadow:none}
+#tnv .tn-ch span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tnv .tn-cta{border-radius:12px;padding:12px;text-align:center;background:linear-gradient(120deg,#4a1d9a,#7a3fd3 50%,#3b157a);border:1.5px solid #d8aa3f;color:#fff;font-weight:700}
+#tnv .tn-cta small{display:block;color:#ffd978;font-size:15px;margin-top:2px}
+#tnv .tn-room{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:linear-gradient(#241238,#170a2b);border:1.5px solid #3a2358;border-radius:12px;padding:8px 10px;color:#fff;font:inherit}
+#tnv .tn-room img{width:46px;height:46px;object-fit:contain;flex:0 0 auto}
+#tnv .tn-room .m{flex:1;min-width:0}#tnv .tn-room .m b{display:block;color:#ffd978;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tnv .tn-room .go{flex:0 0 auto;padding:6px 12px;border-radius:9px;background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500;font-weight:700;font-size:13px}
+#tnv .tn-hall{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+#tnv .hl-s,.hl-s{border:1.5px solid #d8aa3f88;border-radius:12px;padding:8px;background:linear-gradient(#21103f,#150a2b)}
+.hl-s h4{margin:0 0 2px;font-size:14px;color:#ffd978;text-align:center}.hl-s small{display:block;text-align:center;color:#bba8d4;font-size:11px;margin-bottom:6px}
+.hl-pd{display:flex;justify-content:space-around;align-items:flex-end;gap:4px}
+.hl-p{text-align:center;font-size:12px;flex:1;min-width:0}.hl-p span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl-p .a{width:46px;height:46px;border-radius:50%;margin:0 auto 2px;border:2.5px solid #c9c9d6;background:#2a1448;overflow:hidden}.hl-p .a img{width:100%;height:100%;object-fit:cover}
+.hl-p.p1 .a{width:58px;height:58px;border-color:#ffd978;box-shadow:0 0 12px #ffc94daa}.hl-p.p3 .a{border-color:#c98a4a}
+.tn-enter{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;width:100%;min-height:78px;margin:2px 0 8px;padding:6px 78px;line-height:1.25;border-radius:14px;border:2px solid #ffe08a;background:linear-gradient(#6a2fc4,#3b157a 60%,#2a0e5e);color:#ffe9a8;font:inherit;font-weight:800;font-size:17px;overflow:hidden;box-shadow:0 0 16px #8a4cffaa,inset 0 0 14px #c9a2ff55}
+.tn-enter small{display:block;font-weight:400;font-size:11px;color:#e6d8ff}
+.tn-enter .ef{position:absolute;bottom:0;display:flex;height:100%;align-items:flex-end;pointer-events:none}.tn-enter .ef.l{left:2px}.tn-enter .ef.r{right:2px}
+.tn-enter .ef img{height:86%;margin:0 -8px;filter:drop-shadow(0 2px 4px #000a)}
+.tn-halltt{text-align:center;color:#ffd978;font-weight:700;font-size:14px;margin:6px 0}
+#tnv .tn-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+#tnv .tn-slot{border:1.5px dashed #4a3470;border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;background:#150a2b;min-height:84px}
+#tnv .tn-slot.in{border-style:solid;border-color:#6a4aa0;background:#1f1038}#tnv .tn-slot.rdy{border:1.5px solid #58d68d;background:#10281c}#tnv .tn-slot.me{box-shadow:0 0 0 2px #ffd978}
+#tnv .tn-sa{width:40px;height:40px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;background:#3a2a5a}
+#tnv .tn-sa.c0{background:linear-gradient(#ff5470,#a8102c)}#tnv .tn-sa.c1{background:linear-gradient(#8a93ff,#3a3f9a)}#tnv .tn-sa.c2{background:linear-gradient(#b072ff,#5a21a8)}#tnv .tn-sa.c3{background:linear-gradient(#ffc94d,#b5780a);color:#2a1500}
+#tnv .tn-slot span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tnv .tn-slot .ok{color:#8be9b0;font-size:11.5px}#tnv .tn-slot .wt{color:#a897c4;font-size:11.5px}
+#tnv .tn-form label{display:block;font-size:13px;color:#ffd978;margin:10px 0 4px}#tnv .tn-form input,#tnv .tn-form select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid #3a2358;background:#1b0b2e;color:#fff;font:inherit;padding:0 10px}
+@media (orientation:landscape) and (max-height:480px){
+ #tnv .tn-hub{display:grid;grid-template-columns:138px 1fr;grid-template-rows:auto auto 1fr}
+ #tnv .tn-hero{grid-column:2;height:92px}#tnv .tn-row .tn-go{min-width:0}#tnv .tn-hacts{grid-column:2;padding:5px 10px}#tnv .tn-btn{min-height:38px;font-size:14px}
+ #tnv .tn-nav{grid-column:1;grid-row:1/4;flex-direction:column;overflow-y:auto;border:0;border-right:1px solid #3a2358;padding:8px}#tnv .tn-nav button{border-radius:10px;text-align:left;width:100%}
+ #tnv .tn-main{grid-column:2;grid-template-columns:repeat(2,1fr)}#tnv .tn-main>.wide{grid-column:1/-1}
+ #tnv .tn-title{font-size:24px}#tnv .tn-ht{left:40%}#tnv .tn-slots{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+ .tn-enter{min-height:54px}
+}
+@media (orientation:portrait){#tnv .tn-main>.wide{grid-column:auto}}
 @media (orientation:landscape) and (max-height:480px){#tnv .tn-h{padding:4px 10px}#tnv .tn-top{padding:5px 10px;flex-direction:row;align-items:center;flex-wrap:wrap}#tnv .tn-go{width:auto;min-width:200px;flex:0 0 auto;min-height:40px}#tnv .tn-sum{flex:1 1 200px}}
 /* UI sheet icons/frames (Ball) */
 .vi-home,.vi-col,.vi-deck,.vi-shop,.vi-rank,.vi-hist,.vi-profile{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;filter:drop-shadow(0 1px 2px #000a)}
@@ -1281,9 +1351,9 @@ const goTo=g=>({lobby:()=>lobby(),draw:()=>drawView(),profile:()=>profile(),deck
 async function ranking(){$('#md').className='on';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let r;try{await refreshMe();r=await API('/ranking?limit=50')}catch(e){$('#md').innerHTML=`<div class="box">${subHead('🏆 อันดับ')}<p class="erb" role="alert">⚠ โหลดไม่ได้: ${esc(e.message)}</p><div class="acts"><button class="rty">🔄 ลองอีกครั้ง</button></div>${NAV('more')}</div>`;wireNav();{const rb=$('#md .rty');if(rb)rb.onclick=()=>ranking()}$('#sbk').onclick=more;return}
  const row=(x,me)=>`<div class="tile" style="margin:5px 0;display:flex;align-items:center;gap:8px;${me?'border-color:#ffd54a;':''}"><b style="min-width:34px;text-align:center;font-size:16px">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:'#'+esc(x.rank)}</b><img class="avp" style="width:34px;height:34px;border-radius:50%;object-fit:cover" src="${esc(avOk(x.avatar))}" alt=""><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b><small style="color:#bba">Lv.${+x.level} · เล่น ${+x.matches} · ชนะ ${+x.winRate}%</small></span><b style="color:#7dffa0;white-space:nowrap">${+x.wins} ชนะ</b></div>`;
- $('#md').innerHTML=`<div class="box">${subHead('🏆 อันดับ')}<p style="text-align:center;font-size:12px;color:#bba;margin:2px 0 6px">จัดอันดับจากจำนวนชนะ PvP (นับเฉพาะแมตช์ที่ได้รางวัลปกติ — แมตช์สั้นเกินไปหรือเล่นซ้ำคู่เดิมเกินโควตาไม่นับ)</p>
+ $('#md').innerHTML=`<div class="box">${subHead('🏆 อันดับ')}<button class="tn-enter" data-tourney><span class="ef l"><img src="/assets/lobby/char/tn-ball.webp" alt=""><img src="/assets/lobby/char/tn-toon.webp" alt=""></span><span>🏆 เข้าร่วมแข่งขัน Tournament<small>สร้างห้อง · ชิงรางวัล · หอเกียรติยศแต่ละ Season</small></span><span class="ef r"><img src="/assets/lobby/char/tn-nu.webp" alt=""><img src="/assets/lobby/char/tn-add.webp" alt=""></span></button><div id="tnhall" data-tourney></div><p style="text-align:center;font-size:12px;color:#bba;margin:2px 0 6px">จัดอันดับจากจำนวนชนะ PvP (นับเฉพาะแมตช์ที่ได้รางวัลปกติ — แมตช์สั้นเกินไปหรือเล่นซ้ำคู่เดิมเกินโควตาไม่นับ)</p>
  ${r.me?`<div style="margin-bottom:6px"><small style="color:#ffd54a">อันดับของคุณ</small>${row(r.me,true)}</div>`:ME.ok?'<p style="text-align:center;font-size:12px;color:#bba">คุณยังไม่มีอันดับ — เล่น PvP ให้จบแมตช์เพื่อเข้าอันดับ</p>':''}
- ${r.items.length?r.items.map(x=>row(x,false)).join(''):'<p style="text-align:center;color:#bba">ยังไม่มีผู้เล่นในอันดับ</p>'}${NAV('more')}</div>`;wireNav();$('#sbk').onclick=more}
+ ${r.items.length?r.items.map(x=>row(x,false)).join(''):'<p style="text-align:center;color:#bba">ยังไม่มีผู้เล่นในอันดับ</p>'}${NAV('more')}</div>`;wireNav();$('#sbk').onclick=more;if(document.body.classList.contains('tourneyon'))tnHallLoad($('#tnhall'))}
 async function eventsPage(){$('#md').className='on';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let r;try{r=await API('/events')}catch(e){$('#md').innerHTML=`<div class="box">${subHead('🎉 กิจกรรมและประกาศ')}<p class="erb" role="alert">⚠ โหลดไม่ได้: ${esc(e.message)}</p><div class="acts"><button class="rty">🔄 ลองอีกครั้ง</button></div>${NAV('more')}</div>`;wireNav();{const rb=$('#md .rty');if(rb)rb.onclick=()=>eventsPage()}$('#sbk').onclick=more;return}
  $('#md').innerHTML=`<div class="box">${subHead('🎉 กิจกรรมและประกาศ')}<div class="evpg">${EVP}${EVM}${EVS}</div>${r.items.length?r.items.map(x=>`<div class="tile" style="margin:6px 0"><b>${esc(x.title)}</b>${x.endsAt?`<br><small style="color:#ffd54a">ถึง ${fdt(x.endsAt)}</small>`:''}${x.body?`<div style="white-space:pre-wrap;margin-top:4px;font-size:13px">${esc(x.body)}</div>`:''}</div>`).join(''):'<p style="text-align:center;color:#bba">ตอนนี้ยังไม่มีกิจกรรม</p>'}${NAV('more')}</div>`;wireNav();$('#sbk').onclick=more}
@@ -1344,7 +1414,7 @@ function pvLobby(msg,ad){const m=$('#md');m.className='on pvf pvn pvl';m.dataset
  m.innerHTML=`<header class="pvt"><div class="pvid">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b></div>${pvCur()}</header>
  <section class="pvhero"><button class="pvbt" id="pvb" aria-label="เริ่มการดวล"></button>${botLvHtml()}</section>
  <div class="pvtl">${T.map(t=>`<button data-t="${esc(t[0])}"><i class="vi vi-${esc(t[1])}"></i><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`).join('')}</div>
- <div class="pvsr"><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tourney>🏆 ทัวร์นาเมนต์</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
+ <div class="pvsr"><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
  <section class="pvev">${EVC()}</section>${msg?`<div class="pvm">${esc(msg)}</div>`:''}${pvNav('lobby')}`;
  pvFin(m);iconize(m);m.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{const t=el.dataset.t;if(t==='mis')missions();else goTo(t)});
  m.querySelector('#pvb').onclick=()=>pvSheet(m);
@@ -1367,7 +1437,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  <section class="cp c-dk" aria-label="เด็คที่ใช้"><div class="row"><h4><i class="vi vi-deck"></i> เด็คที่ใช้งาน</h4><button class="cg" data-go="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="cp c-ms" aria-label="สุ่มการ์ด"><div class="row"><h4><i class="vi vi-gem"></i> สุ่มการ์ด</h4><span><a href="#" id="lmo" style="color:#e2b440;margin-right:10px;font-size:22px">⋯ เพิ่มเติม</a><button class="cg" data-go="draw">สุ่มเลย ›</button></span></div><div class="c-fc">${featCards().map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.name)}"><figcaption>${x.t==='rare'?'💎 หายาก':'🗺️ กระดาน'}</figcaption></figure>`).join('')}</div></section>
  <button class="c-play" id="lb" aria-label="เล่นกับบอท"></button>${botLvHtml('c-blv')}
- <div class="c-fb">${FB()} <button data-story>📖 Story Mode</button> <button data-tourney>🏆 ทัวร์นาเมนต์</button> <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:487px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:665px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:843px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1021px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
+ <div class="c-fb">${FB()} <button data-story>📖 Story Mode</button> <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:487px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:665px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:843px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1021px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
  lobbyK();
  document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{goTo(el.dataset.go)});
  $('#lgd').onclick=()=>guide(0);sndWire($('.c-top'));$('#lb').onclick=()=>{closeM();start()};
@@ -1382,7 +1452,7 @@ function lobby(msg=''){document.body.classList.remove('ingame');$('#md').classNa
  $('#md').innerHTML=`<div class="lbhero" aria-hidden="true"><img class="hb" src="/assets/lobby/ball.webp" alt=""><img class="hn" src="/assets/lobby/nu.webp" alt=""><img class="ha" src="/assets/lobby/add.webp" alt=""><img class="ht" src="/assets/lobby/toon.webp" alt=""></div><div class="box lbx"><div class="lbh"><h3>VAreCrazy Card Battle</h3><span><button data-tut>📖 สอนเล่น</button> <button id="lgd" aria-label="คู่มือ"><i class="vi vi-help"></i></button></span></div>
  ${msg?`<p class="lbe">${esc(msg)}</p>`:''}
  <div class="lbg"><section class="lbs lbid" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div class="lbn"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?`<span><i class="vi vi-point"></i> ${esc(ME.points)} · <i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span><small>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Coin โบนัส</small>`:'<small>เล่นกับบอทได้ตามปกติ</small>'}</div>${ME.ok?'<button class="lbp" data-sc="profile">โปรไฟล์ ›</button>':''}</section>
- <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button>${botLvHtml()}<div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lst" data-story>📖 Story Mode</button></div><div class="lbrow"><button id="ltn" data-tourney>🏆 ทัวร์นาเมนต์</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><button id="ljo">🔑 เข้าห้องด้วยรหัส</button></div><p class="lbhint">บอท = ฝึกเล่น ไม่มีรางวัล<br>จับคู่/ห้อง = สู้คนจริง ได้ Point</p></section>
+ <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button>${botLvHtml()}<div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lst" data-story>📖 Story Mode</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><button id="ljo">🔑 เข้าห้องด้วยรหัส</button></div><p class="lbhint">บอท = ฝึกเล่น ไม่มีรางวัล<br>จับคู่/ห้อง = สู้คนจริง ได้ Point</p></section>
  <section class="lbs lbdeck" aria-label="เด็คที่ใช้"><div class="lbt"><b><i class="vi vi-deck"></i> เด็คที่ใช้</b><button class="lbp" data-sc="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="lbs lbnews" aria-label="ประกาศและกิจกรรม"><div class="lbt"><b><i class="vi vi-news"></i> ประกาศ / กิจกรรม</b></div>${EVC()}<button class="lbp evgo" data-sc="shop">ไปที่ร้านค้า ›</button></section></div>
  ${hint?`<div class="hintl">💡 ${hint}</div>`:''}
@@ -2173,13 +2243,84 @@ function tnRoot(title,back){clearInterval(TNT);TNT=null;clearInterval(TNP);TNP=n
  const h=tnE('div','tn-h'),b=tnE('button','tn-bk','‹ กลับ');b.onclick=back;h.append(b,tnE('h2','',title));r.append(h);return r}
 function tnRoundName(rd,rounds){const left=rounds-rd;return left===0?'รอบชิงชนะเลิศ':left===1?'รอบรองชนะเลิศ':'รอบที่ '+rd}
 function tnPrize(p){return p.points||p.coin?[p.points?p.points+' Point':'',p.coin?p.coin+' Coin':''].filter(Boolean).join(' + '):'—'}
-async function tourneyList(msg){
- const r=tnRoot('🏆 ทัวร์นาเมนต์',tnClose),bd=tnE('div','tn-b');r.append(bd);bd.append(tnE('div','tn-note','กำลังโหลด…'));
- try{const j=await API('/tournaments');bd.textContent='';if(msg)bd.append(tnE('div','tn-note',msg));
-  if(!j.tournaments.length)bd.append(tnE('div','tn-note','ยังไม่มีทัวร์นาเมนต์ตอนนี้'));
-  for(const t of j.tournaments){const c=tnE('button','tn-card'),l1=tnE('div');l1.append(tnE('b','',t.name),tnE('span','tn-tag'+(t.status==='running'?' live':''),TNS[t.status]||t.status));if(t.mine&&t.mine!=='removed')l1.append(tnE('span','tn-tag ok','สมัครแล้ว'));
-   c.append(l1,tnE('div','tn-hint','ผู้เล่น '+t.entries+'/'+t.size+' · 🥇 '+tnPrize(t.prizes.first)));c.onclick=()=>tourneyView(t.id);bd.append(c)}
- }catch(e){bd.textContent='';bd.append(tnE('div','tn-note',e.message))}}
+const TNCH=['ball','toon','nu','add'].map(n=>'/assets/lobby/char/tn-'+n+'.webp');
+function tnFaces(cls){const w=tnE('div',cls);for(const u of TNCH){const im=tnE('img');im.src=u;im.alt='';im.draggable=false;im.onerror=()=>im.remove();w.append(im)}return w}
+function tnHallBox(box,j,lim){box.textContent='';const ss=lim?j.seasons.slice(0,lim):j.seasons;
+ if(!ss.length){box.append(tnE('div','tn-note','ยังไม่มี Season ที่จบ — แชมป์คนแรกคือคุณได้'));return}
+ const g=tnE('div','tn-hall');
+ for(const x of ss){const c=tnE('div','hl-s');c.append(tnE('h4','',x.season||x.name),tnE('small','',x.name+' · '+x.size+' คน'+(x.prizes&&x.prizes.first?' · 🥇 '+tnPrize(x.prizes.first):'')));
+  const row=tnE('div','hl-pd');
+  for(const pl of [2,1,3]){const p=x.podium.find(q=>q.place===pl),e=tnE('div','hl-p p'+pl),a=tnE('div','a');
+   if(p&&p.avatar){const im=tnE('img');im.src=avOk(p.avatar);im.alt='';a.append(im)}
+   e.append(a,tnE('span','',(pl===1?'🥇 ':pl===2?'🥈 ':'🥉 ')+(p?p.name:'—')));row.append(e)}
+  c.append(row);g.append(c)}
+ box.append(g)}
+async function tnHallLoad(box){if(!box)return;box.textContent='';box.append(tnE('div','tn-halltt','👑 ผู้ได้อันดับ 1–3 แต่ละ Season'));const b=tnE('div');box.append(b);
+ try{tnHallBox(b,await API('/tournaments/hall'),6)}catch(e){b.append(tnE('div','tn-note',e.message))}}
+function tnPanel(title,wide){const p=tnE('div','tn-pn'+(wide?' wide':''));if(title)p.append(tnE('h3','',title));return p}
+function tnRow(p,a,b){const r=tnE('div','rw');r.append(tnE('span','',a),tnE('b','',b));p.append(r)}
+function tnRoomCard(t){const c=tnE('button','tn-room'),im=tnE('img');im.src=TNCH[(t.name.length+t.size)%4];im.alt='';im.onerror=()=>im.remove();
+ const m=tnE('div','m'),l1=tnE('b','',t.name),l2=tnE('small','tn-hint','ผู้เล่น '+t.entries+'/'+t.size+(t.kind==='friendly'?' · เจ้าของ '+(t.hostName||'—')+' · ไม่มีรางวัล':' · 🥇 '+tnPrize(t.prizes.first)));
+ const tg=tnE('span','tn-tag'+(t.status==='running'?' live':''),TNS[t.status]||t.status);l1.append(tg);if(t.mine&&t.mine!=='removed')l1.append(tnE('span','tn-tag ok',t.isHost?'ห้องของคุณ':'อยู่ในห้อง'));
+ m.append(l1,l2);c.append(im,m,tnE('span','go',t.mine&&t.mine!=='removed'?'เข้าห้อง':t.status==='running'?'ดูแมตช์':'เข้าร่วม'));c.onclick=()=>tourneyView(t.id);return c}
+function tourneyCreate(){
+ const r=tnRoot('➕ สร้างห้องแข่งกระชับมิตร',()=>tourneyList()),bd=tnE('div','tn-b tn-form');r.append(bd);
+ const nm=tnE('input');nm.maxLength=40;nm.placeholder='ชื่อห้อง เช่น ศึกเพื่อนสนิท';const sz=tnE('select'),lv=tnE('select');
+ for(const n of [4,6,8,10,12,16,18,24,32]){const o=tnE('option','',n+' คน');o.value=n;sz.append(o)}sz.value='8';
+ for(const n of [15,40,70,99]){const o=tnE('option','','การ์ดเลเวลสูงสุด '+n);o.value=n;lv.append(o)}lv.value='40';
+ const go=tnE('button','tn-go','🚪 สร้างห้อง');go.style.marginTop='14px';
+ go.onclick=async()=>{go.disabled=true;try{const j=await API('/tournaments/friendly',{method:'POST',body:JSON.stringify({name:nm.value,size:+sz.value,maxLevel:+lv.value})});tourneyView(j.id);return}catch(e){toast(e.message)}go.disabled=false};
+ bd.append(tnE('label','','ชื่อห้อง'),nm,tnE('label','','จำนวนผู้เล่น'),sz,tnE('label','','กติกาเลเวลการ์ด'),lv,go,
+  tnE('div','tn-note','ห้องแข่งกระชับมิตร: ไม่มีรางวัล · ผู้เล่นเข้าห้องมารอ กดพร้อมให้ครบ แล้วเจ้าของห้องจึงกดเริ่มได้ · ใช้ระบบจับคู่สุ่ม/Bo3 รอบท้าย/เวลาจัดเด็คเหมือนรายการจริง'))}
+let TNTAB='home';
+async function tourneyList(msg,tab){
+ if(tab)TNTAB=tab;
+ const r=tnRoot('🏆 Tournament',tnClose),hub=tnE('div','tn-hub');r.append(hub);
+ const hero=tnE('div','tn-hero'),ht=tnE('div','tn-ht');ht.append(tnE('div','tn-crown','👑'),tnE('div','tn-title','Tournament'),tnE('div','tn-sub','ศึกชิงจ้าวแห่งการ์ดแบทเทิลของ VAreCrazy'));hero.append(tnFaces('tn-faces'),ht);
+ const acts=tnE('div','tn-hacts'),mkb=tnE('button','tn-btn gold','⚔ สร้างห้องแข่งกระชับมิตร'),evb=tnE('button','tn-btn','🎪 กิจกรรมแอดมิน');mkb.onclick=tourneyCreate;evb.onclick=()=>tourneyList(null,'events');acts.append(mkb,evb);
+ const TABS=[['home','🏠 ภาพรวม'],['friendly','🤝 ห้องกระชับมิตร'],['events','🎪 กิจกรรมแอดมิน'],['hall','👑 หอเกียรติยศ'],['rules','📜 กติกา']],nav=tnE('div','tn-nav');
+ for(const [k,l] of TABS){const b=tnE('button',TNTAB===k?'on':'',l);b.onclick=()=>tourneyList(null,k);nav.append(b)}
+ const main=tnE('div','tn-main');hub.append(nav,hero,acts,main);main.append(tnE('div','tn-note','กำลังโหลด…'));
+ let j,h={seasons:[]};try{j=await API('/tournaments')}catch(e){main.textContent='';main.append(tnE('div','tn-note',e.message));return}
+ try{h=await API('/tournaments/hall')}catch(e){}
+ if(!document.getElementById('tnv')||TNID)return;main.textContent='';if(msg)main.append(tnE('div','tn-note wide',msg));
+ const fr=j.tournaments.filter(t=>t.kind==='friendly'),of=j.tournaments.filter(t=>t.kind!=='friendly');
+ if(TNTAB==='home'){
+  const ft=of.find(t=>t.status==='registration'||t.status==='checkin'||t.status==='running')||of[0];
+  const sp=tnPanel(null),sb=tnE('div','tn-seas');
+  if(ft){sb.append(tnE('div','bd',ft.season||ft.name),tnE('br'),tnE('div','st'+(ft.status==='running'?' live':ft.status==='finished'||ft.status==='cancelled'?' off':''),'● '+(TNS[ft.status]||ft.status)+' · '+ft.entries+'/'+ft.size+' คน'));
+   const go=tnE('button','tn-btn gold','ดูรายการนี้');go.style.cssText='display:block;margin:8px auto 0;width:min(220px,100%);flex:none';go.onclick=()=>tourneyView(ft.id);sb.append(go)}
+  else{sb.append(tnE('div','bd','Season แรกกำลังจะมา'),tnE('div','tn-note','ยังไม่มีกิจกรรมของแอดมินตอนนี้ — สร้างห้องแข่งกระชับมิตรกับเพื่อนไปก่อนได้'))}
+  sp.append(sb);main.append(sp);
+  const pz=tnPanel('🎁 รางวัลประจำทัวร์นาเมนต์');
+  if(ft){tnRow(pz,'🥇 อันดับ 1',tnPrize(ft.prizes.first));tnRow(pz,'🥈 อันดับ 2',tnPrize(ft.prizes.second));tnRow(pz,'🥉 รองชนะเลิศ',tnPrize(ft.prizes.semi));tnRow(pz,'🎖 เข้าร่วม',tnPrize(ft.prizes.participation))}else tnRow(pz,'รางวัล','แอดมินกำหนดต่อรายการ');
+  main.append(pz);
+  const fm=tnPanel('⚔ รูปแบบการแข่งขัน');tnRow(fm,'ประเภท','1v1 (เดี่ยว)');tnRow(fm,'ระบบ','Single Elimination');tnRow(fm,'รอบสุดท้าย 2 รอบ','Bo3 (ที่เหลือ Bo1)');tnRow(fm,'ผู้เล่น','4 – 32 คน · สุ่มคู่ มี BYE');tnRow(fm,'จัดเด็ค','มีเวลาก่อนทุกแมตช์');main.append(fm);
+  const bk=tnPanel('🏁 ตัวอย่างสายการแข่งขัน'),br=tnE('div','tn-brk');
+  for(const n of [4,2,1]){const c=tnE('div','tn-bc');for(let i=0;i<n;i++)c.append(tnE('i'));br.append(c);if(n===1)break}
+  br.insertBefore(tnE('div','tn-bx','👑'),br.children[2]);bk.append(br);main.append(bk);
+  const ch=tnPanel('🏆 แชมป์ที่ผ่านมา',true),cr=tnE('div','tn-champs');
+  for(let i=0;i<4;i++){const s=h.seasons[i],p=s&&s.podium.find(q=>q.place===1),c=tnE('div','tn-ch'+(p?'':' em')),a=tnE('div','av');
+   if(p&&p.avatar){const im=tnE('img');im.src=avOk(p.avatar);im.alt='';a.append(im)}else a.textContent='👤';
+   c.append(a,tnE('span','',s?(s.season||s.name):'Season '+(i+1)),tnE('span','tn-hint',p?p.name:'?'));cr.append(c)}
+  ch.append(cr);main.append(ch);
+  const cta=tnE('div','tn-cta wide','เข้าร่วมตอนนี้');cta.append(tnE('small','','ลุ้นเป็นแชมป์เปี้ยนคนถัดไป! 🏆'));main.append(cta);
+ }else if(TNTAB==='friendly'){
+  const w=tnE('div','wide');w.style.display='grid';w.style.gap='8px';
+  if(!fr.length)w.append(tnE('div','tn-note','ยังไม่มีห้องกระชับมิตรที่เปิดอยู่ — กด “สร้างห้อง” ด้านบนเพื่อเปิดห้องแรก'));
+  for(const t of fr)w.append(tnRoomCard(t));main.append(w);
+ }else if(TNTAB==='events'){
+  const w=tnE('div','wide');w.style.display='grid';w.style.gap='8px';
+  if(!of.length)w.append(tnE('div','tn-note','ยังไม่มีกิจกรรมของแอดมินตอนนี้'));
+  for(const t of of)w.append(tnRoomCard(t));main.append(w);
+ }else if(TNTAB==='hall'){const w=tnE('div','wide');tnHallBox(w,h);main.append(w)}
+ else{const p=tnPanel('📜 กติกาการแข่งขัน');p.classList.add('wide');
+  for(const [a,b] of [['การสมัคร','เข้าห้อง/สมัคร แล้วกด “พร้อม” พร้อมเด็คที่ผ่านกติกา'],['การเริ่ม','ห้องกระชับมิตร: เจ้าของห้องกดเริ่มเมื่อห้องเต็มและทุกคนพร้อม'],['การจับคู่','สุ่มทีละรอบ คนเหลือเศษได้ BYE ผ่านรอบอัตโนมัติ'],['รูปแบบแมตช์','2 รอบสุดท้ายเป็น Bo3 ที่เหลือ Bo1'],['เวลาจัดเด็ค','มีเวลาก่อนทุกแมตช์ ไม่พร้อมเมื่อหมดเวลา = แพ้'],['รางวัล','กิจกรรมแอดมินเท่านั้น (ห้องกระชับมิตรไม่มีรางวัล)']])tnRow(p,a,b);main.append(p)}}
+function tnSlots(d){const t=d.tournament,box=tnE('div'),pl=d.players.filter(p=>p.status!=='removed'),rdy=pl.filter(p=>p.status==='checked_in').length;
+ box.append(tnE('div','tn-sec','ห้องรอ · พร้อม '+rdy+'/'+t.size+' (อยู่ในห้อง '+pl.length+')'));const g=tnE('div','tn-slots');
+ for(let i=0;i<t.size;i++){const p=pl[i],s=tnE('div','tn-slot'+(p?(p.status==='checked_in'?' rdy':' in'):' em')+(p&&p.me?' me':'')),av=tnE('div','tn-sa'+(p?' c'+(i%4):''),p?([...p.name][0]||'?'):'?');
+  s.append(av,tnE('span','',p?(t.hostName&&p.name===t.hostName&&t.kind==='friendly'?'👑 ':'')+p.name:'ว่าง'),tnE('span',p?(p.status==='checked_in'?'ok':'wt'):'wt',p?(p.status==='checked_in'?'✓ พร้อมแล้ว':'รอกดพร้อม…'):'รอผู้เล่น…'));g.append(s)}
+ box.append(g);return box}
 function bracketHtml(d){
  const t=d.tournament,box=tnE('div'),rounds=t.rounds||0,by=new Map();for(const m of d.matches){if(!by.has(m.round))by.set(m.round,[]);by.get(m.round).push(m)}
  const ks=[...by.keys()].sort((a,b)=>a-b);if(!ks.length){box.append(tnE('div','tn-note','ยังไม่จับคู่ — เริ่มแข่งแล้วจะสุ่มคู่รอบแรก'));return box}
@@ -2203,9 +2344,15 @@ function tourneyAction(d){
   if(!me)return{btn:mk('📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:'สมัครแล้วรอผู้จัดเปิดเช็คอิน'};
   return{btn:mk('ถอนตัว',()=>tnPost(id,'withdraw'),true),hint:'สมัครแล้ว ✓ รอเปิดเช็คอิน'}}
  if(t.status==='checkin'){
-  if(!me)return{btn:mk('📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:'ยังสมัครได้ แล้วเช็คอินต่อ'};
-  if(me==='registered')return{btn:mk('✅ เช็คอินด้วยเด็คนี้',async()=>{const b=deckBody();await tnPost(id,'checkin',b);tnRemember(id,b)}),hint:'เด็ค: '+(dk?dk.name:'ยังไม่ได้เลือก')+' · ต้องเช็คอินก่อนเริ่ม ไม่งั้นจะถูกตัดออก'};
-  return{btn:mk('🔄 เปลี่ยนเด็คที่เช็คอิน',async()=>{const b=deckBody();await tnPost(id,'deck',b);tnRemember(id,b)},true),hint:'เช็คอินแล้ว ✓ รอผู้จัดเริ่มแข่ง'}}
+  const fr=t.kind==='friendly',host=fr&&t.isHost,pl=d.players.filter(q=>q.status!=='removed'),rdy=pl.filter(q=>q.status==='checked_in').length,full=pl.length===t.size&&rdy===pl.length;
+  let armed=false;
+  const leave=()=>mk('ออกจากห้อง',()=>tnPost(id,'withdraw'),true);
+  const cancel=()=>{const b=tnE('button','tn-go sec','🗑 ยกเลิกห้อง');b.onclick=async()=>{if(!armed){armed=true;b.textContent='แตะอีกครั้งเพื่อยืนยันยกเลิก';return}b.disabled=true;try{await tnPost(id,'host-cancel');tourneyList('ยกเลิกห้องแล้ว',"friendly")}catch(e){toast(e.message);b.disabled=false}};return b};
+  const chg=()=>mk('🔄 เปลี่ยนเด็คที่เช็คอิน',async()=>{const b=deckBody();await tnPost(id,'deck',b);tnRemember(id,b)},true);
+  if(!me)return{btn:mk(fr?'🚪 เข้าห้อง':'📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:fr?'เข้าห้องแล้วกด “พร้อม” พร้อมเด็คของคุณ':'ยังสมัครได้ แล้วเช็คอินต่อ'};
+  if(me==='registered')return{btn:mk(fr?'✅ พร้อม (ใช้เด็คนี้)':'✅ เช็คอินด้วยเด็คนี้',async()=>{const b=deckBody();await tnPost(id,'checkin',b);tnRemember(id,b)}),hint:'เด็ค: '+(dk?dk.name:'ยังไม่ได้เลือก')+(fr?' · ต้องกดพร้อมก่อนเจ้าของห้องจะเริ่มได้':' · ต้องเช็คอินก่อนเริ่ม ไม่งั้นจะถูกตัดออก'),extra:fr?[host?cancel():leave()]:[]};
+  if(host){const st=mk('▶ เริ่มแข่ง',()=>tnPost(id,'host-start'));st.disabled=!full;return{btn:st,hint:'พร้อม '+rdy+'/'+t.size+(full?' · ครบแล้ว กดเริ่มได้เลย':' · รอผู้เล่นให้ครบและกดพร้อมทุกคน'),extra:[chg(),cancel()]}}
+  return{btn:chg(),hint:'พร้อมแล้ว ✓ '+(fr?'รอเจ้าของห้องกดเริ่ม ('+rdy+'/'+t.size+' พร้อม)':'รอผู้จัดเริ่มแข่ง'),extra:fr?[leave()]:[]}}
  if(t.status==='running'){
   if(me==='active'&&mm&&(mm.status==='prep'||mm.status==='playing')){
    if(mm.status==='playing'&&mm.code&&mm.token){return{btn:mk('⚔ เข้าเล่นเลย',()=>tnEnterRoom(mm),false,true),hint:'คู่แข่ง: '+(mm.opponent||'—')}}
@@ -2219,16 +2366,17 @@ async function tourneyView(id){
  let d;try{d=await API('/tournaments/'+encodeURIComponent(id))}catch(e){if(TNID===id)tourneyList(e.message);return}
  if(TNID!==id||!document.body)return;
  const t=d.tournament,st=t.settings,cr=st.cardRules||{},r=tnRoot(t.name,()=>tourneyList()),a=tourneyAction(d);TNID=id;tnTrack(d);
- const top=tnE('div','tn-top');if(a.btn)top.append(a.btn);if(a.hint)top.append(tnE('div','tn-hint',a.hint));
+ const top=tnE('div','tn-top');if(a.btn)top.append(a.btn);if(a.extra&&a.extra.length){const er=tnE('div','tn-row');for(const x of a.extra)er.append(x);top.append(er)}if(a.hint)top.append(tnE('div','tn-hint',a.hint));
  const sum=tnE('div','tn-sum'),n=d.players.filter(p=>p.status!=='removed').length;
  sum.append(tnE('span','','สถานะ: '+(TNS[t.status]||t.status)),tnE('span','','ผู้เล่น '+n+'/'+t.size));if(t.rounds&&t.status==='running')sum.append(tnE('span','','รอบ '+t.round+'/'+t.rounds));
- sum.append(tnE('span','','🥇 '+tnPrize(st.prizes.first)+' · 🥈 '+tnPrize(st.prizes.second)));top.append(sum);r.append(top);
+ sum.append(tnE('span','',t.kind==='friendly'?'🤝 กระชับมิตร · เจ้าของ '+(t.hostName||'—')+' · ไม่มีรางวัล':'🥇 '+tnPrize(st.prizes.first)+' · 🥈 '+tnPrize(st.prizes.second)));top.append(sum);r.append(top);
  const bd=tnE('div','tn-b');r.append(bd);
+ if(t.status==='registration'||t.status==='checkin')bd.append(tnSlots(d));
  bd.append(tnE('div','tn-sec','ข้อจำกัดการ์ด'));
  const banned=(cr.banned||[]).map(x=>BY[x]?BY[x].name:null).filter(Boolean);
  bd.append(tnE('div','tn-note','การ์ดเลเวลสูงสุด '+cr.maxLevel+' · การ์ด Evolution สูงสุด '+cr.maxEvoCards+' ใบ'+(banned.length?' · ห้ามใช้: '+banned.join(', '):'')));
  bd.append(tnE('div','tn-note','เวลาจัดเด็คก่อนแมตช์ '+st.prepSeconds+' วิ'+(st.betweenGameSeconds>0?' · ระหว่างเกม Bo3 '+st.betweenGameSeconds+' วิ':' · ระหว่างเกม Bo3 เปลี่ยนเด็คไม่ได้')+' · ไม่พร้อมเมื่อหมดเวลา = แพ้'));
- bd.append(tnE('div','tn-note','รางวัล: 🥉 '+tnPrize(st.prizes.semi)+' · เข้าร่วม '+tnPrize(st.prizes.participation)));
+ if(t.kind!=='friendly')bd.append(tnE('div','tn-note','รางวัล: 🥉 '+tnPrize(st.prizes.semi)+' · เข้าร่วม '+tnPrize(st.prizes.participation)));
  if(st.rulesText)bd.append(tnE('div','tn-note',st.rulesText));
  bd.append(tnE('div','tn-sec','ผู้เล่น'));const pl=tnE('div','tn-pl');
  for(const p of d.players)pl.append(tnE('span',(p.me?'me':'')+(p.status==='eliminated'||p.status==='dq'?' out':''),(p.place===1?'🥇 ':p.place===2?'🥈 ':p.place===3?'🥉 ':'')+p.name));

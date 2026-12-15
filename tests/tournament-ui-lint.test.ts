@@ -20,8 +20,8 @@ describe('play.html tournament pages (Task 12)', () => {
     expect(html).toContain('vcz_tourney_on');
     expect(html).toMatch(/toggle\('tourneyon'/);
   });
-  it('lobby has a tournament button in every layout', () => {
-    expect((html.match(/data-tourney/g) || []).length).toBeGreaterThanOrEqual(3);
+  it('ranking page has the tournament entrance and the hall', () => {
+    expect((html.match(/data-tourney/g) || []).length).toBeGreaterThanOrEqual(2);
   });
   it('every ${} interpolation in tournament functions is esc()/number/literal', () => {
     for (const n of ['tourneyList', 'tourneyView', 'bracketHtml', 'tourneyAction']) {

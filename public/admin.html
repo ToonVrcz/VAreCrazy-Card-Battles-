@@ -367,13 +367,14 @@ async function tdForm(t){tdStop();
  const F=tdE('div');F.style.cssText='display:grid;gap:8px;max-width:560px';
  const fld=(lbl,el)=>{const w=tdE('label');w.append(tdE('span','s',lbl),el);w.style.display='grid';return w},inp=(v,type,ph)=>{const i=tdE('input');i.type=type||'text';i.value=v??'';if(ph)i.placeholder=ph;return i};
  const nm=inp(t?t.name:'','text','ชื่อทัวร์นาเมนต์');nm.maxLength=60;
+ const sea=inp(t&&t.season||'','text','เช่น Season 1 (แสดงในหอเกียรติยศหน้า Ranking)');sea.maxLength=40;
  const sz=tdE('select');for(const n of TSZ){const o=tdE('option','',n+' คน');o.value=n;if(t&&t.size===n||!t&&n===8)o.selected=true;sz.append(o)}
  const prep=inp(c.prepSeconds??300,'number'),btw=inp(c.betweenGameSeconds??60,'number'),turn=inp(c.turnSec??'','number','ว่าง = ค่าปกติของเกม');
  prep.min=60;prep.max=900;btw.min=0;btw.max=300;
  const lv=tdE('select');for(const n of TLV){const o=tdE('option','','เลเวลสูงสุด '+n);o.value=n;if(n===(cr.maxLevel??40))o.selected=true;lv.append(o)}
  const evo=inp(cr.maxEvoCards??15,'number');evo.min=0;evo.max=15;
  const rules=tdE('textarea');rules.rows=3;rules.maxLength=1000;rules.value=c.rulesText||'';const when=inp(c.plannedStart||'','text','เช่น 20 ธ.ค. 20:00 (แสดงอย่างเดียว)');
- F.append(fld('ชื่อ',nm),fld('จำนวนผู้เล่น (4/6/8/10/12/16/18/24/32)',sz),fld('เวลาจัดเด็คก่อนแมตช์ (วินาที 60–900)',prep),fld('เวลาระหว่างเกม Bo3 (วินาที 15–300, 0 = เปลี่ยนเด็คไม่ได้)',btw),fld('เวลาต่อเทิร์น (วินาที)',turn),fld('เลเวลการ์ดสูงสุด',lv),fld('เด็คอีโวสูงสุด (ใบ)',evo));
+ F.append(fld('ชื่อ',nm),fld('ชื่อ Season (หอเกียรติยศ)',sea),fld('จำนวนผู้เล่น (4/6/8/10/12/16/18/24/32)',sz),fld('เวลาจัดเด็คก่อนแมตช์ (วินาที 60–900)',prep),fld('เวลาระหว่างเกม Bo3 (วินาที 15–300, 0 = เปลี่ยนเด็คไม่ได้)',btw),fld('เวลาต่อเทิร์น (วินาที)',turn),fld('เลเวลการ์ดสูงสุด',lv),fld('เด็คอีโวสูงสุด (ใบ)',evo));
  const PZ=[['first','🥇 แชมป์'],['second','🥈 รองแชมป์'],['semi','🥉 รอบรองชนะเลิศ (ตกรอบ)'],['participation','เข้าร่วม']],pin=new Map();
  const pg=tdE('div');pg.append(tdE('b','','รางวัล (Point / Coin)'));
  for(const [k,l] of PZ){const r=tdE('div','row');r.style.alignItems='center';const a=inp((pz[k]||{}).points||0,'number'),b=inp((pz[k]||{}).coin||0,'number');a.min=0;b.min=0;a.style.width=b.style.width='110px';r.append(tdE('span','',l+' '),a,tdE('span','s',' Point '),b,tdE('span','s',' Coin'));pin.set(k,[a,b]);pg.append(r)}
@@ -385,7 +386,7 @@ async function tdForm(t){tdStop();
  q.oninput=drawRes;drawChips();drawRes();bp.append(chips,q,res);F.append(bp,fld('กติกาเพิ่มเติม (แสดงให้ผู้เล่นเห็น)',rules),fld('กำหนดการ (ข้อความ)',when));
  const row=tdE('div','row');
  row.append(tdBtn(t?'บันทึก':'สร้าง',async()=>{const P=Object.fromEntries(PZ.map(([k])=>[k,{points:+pin.get(k)[0].value||0,coin:+pin.get(k)[1].value||0}]));
-  const body={name:nm.value,size:+sz.value,config:{prizes:P,turnSec:turn.value===''?null:+turn.value,prepSeconds:+prep.value,betweenGameSeconds:+btw.value,cardRules:{maxLevel:+lv.value,banned:[...banned],maxEvoCards:+evo.value},rulesText:rules.value,plannedStart:when.value||null}};
+  const body={name:nm.value,season:sea.value,size:+sz.value,config:{prizes:P,turnSec:turn.value===''?null:+turn.value,prepSeconds:+prep.value,betweenGameSeconds:+btw.value,cardRules:{maxLevel:+lv.value,banned:[...banned],maxEvoCards:+evo.value},rulesText:rules.value,plannedStart:when.value||null}};
   const r=t?await api('/admin/tournaments/'+t.id,J('PUT',body)):await api('/admin/tournaments',J('POST',body));toast('บันทึกแล้ว',1);tournamentDetail(t?t.id:r.id)},'g'),tdBtn('ยกเลิก',()=>t?tournamentDetail(t.id):tournamentPage()));
  F.append(row);app.append(F)}
 function tdLive(box,L){box.textContent='';if(!L.matches.length){box.append(tdE('p','s','ไม่มีแมตช์ที่กำลังเตรียม/แข่ง'));return}
