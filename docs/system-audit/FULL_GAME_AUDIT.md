@@ -47,3 +47,8 @@ Engine/combat: READY (tests green, no new defect found). PvP settlement: READY p
 
 ## Not verified (honest limits)
 Load test for 100 concurrent players (not done; edge CPU limits and 1.5 s polling are the likely bottleneck — needs a real test), per-card text-vs-behaviour scenarios, real phones.
+
+## Load simulation (2026-12-15, local, `scripts/load-sim.ts`)
+50 rooms / 100 players, each seat polls `Rooms.view` every 1.5 s, bots act on their turn, 60 s, in-memory PGlite (no Supabase, no network).
+Result: 3985 polls (66/s) + 2274 acts, **0 errors**; poll p50 1 ms / p95 3 ms / p99 5 ms; act p50 4 ms / p95 7 ms / p99 9 ms; avg poll payload ~7 KB.
+**Limits (do not read this as a capacity proof):** PGlite is one in-process connection with no network latency, so it does not model Supabase Postgres connection limits, edge cold starts/CPU limits, or Vercel rewrite latency. It only shows the app layer has no O(n) blow-up or lock error at this size. Real infrastructure load test (against a staging Supabase project) is still required before the 30 Dec beta. Note: avg poll payload ~7 KB x 66 polls/s ~ 0.5 MB/s egress at 100 players.
