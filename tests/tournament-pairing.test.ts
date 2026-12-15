@@ -42,7 +42,7 @@ describe('tournament pairing', () => {
   });
 
   it('bestOfFor: last two rounds are best of 3', () => {
-    expect([bestOfFor(1, 3), bestOfFor(1, 2), bestOfFor(2, 3), bestOfFor(3, 3)]).toEqual([3, 3, 3, 3]);
+    expect([bestOfFor(1, 3), bestOfFor(1, 2), bestOfFor(2, 3), bestOfFor(3, 3)]).toEqual([1, 3, 3, 3]);
     expect([bestOfFor(1, 4), bestOfFor(2, 4), bestOfFor(3, 4), bestOfFor(4, 4)]).toEqual([1, 1, 3, 3]);
   });
 
