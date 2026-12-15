@@ -10,6 +10,7 @@ import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, typ
 import { AppError, type CardService } from './service.ts';
 import { advanceBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
 import { settleCampaign } from './campaign-settle.ts';
+import { settleTournament } from './tournament-settle.ts';
 import type { DuelDef } from '../engine/story-types.ts';
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -143,6 +144,19 @@ export class Rooms {
       if (r.rows.length) return code;
     }
     throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
+  }
+
+  /** Next game of a tournament Bo3, in the same (finished) room: new game from the match's saved decks, same tokens and profiles, `first` moves first.
+   *  Runs inside the caller's transaction; the card pool (`world`) was loaded by the caller. Only a finished room can be restarted, so no game of it can be settling at the same time. */
+  async startTournamentGame(tx: Tx, code: string, o: { first: 0 | 1; gameNo: number; decks: [SeatDeck, SeatDeck]; world: { pool: CardDef[]; pairs: FusionPair[]; story: StoryLink[] } }): Promise<void> {
+    const row = (await tx.query<any>(`SELECT status, profiles, meta, turn_ms, version FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
+    if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
+    const old = (row.meta ?? {}) as any;
+    if (row.status !== 'finished' || !old.tournament) throw new AppError(409, 'เริ่มเกมถัดไปไม่ได้ เกมก่อนหน้ายังไม่จบ');
+    const { pool, pairs, story } = o.world, byId = new Map(pool.map(c => [c.id, c])), now = Date.now();
+    const g = await this.buildGame(tx, { profiles: row.profiles, decks: o.decks, tournament: true }, pool, pairs, story, byId, o.first);
+    const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: old.kicked ?? [], tournament: { ...old.tournament, gameNo: o.gameNo } } as any;
+    await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, decks=$4::jsonb, version=$5, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta), JSON.stringify(o.decks), row.version + 1]);
   }
 
   /** Ends every running story duel of this player as a loss (they started another one, so the old one can never be finished). */
@@ -305,6 +319,7 @@ export class Rooms {
     if (g.winner === null || meta.rewarded) return;
     meta.rewarded = true;
     if ((meta as CampaignRoomMeta).campaign) { await settleCampaign(tx, profiles, g, meta as any); return; }   // story duels are not PvP: no pvp_matches row, no PvP reward
+    if ((meta as any).tournament) { await settleTournament(tx, profiles, g, meta as any); return; }   // tournament games: no pvp_matches row, no PvP reward (prizes come from the tournament)
     if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code, g.winner);
     await this.record(tx, code, profiles ?? [null, null], g, meta);   // history only: never changes rewards (anti-farming phase 1)
   }
@@ -453,6 +468,7 @@ export class Rooms {
       const seat = this.seatOf(row.tokens, token), now = Date.now(), meta = (row.meta ?? {}) as any;
       if (row.status !== 'finished') throw new AppError(409, 'ขอเล่นอีกรอบได้เมื่อเกมจบแล้วเท่านั้น');
       if (meta.campaign) throw new AppError(409, 'ดวลสตอรี่เล่นซ้ำจากหน้าสตอรี่');
+      if (meta.tournament) throw new AppError(409, 'เกมทัวร์นาเมนต์เล่นซ้ำเองไม่ได้ รอรอบถัดไปจากหน้าทัวร์นาเมนต์');
       const rm = meta.rematch ?? [null, null];
       if (accept !== true) { meta.rematch = [null, null]; meta.rematchNo = now; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }
       rm[seat] = now; delete meta.rematchNo;

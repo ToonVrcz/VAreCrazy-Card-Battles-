@@ -41,6 +41,9 @@ export async function finishTournament(tx: Tx, tid: string): Promise<void> {
 /** Records the result of a match: marks it done, eliminates the loser, and when it was the last open match of the current round draws the next one (or finishes).
  *  A no-op for a match that is already done (so a repeated call, e.g. a settle that runs twice, cannot advance anything twice). Must run inside a transaction. */
 export async function completeMatch(tx: Tx, matchId: string, winner: string, reason: NonNullable<MatchRow['result_reason']>): Promise<void> {
+  const tid = (await tx.query<any>(`SELECT tournament_id FROM tournament_matches WHERE id=$1`, [matchId])).rows[0]?.tournament_id;
+  if (!tid) return;
+  await tx.query(`SELECT 1 FROM tournaments WHERE id=$1 FOR UPDATE`, [tid]);   // lock order everywhere: tournament, then match
   const m = (await tx.query<MatchRow>(`SELECT * FROM tournament_matches WHERE id=$1 FOR UPDATE`, [matchId])).rows[0];
   if (!m || m.status === 'done') return;
   if (winner !== m.p0 && winner !== m.p1) throw new AppError(400, 'ผู้ชนะต้องเป็นผู้เล่นในแมตช์นี้');
