@@ -70,7 +70,8 @@ describe('tournament API: full flow over HTTP', () => {
     expect(g.data).toMatchObject({ tournament: { id, status: 'running', round: 1, rounds: 2 }, mine: { status: 'active' } });
     expect(typeof g.data.now).toBe('number'); expect(g.data.matches).toHaveLength(2); expect(g.data.myMatch).toMatchObject({ round: 1, bestOf: 3, status: 'prep' });
     expect(JSON.stringify(g.data)).not.toMatch(/"deck"|"evo"|"tokens"/);   // no deck contents or room tokens of anybody
-    expect(g.data.myMatch.token).toBeNull(); expect(g.data.matches.every((m: any) => m.roomCode === null)).toBe(true);
+    expect(g.data.myMatch.token).toBeNull();
+    expect(g.data.matches.filter((m: any) => m.mine)).toHaveLength(1); expect(g.data.matches.every((m: any) => m.winSeat === null)).toBe(true); expect(g.data.matches.every((m: any) => m.roomCode === null)).toBe(true);
     const my = await call('GET', `/api/play/tournaments/${id}/my-match`, { key: P(0).key }); expect(my.status).toBe(200); expect(my.data.status).toBe('prep');
 
     const lv = await A('GET', `/api/admin/tournaments/${id}/live`); expect(lv.status).toBe(200); expect(lv.data.matches).toHaveLength(2);

@@ -148,6 +148,7 @@ export class Tournaments {
       players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid })),
       matches: matches.map(m => ({ id: m.id as string, round: m.round as number, slot: m.slot as number, bestOf: m.best_of as number, status: m.status as string, gameNo: m.game_no as number, wins: m.wins as number[],
         reason: (m.result_reason ?? null) as string | null, p0: (m.n0 ?? null) as string | null, p1: (m.n1 ?? null) as string | null, winner: m.winner_player_id ? (m.winner_player_id === m.p0 ? m.n0 : m.n1) as string : null,
+        winSeat: (m.winner_player_id ? (m.winner_player_id === m.p0 ? 0 : 1) : null) as 0 | 1 | null, mine: !!pid && (m.p0 === pid || m.p1 === pid),
         roomCode: m.status === 'playing' ? (m.room_code as string | null) : null })),
       mine: mine ? { status: mine.status as EntryStatus, place: (mine.final_place ?? null) as number | null } : null, myMatch };
   }

@@ -628,6 +628,38 @@ small,.hint,.lbhint,.c-hint{min-height:0}
 @media(max-width:850px) and (orientation:portrait){#stv .stm-chs{grid-template-columns:1fr}#stv .stm-chart{min-height:120px}}
 @media(max-height:500px){#stv .stm-bar{min-height:44px;padding:2px 10px}#stv .stm-main{padding:8px 12px 16px}#stv .stm-hero{min-height:0;grid-template-columns:1fr 1fr}#stv .stm-heroart{min-height:0}#stv .stm-h1{font-size:30px;margin:4px 0}#stv .stm-herocopy{padding:12px;gap:6px}#stv .stm-sechead{margin-bottom:6px}#stv .stm-h2{margin:0}#stv .stm-hub{grid-template-columns:150px 1fr;gap:8px}#stv .stm-side{flex-direction:column;overflow:visible}#stv .stm-nav{padding:6px 8px;font-size:12px}#stv .stm-map{min-height:calc(100vh - 130px)}#stv .stm-pt{width:38px;height:38px}#stv .stm-detail{grid-template-columns:1fr 200px}#stv .stm-steps{grid-template-columns:repeat(3,1fr)}#stv .stm-panel{padding:10px}#stv .stm-banner{display:none}#stv .stm-drawer{top:44px}#stv .stm-pri,#stv .stm-sec{width:auto;min-height:40px;padding:6px 14px}#stv .stm-acts{display:flex}}
 body:not(.storyon) [data-story]{display:none!important}
+body:not(.tourneyon) [data-tourney]{display:none!important}
+.pvsr .pvsh{font-size:12px;padding:0 4px;white-space:nowrap}
+#tnv{position:fixed;inset:0;z-index:31;background:#0a0414;color:#fff;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}
+#tnv .tn-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #3a2358;flex:0 0 auto}
+#tnv .tn-h h2{flex:1;margin:0;font-size:16px;color:#ffd978;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tnv .tn-bk{height:34px;min-width:44px;border-radius:9px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;color:#ffd978;font-size:14px}
+#tnv .tn-top{padding:8px 10px;border-bottom:1px solid #3a2358;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;background:#12091f}
+#tnv .tn-sum{font-size:12.5px;color:#d9cbe8;display:flex;flex-wrap:wrap;gap:4px 12px}
+#tnv .tn-go{min-height:44px;border-radius:12px;border:0;background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500;font-size:16px;font-weight:700;padding:8px 14px;width:100%}
+#tnv .tn-go.sec{background:#1b0b2e;color:#ffd978;border:1.5px solid #d8aa3f}
+#tnv .tn-go:disabled{opacity:.5}
+#tnv .tn-hint{font-size:12px;color:#bba8d4}
+#tnv .tn-b{flex:1 1 auto;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
+#tnv .tn-card{display:block;width:100%;text-align:left;background:#1b0b2e;border:1.5px solid #3a2358;border-radius:12px;padding:10px 12px;margin:0 0 8px;color:#fff;font:inherit}
+#tnv .tn-card b{color:#ffd978}
+#tnv .tn-tag{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;border:1px solid #d8aa3f;color:#ffd978;margin-left:6px}
+#tnv .tn-tag.live{border-color:#ff6b6b;color:#ff9b9b}
+#tnv .tn-tag.ok{border-color:#58d68d;color:#8be9b0}
+#tnv .tn-sec{margin:12px 0 4px;font-size:13px;color:#ffd978;font-weight:700}
+#tnv .tn-pl{display:flex;flex-wrap:wrap;gap:5px}
+#tnv .tn-pl span{font-size:12px;padding:2px 9px;border-radius:99px;background:#241238;border:1px solid #3a2358}
+#tnv .tn-pl span.me{border-color:#ffd978;color:#ffd978}
+#tnv .tn-pl span.out{opacity:.5;text-decoration:line-through}
+#tnv .tn-rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#tnv .tn-m{background:#1b0b2e;border:1.5px solid #3a2358;border-radius:10px;padding:6px 8px;font-size:13px}
+#tnv .tn-m.mine{border-color:#ffd978;box-shadow:0 0 0 1px #ffd97855}
+#tnv .tn-p{display:flex;justify-content:space-between;gap:6px;padding:2px 0}
+#tnv .tn-p.w{color:#8be9b0;font-weight:700}
+#tnv .tn-p.l{opacity:.55}
+#tnv .tn-w{margin-top:4px;min-height:34px;width:100%;border-radius:8px;border:1px solid #d8aa3f;background:#241238;color:#ffd978;font-size:13px}
+#tnv .tn-note{font-size:12px;color:#bba8d4;margin:6px 0}
+@media (orientation:landscape) and (max-height:480px){#tnv .tn-h{padding:4px 10px}#tnv .tn-top{padding:5px 10px;flex-direction:row;align-items:center;flex-wrap:wrap}#tnv .tn-go{width:auto;min-width:200px;flex:0 0 auto;min-height:40px}#tnv .tn-sum{flex:1 1 200px}}
 /* UI sheet icons/frames (Ball) */
 .vi-home,.vi-col,.vi-deck,.vi-shop,.vi-rank,.vi-hist,.vi-profile{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;filter:drop-shadow(0 1px 2px #000a)}
 .vi-home{background-image:url(/assets/lobby/ui/icon-lobby.png)!important}.vi-col{background-image:url(/assets/lobby/ui/icon-collection.png)!important}.vi-deck{background-image:url(/assets/lobby/ui/icon-deck.png)!important}.vi-shop{background-image:url(/assets/lobby/ui/icon-shop.png)!important}.vi-rank{background-image:url(/assets/lobby/ui/icon-ranking.png)!important}.vi-hist{background-image:url(/assets/lobby/ui/icon-history.png)!important}.vi-profile{background-image:url(/assets/lobby/ui/icon-profile.png)!important}
@@ -711,7 +743,8 @@ let ME={inv:{},points:0,vrcoin:0,matches:0,matchesToVrcoin:10,ok:false},PK=null;
 /* Beta link = the real game, only every card is unlocked (server side, per beta profile). The beta link keeps its own profile key and deck store, so the real profile/decks are never touched. */
 try{PK=localStorage.getItem(PKK)}catch(e){}
 var STP=false;try{STP=localStorage.getItem('vcz_story_on')==='1'||/[?&]story=1\b/.test(location.search)}catch(e){}
-const API=(p,o={},h={})=>fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...(STP?{'x-story-preview':'1'}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j});
+var TPV=false;try{if(/[?&]tournament=1\b/.test(location.search))localStorage.setItem('vcz_tourney_on','1');TPV=localStorage.getItem('vcz_tourney_on')==='1'}catch(e){}
+const API=(p,o={},h={})=>fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...(STP?{'x-story-preview':'1'}:{}),...(TPV?{'x-tournament-preview':'1'}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j});
 /* card art that fails to load (slow/dropped mobile connection) is retried instead of staying blank */
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.classList.contains('avs')||t.classList.contains('avp'))return;const u=t.getAttribute('src')||'';if(!/^\/(assets|media)\//.test(u))return;const n=+(t.dataset.rt||0);if(n>=3)return;t.dataset.rt=String(n+1);const b=u.replace(/[?&]r=\d+$/,'');setTimeout(()=>{if(t.isConnected)t.src=b+(b.indexOf('?')<0?'?':'&')+'r='+Date.now()},500*(n+1))},true);
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('avs')||t.classList.contains('avp'))&&t.src!==DEF_AV)t.src=DEF_AV;else if(t&&t.tagName==='IMG'&&t.closest&&t.closest('#avg'))t.style.visibility='hidden'},true);
@@ -1294,7 +1327,7 @@ function pvLobby(msg,ad){const m=$('#md');m.className='on pvf pvn pvl';m.dataset
  m.innerHTML=`<header class="pvt"><div class="pvid">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b></div>${pvCur()}</header>
  <section class="pvhero"><button class="pvbt" id="pvb" aria-label="เริ่มการดวล"></button>${botLvHtml()}</section>
  <div class="pvtl">${T.map(t=>`<button data-t="${esc(t[0])}"><i class="vi vi-${esc(t[1])}"></i><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`).join('')}</div>
- <div class="pvsr"><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
+ <div class="pvsr"><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tourney>🏆 ทัวร์นาเมนต์</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
  <section class="pvev">${EVC()}</section>${msg?`<div class="pvm">${esc(msg)}</div>`:''}${pvNav('lobby')}`;
  pvFin(m);iconize(m);m.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{const t=el.dataset.t;if(t==='mis')missions();else goTo(t)});
  m.querySelector('#pvb').onclick=()=>pvSheet(m);
@@ -1317,7 +1350,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  <section class="cp c-dk" aria-label="เด็คที่ใช้"><div class="row"><h4><i class="vi vi-deck"></i> เด็คที่ใช้งาน</h4><button class="cg" data-go="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="cp c-ms" aria-label="สุ่มการ์ด"><div class="row"><h4><i class="vi vi-gem"></i> สุ่มการ์ด</h4><span><a href="#" id="lmo" style="color:#e2b440;margin-right:10px;font-size:22px">⋯ เพิ่มเติม</a><button class="cg" data-go="draw">สุ่มเลย ›</button></span></div><div class="c-fc">${featCards().map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.name)}"><figcaption>${x.t==='rare'?'💎 หายาก':'🗺️ กระดาน'}</figcaption></figure>`).join('')}</div></section>
  <button class="c-play" id="lb" aria-label="เล่นกับบอท"></button>${botLvHtml('c-blv')}
- <div class="c-fb">${FB()} <button data-story>📖 Story Mode</button> <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:487px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:665px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:843px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1021px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
+ <div class="c-fb">${FB()} <button data-story>📖 Story Mode</button> <button data-tourney>🏆 ทัวร์นาเมนต์</button> <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:487px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:665px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:843px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1021px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
  lobbyK();
  document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{goTo(el.dataset.go)});
  $('#lgd').onclick=()=>guide(0);sndWire($('.c-top'));$('#lb').onclick=()=>{closeM();start()};
@@ -1332,7 +1365,7 @@ function lobby(msg=''){document.body.classList.remove('ingame');$('#md').classNa
  $('#md').innerHTML=`<div class="lbhero" aria-hidden="true"><img class="hb" src="/assets/lobby/ball.webp" alt=""><img class="hn" src="/assets/lobby/nu.webp" alt=""><img class="ha" src="/assets/lobby/add.webp" alt=""><img class="ht" src="/assets/lobby/toon.webp" alt=""></div><div class="box lbx"><div class="lbh"><h3>VAreCrazy Card Battle</h3><span><button data-tut>📖 สอนเล่น</button> <button id="lgd" aria-label="คู่มือ"><i class="vi vi-help"></i></button></span></div>
  ${msg?`<p class="lbe">${esc(msg)}</p>`:''}
  <div class="lbg"><section class="lbs lbid" aria-label="ผู้เล่น">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div class="lbn"><b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?`<span><i class="vi vi-point"></i> ${esc(ME.points)} · <i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span><small>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Coin โบนัส</small>`:'<small>เล่นกับบอทได้ตามปกติ</small>'}</div>${ME.ok?'<button class="lbp" data-sc="profile">โปรไฟล์ ›</button>':''}</section>
- <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button>${botLvHtml()}<div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lst" data-story>📖 Story Mode</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><button id="ljo">🔑 เข้าห้องด้วยรหัส</button></div><p class="lbhint">บอท = ฝึกเล่น ไม่มีรางวัล<br>จับคู่/ห้อง = สู้คนจริง ได้ Point</p></section>
+ <section class="lbs lbplay" aria-label="เริ่มเล่น"><button id="lb" class="lbmain">⚔ เล่นกับบอท</button>${botLvHtml()}<div class="lbrow"><button id="lq">⚡ จับคู่ด่วน</button></div><div class="lbrow"><button id="lst" data-story>📖 Story Mode</button></div><div class="lbrow"><button id="ltn" data-tourney>🏆 ทัวร์นาเมนต์</button></div><div class="lbrow"><button id="lc" class="g">🌐 สร้างห้อง</button><button id="lrl">🌍 ห้องสาธารณะ / ดูเกม</button></div><div class="lbrow"><button id="ljo">🔑 เข้าห้องด้วยรหัส</button></div><p class="lbhint">บอท = ฝึกเล่น ไม่มีรางวัล<br>จับคู่/ห้อง = สู้คนจริง ได้ Point</p></section>
  <section class="lbs lbdeck" aria-label="เด็คที่ใช้"><div class="lbt"><b><i class="vi vi-deck"></i> เด็คที่ใช้</b><button class="lbp" data-sc="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
  <section class="lbs lbnews" aria-label="ประกาศและกิจกรรม"><div class="lbt"><b><i class="vi vi-news"></i> ประกาศ / กิจกรรม</b></div>${EVC()}<button class="lbp evgo" data-sc="shop">ไปที่ร้านค้า ›</button></section></div>
  ${hint?`<div class="hintl">💡 ${hint}</div>`:''}
@@ -2108,9 +2141,84 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
 
 try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1');if(/[?&]storyall=1\b/.test(location.search))localStorage.setItem('vcz_story_all','1')}catch(e){}
 if(STP)document.body.classList.add('storyon');   /* owner preview while the Admin switch is OFF */
-API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP)}).catch(()=>{});   /* Admin switch decides for everyone */
+if(TPV)document.body.classList.add('tourneyon');   /* owner preview while the Admin switch is OFF */
+API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP);document.body.classList.toggle('tourneyon',!!(f&&f.tournament)||TPV)}).catch(()=>{});   /* Admin switch decides for everyone */
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-story]');if(b){e.preventDefault();storyEntry()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tourney]');if(b){e.preventDefault();tourneyList()}});
+/* ===== Tournament (player pages): list, detail with the one big action button, bracket. DOM is built with textContent only. ===== */
+const TNS={registration:'เปิดรับสมัคร',checkin:'เช็คอิน',running:'กำลังแข่ง',finished:'จบแล้ว',cancelled:'ยกเลิก'};
+let TNT=null,TNID=null;
+const tnE=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=String(txt);return e};
+const tnPost=(id,act,body)=>API('/tournaments/'+encodeURIComponent(id)+'/'+act,{method:'POST',body:JSON.stringify(body||{})});
+function tnClose(){clearInterval(TNT);TNT=null;TNID=null;const r=document.getElementById('tnv');if(r)r.remove()}
+function tnRoot(title,back){clearInterval(TNT);TNT=null;let r=document.getElementById('tnv');if(!r){r=tnE('div');r.id='tnv';document.body.append(r)}r.textContent='';
+ const h=tnE('div','tn-h'),b=tnE('button','tn-bk','‹ กลับ');b.onclick=back;h.append(b,tnE('h2','',title));r.append(h);return r}
+function tnRoundName(rd,rounds){const left=rounds-rd;return left===0?'รอบชิงชนะเลิศ':left===1?'รอบรองชนะเลิศ':'รอบที่ '+rd}
+function tnPrize(p){return p.points||p.coin?[p.points?p.points+' Point':'',p.coin?p.coin+' Coin':''].filter(Boolean).join(' + '):'—'}
+async function tourneyList(msg){
+ const r=tnRoot('🏆 ทัวร์นาเมนต์',tnClose),bd=tnE('div','tn-b');r.append(bd);bd.append(tnE('div','tn-note','กำลังโหลด…'));
+ try{const j=await API('/tournaments');bd.textContent='';if(msg)bd.append(tnE('div','tn-note',msg));
+  if(!j.tournaments.length)bd.append(tnE('div','tn-note','ยังไม่มีทัวร์นาเมนต์ตอนนี้'));
+  for(const t of j.tournaments){const c=tnE('button','tn-card'),l1=tnE('div');l1.append(tnE('b','',t.name),tnE('span','tn-tag'+(t.status==='running'?' live':''),TNS[t.status]||t.status));if(t.mine&&t.mine!=='removed')l1.append(tnE('span','tn-tag ok','สมัครแล้ว'));
+   c.append(l1,tnE('div','tn-hint','ผู้เล่น '+t.entries+'/'+t.size+' · 🥇 '+tnPrize(t.prizes.first)));c.onclick=()=>tourneyView(t.id);bd.append(c)}
+ }catch(e){bd.textContent='';bd.append(tnE('div','tn-note',e.message))}}
+function bracketHtml(d){
+ const t=d.tournament,box=tnE('div'),rounds=t.rounds||0,by=new Map();for(const m of d.matches){if(!by.has(m.round))by.set(m.round,[]);by.get(m.round).push(m)}
+ const ks=[...by.keys()].sort((a,b)=>a-b);if(!ks.length){box.append(tnE('div','tn-note','ยังไม่จับคู่ — เริ่มแข่งแล้วจะสุ่มคู่รอบแรก'));return box}
+ for(const rd of ks){box.append(tnE('div','tn-sec',tnRoundName(rd,rounds)+(by.get(rd)[0].bestOf===3?' · Bo3':' · Bo1')));const g=tnE('div','tn-rd');
+  for(const m of by.get(rd)){const c=tnE('div','tn-m'+(m.mine?' mine':''));
+   const row=(nm,seat)=>{const w=m.winSeat===seat,l=m.winSeat!==null&&!w,p=tnE('div','tn-p'+(w?' w':l?' l':''));p.append(tnE('span','',nm===null?(m.status==='done'||m.reason==='bye'?'BYE':'รอผล'):nm),tnE('span','',m.bestOf===3||m.status!=='prep'?m.wins[seat]:''));return p};
+   c.append(row(m.p0,0),row(m.p1,1));
+   const st=m.status==='playing'?'🔴 กำลังแข่ง'+(m.bestOf===3?' · เกมที่ '+m.gameNo:''):m.status==='prep'?'⏳ เตรียมเด็ค':m.reason==='walkover'?'ชนะปริยาย':m.reason==='dq'?'ถูกตัดสิทธิ์':m.reason==='bye'?'ผ่านรอบอัตโนมัติ':'';
+   if(st)c.append(tnE('div','tn-hint',st));
+   if(m.status==='playing'&&m.roomCode){const w=tnE('button','tn-w','👁 ดูแมตช์นี้');w.onclick=()=>{tnClose();spectateRoom(m.roomCode)};c.append(w)}
+   g.append(c)}
+  box.append(g)}
+ if(t.status==='running'&&ks[ks.length-1]<rounds)box.append(tnE('div','tn-note','รอบถัดไปสุ่มเมื่อรอบนี้จบ'));
+ return box}
+function tourneyAction(d){
+ const t=d.tournament,me=d.mine&&d.mine.status,mm=d.myMatch,id=t.id,run=(fn)=>async ev=>{const b=ev.currentTarget;b.disabled=true;try{await fn()}catch(e){toast(e.message)}b.disabled=false;tourneyView(id)};
+ const mk=(label,fn,sec)=>{const b=tnE('button','tn-go'+(sec?' sec':''),label);b.onclick=run(fn);return b};
+ const dk=activeDeck(),deckBody=()=>{if(!myIds()){throw new Error('เลือกเด็คที่ใช้ได้ก่อน (ไปที่เมนูเด็ค)')}return{deck:myIds(),evo:myEvoIds()||[]}};
+ if(t.status==='finished'||t.status==='cancelled')return{btn:null,hint:t.status==='cancelled'?'ทัวร์นาเมนต์นี้ถูกยกเลิก':t.champion?'🏆 แชมป์: '+t.champion:'จบแล้ว'};
+ if(t.status==='registration'){
+  if(!me)return{btn:mk('📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:'สมัครแล้วรอผู้จัดเปิดเช็คอิน'};
+  return{btn:mk('ถอนตัว',()=>tnPost(id,'withdraw'),true),hint:'สมัครแล้ว ✓ รอเปิดเช็คอิน'}}
+ if(t.status==='checkin'){
+  if(!me)return{btn:mk('📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:'ยังสมัครได้ แล้วเช็คอินต่อ'};
+  if(me==='registered')return{btn:mk('✅ เช็คอินด้วยเด็คนี้',()=>tnPost(id,'checkin',deckBody())),hint:'เด็ค: '+(dk?dk.name:'ยังไม่ได้เลือก')+' · ต้องเช็คอินก่อนเริ่ม ไม่งั้นจะถูกตัดออก'};
+  return{btn:mk('🔄 เปลี่ยนเด็คที่เช็คอิน',()=>tnPost(id,'deck',deckBody()),true),hint:'เช็คอินแล้ว ✓ รอผู้จัดเริ่มแข่ง'}}
+ if(t.status==='running'){
+  if(me==='active'&&mm&&(mm.status==='prep'||mm.status==='playing')){
+   if(mm.status==='playing'&&mm.code&&mm.token){return{btn:mk('⚔ เข้าเล่นเลย',async()=>{ON={code:mm.code,token:mm.token,seat:mm.seat,deckName:'ทัวร์นาเมนต์'};saveRoom();tnClose();closeM();startPoll()}),hint:'คู่แข่ง: '+(mm.opponent||'—')}}
+   return{btn:mk('🃏 เตรียมแข่ง / Ready',async()=>{if(typeof tourneyPrep==='function')tourneyPrep(d);else toast('หน้าเตรียมแข่งยังไม่เปิด')}),hint:'คู่แข่ง: '+(mm.opponent||'—')+' · รอบที่ '+mm.round}}
+  if(me==='active')return{btn:null,hint:'ผ่านรอบแล้ว — รอรอบถัดไปสุ่มคู่'};
+  if(me==='eliminated'||me==='dq')return{btn:null,hint:me==='dq'?'คุณถูกตัดสิทธิ์':'คุณตกรอบแล้ว ดูแมตช์คนอื่นได้ด้านล่าง'};
+  return{btn:null,hint:'ทัวร์นาเมนต์กำลังแข่ง — ดูแมตช์ได้ด้านล่าง'}}
+ return{btn:null,hint:''}}
+async function tourneyView(id){
+ TNID=id;const keep=document.querySelector('#tnv .tn-b');const sc=keep?keep.scrollTop:0;
+ let d;try{d=await API('/tournaments/'+encodeURIComponent(id))}catch(e){if(TNID===id)tourneyList(e.message);return}
+ if(TNID!==id||!document.body)return;
+ const t=d.tournament,st=t.settings,cr=st.cardRules||{},r=tnRoot(t.name,()=>tourneyList()),a=tourneyAction(d);TNID=id;
+ const top=tnE('div','tn-top');if(a.btn)top.append(a.btn);if(a.hint)top.append(tnE('div','tn-hint',a.hint));
+ const sum=tnE('div','tn-sum'),n=d.players.filter(p=>p.status!=='removed').length;
+ sum.append(tnE('span','','สถานะ: '+(TNS[t.status]||t.status)),tnE('span','','ผู้เล่น '+n+'/'+t.size));if(t.rounds&&t.status==='running')sum.append(tnE('span','','รอบ '+t.round+'/'+t.rounds));
+ sum.append(tnE('span','','🥇 '+tnPrize(st.prizes.first)+' · 🥈 '+tnPrize(st.prizes.second)));top.append(sum);r.append(top);
+ const bd=tnE('div','tn-b');r.append(bd);
+ bd.append(tnE('div','tn-sec','ข้อจำกัดการ์ด'));
+ const banned=(cr.banned||[]).map(x=>BY[x]?BY[x].name:null).filter(Boolean);
+ bd.append(tnE('div','tn-note','การ์ดเลเวลสูงสุด '+cr.maxLevel+' · การ์ด Evolution สูงสุด '+cr.maxEvoCards+' ใบ'+(banned.length?' · ห้ามใช้: '+banned.join(', '):'')));
+ bd.append(tnE('div','tn-note','เวลาจัดเด็คก่อนแมตช์ '+st.prepSeconds+' วิ'+(st.betweenGameSeconds>0?' · ระหว่างเกม Bo3 '+st.betweenGameSeconds+' วิ':' · ระหว่างเกม Bo3 เปลี่ยนเด็คไม่ได้')+' · ไม่พร้อมเมื่อหมดเวลา = แพ้'));
+ bd.append(tnE('div','tn-note','รางวัล: 🥉 '+tnPrize(st.prizes.semi)+' · เข้าร่วม '+tnPrize(st.prizes.participation)));
+ if(st.rulesText)bd.append(tnE('div','tn-note',st.rulesText));
+ bd.append(tnE('div','tn-sec','ผู้เล่น'));const pl=tnE('div','tn-pl');
+ for(const p of d.players)pl.append(tnE('span',(p.me?'me':'')+(p.status==='eliminated'||p.status==='dq'?' out':''),(p.place===1?'🥇 ':p.place===2?'🥈 ':p.place===3?'🥉 ':'')+p.name));
+ bd.append(pl,tnE('div','tn-sec','สายการแข่ง'),bracketHtml(d));
+ bd.scrollTop=sc;
+ if(t.status==='registration'||t.status==='checkin'||t.status==='running')TNT=setInterval(()=>{if(document.getElementById('tnv')&&TNID===id)tourneyView(id);else{clearInterval(TNT);TNT=null}},3000)}
+/* tourney-end */
 /* ===== Story Mode (campaign): visual-novel scenes, a hub, and duels with the player's own deck on server-driven bot rooms ===== */
 let STV=null;
 const stE=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e};
