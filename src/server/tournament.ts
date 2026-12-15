@@ -128,6 +128,30 @@ export class Tournaments {
     await tx.query(`UPDATE tournament_matches SET status='playing', room_code=$2, ready='{t,t}' WHERE id=$1`, [m.id, code]);
   }
 
+  /** One tournament for the player screens: settings that matter to players, the entry list (names only), the bracket (names, scores, results; a room code only while its game is running so anyone can watch),
+   *  the caller's own entry and match, and the server clock. No deck contents and no seat tokens of anybody else. */
+  async get(pkey: string | undefined, id: string) {
+    const pid = pkey ? await this.eco.resolve(pkey) : null;
+    await this.tick(id);
+    const t = UUID.test(id) ? (await this.db.query<any>(`SELECT t.*, (SELECT name FROM players WHERE id=t.champion_player_id) champion FROM tournaments t WHERE t.id=$1 AND t.status<>'draft'`, [id])).rows[0] : undefined;
+    if (!t) throw new AppError(404, 'ไม่พบทัวร์นาเมนต์');
+    const cfg = t.config as TConfig;
+    const entries = (await this.db.query<any>(`SELECT e.player_id, e.status, e.final_place, p.name FROM tournament_entries e JOIN players p ON p.id=e.player_id WHERE e.tournament_id=$1 AND e.status<>'removed' ORDER BY e.registered_at, e.player_id`, [id])).rows;
+    const matches = (await this.db.query<any>(`SELECT m.id, m.round, m.slot, m.best_of, m.status, m.game_no, m.wins, m.result_reason, m.winner_player_id, m.p0, m.p1, m.room_code, a.name n0, b.name n1
+      FROM tournament_matches m LEFT JOIN players a ON a.id=m.p0 LEFT JOIN players b ON b.id=m.p1 WHERE m.tournament_id=$1 ORDER BY m.round, m.slot`, [id])).rows;
+    const mine = pid ? entries.find(e => e.player_id === pid) : undefined;
+    let myMatch: Awaited<ReturnType<Tournaments['myMatch']>> | null = null;
+    if (mine && pkey && t.status === 'running') { try { myMatch = await this.myMatch(pkey, id); } catch (e) { if (!(e instanceof AppError && e.code === 404)) throw e; } }
+    return { now: Date.now(),
+      tournament: { id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
+        settings: { prizes: cfg.prizes, prepSeconds: cfg.prepSeconds, betweenGameSeconds: cfg.betweenGameSeconds, turnSec: cfg.turnSec, cardRules: cfg.cardRules, rulesText: cfg.rulesText, plannedStart: cfg.plannedStart } },
+      players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid })),
+      matches: matches.map(m => ({ id: m.id as string, round: m.round as number, slot: m.slot as number, bestOf: m.best_of as number, status: m.status as string, gameNo: m.game_no as number, wins: m.wins as number[],
+        reason: (m.result_reason ?? null) as string | null, p0: (m.n0 ?? null) as string | null, p1: (m.n1 ?? null) as string | null, winner: m.winner_player_id ? (m.winner_player_id === m.p0 ? m.n0 : m.n1) as string : null,
+        roomCode: m.status === 'playing' ? (m.room_code as string | null) : null })),
+      mine: mine ? { status: mine.status as EntryStatus, place: (mine.final_place ?? null) as number | null } : null, myMatch };
+  }
+
   /** Ready: re-checks the saved decks against the card limits and the player's inventory, then marks this seat ready. When both seats are ready the room is created (exactly once). */
   async ready(pkey: string, id: string): Promise<{ ok: true; started: boolean }> {
     const pid = await this.eco.resolveRequired(pkey);

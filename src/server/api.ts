@@ -9,6 +9,8 @@ import { StoryDecks } from './story-decks.ts';
 import { SharedDecks } from './shared-decks.ts';
 import { GfxConfig } from './gfx-config.ts';
 import { Balance } from './balance.ts';
+import { Tournaments } from './tournament.ts';
+import { TournamentAdmin } from './tournament-admin.ts';
 
 const need = (u: any, p: string) => { if (!can(u, p)) throw new AppError(403, 'ไม่มีสิทธิ์: ' + p); };
 export interface Rq { method: string; path: string; query: URLSearchParams; headers: Record<string, string | undefined>; body: () => Promise<Uint8Array | Buffer> }
@@ -66,6 +68,19 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
         if (a[1] && a[2] === 'rare-draw' && m === 'POST') return send(res, 200, await camp.claimRareDraw(pkey, a[1]));
         if (a[1] && a[2] === 'duel' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await camp.startDuel(pkey, a[1], String(b.duel ?? ''), b.deck, b.evo)); }
       }
+      if ((a = path.match(/^\/api\/play\/tournaments(?:\/([^/]+)(?:\/(register|withdraw|checkin|deck|ready|my-match))?)?$/))) {   // Tournaments: list, one tournament, register / check in / deck / ready, my match (games are played through /api/play/rooms/<code>)
+        if (!(await new Features(svc).on('tournament')) && req.headers['x-tournament-preview'] !== '1') return send(res, 404, { error: 'ทัวร์นาเมนต์ยังไม่เปิด' });   // owner switch (Admin); the header lets the owner preview while it is OFF
+        const tn = new Tournaments(svc);
+        if (!a[1] && m === 'GET') return send(res, 200, await tn.list(pkey));
+        if (a[1] && !a[2] && m === 'GET') return send(res, 200, await tn.get(pkey, a[1]));
+        if (a[1] && a[2] === 'my-match' && m === 'GET') return send(res, 200, await tn.myMatch(pkey ?? '', a[1]));
+        if (a[1] && m === 'POST') {
+          if (a[2] === 'register') return send(res, 200, await tn.register(pkey ?? '', a[1]));
+          if (a[2] === 'withdraw') return send(res, 200, await tn.withdraw(pkey ?? '', a[1]));
+          if (a[2] === 'ready') return send(res, 200, await tn.ready(pkey ?? '', a[1]));
+          if (a[2] === 'checkin' || a[2] === 'deck') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, a[2] === 'checkin' ? await tn.checkIn(pkey ?? '', a[1], b.deck, b.evo) : await tn.setDeck(pkey ?? '', a[1], b.deck, b.evo)); }
+        }
+      }
       if (path === '/api/play/shop' && m === 'GET') return send(res, 200, await new Economy(svc).shop(pkey));
       if (path === '/api/play/draw' && m === 'GET') return send(res, 200, await new Economy(svc).drawInfo(pkey));
       if (path === '/api/play/draw' && m === 'POST') return send(res, 200, await new Economy(svc).draw(pkey, JSON.parse((await body(req)).toString() || '{}').times));
@@ -106,6 +121,29 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       { const sd = path.match(/^\/api\/admin\/story-decks\/([a-z0-9-]+)$/);
         if (sd && m === 'PUT') return send(res, 200, await new StoryDecks(svc).save(u, sd[1], JSON.parse((await body(req)).toString() || '{}')));
         if (sd && m === 'DELETE') return send(res, 200, await new StoryDecks(svc).remove(u, sd[1])); }
+      if (path === '/api/admin/tournament-flag' && m === 'GET') return send(res, 200, await new Features(svc).tournamentStatus(u));
+      if (path === '/api/admin/tournament-flag' && m === 'PUT') return send(res, 200, await new Features(svc).setTournament(u, JSON.parse((await body(req)).toString() || '{}')));
+      if (path === '/api/admin/tournaments' && m === 'GET') return send(res, 200, await new TournamentAdmin(svc).list(u));
+      if (path === '/api/admin/tournaments' && m === 'POST') return send(res, 201, await new TournamentAdmin(svc).create(u, JSON.parse((await body(req)).toString() || '{}')));
+      if ((a = path.match(/^\/api\/admin\/tournaments\/([^/]+)(?:\/(open|start|cancel|remove|dq|entries|live))?$/))) {
+        const ta = new TournamentAdmin(svc);
+        if (!a[2] && m === 'GET') return send(res, 200, await ta.get(u, a[1]));
+        if (!a[2] && m === 'PUT') return send(res, 200, await ta.update(u, a[1], JSON.parse((await body(req)).toString() || '{}')));
+        if (a[2] === 'entries' && m === 'GET') return send(res, 200, { entries: await ta.entries(u, a[1]) });
+        if (a[2] === 'live' && m === 'GET') return send(res, 200, await ta.live(u, a[1]));
+        if (a[2] === 'cancel' && m === 'POST') return send(res, 200, await ta.cancel(u, a[1]));
+        if (a[2] && m === 'POST') {
+          const b = JSON.parse((await body(req)).toString() || '{}');
+          if (a[2] === 'open') return send(res, 200, await ta.open(u, a[1], b.stage));
+          if (a[2] === 'start') return send(res, 200, await ta.start(u, a[1], { drop: b.drop }));
+          if (a[2] === 'remove') return send(res, 200, await ta.remove(u, a[1], String(b.playerId ?? '')));
+          if (a[2] === 'dq') return send(res, 200, await ta.disqualify(u, a[1], String(b.playerId ?? '')));
+        }
+      }
+      if ((a = path.match(/^\/api\/admin\/tournament-matches\/([^/]+)\/(result|extend)$/)) && m === 'POST') {
+        const b = JSON.parse((await body(req)).toString() || '{}'), ta = new TournamentAdmin(svc);
+        return send(res, 200, a[2] === 'result' ? await ta.setResult(u, a[1], String(b.winnerPlayerId ?? '')) : await ta.extend(u, a[1], Number(b.seconds)));
+      }
       if (path === '/api/admin/story' && m === 'GET') return send(res, 200, await new Features(svc).storyStatus(u));
       if (path === '/api/admin/story' && m === 'PUT') return send(res, 200, await new Features(svc).setStory(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);
