@@ -5,7 +5,7 @@ export class Features {
   constructor(private svc: CardService) {}
   private get db() { return this.svc.db; }
   async on(key: string): Promise<boolean> { return !!(await this.db.query<any>(`SELECT enabled FROM feature_flags WHERE key=$1`, [key])).rows[0]?.enabled; }
-  async publicFlags() { return { story: await this.on('story') }; }
+  async publicFlags() { return { story: await this.on('story'), tournament: await this.on('tournament') }; }
   async setStory(u: any, b: { enabled?: unknown }) {
     if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');
     if (typeof b.enabled !== 'boolean') throw new AppError(422, 'enabled ต้องเป็น true/false');
@@ -14,4 +14,12 @@ export class Features {
     return { enabled: b.enabled };
   }
   async storyStatus(u: any) { if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users'); return { enabled: await this.on('story') }; }
+  async setTournament(u: any, b: { enabled?: unknown }) {
+    if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');
+    if (typeof b.enabled !== 'boolean') throw new AppError(422, 'enabled ต้องเป็น true/false');
+    await this.db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('tournament', $1) ON CONFLICT (key) DO UPDATE SET enabled=$1, updated_at=now()`, [b.enabled]);
+    await this.svc.audit(u, 'feature.tournament', 'tournament', { enabled: b.enabled }, 'feature');
+    return { enabled: b.enabled };
+  }
+  async tournamentStatus(u: any) { if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users'); return { enabled: await this.on('tournament') }; }
 }
