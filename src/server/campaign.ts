@@ -103,10 +103,10 @@ export class Campaign {
       const inv = await this.eco.inventory(pid, tx);
       const pool: any[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((x: any) => ['common', 'uncommon', 'rare', 'epic', 'legendary'].includes(x.tier));
       if (!pool.length) throw new AppError(409, 'ยังไม่มีการ์ดในพูลสุ่ม');
-      const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type)), ok = under.length ? under : pool;   // prefer a card the player can still gain; with none left the draw pays the duplicate refund
+      const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type, c.free)), ok = under.length ? under : pool;   // prefer a card the player can still gain; with none left the draw pays the duplicate refund
       const tiers = storyTiersFor(lv, randomInt(10000) / 100), first = tiers.find(t => ok.some(x => x.tier === t)) ?? ok[0].tier;
       const cand = ok.filter(c => c.tier === first);
-      const c = cand[randomInt(cand.length)], have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type), owned = dup ? have : have + 1, refund = dup ? (DUP_REFUND[c.tier] ?? DUP_REFUND.common) : 0;
+      const c = cand[randomInt(cand.length)], have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type, c.free), owned = dup ? have : have + 1, refund = dup ? (DUP_REFUND[c.tier] ?? DUP_REFUND.common) : 0;
       const run = Number((await tx.query(`SELECT COALESCE(max(run),0)+1 AS n FROM campaign_rewards WHERE player_id=$1 AND story_id=$2 AND kind='rare_draw' AND level=$3`, [pid, storyId, lv])).rows[0].n);
       if (dup) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]); }
       else await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);

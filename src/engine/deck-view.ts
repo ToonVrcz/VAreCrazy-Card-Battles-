@@ -62,14 +62,16 @@ export function validateDeck(ids: unknown, byId: Map<string, CardDef>): string |
   if (l15 < DECK_RULES.minLv15) return `ต้องมีตัวละคร Lv.15 อย่างน้อย ${DECK_RULES.minLv15} ใบ (ตอนนี้ ${l15})`;
   return null;
 }
-/** Lv.15 characters are free but only ONE copy is usable for free (owner 2026-12-16); every further copy (up to maxCopies) must come from the random draw. `owned` = the player's draw-won copies per card id (null = guest, none). */
+/** Free base cards: Lv.15 characters, plain Spell/Trap (no Signature config), Evolution and Fusion cards. Only ONE copy is usable for free (owner 2026-12-16); every further copy (up to maxCopies) must be bought or drawn. */
+export const isFreeBase = (c: CardDef) => !c.support && ((c.type === 'character' && c.level === 15) || c.type === 'spell' || c.type === 'trap' || c.type === 'evolution' || c.type === 'fusion');
+/** `owned` = the player's extra copies per card id (draw / shop; null = guest, none). */
 export function validateFreeCopies(ids: string[], byId: Map<string, CardDef>, owned: Map<string, number> | null): string | null {
   const n = new Map<string, number>();
   for (const id of ids) {
-    const c = byId.get(id); if (!c || c.type !== 'character' || c.level !== 15) continue;
+    const c = byId.get(id); if (!c || !isFreeBase(c)) continue;
     const k = (n.get(id) ?? 0) + 1; n.set(id, k);
     const cap = Math.min(DECK_RULES.maxCopies, 1 + (owned?.get(id) ?? 0));
-    if (k > cap) return `${c.name} ใส่ได้ ${cap} ใบ (ใบที่ 2-3 ได้จากการสุ่ม)`;
+    if (k > cap) return `${c.name} ใส่ได้ ${cap} ใบ (ใบที่ 2-3 ได้จากการสุ่ม/ร้านค้า)`;
   }
   return null;
 }
