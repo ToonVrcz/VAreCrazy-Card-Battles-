@@ -425,6 +425,8 @@ body.ingame.land #phs h4{margin:0 0 8px;text-align:center;font-size:24px;color:#
 body.ingame.land .ph{cursor:default}body.ingame.land .ph[data-ph]{cursor:pointer}
 body.ingame.land #mnu{right:24px;top:296px;width:212px;height:452px;display:flex;flex-direction:column;gap:8px;z-index:6}
 body.ingame.land #mnu .gb{flex:1 1 0;min-height:0;font-size:21px;justify-content:flex-start;padding:0 14px;width:100%;gap:10px}body.ingame.land #mnu .gb .ic{width:26px;height:26px}
+#dp>.el{display:none}
+body.ingame.land #dp>.el{display:block;position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;background:#000d;border:2px solid var(--ec,#ffd54a);box-shadow:0 0 12px var(--ec,#ffd54a);font-size:22px;line-height:34px;text-align:center;padding:0;color:#fff;cursor:pointer;z-index:3}
 .dpgo{display:none}
 body.ingame.land #dp .dpgo{display:block;position:absolute;right:2px;bottom:0;padding:5px 14px;border-radius:16px;font-size:15px;font-weight:900;color:#2a1048;background:linear-gradient(110deg,#e2b440 0%,#ffe9a0 45%,#e2b440 55%,#c8922a 100%);box-shadow:0 0 10px #ffd54acc,0 0 0 1px #fff3b0;overflow:hidden;pointer-events:none}
 body.ingame.land #dp .dpgo::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fffffff0,transparent);transform:skewX(-20deg)}
@@ -506,6 +508,7 @@ body #md.on:has(.dtl){padding:50px 6px 6px!important}
 #lft .vx{background:#0d0618;border:1px solid #6b4a9a;border-radius:10px;padding:6px 10px}#lft .vx p{margin:3px 0;font-size:13px;line-height:1.45}#lft .vx .fxl{color:#ffd54a}
 @media(max-width:560px){#lft .vc{padding:4px}#lft .vk{width:26vw}#lft .vr b{font-size:15px}#lft .vv{font-size:18px}}
 @media(orientation:portrait),(max-width:560px){#lft.vs .vsw h3{order:-2}#lft.vs .vsw .acts{order:-1;position:sticky;top:0;z-index:2;background:#1a0d2e;padding:4px 0}}
+@media(orientation:landscape) and (min-width:561px){#lft.vs .vsw .acts{position:sticky;bottom:-14px;z-index:2;margin:10px -14px -14px;padding:8px 14px 14px;background:#1b0b2e;border-top:1px solid #6b4a9a88}}
 @media(max-width:640px) and (orientation:portrait){.dtl .dtr{display:contents}.dtl .dth{order:-3}.dtl .dtc{order:-2}.dtl .dtf{order:-1;margin:0}.dtl .dtbd{order:0}}
 #lft .ex{font-size:12px;line-height:1.35;margin:2px 0 4px;text-align:center}#lft .vr b.up,#lft .vr b.dn{font-size:20px}
 @media(orientation:portrait){.c .st{font-size:8px;padding:1px 0;gap:0 2px;flex-wrap:wrap;justify-content:center;line-height:1.15}.c .st .vi{width:8px;height:8px}.c .st b{gap:0}}
@@ -1153,7 +1156,7 @@ function buffHtml(u){if(!u||u.card.type!=='character')return'';const L=[],SL={at
  return L.length?`<div class="bfl">${L.join('<br>')}</div>`:''}
 function dpH(s,b){if(!s)return'<div class="lo gp" id="dp"><div class="dtx" style="left:12px;cursor:default"><p style="font-size:20px">แตะการ์ดเพื่อดูรายละเอียด</p></div></div>';
  const c=s.c,d=BY[c.id]||c,fr=frameOf(d),u=s.u;VCZ.ref.frame=fr;const hp=u?u.hp:d.hp,atk=u?u.atk+u.bonusAtk+(u.auraAtk||0):d.atk,df=u?u.def+u.bonusDef+(u.auraDef||0):d.def;
- return`<div class="lo gp" id="dp"><div class="dart">${VCZ.svg(view(c,{frame:fr}),{})}</div><div class="dtx" data-full="1"><h3>${esc(dn(d))}</h3><div class="dlv">${d.level?'Lv.'+esc(d.level)+' · ':''}${esc(TN[d.type]||d.type)}${d.element?' · '+esc(d.element):''}</div>${d.type==='character'?`<div class="dst"><b>♥${esc(hp)}</b><b>⚔${esc(atk)}</b><b>◈${esc(df)}</b></div>`:''}${buffHtml(u)}<p>${esc((d.text||'').slice(0,120))}</p><span class="dpgo" aria-hidden="true">🔍 รายละเอียดการ์ด</span></div></div>`}
+ return`<div class="lo gp" id="dp"><div class="dart">${VCZ.svg(view(c,{frame:fr}),{})}</div><div class="dtx" data-full="1"><h3>${esc(dn(d))}</h3><div class="dlv">${d.level?'Lv.'+esc(d.level)+' · ':''}${esc(TN[d.type]||d.type)}${d.element?' · '+esc(d.element):''}</div>${d.type==='character'?`<div class="dst"><b>♥${esc(hp)}</b><b>⚔${esc(atk)}</b><b>◈${esc(df)}</b></div>`:''}${buffHtml(u)}<p>${esc((d.text||'').slice(0,120))}</p><span class="dpgo" aria-hidden="true">🔍 รายละเอียดการ์ด</span></div>${elBadge(d.element)}</div>`}
 function slotH(key,lab,ic){return`<button class="gb" ${AKF[key]?`data-ak="${esc(key)}"`:'disabled'}><span class="ic ic-${esc(ic)}"></span>${esc(lab)}</button>`}
 function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending&&!mode,s=selCard(),d=s?(BY[s.c.id]||s.c):null,b=s?acts(d,SELD.z,SELD.i):[];
  AKF=Object.fromEntries(b.map(x=>[x[2],x[1]]));
