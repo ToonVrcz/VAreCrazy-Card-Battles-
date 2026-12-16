@@ -2017,6 +2017,8 @@ document.addEventListener('click',ev=>{const gb=ev.target.closest('[data-g]');if
  else if(z==='b'&&s===0){const b=G.players[0].back[i];if(b)detail(b.card,'x',i)}});
 let driving=false;
 setInterval(()=>{try{if(typeof G!=='undefined'&&G&&!(typeof ON!=='undefined'&&ON)&&G.winner===null&&!driving&&!busy&&(G.pending?G.pending.responder===1:G.active===1))drive()}catch(e){}},2500);
+/* Stuck-prompt watchdog (beta tester report 2026-12-16: board dead after THOMAS-015's discard cost): the prompt for MY pending decision is only drawn by render(); if it was ever wiped (e.g. a card-detail overlay shared the same #md box) nothing could be tapped. If a pending decision for me has had no prompt for 2 ticks, draw it again. */
+let _pwd=0;setInterval(()=>{try{const stuck=typeof G!=='undefined'&&G&&G.winner===null&&G.pending&&G.pending.responder===0&&!busy&&!(typeof ON!=='undefined'&&ON&&ON.spec)&&!$('#md').className&&!$('#md .resp');_pwd=stuck?_pwd+1:0;if(_pwd>=2){_pwd=0;render()}}catch(e){_pwd=0}},1000);
 async function drive(){if(driving)return;driving=true;busy=true;try{render()}catch(e){}let n=0;try{
  while(G.winner===null&&n++<80){const human=G.pending?G.pending.responder===0:G.active===0;if(human)break;await sleep(650);await NC.idle(1500);
   try{G=E.act(G,(SIMPASS||(typeof TUT!=='undefined'&&TUT.passive&&TUT.passive()))?{t:G.pending?'pass':'next'}:E.botPick(G,document.body.classList.contains('tutor')?'normal':GLV))}catch(e){try{G=E.act(G,{t:G.pending?'pass':'next'})}catch(e2){break}}try{render()}catch(e){}}
