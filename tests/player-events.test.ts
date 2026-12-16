@@ -8,6 +8,12 @@ import { Analytics, cleanEvent } from '../src/server/analytics';
 const S = 'abcdef123456';
 async function setup() { const db = new PGlite(); await migrateUp(db); const svc = new CardService(db, '/tmp/vcz-test-storage'); return { db, svc, an: new Analytics(svc), eco: new Economy(svc) }; }
 
+import { cleanEvent as _ce } from '../src/server/analytics';
+it('accepts result_shown and next_action_shown with an allowlisted action', () => {
+  expect(_ce({ name: 'result_shown', session: 'abcdefgh1234', props: { mode: 'bot', outcome: 'win' } })).toMatchObject({ name: 'result_shown' });
+  expect(_ce({ name: 'next_action_shown', session: 'abcdefgh1234', props: { action: 'story', evil: 'x' } })?.props).toEqual({ action: 'story' });
+});
+
 describe('player funnel events (migration 085)', () => {
   it('cleanEvent keeps only allowlisted names/props', () => {
     expect(cleanEvent({ name: 'evil', session: S })).toBeNull();

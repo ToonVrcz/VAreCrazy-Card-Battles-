@@ -20,6 +20,8 @@ import * as tournamentRules from './engine/tournament-rules';
 import * as tournamentTime from './engine/tournament-time';
 import * as tournamentPairing from './engine/tournament-pairing';
 export { tournamentRules, tournamentTime, tournamentPairing };
+import * as nextAction from './engine/next-action';
+export { nextAction };
 export const pairs: G.FusionPair[] = fusionPairs as any;
 export const story: G.StoryLink[] = storyLinks as any;
 export const engine = { ...G, botPick, viewEvents, formatEvent, createNotifier, squash };
