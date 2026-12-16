@@ -1,3 +1,4 @@
+import { Analytics } from './analytics.ts';
 import { CardService, AppError, can } from './service.ts';
 import { GameData } from './gamedata.ts';
 import { Economy } from './economy.ts';
@@ -46,6 +47,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
       if (path === '/api/play/progress' && m === 'GET') return send(res, 200, await new Economy(svc).progress(pkey));
+      if (path === '/api/play/track' && m === 'POST') { let b: any = {}; try { b = JSON.parse((await body(req)).toString() || '{}'); } catch { /* ignore */ } await new Analytics(svc).track(pkey, b); return send(res, 200, { ok: true }); }   // funnel events: fire-and-forget, never an error to the client
       if (path === '/api/play/feedback' && m === 'POST') return send(res, 201, await new Economy(svc).submitFeedback(pkey, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/play/ranking' && m === 'GET') return send(res, 200, await new Economy(svc).ranking(pkey, Number(url.searchParams.get('limit') ?? 50)));
       if (path === '/api/play/events' && m === 'GET') return send(res, 200, await new Economy(svc).events());
