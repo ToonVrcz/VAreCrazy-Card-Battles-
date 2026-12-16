@@ -16,7 +16,7 @@
 .vi.vi-def{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z' fill='%234a8fe0' stroke='%231c3f7a' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M12 5.5v13c-3-1.2-5-3.9-5-7.3V8z' fill='%2389b9f2'/%3E%3C/svg%3E")}
 .c .st{align-items:center;font-size:9px;letter-spacing:0;padding:1px 2px;gap:1px}.c .st b{display:inline-flex;align-items:center;gap:1px}.c .st .vi{width:10px;height:10px;vertical-align:0}
 .hand .c .st{font-size:8px;padding:1px 1px;justify-content:space-evenly}.hand .c .st .vi{width:8px;height:8px}.hand .c .st b{gap:0}
-.c .el{position:absolute;top:13px;left:1px;width:17px;height:17px;border-radius:50%;background:#000c;border:1px solid var(--ec,#ffd54a);font-size:12px;line-height:15px;text-align:center;z-index:3;padding:0;cursor:pointer;color:#fff}
+.c .el{position:absolute;top:13px;left:1px;width:17px;height:17px;border-radius:50%;background:#000c;border:1px solid var(--ec,#ffd54a);font-size:12px;line-height:1;text-align:center;display:flex;align-items:center;justify-content:center;box-sizing:border-box;z-index:3;padding:0;cursor:pointer;color:#fff}
 .c .inf,.shc .inf,[data-cd] .inf{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#10061dcc;border:1.5px solid #ffd54a;color:#ffd54a;font:700 12px/17px serif;font-style:italic;text-align:center;padding:0;z-index:4;cursor:pointer}
 .c .inf::after,.shc .inf::after,[data-cd] .inf::after{content:"";position:absolute;inset:-9px}
 .shc,[data-cd]{position:relative}
@@ -427,7 +427,7 @@ body.ingame.land .ph{cursor:default}body.ingame.land .ph[data-ph]{cursor:pointer
 body.ingame.land #mnu{right:24px;top:296px;width:212px;height:452px;display:flex;flex-direction:column;gap:8px;z-index:6}
 body.ingame.land #mnu .gb{flex:1 1 0;min-height:0;font-size:21px;justify-content:flex-start;padding:0 14px;width:100%;gap:10px}body.ingame.land #mnu .gb .ic{width:26px;height:26px}
 #dp>.el{display:none}
-body.ingame.land #dp>.el{display:block;position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;background:#000d;border:2px solid var(--ec,#ffd54a);box-shadow:0 0 12px var(--ec,#ffd54a);font-size:22px;line-height:34px;text-align:center;padding:0;color:#fff;cursor:pointer;z-index:3}
+body.ingame.land #dp>.el{display:flex;align-items:center;justify-content:center;box-sizing:border-box;position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;background:#000d;border:2px solid var(--ec,#ffd54a);box-shadow:0 0 12px var(--ec,#ffd54a);font-size:22px;line-height:1;text-align:center;padding:0;color:#fff;cursor:pointer;z-index:3}
 .dpgo{display:none}
 body.ingame.land #dp .dpgo{display:block;position:absolute;right:2px;bottom:0;padding:5px 14px;border-radius:16px;font-size:15px;font-weight:900;color:#2a1048;background:linear-gradient(110deg,#e2b440 0%,#ffe9a0 45%,#e2b440 55%,#c8922a 100%);box-shadow:0 0 10px #ffd54acc,0 0 0 1px #fff3b0;overflow:hidden;pointer-events:none}
 body.ingame.land #dp .dpgo::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fffffff0,transparent);transform:skewX(-20deg)}
@@ -1031,7 +1031,7 @@ function hitFloats(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.v
   document.body.appendChild(sp);placeHf(sp);setTimeout(()=>sp.remove(),2700);n++});
  HF=Math.max(HF,G.evSeq||0,...evs.map(e=>e.id))}
 /** Battle effects: element-coloured shots/bursts on attacks, shield when a hit does nothing, flashes for spells/traps, rings for buffs/heals. Driven by the same event stream as the numbers; off in eco mode or with reduced motion. */
-const FXE={fire:['🔥','#ff6a2a'],water:['💧','#2f8fff'],lightning:['⚡','#ffd62a'],earth:['⛰','#b9803f'],nature:['🌿','#4fd05f'],poison:['☠','#a64fd6'],alchemy:['⚗','#e070d8'],dark:['🌑','#8a6ad8'],holy:['✨','#ffe98a'],wind:['🌪','#4fd6c4']};
+const FXE={fire:['🔥','#ff6a2a'],water:['💧','#2f8fff'],lightning:['⚡','#ffd62a'],earth:['🪨','#b9803f'],nature:['🌿','#4fd05f'],poison:['🐍','#a64fd6'],alchemy:['🧪','#e070d8'],dark:['🌙','#8a6ad8'],holy:['☀️','#ffe98a'],wind:['💨','#4fd6c4']};
 let FXQ=0,FXK='';
 const fxOn=()=>!document.body.classList.contains('eco')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const fxEl=uid=>uid==null?null:document.querySelector('[data-uid="'+uid+'"]');
@@ -2198,7 +2198,7 @@ const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='';
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{HINT.tick()}catch(e){}return r}}
 
 /* ===== Learning menu: basic tutorial (real game vs bot) + short lessons. "ลองในเกมจริง" opens a bot practice game with the right cards in hand and hints armed (no rewards). ===== */
-const LELN={fire:'🔥 ไฟ',water:'💧 น้ำ',lightning:'⚡ สายฟ้า',earth:'⛰ ดิน',nature:'🌿 ธรรมชาติ',poison:'☠ พิษ',alchemy:'⚗ เล่นแร่แปรธาตุ',dark:'🌑 มืด',holy:'✨ ศักดิ์สิทธิ์',physical:'👊 กายภาพ',neutral:'⚪ กลาง',wind:'🌪 ลม'};
+const LELN={fire:'🔥 ไฟ',water:'💧 น้ำ',lightning:'⚡ สายฟ้า',earth:'🪨 ดิน',nature:'🌿 ธรรมชาติ',poison:'🐍 พิษ',alchemy:'🧪 เล่นแร่แปรธาตุ',dark:'🌙 มืด',holy:'☀️ ศักดิ์สิทธิ์',physical:'💪 กายภาพ',neutral:'⚖️ กลาง',wind:'💨 ลม'};
 const ELM_SEED={fire:['alchemy', 'nature'],water:['fire', 'neutral'],lightning:['water', 'dark'],earth:['wind', 'lightning'],nature:['earth', 'water'],poison:['nature', 'physical'],alchemy:['poison', 'lightning'],dark:['physical', 'neutral'],holy:['dark', 'earth'],physical:['holy', 'alchemy'],neutral:['holy', 'wind'],wind:['poison', 'fire']};
 const LES=[['basic','▶','สอนเล่นพื้นฐาน','เล่นจริงกับบอท: LP, อัญเชิญ, เฟสของเทิร์น, โจมตี (≈3 นาที)'],['elem','🌈','ธาตุ: ได้เปรียบ / เสียเปรียบ','ใครชนะธาตุไหน และเสียหายเพิ่ม/ลดเท่าไร'],['evo','🧬','วิวัฒนาการและFusion','ทำให้ตัวละครแรงขึ้น วิธีใช้การ์ดอีโว'],['spell','🪄','เวทมนตร์และกับดัก','ใช้เมื่อไร ต่างกันอย่างไร'],['bonus','🤝','โบนัส Story และ Synergy','จัดตัวละครให้เสริมกันบนสนาม'],['gloss','📘','ศัพท์ในเกม','Fusion, Story, Synergy, Signature, สุสาน ฯลฯ สั้นๆ'],['chal','🎯','ท้าทายตามธาตุ','ลองเด็คสำเร็จรูปแต่ละธาตุกับบอทเต็มรูปแบบ ชนะได้ ⭐']];
 function tutMenu(){track('feature_opened',{feature:'tutorial'});const C=[['1','หน้าจอและชีวิต','LP ของเรา/ศัตรู และการ์ดบนมือ'],['2','อัญเชิญตัวละคร','วางตัวละคร Lv.15 ลงสนามฟรี 1 ใบต่อเทิร์น'],['3','เฟสและจบเทิร์น','หลัก → ต่อสู้ → จบเทิร์น และตาของศัตรู'],['4','โจมตีและชนะ','เลือกตัวโจมตี เลือกเป้าหมาย ลด LP ศัตรูจนชนะ'],['5','วิวัฒนาการ','เปลี่ยนตัวละครเป็นร่างที่แรงกว่า'],['6','Fusion','รวมตัวละครสองตัวเป็นหนึ่งเดียว'],['7','เวทมนตร์','ใช้การ์ดเวทโจมตีศัตรู'],['8','กับดัก','วางกับดักคว่ำ แล้วรอจังหวะเปิด'],['9','วิวัฒนาการ Lv.70/99','สังเวยหลายตัวเพื่อขึ้นร่างที่แรงที่สุด'],['10','การ์ด Signature','เวทประจำตัวละคร ใช้เมื่อเจ้าของอยู่ในสนาม'],['11','กระดานธาตุ','เปลี่ยนธาตุของสนามให้ตัวละครแรงขึ้น'],['12','ธาตุได้เปรียบ','ธาตุชนะธาตุ ×1.5 ดูขอบเขียว/แดงตอนเลือกเป้า'],['📦','จัดเด็ค','กติกาเด็คหลัก เด็คอีโว และวิธีบันทึก/ใช้เด็ค'],['🧪','จำลองการเล่น: เรียนรู้เอฟเฟกต์','เลือกการ์ด/เซ็ท แล้วลองลงจริง เห็นผลจริง ศัตรูไม่สู้กลับ']];
