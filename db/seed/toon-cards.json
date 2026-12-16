@@ -14,7 +14,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -45,7 +45,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 20 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +20 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +20",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -56,7 +56,7 @@
       },
       {
         "trigger": "on_destroyed",
-        "description": "เมื่อการ์ดใบนี้ถูกทำลาย เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 10",
+        "description": "ถูกทำลาย: ศัตรู 1 ตัวเสีย HP 10",
         "action_text": "HP −10",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -86,7 +86,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม ฟื้นฟู HP 30 ให้ตัวละครฝ่ายเรา 1 ตัว",
+        "description": "อัญเชิญ: ฟื้น HP 30 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
         "action_text": "ฟื้น HP 30",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -116,7 +116,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตีตัวละครที่มี HP ปัจจุบันน้อยกว่าการ์ดใบนี้ เพิ่ม ATK 15 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตีตัวที่ HP น้อยกว่าตัวนี้: ATK +15 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +15",
         "target_text": "ตัวเอง",
         "condition_text": "HP ของเป้าหมายน้อยกว่าตัวเอง",
@@ -146,7 +146,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตีตัวละครที่มี HP ปัจจุบันน้อยกว่าการ์ดใบนี้ เพิ่ม ATK 15 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตีตัวที่ HP น้อยกว่าตัวนี้: ATK +15 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +15",
         "target_text": "ตัวเอง",
         "condition_text": "HP ของเป้าหมายน้อยกว่าตัวเอง",
@@ -177,7 +177,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตีตัวละครที่มี HP ปัจจุบันน้อยกว่าการ์ดใบนี้ เพิ่ม ATK 20 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตีตัวที่ HP น้อยกว่าตัวนี้: ATK +20 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +20",
         "target_text": "ตัวเอง",
         "condition_text": "HP ของเป้าหมายน้อยกว่าตัวเอง",
@@ -188,7 +188,7 @@
       },
       {
         "trigger": "on_destroyed",
-        "description": "เมื่อการ์ดใบนี้ถูกทำลาย เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 15",
+        "description": "ถูกทำลาย: ศัตรู 1 ตัวเสีย HP 15",
         "action_text": "HP −15",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -218,7 +218,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -248,7 +248,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -278,7 +278,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -308,7 +308,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม จั่วการ์ด 1 ใบ",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -338,7 +338,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 5",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 5 (1 ครั้ง/เกม)",
         "action_text": "HP −5",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -368,7 +368,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 5 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +5",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -398,7 +398,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม จั่วการ์ด 1 ใบ",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -429,7 +429,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 20 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +20 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +20",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -460,7 +460,7 @@
     "effects": [
       {
         "trigger": "on_evolve",
-        "description": "เมื่อการ์ดใบนี้วิวัฒนาการสำเร็จ เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 30",
+        "description": "วิวัฒนาการ: ศัตรู 1 ตัวเสีย HP 30",
         "action_text": "HP −30",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -471,7 +471,7 @@
       },
       {
         "trigger": "passive",
-        "description": "ต่อเนื่อง: ตัวละครฝ่ายเราทุกตัว ATK +5",
+        "description": "ต่อเนื่อง: ฝ่ายเราทุกตัว ATK +5",
         "action_text": "ATK +5",
         "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
@@ -501,7 +501,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตีและทำลายตัวละครเป้าหมายได้สำเร็จ จั่วการ์ด 1 ใบ (1 ครั้ง/เทิร์น)",
+        "description": "โจมตีแล้วทำลายเป้าหมาย: จั่ว 1 ใบ (1 ครั้ง/เทิร์น)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": "เป้าหมายถูกทำลายจากการโจมตี",
@@ -531,7 +531,7 @@
     "effects": [
       {
         "trigger": "turn_start",
-        "description": "เมื่อเริ่มเทิร์นของคุณ เพิ่ม ATK 5 ให้การ์ดใบนี้อย่างถาวร (สูงสุด +15)",
+        "description": "เริ่มเทิร์น: ATK +5 ถาวร (สูงสุด +15)",
         "action_text": "ATK +5 ถาวร (สูงสุด +15)",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -561,7 +561,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตีและทำลายตัวละครเป้าหมายได้สำเร็จ จั่วการ์ด 1 ใบ (1 ครั้ง/เทิร์น)",
+        "description": "โจมตีแล้วทำลายเป้าหมาย: จั่ว 1 ใบ (1 ครั้ง/เทิร์น)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": "เป้าหมายถูกทำลายจากการโจมตี",
@@ -591,7 +591,7 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ถ้าตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "จบเทิร์น ถ้าตัวนี้ถูกโจมตี: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": "ตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้",
@@ -622,7 +622,7 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 5 ให้ตัวละครฝ่ายเราทุกตัว",
+        "description": "จบเทิร์น: ฟื้น HP 5 ให้ฝ่ายเราทุกตัว",
         "action_text": "ฟื้น HP 5",
         "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
@@ -653,7 +653,7 @@
     "effects": [
       {
         "trigger": "on_evolve",
-        "description": "เมื่อการ์ดใบนี้วิวัฒนาการสำเร็จ ฟื้นฟู HP 50 ให้ตัวละครฝ่ายเรา 1 ตัว",
+        "description": "วิวัฒนาการ: ฟื้น HP 50 ให้ฝ่ายเรา 1 ตัว",
         "action_text": "ฟื้น HP 50",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -664,7 +664,7 @@
       },
       {
         "trigger": "passive",
-        "description": "ต่อเนื่อง: ตัวละครฝ่ายเราทุกตัว HP +10",
+        "description": "ต่อเนื่อง: ฝ่ายเราทุกตัว HP +10",
         "action_text": "HP +10",
         "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
@@ -694,7 +694,7 @@
     "effects": [
       {
         "trigger": "to_graveyard",
-        "description": "เมื่อมีตัวละครฝ่ายเราถูกส่งลงสุสาน เพิ่ม ATK 5 ให้การ์ดใบนี้จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "ฝ่ายเราลงสุสาน 1 ตัว: ตัวนี้ ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +5",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -724,7 +724,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 5 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +5",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -754,7 +754,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "ในเทิร์นที่อัญเชิญการ์ดใบนี้ลงสนาม การ์ดใบนี้จะไม่สามารถถูกเลือกเป็นเป้าหมายของเอฟเฟกต์ฝ่ายตรงข้ามได้",
+        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
         "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -784,7 +784,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "ในเทิร์นที่อัญเชิญการ์ดใบนี้ลงสนาม การ์ดใบนี้จะไม่สามารถถูกเลือกเป็นเป้าหมายของเอฟเฟกต์ฝ่ายตรงข้ามได้",
+        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
         "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -814,7 +814,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 5 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +5",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -844,7 +844,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -874,7 +874,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม ทิ้งการ์ดจากมือ 1 ใบ แล้วจั่วการ์ด 1 ใบ",
+        "description": "อัญเชิญ: ทิ้ง 1 ใบ แล้วจั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -904,7 +904,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตีและทำลายตัวละครเป้าหมายได้สำเร็จ จั่วการ์ด 1 ใบ (1 ครั้ง/เทิร์น)",
+        "description": "โจมตีแล้วทำลายเป้าหมาย: จั่ว 1 ใบ (1 ครั้ง/เทิร์น)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": "เป้าหมายถูกทำลายจากการโจมตี",
@@ -934,7 +934,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -965,7 +965,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 20 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +20 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +20",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -976,7 +976,7 @@
       },
       {
         "trigger": "turn_start",
-        "description": "เมื่อเริ่มเทิร์นของคุณ ฟื้นฟู HP 10 ให้การ์ดใบนี้",
+        "description": "เริ่มเทิร์น: ฟื้น HP 10 ให้ตัวนี้",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1006,7 +1006,7 @@
     "effects": [
       {
         "trigger": "to_graveyard",
-        "description": "เมื่อมีตัวละครฝ่ายเราถูกส่งลงสุสาน เพิ่ม ATK 5 ให้การ์ดใบนี้จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "ฝ่ายเราลงสุสาน 1 ตัว: ตัวนี้ ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +5",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1036,7 +1036,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 5",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 5 (1 ครั้ง/เกม)",
         "action_text": "HP −5",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -1066,7 +1066,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม จั่วการ์ด 1 ใบ",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1096,7 +1096,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1126,7 +1126,7 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "จบเทิร์น: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1157,7 +1157,7 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "จบเทิร์น: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1168,7 +1168,7 @@
       },
       {
         "trigger": "on_destroyed",
-        "description": "เมื่อการ์ดใบนี้ถูกทำลาย ฟื้นฟู HP 20 ให้ตัวละครฝ่ายเรา 1 ตัว",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
         "action_text": "ฟื้น HP 20",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1199,7 +1199,7 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 15 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "จบเทิร์น: ฟื้น HP 15 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 15",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1210,7 +1210,7 @@
       },
       {
         "trigger": "on_destroyed",
-        "description": "เมื่อการ์ดใบนี้ถูกทำลาย ฟื้นฟู HP 40 ให้ตัวละครฝ่ายเรา 1 ตัว",
+        "description": "ถูกทำลาย: ฟื้น HP 40 ให้ฝ่ายเรา 1 ตัว",
         "action_text": "ฟื้น HP 40",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1240,7 +1240,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 10 อย่างถาวร",
+        "description": "อัญเชิญ: ฝ่ายเรา 1 ตัว ATK +10 ถาวร (1 ครั้ง/เกม)",
         "action_text": "ATK +10 ถาวร",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1270,7 +1270,7 @@
     "effects": [
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ถ้าตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้ ฟื้นฟู HP 10 ให้ตัวละครฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "description": "จบเทิร์น ถ้าตัวนี้ถูกโจมตี: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": "ตัวเองถูกโจมตีในเทิร์นของคู่ต่อสู้",
@@ -1300,7 +1300,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด ATK ลง 10 จนจบเทิร์น",
+        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
         "action_text": "ATK −10",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -1330,7 +1330,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม ค้นหาการ์ด Evolution 1 ใบจาก Main Deck แล้วนำขึ้นมือ",
+        "description": "อัญเชิญ: ค้นการ์ด Evolution 1 ใบจากเด็คขึ้นมือ (1 ครั้ง/เกม)",
         "action_text": "ค้นการ์ด Evolution ขึ้นมือ",
         "target_text": "Main Deck",
         "condition_text": null,
@@ -1360,7 +1360,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 15 จนจบเทิร์น",
+        "description": "อัญเชิญ: ฝ่ายเรา 1 ตัว ATK +15 ถึงจบเทิร์น (1 ครั้ง/เกม)",
         "action_text": "ATK +15",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1391,7 +1391,7 @@
     "effects": [
       {
         "trigger": "on_evolve",
-        "description": "เมื่อการ์ดใบนี้วิวัฒนาการสำเร็จ เลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 20 จนจบเทิร์น",
+        "description": "วิวัฒนาการ: ฝ่ายเรา 1 ตัว ATK +20 ถึงจบเทิร์น",
         "action_text": "ATK +20",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1402,7 +1402,7 @@
       },
       {
         "trigger": "turn_end",
-        "description": "เมื่อจบเทิร์นของคุณ ฟื้นฟู HP 10 ให้การ์ดใบนี้",
+        "description": "จบเทิร์น: ฟื้น HP 10 ให้ตัวนี้",
         "action_text": "ฟื้น HP 10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1432,7 +1432,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี เพิ่ม ATK 10 จนจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
         "action_text": "ATK +10",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1462,7 +1462,7 @@
     "effects": [
       {
         "trigger": "on_destroyed",
-        "description": "เมื่อการ์ดใบนี้ถูกทำลาย ฟื้นฟู HP 20 ให้ตัวละครฝ่ายเรา 1 ตัว",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
         "action_text": "ฟื้น HP 20",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1492,7 +1492,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม ทิ้งการ์ดจากมือ 1 ใบ แล้วจั่วการ์ด 1 ใบ",
+        "description": "อัญเชิญ: ทิ้ง 1 ใบ แล้วจั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1522,7 +1522,7 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "เมื่อการ์ดใบนี้โจมตี ทิ้งการ์ดจากมือ 1 ใบ แล้วจั่วการ์ด 1 ใบ (1 ครั้ง/เทิร์น)",
+        "description": "โจมตี: ทิ้ง 1 ใบ แล้วจั่ว 1 ใบ (1 ครั้ง/เทิร์น)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1552,7 +1552,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 10",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
         "action_text": "HP −10",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
@@ -1580,7 +1580,7 @@
     "effects": [
       {
         "trigger": "turn_start",
-        "description": "เมื่อเริ่มเทิร์นของคุณ เพิ่ม ATK 5 ให้การ์ดใบนี้อย่างถาวร (สูงสุด +15)",
+        "description": "เริ่มเทิร์น: ATK +5 ถาวร (สูงสุด +15)",
         "action_text": "ATK +5 ถาวร (สูงสุด +15)",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1610,7 +1610,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม ฟื้นฟู HP 30 ให้ตัวละครฝ่ายเรา 1 ตัว",
+        "description": "อัญเชิญ: ฟื้น HP 30 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
         "action_text": "ฟื้น HP 30",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
@@ -1640,7 +1640,7 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "เมื่ออัญเชิญการ์ดใบนี้ลงสนาม เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วลด HP ลง 5",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 5 (1 ครั้ง/เกม)",
         "action_text": "HP −5",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
