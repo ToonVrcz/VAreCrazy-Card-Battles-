@@ -6,7 +6,7 @@
 .bar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#2a1244;border:1px solid #6b4a9a;border-radius:8px;padding:5px 8px}
 .lp{cursor:default;font-weight:700}.avs{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px;border:2px solid #e2b440;background:#120620;box-shadow:0 0 6px #e2b44088}.avp{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #e2b440}.avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:6px}.avg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #6b4a9a;cursor:pointer}.avg img.on{border-color:#ffd54a;box-shadow:0 0 8px #ffd54a}.lp.tg{outline:2px solid #ffd54a;animation:pl 1s infinite}
 .row{display:grid;gap:3px;position:relative}.f{grid-template-columns:repeat(7,1fr)}.b{grid-template-columns:repeat(5,1fr);width:72%;margin:0 auto}
-.c{position:relative;aspect-ratio:2/3;background:#1e0d33;border:1px solid #4a3270;border-radius:5px;overflow:visible}
+.c{position:relative;aspect-ratio:2/3;background:#1e0d33;border:2px solid #f4e3b0;border-radius:6px;overflow:visible;box-shadow:0 0 0 1px #000c,0 2px 6px #000b}
 .c img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
 .c .st{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:8px;white-space:nowrap;letter-spacing:-.5px;font-weight:700;background:#000b;padding:0 2px;border-radius:0 0 4px 4px}
 .c .lv{position:absolute;top:0;left:0;background:#000b;font-size:8px;padding:0 2px;border-radius:4px 0 4px 0}
@@ -303,11 +303,12 @@ body.ingame::before{content:"";position:fixed;left:0;right:0;top:0;height:clamp(
 body.ingame::after{content:"";position:fixed;left:0;right:0;top:0;height:clamp(70px,22vh,230px);z-index:0;pointer-events:none;background:linear-gradient(transparent 55%,#0b0414)}
 body.ingame #app{position:relative;z-index:1;max-width:min(1040px,100vw,calc(100vh*1.12));padding:calc(clamp(40px,14vh,150px)) 8px 10px;gap:6px}
 body.ingame .bar{background:linear-gradient(180deg,#2b1248f2,#150826f2);border:2px solid transparent;border-radius:12px;background-clip:padding-box;box-shadow:0 0 0 2px #d8aa3f,0 0 0 4px #5a3a0e,inset 0 0 18px #a05cff33,0 4px 14px #000a;margin:2px 4px}
+body.ingame .hcnt{background:#e2b440;color:#2a1048;border-radius:12px;padding:1px 9px;font-size:1.15em;font-weight:900}
 body.ingame .bar .lp{font-size:15px;color:#ffd96a;text-shadow:0 0 10px #ff9d1c66;display:inline-flex;align-items:center}
 body.ingame .avs{width:40px;height:40px;border-width:3px;border-color:#d8aa3f;box-shadow:0 0 10px #a05cffaa,0 0 0 2px #5a3a0e;margin-right:8px}
 body.ingame .pers{perspective:1000px;perspective-origin:50% 0;margin:2px 0}
 body.ingame .pln{display:flex;flex-direction:column;gap:6px;padding:10px 8px;border-radius:14px;transform:rotateX(24deg);transform-origin:50% 100%;
- background:radial-gradient(60% 45% at 50% 52%,#a05cff2a,transparent 70%),linear-gradient(#0a0414cc,transparent 24%),url(/assets/arena/floor.jpg) center/100% 100% no-repeat;
+ background:radial-gradient(60% 45% at 50% 52%,#a05cff2a,transparent 70%),linear-gradient(#0a041455,transparent 24%),url(/assets/arena/floor.jpg) center/100% 100% no-repeat;filter:brightness(1.22) saturate(1.05);
  box-shadow:0 0 0 6px #2a1646,0 0 0 9px #b78a2e,0 0 60px 6px #7a2bd055}
 /* Board element: the field plane takes the element's colour (set from render() as body.bel-<element>) */
 body.ingame.bel-fire{--bel:#ff6a2a}body.ingame.bel-water{--bel:#2f8fff}body.ingame.bel-lightning{--bel:#ffd62a}body.ingame.bel-earth{--bel:#b9803f}body.ingame.bel-nature{--bel:#4fd05f}body.ingame.bel-poison{--bel:#9be02a}body.ingame.bel-alchemy{--bel:#e070d8}body.ingame.bel-dark{--bel:#6a3fa0}body.ingame.bel-holy{--bel:#fff3c4}body.ingame.bel-wind{--bel:#4fd6c4}
@@ -417,7 +418,7 @@ body.ingame.land .pile{position:absolute;width:118px;z-index:2;text-align:center
 body.ingame.land .pile .pbk{display:block;position:relative;width:104px;height:150px;margin:0 auto;border-radius:8px;background:url(/assets/card-back.jpg) center/cover;border:3px solid #c99a2e;box-shadow:0 0 18px #a05cffaa,5px 5px 0 -1px #2a1646,9px 9px 0 -1px #c99a2e}
 body.ingame.land .pile .pbk.evo{filter:hue-rotate(38deg) saturate(1.3)}
 body.ingame.land .pile b{position:absolute;left:50%;top:50px;transform:translateX(-50%);background:#000c;border:2px solid #e2b440;border-radius:20px;padding:2px 14px;font-size:30px;color:#ffe9a0}
-body.ingame.land .pile em{display:block;font-style:normal;margin-top:8px;font-size:20px;color:#e8d6ff;text-shadow:0 2px 4px #000}
+body.ingame.land .pile em{display:block;font-style:normal;margin-top:8px;font-size:26px;font-weight:900;color:#fff2b8;text-shadow:0 2px 4px #000}
 body.ingame.land #phs{left:22px;top:300px;width:240px;height:262px;padding:12px}
 body.ingame.land #phs h4{margin:0 0 8px;text-align:center;font-size:24px;color:#ffe9a0;letter-spacing:1px}
 body.ingame.land .ph{cursor:default}body.ingame.land .ph[data-ph]{cursor:pointer}
@@ -1167,7 +1168,7 @@ function phaseGuide(SP,my){if(SP||!G||G.winner!==null||(typeof TUT!=='undefined'
 function render(){fit();if(mode&&mode.k==='attack'&&G&&atkWhy(G.players[0].field[mode.from]))mode=null;const me=G.players[0],en=G.players[1],T=targets(),SP=!!(ON&&ON.spec),my=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending;
  const hint=mode?`<div class="hint">${mode.k==='attack'?(targets().lp1?'ศัตรูไม่มีตัวละครบนสนาม <button class="g" id="dab" data-z="lp" data-s="1" data-i="0" style="padding:6px 14px;font-weight:700">⚔ โจมตีผู้เล่นโดยตรง</button>':`เลือกเป้าหมายโจมตี — เลือกได้ ${esc(targets().f1.length)} ตัว (ขอบไฟส่อง)`):mode.k==='fuse'?(mode.picks.length?'เลือกการ์ดใบล่าง (คู่ Fusion) จากมือหรือสนาม':'เลือกการ์ดใบบน จากมือหรือสนาม'):mode.k==='evo'?`เลือกตัวละครที่จะสังเวย (${esc(mode.sac.length)}/${+mode.need})`:mode.id==='SPL-007'?(mode.a===undefined?'สลับ 1/2: เลือกตัวละครของคุณ':'สลับ 2/2: เลือกตัวละครของศัตรูที่จะสลับด้วย'):(()=>{const t=targets(),n=t.f1.length+t.f0.length+t.b1.length+(t.lp1?1:0);return n?`เลือกเป้าหมาย — เลือกได้ ${esc(n)} จุด (ที่ไฟส่อง)`:'ไม่มีเป้าหมายที่เลือกได้ตอนนี้ กด ยกเลิก'})()} <button class="r" id="cx" style="padding:3px 10px">ยกเลิก</button></div>`:phaseGuide(SP,my);
  document.body.classList.add('ingame');[...document.body.classList].forEach(k=>/^bel-/.test(k)&&document.body.classList.remove(k));if(G.boardEl&&/^[a-z]+$/.test(G.boardEl.element))document.body.classList.add('bel-'+G.boardEl.element);$('#app').innerHTML=`${bdTag()}<div class="bar bn"><span>${SP?'👁 ผู้ชม · ':''}เทิร์น ${esc(G.turn)} · ${SP?(G.active===0?'ฝั่งล่าง':'ฝั่งบน'):G.active===0?'ของคุณ':'ศัตรู'} · ${PH[G.phase]} <b id="tm"></b></span><span>${FB(1)} <button id="lgb" class="ibn" aria-label="บันทึก" title="บันทึก"><span class="ic ic-save"></span></button> <button id="stb" class="ibn" aria-label="ตั้งค่า" title="ตั้งค่า"><span class="ic ic-gear"></span></button>${ON&&G.winner===null?` <button id="lv" class="r ibn" aria-label="${SP?'ออก':'ยอมแพ้'}" title="${SP?'ออก':'ยอมแพ้'}"><span class="ic ic-flag"></span></button>`:''}</span></div>
- <div class="bar ho"><span class="lp ${T.lp1?'tg':''}" data-z="lp" data-s="1" data-p="1" style="position:relative">${avImg(seatAv(1))}${SP?'ฝั่งบน':'👾 ศัตรู'} LP ${esc(en.lp)}</span><span>มือ ${esc(en.hand.length)} · เด็ค ${esc(en.deck.length)} · <button data-g="1" style="padding:2px 8px;font-size:12px">⚰ สุสาน ${esc(en.grave.length)}</button>${en.extra?` · อีโว ${esc(en.extra.length)}`:''}</span><div class="lo lpbar red"><i style="width:${lpw(en.lp)}%"></i></div></div>
+ <div class="bar ho"><span class="lp ${T.lp1?'tg':''}" data-z="lp" data-s="1" data-p="1" style="position:relative">${avImg(seatAv(1))}${SP?'ฝั่งบน':'👾 ศัตรู'} LP ${esc(en.lp)}</span><span><b class="hcnt">🃏 มือ ${esc(en.hand.length)}</b> · เด็ค ${esc(en.deck.length)} · <button data-g="1" style="padding:2px 8px;font-size:12px">⚰ สุสาน ${esc(en.grave.length)}</button>${en.extra?` · อีโว ${esc(en.extra.length)}`:''}</span><div class="lo lpbar red"><i style="width:${lpw(en.lp)}%"></i></div></div>
  <div class="pers"><div class="pln">
  <div class="row b">${en.back.map((b,i)=>`<div class="c ${T.b1.includes(i)?'tg':''}" data-z="b" data-s="1" data-i="${i}">${b?`<img src="/assets/card-back.jpg">`:''}</div>`).join('')}</div>
  <div class="row f">${en.field.map((u,i)=>cell(u,1,i,T.f1.includes(i)?'tg'+advCls(u):'')).join('')}</div>
@@ -1523,10 +1524,10 @@ function lobby(msg=''){document.body.classList.remove('ingame');$('#md').classNa
  $('#ljo').onclick=()=>joinPop();
  if(!msg&&!guideSeen())guide(0)}
 new MutationObserver(pgWrap).observe($('#md'),{childList:true});
-const GSTEPS=[['ยินดีต้อนรับ 👋','เกมการ์ดต่อสู้ 2 ผู้เล่น ลด LP ของอีกฝ่ายจาก 100 ให้เหลือ 0 เริ่มได้ทันทีด้วย "เล่นกับบอท" ไม่ต้องสมัครสมาชิก — ระบบสร้างโปรไฟล์แขกให้อัตโนมัติ (ผูกกับเบราว์เซอร์นี้)'],
- ['จัดเด็ค 🃏','แท็บ "เด็ค": เด็คหลัก 40 ใบ (ซ้ำได้ไม่เกิน 3 ใบ, ตัวละคร Lv.15 อย่างน้อย 3 ใบ) และ "เด็คอีโว" แยกต่างหากไม่เกิน 15 ใบ สำหรับร่าง Lv.40/70/99 — ถ้าไม่จัดเอง ระบบใช้ ⭐ เด็คมือใหม่ (เด็คสำเร็จที่สมดุล เล่นง่าย) ให้'],
- ['คลังการ์ดและร้านค้า 📚🛒','การ์ดพื้นฐาน (ตัวละคร Lv.15, เวท, กับดัก) ใช้ได้ฟรี ส่วนการ์ดอีโว Lv.40/70/99 ซื้อได้ที่ร้านค้าด้วย Point หรือ Coin (ได้จากการเล่น PvP) การ์ดที่ซื้อจะอยู่ใน "คลังการ์ด"'],
- ['เล่นกับเพื่อน 🌐','กด "สร้างห้อง" แล้วส่งลิงก์หรือรหัส 5 ตัวให้เพื่อน เมื่อเพื่อนเข้าห้อง เกมจะเริ่มทันที ถ้าหลุดเชื่อมต่อ กลับเข้าห้องเดิมได้ แต่หายเกิน 2 นาทีจะถือว่าแพ้']];
+const GSTEPS=[['ยินดีต้อนรับ 👋','เกมการ์ด 2 คน ลด LP ของศัตรูจาก 100 ให้เหลือ 0 กด "เล่นกับบอท" ได้เลย ไม่ต้องสมัคร'],
+ ['จัดเด็ค 🃏','เด็คหลัก 40 ใบ ต้องมีตัวละคร Lv.15 อย่างน้อย 3 ใบ ตัวละครฟรีใส่ได้ 1 ใบ (ใบที่ 2-3 ได้จากการสุ่ม) ไม่จัดเองก็ได้ ระบบมี ⭐ เด็คมือใหม่ให้'],
+ ['การ์ดและร้านค้า 📚🛒','ตัวละคร Lv.15 เวท และกับดักพื้นฐาน ใช้ฟรี อยากได้เพิ่ม ใช้ Point สุ่มการ์ด หรือซื้อร่างอีโวที่ร้านค้า'],
+ ['เล่นกับเพื่อน 🌐','กด "สร้างห้อง" แล้วส่งลิงก์หรือรหัส 5 ตัวให้เพื่อน หลุดเชื่อมต่อกลับห้องเดิมได้ แต่หายเกิน 2 นาทีจะแพ้']];
 /** Start screen before the lobby: key art + logo + one big tap target (owner 2026-12-15). Skipped for automated browsers unless ?splash=1. */
 function splash(go){const m=$('#md');m.className='on splash';m.innerHTML='<div class="spw"><img class="spl" src="/assets/lobby/ui/logo-landscape.png" alt="VAreCrazy Card Battle"><img class="spp" src="/assets/lobby/ui/logo-portrait.png" alt="VAreCrazy Card Battle"><button class="spb" id="spg">เริ่มเกม</button><small>แตะที่ไหนก็ได้เพื่อเข้าสู่เกม</small></div>';let d=false;const end=()=>{if(d)return;d=true;m.onclick=null;go()};m.onclick=end;$('#spg').onclick=e=>{e.stopPropagation();end()}}
 function guide(i){const g=GSTEPS[i],last=i===GSTEPS.length-1;$('#md').className='on gdv';
@@ -2034,7 +2035,7 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
   btn=t=>[...document.querySelectorAll('#md .box .acts button')].filter(b=>b.textContent.trim()===t),
   nxEl=()=>{const a=vis('#nx');return a.length?a:vis('[data-ph="nx"]')};
  const S=[
- {t:'ยินดีต้อนรับ 👋',x:'นี่คือการสอนเล่นจริงกับบอท จะมีไฟส่องจุดที่ต้องกด และกดที่อื่นไม่ได้จนกว่าจะทำตามขั้นตอน กด "ข้ามการสอน" ได้ทุกเมื่อ',info:1},
+ {t:'ยินดีต้อนรับ 👋',x:'สอนเล่นกับบอทจริง ทำตามจุดที่มีไฟส่อง กด "ข้ามการสอน" ได้ทุกเมื่อ',info:1},
  {t:'ชีวิตของศัตรู',x:'LP คือชีวิต ทั้งสองฝ่ายเริ่มที่ 100 ลด LP ศัตรูให้เหลือ 0 คุณชนะ',tg:()=>vis('.lp[data-s="1"]'),info:1},
  {t:'ชีวิตของคุณ',x:'ถ้า LP ของคุณเหลือ 0 คุณแพ้',tg:()=>vis('.lp[data-s="0"]'),info:1},
  {t:'การ์ดบนมือ',x:'นี่คือไพ่บนมือ ตัวละคร Lv.15 อัญเชิญลงสนามได้ฟรี 1 ใบต่อเทิร์น',tg:()=>vis('.hand'),info:1},
@@ -2050,13 +2051,13 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
  {t:'สั่งโจมตี',x:'กด "โจมตี"',tg:()=>LANDING()?vis('#ac [data-ak="attack"]'):btn('โจมตี'),ok:()=>!!mode&&mode.k==='attack',skip:()=>ui()<0},
  {t:'เลือกเป้าหมาย',x:'เลือกตัวละครศัตรู หรือ LP ศัตรูโดยตรง (โจมตีผู้เล่นตรงๆ ลดได้สูงสุด 60 ต่อครั้ง) ความเสียหาย = ATK − DEF',tg:()=>vis('.tg'),ok:()=>acted,back:()=>!mode&&!acted},
  /* ch5 Evolution (15-19) */
- {t:'วิวัฒนาการคืออะไร',x:'เปลี่ยนตัวละครให้เป็นร่างที่แรงกว่า ต้องมี 3 อย่าง: การ์ดวิวัฒนาการบนมือ, ร่างใหม่ในเด็คอีโว และตัวละครอื่นในสนามให้สังเวย (Lv.40 สังเวย 1 ใบ) บทนี้จัดของไว้ให้ครบแล้ว',tg:()=>vis('.hand'),info:1},
+ {t:'วิวัฒนาการคืออะไร',x:'เปลี่ยนตัวละครเป็นร่างที่แรงกว่า ต้องมี: การ์ดวิวัฒนาการบนมือ + ร่างใหม่ในเด็คอีโว + ตัวละครอื่นในสนามให้สังเวย 1 ใบ (บทนี้จัดให้ครบแล้ว)',tg:()=>vis('.hand'),info:1},
  {t:'เลือกตัวที่จะวิวัฒนาการ',x:'แตะตัวละครของคุณที่ไฟส่อง',tg:()=>vis('[data-z="f"][data-s="0"][data-i="'+sc.ia+'"]'),ok:()=>selU('f','วิวัฒนาการ')},
  {t:'สั่งวิวัฒนาการ',x:'กด "วิวัฒนาการ"',tg:()=>AB('evo','วิวัฒนาการ'),ok:()=>!!mode&&mode.k==='evo'||me().evolved},
  {t:'เลือกตัวสังเวย',x:'แตะตัวละครอีกตัวของคุณเพื่อสังเวย (มันจะลงสุสาน แล้วอีกตัวกลายเป็นร่างใหม่)',tg:()=>vis('.tg'),ok:()=>me().evolved,back:()=>!mode&&!me().evolved},
  {t:'สำเร็จ! 🧬',x:'ตัวละครกลายเป็นร่าง Lv.40 แล้ว สถานะแรงขึ้นมาก วิวัฒนาการได้เทิร์นละ 1 ครั้ง (นับรวมกับFusion)',tg:()=>vis('[data-z="f"][data-s="0"]'),info:1},
  /* ch6 Fusion (20-24) */
- {t:'Fusionคืออะไร',x:'รวมตัวละคร Lv.15 สองตัวต่างสายเป็นตัวเดียวในช่องเดียว ได้โบนัสสถานะ ใช้การ์ดFusion 1 ใบ และเป็น "อัญเชิญพิเศษ" แยกจากการลงตัวละครปกติ',tg:()=>vis('.hand'),info:1},
+ {t:'Fusionคืออะไร',x:'Fusion = เอาตัวละคร Lv.15 สองตัวต่างสายมารวมเป็นตัวเดียว ได้ตัวที่แรงขึ้น ใช้การ์ด Fusion 1 ใบ และยังลงตัวละครปกติได้อีกในเทิร์นเดียวกัน',tg:()=>vis('.hand'),info:1},
  {t:'เลือกการ์ดFusion',x:'แตะการ์ดFusionบนมือ',tg:()=>vis('.hand .c[data-i="'+sc.fi+'"]'),ok:()=>selU('h','Fusion')},
  {t:'สั่งFusion',x:'กด "Fusion" (ในเกมจะเรียกว่า ผสาน ก็ได้)',tg:()=>AB('fuse','Fusion'),ok:()=>!!mode&&mode.k==='fuse'||me().evolved},
  {t:'เลือกตัวละครสองตัว',x:'แตะตัวละคร Lv.15 บนมือที่ไฟส่องทีละใบ ครบสองใบจะรวมกันเอง',tg:()=>vis('.tg'),ok:()=>me().evolved,back:()=>!mode&&!me().evolved},
