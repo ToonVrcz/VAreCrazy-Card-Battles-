@@ -35,10 +35,11 @@ describe('single-copy rules (owner 2026-12-16)', () => {
     expect(validateFreeCopies([a, a, a], pool, new Map([[a, 1]]))).toMatch(/ใส่ได้ 2 ใบ/);
     expect(validateFreeCopies([a, a, a], pool, new Map([[a, 2]]))).toBeNull();
     expect(validateFreeCopies([a, a, a], pool, new Map([[a, 5]]))).toBeNull();   // beta inventory / rule cap of 3 is checked by validateDeck, not here
-    const sp = [...pool.values()].find(c => c.type === 'spell')!.id; expect(validateFreeCopies([sp, sp, sp], pool, null)).toBeNull();   // spells/traps keep their own rule
+    const sp = [...pool.values()].find(c => c.type === 'spell')!.id; expect(validateFreeCopies([sp, sp], pool, null)).toMatch(/ใส่ได้ 1 ใบ/); expect(validateFreeCopies([sp, sp], pool, new Map([[sp, 1]]))).toBeNull();   // plain spells/traps/Evolution/Fusion: 1 free copy too (owner 2026-12-16)
+    for (const t of ['trap', 'evolution', 'fusion']) { const x = [...pool.values()].find(c => c.type === t && !c.support)!.id; expect(validateFreeCopies([x, x], pool, null)).toMatch(/ใส่ได้ 1 ใบ/); }
   });
   it('the three official decks are legal (40 cards, one copy of each Lv.15 character)', () => {
-    const pool = seedPool(), sql = readFileSync('db/migrations/088_official_decks_single_copy.up.sql', 'utf8'), decks = [...sql.matchAll(/'(\[[^\]]*\])'::jsonb, '\[\]'/g)].map(m => JSON.parse(m[1]) as string[]);
+    const pool = seedPool(), sql = readFileSync('db/migrations/091_evo_fusion_shop.up.sql', 'utf8'), decks = [...sql.matchAll(/cards='(\[[^\]]*\])'::jsonb WHERE official/g)].map(m => JSON.parse(m[1]) as string[]);
     expect(decks).toHaveLength(3);
     for (const d of decks) { expect(d).toHaveLength(40); expect(validateDeck(d, pool)).toBeNull(); expect(validateFreeCopies(d, pool, null)).toBeNull(); }
   });
@@ -70,4 +71,16 @@ describe('single-copy rules (owner 2026-12-16)', () => {
     await w.db.exec(readFileSync('db/migrations/087_lv15_draw_pool.down.sql', 'utf8'));
     expect((await q()).rows).toHaveLength(0);
   }, 120000);
+  it('Evolution/Fusion cards are sold at 100 Point (2 copies max) and plain spells/traps can sit in the draw pool with cap 2', async () => {
+    const w = await world();
+    await w.db.query(`UPDATE cards SET status='published', shop_price_points=100 WHERE card_type IN ('evolution','fusion')`);
+    await w.db.query(`UPDATE cards SET status='published', in_draw=true, draw_tier='rare' WHERE character_id='SPL-007'`);
+    await w.db.query(`UPDATE players SET points=1000 WHERE id=$1`, [w.id]);
+    const items = (await w.eco.shop(w.key)).items as any[], evo = items.find(i => i.id === 'EVO-001'), fus = items.find(i => i.id === 'FUS-001');
+    expect(evo).toMatchObject({ price: { currency: 'points', amount: 100 }, cap: 2 }); expect(fus).toBeTruthy();
+    expect(items.find(i => i.id === 'SPL-001')).toBeUndefined();   // plain spells are not sold
+    await w.eco.buy(w.key, 'EVO-001'); await w.eco.buy(w.key, 'EVO-001');
+    await expect(w.eco.buy(w.key, 'EVO-001')).rejects.toMatchObject({ code: 409 });
+    const pool = (await w.eco.drawInfo(w.key)).pool as any[]; expect(pool.find(c => c.id === 'SPL-007')).toMatchObject({ tier: 'rare', cap: 2 });
+  });
 });

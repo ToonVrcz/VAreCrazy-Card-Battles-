@@ -25,9 +25,11 @@ export function weightedTier(rates: Record<DrawTier, number>, avail: readonly Dr
   return avail[avail.length - 1];
 }
 /** Random-draw pool: Spell/Trap (they carry a support row) and Lv.15 characters (owner 2026-12-16). */
-export const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR (card_type='character' AND level=15)) ORDER BY character_id`;
+export const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier, (support IS NULL) free FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`;
 /** Free Lv.15 characters give 1 usable copy; every further copy (up to 3 in a deck) has to come from the random draw. So a draw can add at most 2. Spell/Trap stay at maxCopies. */
-export const copyCap = (type: string) => type === 'character' ? 2 : 3;
+export const copyCap = (type: string, free: boolean = type === 'character') => free ? 2 : 3;
+/** Free base cards (Lv.15 characters, plain Spell/Trap, Evolution, Fusion) give 1 usable copy; at most 2 more can be won or bought. */
+export const FREE_EXTRA = 2;
 /** Point given back when a draw lands on a card the player already holds at its cap (owner 2026-12-16). Deliberately far below the draw price so it cannot be farmed (expected refund is ~21% of the price). */
 export const DUP_REFUND: Record<string, number> = { common: 10, uncommon: 20, rare: 40, epic: 80, legendary: 150 };
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
@@ -171,21 +173,22 @@ export class Economy {
   async shop(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const pr = new Map((await this.prices()).map((p: any) => [p.level, p]));
-    const rows = (await this.db.query(`SELECT character_id id, name, level, card_type, shop_price_points sp, support IS NOT NULL sig FROM cards WHERE status<>'archived' AND ((card_type='character' AND level>15) OR (support IS NOT NULL AND shop_price_points IS NOT NULL AND status='published')) ORDER BY sig, level, character_id`)).rows;
-    return { items: rows.map((c: any) => { const p: any = c.sig ? { currency: 'points', price: c.sp } : pr.get(c.level); return { id: c.id, name: c.name, level: c.level, type: c.card_type, price: p ? { currency: p.currency, amount: p.price } : null, owned: inv.get(c.id) ?? 0 }; }), maxCopies: ECONOMY.maxCopies };
+    const rows = (await this.db.query(`SELECT character_id id, name, level, card_type, shop_price_points sp, (support IS NOT NULL OR card_type IN ('evolution','fusion')) sig FROM cards WHERE status<>'archived' AND ((card_type='character' AND level>15) OR ((support IS NOT NULL OR card_type IN ('evolution','fusion')) AND shop_price_points IS NOT NULL AND status='published')) ORDER BY sig, level, character_id`)).rows;
+    return { items: rows.map((c: any) => { const p: any = c.sig ? { currency: 'points', price: c.sp } : pr.get(c.level); return { id: c.id, name: c.name, level: c.level, type: c.card_type, price: p ? { currency: p.currency, amount: p.price } : null, owned: inv.get(c.id) ?? 0, ...(c.card_type === 'evolution' || c.card_type === 'fusion' ? { cap: FREE_EXTRA } : {}) }; }), maxCopies: ECONOMY.maxCopies };
   }
 
   async buy(key: string | undefined, cardId: unknown) {
     const pid = await this.need(key);
     if (typeof cardId !== 'string') throw new AppError(400, 'ไม่ระบุการ์ด');
     return this.db.transaction(async (tx: Db) => {
-      const c = (await tx.query(`SELECT character_id id, name, level, shop_price_points sp, support IS NOT NULL sig FROM cards WHERE character_id=$1 AND status<>'archived' AND ((card_type='character' AND level>15) OR (support IS NOT NULL AND shop_price_points IS NOT NULL AND status='published'))`, [cardId])).rows[0];
+      const c = (await tx.query(`SELECT character_id id, name, level, shop_price_points sp, (support IS NOT NULL OR card_type IN ('evolution','fusion')) sig FROM cards WHERE character_id=$1 AND status<>'archived' AND ((card_type='character' AND level>15) OR ((support IS NOT NULL OR card_type IN ('evolution','fusion')) AND shop_price_points IS NOT NULL AND status='published'))`, [cardId])).rows[0];
       if (!c) throw new AppError(404, 'ไม่พบการ์ดนี้ในร้านค้า');
       const pr = c.sig ? { currency: 'points', price: c.sp } : (await tx.query(`SELECT currency, price FROM shop_prices WHERE level=$1`, [c.level])).rows[0];
       if (!pr) throw new AppError(409, `การ์ดเลเวล ${c.level} ยังไม่เปิดขาย`);
       const p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       const have = (await tx.query(`SELECT qty FROM player_cards WHERE player_id=$1 AND card_id=$2`, [pid, cardId])).rows[0]?.qty ?? 0;
-      if (have >= ECONOMY.maxCopies) throw new AppError(409, `มี ${c.name} ครบ ${ECONOMY.maxCopies} ใบแล้ว`);
+      const capB = (await tx.query(`SELECT card_type FROM cards WHERE character_id=$1`, [cardId])).rows[0]?.card_type; const maxB = capB === 'evolution' || capB === 'fusion' ? FREE_EXTRA : ECONOMY.maxCopies;
+      if (have >= maxB) throw new AppError(409, `มี ${c.name} ครบ ${maxB} ใบแล้ว`);
       if (p[pr.currency] < pr.price) throw new AppError(402, pr.currency === 'points' ? `Point ไม่พอ (ต้องการ ${pr.price} มี ${p.points})` : `Coin ไม่พอ (ต้องการ ${pr.price} มี ${p.vrcoin})`);
       await tx.query(`UPDATE players SET ${pr.currency}=${pr.currency}-$2 WHERE id=$1`, [pid, pr.price]);
       await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, cardId]);
@@ -209,7 +212,7 @@ export class Economy {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
     const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
-    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0 })) };
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })) };
   }
   /** times = 1 or 10. A card the player already holds at its cap is not added again: its Point refund (DUP_REFUND) is paid instead. */
   async draw(key: string | undefined, times: unknown) {
@@ -231,7 +234,7 @@ export class Economy {
         const c = from[randomInt(from.length)]; pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
         const have = inv.get(c.id) ?? 0;
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);
-        if (have >= copyCap(c.type)) {   // already at the cap: no card, Point back instead
+        if (have >= copyCap(c.type, (c as any).free)) {   // already at the cap: no card, Point back instead
           const refund = DUP_REFUND[c.tier] ?? DUP_REFUND.common; refunded += refund;
           await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]);
           got.push({ ...c, owned: have, dup: true, refund });
