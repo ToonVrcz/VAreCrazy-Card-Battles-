@@ -2,7 +2,7 @@
 import type { Game } from '../engine/game.ts';
 import type { RoomMeta } from '../engine/turn-timer.ts';
 import type { CampaignMeta } from './campaign-bot.ts';
-import { CAMPAIGN, dailyUsed } from './campaign-rules.ts';
+import { CAMPAIGN, POINTS_BY_LEVEL, dailyUsed } from './campaign-rules.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 export interface CampaignResult { won: boolean; paid: number; firstClear: boolean; item: string | null; advance?: boolean }
 
@@ -13,7 +13,8 @@ export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Gam
   if (g.winner !== 0 || !pid) {
     await log(false);
     // Scripted opening duel (fixed deck): the story happens whether the player wins or loses (GOD WA throws the poison bottle either way), so a loss still clears it. No Point, no item.
-    if (c.scripted && pid) await tx.query(`INSERT INTO campaign_progress(player_id,story_id,duel_id,wins) VALUES ($1,$2,$3,0) ON CONFLICT (player_id,story_id,duel_id) DO NOTHING`, [pid, c.story, c.duel]);
+    if (c.scripted && pid) { await tx.query(`INSERT INTO campaign_progress(player_id,story_id,duel_id,wins) VALUES ($1,$2,$3,0) ON CONFLICT (player_id,story_id,duel_id) DO NOTHING`, [pid, c.story, c.duel]);
+      await tx.query(`INSERT INTO campaign_run(player_id,story_id,level,duel_id) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [pid, c.story, c.tier ?? 'hard', c.duel]); }
     meta.campaignResult = { won: false, paid: 0, firstClear: false, item: null, ...(c.scripted && pid ? { advance: true } : {}) };
     return;
   }
@@ -23,7 +24,8 @@ export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Gam
   const up = (await tx.query<any>(`INSERT INTO campaign_progress(player_id,story_id,duel_id) VALUES ($1,$2,$3)
     ON CONFLICT (player_id,story_id,duel_id) DO UPDATE SET wins = campaign_progress.wins + 1 RETURNING wins`, [pid, c.story, c.duel])).rows[0];
   const firstClear = Number(up.wins) === 1;
-  const paid = c.pays ? Math.max(0, Math.min(CAMPAIGN.pointsPerWin, CAMPAIGN.dailyCap - await dailyUsed(tx, pid))) : 0;
+  await tx.query(`INSERT INTO campaign_run(player_id,story_id,level,duel_id) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [pid, c.story, c.tier ?? 'hard', c.duel]);
+  const paid = c.pays ? Math.max(0, Math.min(POINTS_BY_LEVEL[c.tier ?? 'hard'], CAMPAIGN.dailyCap - await dailyUsed(tx, pid))) : 0;
   if (paid > 0) {
     await tx.query(`UPDATE players SET points = points + $2 WHERE id=$1`, [pid, paid]);
     await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story',$2,0,$3)`, [pid, paid, `${c.story}:${c.duel}`]);

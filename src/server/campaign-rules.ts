@@ -1,5 +1,10 @@
 // Story Mode payout rules, kept apart from campaign.ts / campaign-settle.ts so both can import them without a cycle.
 export const CAMPAIGN = { pointsPerWin: 10, dailyCap: 100 } as const;
+/** Story difficulty chosen by the player (owner 2026-12-16). Point per win by level; the old fixed value (10) is the hard level. */
+export type StoryLevel = 'easy' | 'normal' | 'hard';
+export const STORY_LEVELS: readonly StoryLevel[] = ['easy', 'normal', 'hard'];
+export const POINTS_BY_LEVEL: Record<StoryLevel, number> = { easy: 3, normal: 6, hard: 10 };
+export const storyLevel = (x: unknown): StoryLevel => (STORY_LEVELS as readonly string[]).includes(x as string) ? x as StoryLevel : 'hard';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 
 /** Points paid by Story Mode today (Asia/Bangkok day). */

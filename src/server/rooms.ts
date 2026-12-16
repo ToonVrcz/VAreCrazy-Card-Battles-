@@ -104,7 +104,7 @@ export class Rooms {
 
   /** Story Mode duel: a room that starts in `playing` with the human in seat 0 and a server-driven bot in seat 1 (no token, never joinable). Any other running
    *  campaign room of this player is ended as a loss first (one duel at a time). The bot may move first; its moves are played before this returns. */
-  async createCampaign(o: { pid: string; deck: unknown; evo: unknown; duel: DuelDef; storyId: string }): Promise<{ code: string; token: string; seat: 0 }> {
+  async createCampaign(o: { pid: string; deck: unknown; evo: unknown; duel: DuelDef; storyId: string; tier?: 'easy' | 'normal' | 'hard' }): Promise<{ code: string; token: string; seat: 0 }> {
     const { pool, pairs, story } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c]));
     const mine = await this.checkDecksFor(o.pid, o.duel.playerDeck ?? o.deck, o.duel.playerDeck ? null : o.evo, pool);
     const tok = newToken(), now = Date.now();
@@ -115,7 +115,7 @@ export class Rooms {
       if (o.duel.level === 'hard') { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the client gives a hard bot
       for (let k = 0; k < (o.duel.bonusDraw ?? 0); k++) { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // very hard duels: extra opening cards
       if (o.duel.bonusLp) g.players[BOT_SEAT].lp += o.duel.bonusLp;   // very hard duels: the bot starts with extra LP
-      const campaign: CampaignMeta = { story: o.storyId, duel: o.duel.id, pays: o.duel.pays, item: o.duel.item ?? null, level: o.duel.level, ...(o.duel.playerDeck ? { scripted: true } : {}) };
+      const campaign: CampaignMeta = { story: o.storyId, duel: o.duel.id, pays: o.duel.pays, item: o.duel.item ?? null, level: o.duel.level, ...(o.tier ? { tier: o.tier } : {}), ...(o.duel.playerDeck ? { scripted: true } : {}) };
       const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], campaign } as CampaignRoomMeta;
       g = advanceBot(g, meta, now);
       for (let i = 0; i < 8; i++) {
