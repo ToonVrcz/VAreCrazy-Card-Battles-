@@ -1146,7 +1146,7 @@ function selCard(){if(!SELD)return null;const s=SELD.z==='x'?1:0;let c=null,u=nu
  if(!c||c.id!==SELD.id){SELD=null;return null}return{c,u}}
 const PHR=[['main','เฟสหลัก'],['battle','เฟสต่อสู้'],['end','จบเทิร์น']];
 /** Where a unit's buffs/debuffs come from (green = buff, red = debuff); sources are recomputed by the engine each time. */
-function buffHtml(u){if(!u||u.card.type!=='character')return'';const L=[],SL={atk:'ATK',def:'DEF',hp:'HP สูงสุด'},LB={passive:n=>'ความสามารถ '+n,story:n=>'📖 Story '+n,syn:n=>'Synergy '+n,board:n=>'กระดานธาตุ'+(ELN[n]||n),timed:()=>'เวทมนตร์ชั่วคราว'};
+function buffHtml(u){if(!u||u.card.type!=='character')return'';const L=[],SL={atk:'ATK',def:'DEF',hp:'HP สูงสุด'},LB={passive:n=>'ความสามารถ '+n,story:n=>'📖 Story '+n,syn:n=>'Synergy '+String(n).split(', ').map(k=>{const S=(RL().synergy&&RL().synergy.names?RL().synergy:BOTCFG&&BOTCFG.synergy)||{};return synN(S,k)}).join(', '),board:n=>'กระดานธาตุ'+(ELN[n]||n),timed:()=>'เวทมนตร์ชั่วคราว'};
  const row=(t,st,a)=>{if(+a)L.push(`<i style="color:${+a>0?'#7dffa0':'#ff8a80'}">${+a>0?'▲':'▼'} ${esc(t)}: ${esc(SL[st]||st)} ${+a>0?'+':''}${esc(a)}</i>`)};
  (u.buffs||[]).forEach(b=>row((LB[b.k]||(x=>x))(b.n),b.stat,b.amt));
  row('ผลจากเวทมนตร์/การ์ดอื่น','atk',u.bonusAtk||0);row('ผลจากเวทมนตร์/การ์ดอื่น','def',u.bonusDef||0);
@@ -1227,7 +1227,7 @@ function actInfo(a){const me=G.players[0],ln=[];let card=null,title='',ok='ท�
 
 /* ===== Head-to-head attack popup (before) and result popup (after) ===== */
 const BSL={atk:'ATK',def:'DEF',hp:'HP สูงสุด'};
-function buffLines(u){const LB={passive:n=>'ความสามารถ '+n,story:n=>'📖 Story '+n,syn:n=>'Synergy '+n,board:n=>'กระดานธาตุ'+(ELN[n]||n),timed:()=>'เวทมนตร์ชั่วคราว'},L=[];
+function buffLines(u){const LB={passive:n=>'ความสามารถ '+n,story:n=>'📖 Story '+n,syn:n=>'Synergy '+String(n).split(', ').map(k=>{const S=(RL().synergy&&RL().synergy.names?RL().synergy:BOTCFG&&BOTCFG.synergy)||{};return synN(S,k)}).join(', '),board:n=>'กระดานธาตุ'+(ELN[n]||n),timed:()=>'เวทมนตร์ชั่วคราว'},L=[];
  (u.buffs||[]).forEach(b=>{if(+b.amt)L.push({t:`${(LB[b.k]||(x=>x))(b.n)}: ${BSL[b.stat]||b.stat} ${+b.amt>0?'+':''}${+b.amt}`,pos:+b.amt>0})});
  if(+u.bonusAtk)L.push({t:`ผลจากเวทมนตร์/การ์ดอื่น: ATK ${+u.bonusAtk>0?'+':''}${+u.bonusAtk}`,pos:+u.bonusAtk>0});if(+u.bonusDef)L.push({t:`ผลจากเวทมนตร์/การ์ดอื่น: DEF ${+u.bonusDef>0?'+':''}${+u.bonusDef}`,pos:+u.bonusDef>0});
  if(+u.auraAtk)L.push({t:`ออร่า: ATK ${+u.auraAtk>0?'+':''}${+u.auraAtk}`,pos:+u.auraAtk>0});if(+u.auraDef)L.push({t:`ออร่า: DEF ${+u.auraDef>0?'+':''}${+u.auraDef}`,pos:+u.auraDef>0});return L}
