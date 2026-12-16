@@ -836,6 +836,8 @@ let PAIRS=VCZE.pairs.slice();if(!PAIRS.length&&/demo/.test(location.search)){con
 const PH={main:'เฟสหลัก',battle:'เฟสต่อสู้'};
 const img=c=>esc(BY[c.id]?.img||'');
 const DK={size:40,max:3,min15:3,slots:10,evoMax:15};
+/* Single-copy economy (owner 2026-12-16): a free Lv.15 character gives 1 usable copy; copies 2-3 come only from the random draw (ME.inv counts those). Everything else keeps DK.max. */
+const capOf=id=>{const c=BY[id];return c&&c.type==='character'&&c.level===15&&!c.support?Math.min(DK.max,1+(ME.inv[id]||0)):DK.max};
 const BETA_MODE=!!new URLSearchParams(location.search).get('beta'),DSK=BETA_MODE?'vcz_decks_beta':'vcz_decks',PKK=BETA_MODE?'vcz_pk_beta':'vcz_pk';
 let ME={inv:{},points:0,vrcoin:0,matches:0,matchesToVrcoin:10,ok:false},PK=null;
 /* Beta link = the real game, only every card is unlocked (server side, per beta profile). The beta link keeps its own profile key and deck store, so the real profile/decks are never touched. */
@@ -860,8 +862,16 @@ function trkEnd(w){const m=trkMode(),k=m+':'+(ON?ON.code:BKEY);if(TKEND===k)retu
 track('game_opened',{orient:innerHeight>innerWidth?'portrait':'landscape',device:Math.min(innerWidth,innerHeight)<600?'phone':Math.min(innerWidth,innerHeight)<900?'tablet':'desktop'});
 addEventListener('pagehide',()=>{try{if(G&&G.winner===null&&TKST&&TKEND!==TKST&&!(ON&&ON.spec))track('battle_abandoned',{mode:trkMode()})}catch(e){}});
 addEventListener('error',()=>{track('client_error',{code:'js',route:'play'})});addEventListener('unhandledrejection',()=>{track('client_error',{code:'promise',route:'play'})});
+function deckMigrate(){try{const fk='vcz_single_copy_v1'+(BETA_MODE?'_b':'');if(!ME.ok||BETA_MODE||localStorage.getItem(fk)||typeof BY==='undefined'||!BY||!Object.keys(BY).length)return;
+ const over=d=>{const n={};for(const id of d.cards||[]){n[id]=(n[id]||0)+1;if(n[id]>capOf(id))return true}return false},old=DS.list.filter(over);
+ if(old.length){try{localStorage.setItem('vcz_decks_backup_single_copy',JSON.stringify(old))}catch(e){}
+  DS.list=DS.list.filter(d=>!over(d));
+  const ids=starterDeck().map(c=>c.id),nd={id:uid(),name:'เด็คมือใหม่',cards:ids,evo:null};
+  if(!deckProblem(nd.cards)){DS.list.unshift(nd);DS.active=nd.id}else if(!DS.list.some(d=>d.id===DS.active))DS.active=DS.list[0]?DS.list[0].id:null;
+  saveStore();setTimeout(()=>{try{toast('กติกาใหม่: การ์ด Lv.15 ฟรีใช้ได้ใบเดียว เด็คเก่าที่ซ้ำเกินถูกเปลี่ยนเป็นเด็คใหม่แล้ว')}catch(e){}},800)}
+ localStorage.setItem(fk,'1')}catch(e){}}
 async function refreshMe(){try{if(!PK){const p=await API('/profile',{method:'POST',body:'{}'});PK=p.key;try{localStorage.setItem(PKK,PK)}catch(e){}track('profile_created',{code:'guest'})}
- const m=await API('/me');ME={...m,inv:m.inventory||{},ok:true}}catch(e){if(/คีย์|โปรไฟล์/.test(e.message)&&PK){PK=null;try{localStorage.removeItem(PKK)}catch(x){}}ME.ok=false}return ME}
+ const m=await API('/me');ME={...m,inv:m.inventory||{},ok:true};deckMigrate()}catch(e){if(/คีย์|โปรไฟล์/.test(e.message)&&PK){PK=null;try{localStorage.removeItem(PKK)}catch(x){}}ME.ok=false}return ME}
 const uid=()=>Math.random().toString(36).slice(2,8);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function loadStore(){try{const x=JSON.parse(localStorage.getItem(DSK)||'null');if(x&&Array.isArray(x.list))return{active:x.active||null,list:x.list.map(d=>({id:d.id||uid(),name:String(d.name||'เด็ค').slice(0,24),cards:(d.cards||[]).filter(id=>BY[id]),evo:Array.isArray(d.evo)?d.evo.filter(id=>BY[id]):null}))}}catch(e){}
@@ -870,7 +880,7 @@ function loadStore(){try{const x=JSON.parse(localStorage.getItem(DSK)||'null');i
 let DS=loadStore();
 function saveStore(){try{localStorage.setItem(DSK,JSON.stringify(DS))}catch(e){}}
 function evoProblem(evo){if(!evo)return null;if(evo.length>DK.evoMax)return`เด็คอีโวมีได้ไม่เกิน ${DK.evoMax} ใบ`;const n={};for(const id of evo){n[id]=(n[id]||0)+1;if(!BY[id]||!isForm(BY[id]))return`${esc(BY[id]?.name||id)} ใส่เด็คอีโวไม่ได้`;if(n[id]>Math.min(DK.max,ME.inv[id]||0))return`มี ${esc(BY[id].name)} ไม่พอ (มี ${esc(ME.inv[id]||0)} ใบ)`}return null}
-function deckProblem(cards){const fm=cards.find(id=>BY[id]&&isForm(BY[id]));if(fm)return`${esc(BY[fm].name)} (Lv.${esc(BY[fm].level)}) ต้องอยู่ในเด็คอีโว`;if(cards.length!==DK.size)return`ต้องครบ ${DK.size} ใบ (ตอนนี้ ${esc(cards.length)})`;const n={};for(const id of cards){n[id]=(n[id]||0)+1;if(n[id]>DK.max)return`${esc(BY[id].name)} เกิน ${DK.max} ใบ`;if(BY[id]&&BY[id].support&&n[id]>(ME.inv[id]||0))return`${esc(BY[id].name)} (Signature) ต้องซื้อที่ร้านค้าก่อน`}
+function deckProblem(cards){const fm=cards.find(id=>BY[id]&&isForm(BY[id]));if(fm)return`${esc(BY[fm].name)} (Lv.${esc(BY[fm].level)}) ต้องอยู่ในเด็คอีโว`;if(cards.length!==DK.size)return`ต้องครบ ${DK.size} ใบ (ตอนนี้ ${esc(cards.length)})`;const n={};for(const id of cards){n[id]=(n[id]||0)+1;if(n[id]>capOf(id))return`${esc(BY[id].name)} ใส่ได้ ${capOf(id)} ใบ (ใบที่ 2-3 ได้จากการสุ่ม)`;if(BY[id]&&BY[id].support&&n[id]>(ME.inv[id]||0))return`${esc(BY[id].name)} (Signature) ต้องซื้อที่ร้านค้าก่อน`}
  const l=cards.filter(id=>BY[id].type==='character'&&BY[id].level===15).length;return l<DK.min15?`ต้องมี Lv.15 อย่างน้อย ${+DK.min15} ใบ (ตอนนี้ ${l})`:null}
 const activeDeck=()=>DS.list.find(d=>d.id===DS.active&&!deckProblem(d.cards)&&!evoProblem(d.evo));
 const myIds=()=>activeDeck()?.cards||null;
@@ -879,7 +889,7 @@ const myEvoIds=()=>activeDeck()?.evo||null;
 const myExtra=main=>myEvoIds()?myEvoIds().map(id=>({...BY[id]})):formsOf(chainsOf(main),true);
 function deck(){const pick=a=>a[Math.floor(Math.random()*a.length)],chars=DEFS.filter(d=>d.type==='character'),all=[...new Set(chars.map(d=>d.chain))],pc=new Set(PAIRS.flatMap(p=>[p.a,p.b])),
  ch=all.sort(()=>Math.random()-.5).sort((x,y)=>(pc.has(y)?1:0)-(pc.has(x)?1:0)).slice(0,7),d=[],n={};
- const put=c=>{if(!c||(n[c.id]||0)>=DK.max||d.length>=DK.size)return;n[c.id]=(n[c.id]||0)+1;d.push({...c})};
+ const put=c=>{if(!c||(n[c.id]||0)>=capOf(c.id)||d.length>=DK.size)return;n[c.id]=(n[c.id]||0)+1;d.push({...c})};
  for(const k of ch){const a=chars.find(x=>x.chain===k&&x.level===15);for(let i=0;i<3;i++)put(a)}
  for(let i=0;i<3;i++)put(BY['EVO-001']);if(PAIRS.length)for(let i=0;i<2;i++)put(BY['FUS-001']);
  const sp=DEFS.filter(x=>x.type==='spell'&&!x.support),tr=DEFS.filter(x=>x.type==='trap'&&!x.support);
@@ -890,14 +900,14 @@ function deck(){const pick=a=>a[Math.floor(Math.random()*a.length)],chars=DEFS.f
    No Evolution/Fusion cards: a new player owns no evolution forms yet. Used whenever no saved deck is active. */
 function starterDeck(){const L=DEFS.filter(d=>d.type==='character'&&d.level===15),sc=c=>(c.hp||0)+2*(c.atk||0)+2*(c.def||0)-((c.def||0)<5?30:0)-((c.atk||0)<15?20:0),cmp=(a,b)=>sc(b)-sc(a)||String(a.id).localeCompare(String(b.id)),by={};
  L.slice().sort(cmp).forEach(c=>{const e=c.element||'neutral';if(!by[e])by[e]=c});
- const pick=Object.values(by).sort(cmp).slice(0,8),d=[],n={},put=c=>{if(!c||(n[c.id]||0)>=DK.max||d.length>=DK.size)return;n[c.id]=(n[c.id]||0)+1;d.push({...c})};
+ const pick=Object.values(by).sort(cmp).slice(0,8),d=[],n={},put=c=>{if(!c||(n[c.id]||0)>=capOf(c.id)||d.length>=DK.size)return;n[c.id]=(n[c.id]||0)+1;d.push({...c})};
  pick.forEach(c=>{for(let i=0;i<3;i++)put(c)});
  [['SPL-001',3],['SPL-002',2],['SPL-003',2],['SPL-004',2],['SPL-005',2],['TRP-001',3],['TRP-002',2]].forEach(([id,k])=>{for(let i=0;i<k;i++)put(BY[id])});
  const rest=L.slice().sort(cmp);for(let g=0;d.length<DK.size&&g<rest.length*3&&rest.length;g++)put(rest[g%rest.length]);return d}
 /* Element challenges: a ready-made deck of one element vs the full bot (with Evolution forms). Clears are remembered on this device only; no rewards yet. */
 const CHL=()=>{try{return JSON.parse(localStorage.getItem('vcz_chal')||'{}')}catch(e){return{}}},chlMark=el=>{try{const c=CHL();c[el]=1;localStorage.setItem('vcz_chal',JSON.stringify(c))}catch(e){}};
 function elemDeck(el){const sc=c=>(c.hp||0)+2*(c.atk||0)+2*(c.def||0)-((c.def||0)<5?30:0)-((c.atk||0)<15?20:0),cmp=(a,b)=>sc(b)-sc(a)||String(a.id).localeCompare(String(b.id)),
-  L=DEFS.filter(d=>d.type==='character'&&d.level===15),mine=L.filter(c=>c.element===el).sort(cmp).slice(0,8),d=[],n={},put=c=>{if(!c||d.length>=DK.size||(n[c.id]||0)>=DK.max)return false;n[c.id]=(n[c.id]||0)+1;d.push({...c});return true};
+  L=DEFS.filter(d=>d.type==='character'&&d.level===15),mine=L.filter(c=>c.element===el).sort(cmp).slice(0,8),d=[],n={},put=c=>{if(!c||d.length>=DK.size||(n[c.id]||0)>=capOf(c.id))return false;n[c.id]=(n[c.id]||0)+1;d.push({...c});return true};
   mine.forEach(c=>{for(let i=0;i<3;i++)put(c)});[['SPL-001',3],['SPL-002',2],['SPL-003',2],['SPL-004',2],['SPL-005',2],['TRP-001',3],['TRP-002',2]].forEach(([id,k])=>{for(let i=0;i<k;i++)put(BY[id])});
   const rest=L.slice().sort(cmp);for(let g=0;d.length<DK.size&&g<rest.length*3&&rest.length;g++)put(rest[g%rest.length]);return d}
 function startChallenge(el){REPLAY=()=>startChallenge(el);CHAL=el;HFK='';NC.reset('bot'+Date.now(),0);const mm=elemDeck(el),bm=deck();G=E.createGame([mm,bm],Date.now()%1e9,Math.random()<.5?0:1,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[myExtra(mm),formsOf(chainsOf(bm),false)]});loadCfg();mode=null;sel=null;snap=take();render();drive()}
@@ -1828,7 +1838,7 @@ async function sharedDecks(msg='',sort='new'){let list=[];try{list=await API('/d
  document.querySelectorAll('[data-sx]').forEach(el=>el.onclick=async()=>{if(!confirm('ลบเด็คนี้ออกจากหน้า Deck แนะนำ?'))return;try{await API('/decks/shared/'+encodeURIComponent(el.dataset.sx),{method:'DELETE'});sharedDecks('ลบแล้ว',sort)}catch(e){sharedDecks(e.message,sort)}})}
 function encodeDeck(name,cards,evo){const cnt=a=>{const n={};a.forEach(id=>n[id]=(n[id]||0)+1);return Object.entries(n)};return'VCZD1.'+btoa(unescape(encodeURIComponent(JSON.stringify({n:name,c:cnt(cards),e:evo?cnt(evo):null}))))}
 function decodeDeck(t){try{const o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/^VCZD1\./,'')))));if(!o||!Array.isArray(o.c))return null;const cards=[];let dropped=0;
- for(const[id,k]of o.c){if(!BY[id]){dropped+=+k||1;continue}for(let i=0;i<Math.min(+k||0,DK.max);i++)cards.push(id)}
+ for(const[id,k]of o.c){if(!BY[id]){dropped+=+k||1;continue}for(let i=0;i<Math.min(+k||0,capOf(id));i++)cards.push(id)}
  let evo=null;if(Array.isArray(o.e)){evo=[];for(const[id,k]of o.e){if(!BY[id]){dropped+=+k||1;continue}for(let i=0;i<Math.min(+k||0,DK.max);i++)evo.push(id)}evo=evo.slice(0,DK.evoMax)}
  return{name:String(o.n||'เด็คนำเข้า').slice(0,24),cards:cards.slice(0,DK.size),evo,dropped}}catch(e){return null}}
 function deckEditor(d,st){track('feature_opened',{feature:'deck'});const cnt={},ecnt={};d.cards.forEach(id=>cnt[id]=(cnt[id]||0)+1);(d.evo||[]).forEach(id=>ecnt[id]=(ecnt[id]||0)+1);if(ME.ok)for(const id in cnt){const c=BY[id];if(c&&c.support&&cnt[id]>(ME.inv[id]||0)){const v=ME.inv[id]||0;if(v)cnt[id]=v;else delete cnt[id]}}
@@ -1861,15 +1871,15 @@ function deckEditor(d,st){track('feature_opened',{feature:'deck'});const cnt={},
   bindActs()};
  const spShow=id=>{if(!BY[id]||!$('#sp'))return;selId=id;document.querySelectorAll('#dl .dcg').forEach(e=>e.classList.toggle('on',e.dataset.id===id));const isE=tab==='evo';$('#sp').innerHTML=spHtml(BY[id],{ctr:x=>{const sup=!!BY[x].support,o=ME.inv[x]||0,C=isE&&!sup?ecnt:cnt;return{n:isE&&!sup&&auto?Math.min(DK.max,o):C[x]||0,dis:isE&&!sup?(auto||!o):(sup&&!o)}}});spWire({pick:spShow,full:openFull,bump})};
  const openFull=id=>{const keep={id:d.id,name,cards:idsOf(cnt),evo:auto?null:idsOf(ecnt)},stt={q,ty,tab},t=scGet();detail(BY[id],'col',0);$('#cl').onclick=()=>{deckEditor(keep,stt);scSet(t)}};
- const bump=(id,dl)=>{const sup=!!(BY[id]&&BY[id].support),isE=tab==='evo'&&!sup,C=isE?ecnt:cnt,lim=isE?DK.evoMax:DK.size,cap=isE||sup?ownCap(id):DK.max;if(isE&&auto)return;const v=(C[id]||0)+dl;if(v<0||v>cap||(dl>0&&tot(C)>=lim))return;C[id]=v;if(!v)delete C[id];document.querySelectorAll('[data-n="'+id+'"]').forEach(el=>el.textContent=v);head()};
+ const bump=(id,dl)=>{const sup=!!(BY[id]&&BY[id].support),isE=tab==='evo'&&!sup,C=isE?ecnt:cnt,lim=isE?DK.evoMax:DK.size,cap=isE||sup?ownCap(id):capOf(id);if(isE&&auto)return;const v=(C[id]||0)+dl;if(v<0||v>cap||(dl>0&&tot(C)>=lim))return;C[id]=v;if(!v)delete C[id];document.querySelectorAll('[data-n="'+id+'"]').forEach(el=>el.textContent=v);head()};
  $('#dl').onclick=e=>{const p=e.target.closest('[data-p]'),m=e.target.closest('[data-m]'),v=e.target.closest('.dcg img, .dcg .dcn');if(p)bump(p.dataset.p,1);else if(m)bump(m.dataset.m,-1);else if(v){const t=v.closest('.dcg'),id=(t.querySelector('[data-p]')||t.querySelector('[data-m]')||{dataset:{}}).dataset.p||(t.querySelector('[data-m]')||{dataset:{}}).dataset.m,c=BY[id];if(c){if(W)spShow(id);else openFull(id)}}};
  $('#dty').after(elChips());document.querySelectorAll('[data-fel]').forEach(el=>el.onclick=()=>{COLEL=el.dataset.fel;document.querySelectorAll('[data-fel]').forEach(b=>b.classList.toggle('on',b.dataset.fel===COLEL));rows()});$('#dq').oninput=e=>{q=e.target.value;rows()};$('#dqx').onclick=()=>{q='';$('#dq').value='';rows();$('#dq').focus()};$('#dn').oninput=e=>{name=e.target.value};
  $('#dty').onclick=e=>{const b=e.target.closest('[data-k]');if(b){ty=b.dataset.k;const need=/^L(40|70|99)$/.test(ty)?'evo':ty==='all'?tab:'main';if(need!==tab){tab=need;acts()}mark();rows()}};
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ty='all';mark();acts();rows()});
- const fill=()=>{const f=DEFS.filter(x=>x.type==='character'&&x.level===15);for(let g=0;tot(cnt)<DK.size&&g<900;g++){const x=f[Math.floor(Math.random()*f.length)];if((cnt[x.id]||0)<DK.max)cnt[x.id]=(cnt[x.id]||0)+1}};
+ const fill=()=>{const f=DEFS.filter(x=>x.type==='character'&&x.level===15);for(let g=0;tot(cnt)<DK.size&&g<900;g++){const x=f[Math.floor(Math.random()*f.length)];if((cnt[x.id]||0)<capOf(x.id))cnt[x.id]=(cnt[x.id]||0)+1}};
  function bindActs(){const g=id=>$('#'+id);
   if(g('dau'))g('dau').onclick=()=>{fill();rows();head()};
-  if(g('drd'))g('drd').onclick=()=>{for(const k in cnt)delete cnt[k];deck().forEach(c=>cnt[c.id]=Math.min(DK.max,(cnt[c.id]||0)+1));fill();rows();head()};
+  if(g('drd'))g('drd').onclick=()=>{for(const k in cnt)delete cnt[k];deck().forEach(c=>cnt[c.id]=Math.min(capOf(c.id),(cnt[c.id]||0)+1));fill();rows();head()};
   if(g('dx'))g('dx').onclick=()=>{for(const k in cnt)delete cnt[k];rows();head()};
   g('dsh').onclick=()=>{const code=encodeDeck(name||'เด็ค',idsOf(cnt),auto?null:idsOf(ecnt));(navigator.clipboard?navigator.clipboard.writeText(code).then(()=>toast('คัดลอกโค้ดแล้ว'),()=>prompt('คัดลอกโค้ดนี้',code)):Promise.resolve(prompt('คัดลอกโค้ดนี้',code)))};
   g('dcl').onclick=()=>deckList()}
@@ -1909,14 +1919,14 @@ async function shop(lv=40,msg=''){track('feature_opened',{feature:'shop'});$('#m
 /** Random draw (owner 2026-12-08): spend Point on 1 or 10 random Spell/Trap cards from the pool. */
 async function drawView(msg=''){$('#md').className='on drstage';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
- const P=d.price,cap=d.maxCopies,left=d.pool.filter(c=>c.owned<cap).length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
- $('#md').innerHTML=`<div class="box" style="max-width:480px"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ดเวท/กับดัก</h3></div>
+ const P=d.price,cap=d.maxCopies,left=d.pool.length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
+ $('#md').innerHTML=`<div class="box" style="max-width:480px"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ด</h3></div>
  <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>สะสมแล้ว ${got}/${+d.pool.length} แบบ</b></div>
- <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดในพูล ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length}) ใช้ได้ในทุกเด็ค ไม่ผูกกับตัวละคร · ได้แบบสุ่ม มีได้ไม่เกิน ${esc(cap)} ใบต่อแบบ</p>
+ <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดในพูล ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length} · ตัวละคร Lv.15 ${d.pool.filter(c=>c.type==='character').length}) · ตัวละคร Lv.15 มีฟรี 1 ใบ สุ่มได้เพิ่มอีก 2 ใบ · ได้การ์ดซ้ำเกินลิมิตจะได้ Point คืน</p>
  <p style="text-align:center;font-size:12px;color:#c9b8e8;margin:2px 0">🍀 การันตี: สุ่มไม่ได้ระดับยอดเยี่ยมขึ้นไป ${+d.pity}/${+d.pityAt} ครั้ง — ครบแล้วใบถัดไปได้ระดับยอดเยี่ยมขึ้นไปแน่นอน</p><p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
  <div class="acts"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
- ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">คุณมีการ์ดในพูลครบทุกใบแล้ว 🎉</p>'}
- <div class="chips fel" role="group" aria-label="กรองการ์ด">${[['all','ทั้งหมด'],['spell','เวท'],['trap','กับดัก'],['new','ยังไม่มี']].map(([k,t])=>`<button class="chip ${k===DRF?'on':''}" data-drf="${esc(k)}">${t}</button>`).join('')}</div>
+ ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">ยังไม่มีการ์ดในพูล</p>'}
+ <div class="chips fel" role="group" aria-label="กรองการ์ด">${[['all','ทั้งหมด'],['character','ตัวละคร'],['spell','เวท'],['trap','กับดัก'],['new','ยังไม่มี']].map(([k,t])=>`<button class="chip ${k===DRF?'on':''}" data-drf="${esc(k)}">${t}</button>`).join('')}</div>
  <div class="chips fel" role="group" aria-label="กรองตามระดับ">${[['all','ทุกระดับ']].concat(DTK.slice().reverse().map(k=>[k,DTI[k][0]])).map(([k,t])=>`<button class="chip ${k===DRT?'on':''}" data-drt="${esc(k)}">${esc(t)}</button>`).join('')}</div>
  <div class="shg" style="margin-top:8px">${d.pool.filter(c=>(DRF==='all'||(DRF==='new'?!c.owned:c.type===DRF))&&(DRT==='all'||c.tier===DRT)).sort((a,b)=>DTK.indexOf(b.tier)-DTK.indexOf(a.tier)).map(c=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="${c.owned?'':'opacity:.5;'}border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt="">${infoBtn()}<b>${esc(c.name)}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · ${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(cap)}</small></div>`}).join('')}</div>
  <div class="acts"><button id="drb">⬅ กลับร้านค้า</button></div>${NAV('shop')}</div>`;
@@ -1925,11 +1935,11 @@ async function drawView(msg=''){$('#md').className='on drstage';$('#md').innerHT
  const go=async n=>{const b1=$('#dr1'),b2=$('#dr10');if(b1)b1.disabled=true;if(b2)b2.disabled=true;let r;try{r=await API('/draw',{method:'POST',body:JSON.stringify({times:n})})}catch(e){drawView('สุ่มไม่สำเร็จ: '+e.message);return}
   await refreshMe();const L=r.cards.slice();
   const next=()=>{const c=L.shift();if(!c){drawResult(r);return}reveal(BY[c.id]||c,next)};next()};
- const ask=n=>{const cost=P*n;$('#md').innerHTML=`<div class="box" style="max-width:380px;text-align:center"><h3 style="margin:2px 0">ยืนยันการสุ่ม</h3><p>สุ่มการ์ดเวท/กับดัก <b>${+n}</b> ครั้ง</p><p>ราคา ${esc(cost)} Ⓟ<br>ยอดคงเหลือ ${esc(ME.points)} → <b>${esc(ME.points-cost)}</b> Ⓟ</p><p style="color:#bba;font-size:12px">ได้แบบสุ่ม · มีได้ไม่เกิน ${esc(cap)} ใบต่อแบบ · สุ่มแล้วคืนเงินไม่ได้</p><div class="acts"><button class="r" id="dcn">ยกเลิก</button><button class="g" id="dok">ยืนยันสุ่ม</button></div></div>`;$('#dcn').onclick=()=>drawView();$('#dok').onclick=()=>go(n)};
+ const ask=n=>{const cost=P*n;$('#md').innerHTML=`<div class="box" style="max-width:380px;text-align:center"><h3 style="margin:2px 0">ยืนยันการสุ่ม</h3><p>สุ่มการ์ด <b>${+n}</b> ครั้ง</p><p>ราคา ${esc(cost)} Ⓟ<br>ยอดคงเหลือ ${esc(ME.points)} → <b>${esc(ME.points-cost)}</b> Ⓟ</p><p style="color:#bba;font-size:12px">ได้แบบสุ่ม · ได้การ์ดที่มีครบลิมิตแล้วจะได้ Point คืนตามระดับ · สุ่มแล้วยกเลิกไม่ได้</p><div class="acts"><button class="r" id="dcn">ยกเลิก</button><button class="g" id="dok">ยืนยันสุ่ม</button></div></div>`;$('#dcn').onclick=()=>drawView();$('#dok').onclick=()=>go(n)};
  $('#dr1').onclick=()=>ask(1);$('#dr10').onclick=()=>ask(10)}
-function drawResult(r){const by={};r.cards.forEach(c=>{(by[c.id]=by[c.id]||{c,n:0}).n++});
- $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🎲 ผลการสุ่ม</h3><p>ได้ ${+r.cards.length} ใบ · ใช้ ${esc(r.spent)} Ⓟ · เหลือ ${esc(ME.points)} Ⓟ</p>
- <div class="shg">${Object.values(by).sort((a,b)=>DTK.indexOf(b.c.tier)-DTK.indexOf(a.c.tier)).map(({c,n})=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" alt=""><b>${esc(c.name)}${n>1?' ×'+(+n):''}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · ${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}</small></div>`}).join('')}</div>
+function drawResult(r){const by={};r.cards.forEach((c,i)=>{(by[c.id+(c.dup?'#d':'')]=by[c.id+(c.dup?'#d':'')]||{c,n:0}).n++});
+ $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">🎲 ผลการสุ่ม</h3><p>สุ่ม ${+r.cards.length} ครั้ง · ใช้ ${esc(r.spent)} Ⓟ${r.refunded?` · การ์ดซ้ำคืน ${esc(r.refunded)} Ⓟ`:''} · เหลือ ${esc(ME.points)} Ⓟ</p>
+ <div class="shg">${Object.values(by).sort((a,b)=>DTK.indexOf(b.c.tier)-DTK.indexOf(a.c.tier)).map(({c,n})=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" alt=""><b>${esc(c.name)}${n>1?' ×'+(+n):''}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · ${c.type==='trap'?'กับดัก':c.type==='character'?'ตัวละคร Lv.15':'เวทมนตร์'} · ${c.dup?'ซ้ำ +'+esc(c.refund*n)+' Ⓟ':'มีแล้ว '+esc(c.owned)}</small></div>`}).join('')}</div>
  <p style="font-size:12px;color:#bba">ใส่ในเด็คหลักได้เลย (ไม่ต้องมีตัวละครคู่)</p><div class="acts"><button id="dra" class="g">สุ่มต่อ</button><button id="drd">จัดเด็ค</button><button id="drs">ร้านค้า</button><button id="drh2">กลับหน้าหลัก</button></div></div>`;
  $('#dra').onclick=()=>drawView();$('#drd').onclick=()=>deckList();$('#drs').onclick=()=>shop(40);$('#drh2').onclick=()=>lobby()}
 /** Card reveal: face-down card shakes, flips, and shows the card with an element-coloured glow. Tap to continue. */
@@ -2560,7 +2570,7 @@ function stDaily(d){return d?'Point จากสตอรี่วันนี�
 const STM_POS={bobo:[24,48],guideten:[49,27],lalaping:[67,54],asuna:[82,35],pk:[55,76]},STM_ML={guideten:[24,26],lalaping:[52,42],asuna:[86,51],bobo:[21,66],pk:[75,72]},STM_MP={guideten:[41,30],asuna:[71,40],bobo:[32,53],lalaping:[64,69],pk:[34,70]};   /* client-side layout of the 5 quest markers (not story data) */
 const STM_HERO={'follow-you':'hub-04'};
 const stLv={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
-const ST_LVINFO={easy:{pt:3,r:'การ์ดพื้นฐาน (Common–Uncommon)'},normal:{pt:6,r:'การ์ด Rare'},hard:{pt:10,r:'Rare · มีโอกาส Epic/Legendary'}};
+const ST_LVINFO={easy:{pt:10,r:'การ์ดพื้นฐาน (Common–Uncommon)'},normal:{pt:20,r:'การ์ด Rare'},hard:{pt:35,r:'Rare · มีโอกาส Epic/Legendary'}};
 const ST_TABS=[['✧','การผจญภัย','adv'],['▤','บันทึก','journal'],['☷','ภารกิจ','quests'],['♞','ตัวละคร','chars'],['✦','รางวัล','rewards']];
 function stTabGo(k){if(k==='adv')stBackToHub();else if(k==='rewards')stRewards();else stDrawer(k)}
 function stTabBar(){const n=stE('nav','stm-tabbar'),cur=STV&&(STV.mode==='rewards'?'rewards':'adv');ST_TABS.forEach(([ic,t,k])=>{const b=stE('button','stm-nav'+(k===cur?' on':''));b.append(stE('span','stm-ni',ic),stE('span','',t));b.onclick=()=>stTabGo(k);n.append(b)});return n}
@@ -2758,7 +2768,7 @@ async function stRareDraw(sid,lvIn){const lv=lvIn||stLvOf(sid),q='?level='+lv;
  const back=()=>{closeM();storyHome()},mk=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;return b};
  const done=c=>{box.textContent='';box.append(stE('h3','','🎁 รางวัลจบเรื่อง'));const x=BY[c.id]||{};
   if(x.img){const im=stE('img','');im.src=x.img;im.alt=c.name;im.style.cssText='width:min(52vw,210px);border-radius:12px;margin:8px auto;display:block';box.append(im)}
-  box.append(stE('p','',c.name),stE('p','','ได้รับการ์ดแล้ว · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้'));const a=stE('div','acts');a.append(mk('จัดเด็ค',()=>deckList(),true),mk('กลับ',back));box.append(a)};
+  box.append(stE('p','',c.name),stE('p','',c.dup?'การ์ดนี้มีครบลิมิตแล้ว ได้ Point คืน +'+esc(c.refund)+' Ⓟ · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้':'ได้รับการ์ดแล้ว · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้'));const a=stE('div','acts');a.append(mk('จัดเด็ค',()=>deckList(),true),mk('กลับ',back));box.append(a)};
  try{const st=await API('/story/'+encodeURIComponent(sid)+'/rare-draw'+q);
   if(!st.eligible){box.append(stE('h3','','🎁 รางวัลจบเรื่อง'),stE('p','','เล่น Story ระดับ'+stLv[lv]+'ให้จบก่อน แล้วจะสุ่มการ์ดได้ (กลับมาเล่นกี่รอบก็ได้)'));const a=stE('div','acts');a.append(mk('กลับ',back));box.append(a);return}
   box.append(stE('h3','','🎁 สุ่มการ์ดรางวัล · ระดับ'+stLv[lv]),stE('p','','ขอบคุณที่เล่น Story จนจบ! สุ่มได้ 1 ครั้งต่อการเล่นจบ 1 รอบ'),stE('p','','ได้แบบสุ่ม: '+ST_LVINFO[lv].r));

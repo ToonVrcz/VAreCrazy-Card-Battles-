@@ -78,13 +78,16 @@ describe('story reward draw (one per finished run, repeatable)', () => {
     const r = await w.camp.claimRareDraw(w.key, 'follow-you', 'easy');
     expect(['common', 'uncommon']).toContain(r.card.tier);   // a common/uncommon card exists, so the rare ones are not used
   }, 60000);
-  it('a profile owning every pool card at 3 copies is refused and the run is kept', async () => {
+  it('a profile holding every pool card at its cap gets the duplicate refund instead of a card, and the run is spent', async () => {
     const w = await world(); await seed(w.db); await run(w.db, w.id, 'hard');
-    const ids = (await w.db.query(`SELECT character_id id FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL AND draw_tier IN ('common','uncommon','rare','epic','legendary')`)).rows.map((x: any) => x.id);
-    for (const c of ids) await w.db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,3) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=3`, [w.id, c]);
-    expect(ids.length).toBeGreaterThan(0);
-    await expect(w.camp.claimRareDraw(w.key, 'follow-you', 'hard')).rejects.toMatchObject({ code: 409 });
-    expect((await w.camp.rareDraw(w.key, 'follow-you', 'hard')).eligible).toBe(true);
+    const pool = (await w.db.query(`SELECT character_id id, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR (card_type='character' AND level=15)) AND draw_tier IN ('common','uncommon','rare','epic','legendary')`)).rows;
+    for (const c of pool) await w.db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,3) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=3`, [w.id, c.id]);
+    expect(pool.length).toBeGreaterThan(0);
+    const p0 = (await w.db.query(`SELECT points FROM players WHERE id=$1`, [w.id])).rows[0].points;
+    const r = await w.camp.claimRareDraw(w.key, 'follow-you', 'hard');
+    expect(r.card.dup).toBe(true); expect(r.card.refund).toBeGreaterThan(0);
+    expect((await w.db.query(`SELECT points FROM players WHERE id=$1`, [w.id])).rows[0].points).toBe(p0 + r.card.refund);
+    expect((await w.camp.rareDraw(w.key, 'follow-you', 'hard')).eligible).toBe(false);
   }, 60000);
   it('existing progress becomes a hard-level run for players who never claimed (migration seed)', async () => {
     const db = new PGlite(); await migrateUp(db);

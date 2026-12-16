@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { parseEffect, type Effect } from '../engine/effects.ts';
 import { loadPlayConfig } from './play-config.ts';
 import { createGame, act, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
-import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateEvoDeck, deckFromIds, EVO_RULES } from '../engine/deck-view.ts';
+import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateFreeCopies, validateEvoDeck, deckFromIds, EVO_RULES } from '../engine/deck-view.ts';
 import { Economy, ECONOMY } from './economy.ts';
 import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
 import { AppError, type CardService } from './service.ts';
@@ -63,10 +63,11 @@ export class Rooms {
   private async checkDecks(deck: unknown, evo: unknown, key: string | undefined, pool: CardDef[]): Promise<{ pid: string | null; d: SeatDeck }> {
     return this.checkDecksFor(await this.eco.resolve(key), deck, evo, pool);
   }
-  async checkDecksFor(pid: string | null, deck: unknown, evo: unknown, pool: CardDef[]): Promise<{ pid: string | null; d: SeatDeck }> {
+  async checkDecksFor(pid: string | null, deck: unknown, evo: unknown, pool: CardDef[], scripted = false): Promise<{ pid: string | null; d: SeatDeck }> {
     const byId = new Map(pool.map(c => [c.id, c]));
     let m: string[] | null = null, e: string[] | null = null;
     if (deck !== undefined && deck !== null) { const err = validateDeck(deck, byId); if (err) throw new AppError(400, err); m = deck as string[];
+      const fe = scripted ? null : validateFreeCopies(m, byId, pid ? await this.eco.inventory(pid) : null); if (fe) throw new AppError(400, fe);
       const sig = m.filter(id => byId.get(id)?.support);                       // Signature Spell/Trap cards must be bought first (shop)
       if (sig.length) {
         if (!pid) throw new AppError(401, 'การ์ด Signature ต้องมีโปรไฟล์ผู้เล่นและซื้อจากร้านค้าก่อน');
@@ -106,7 +107,7 @@ export class Rooms {
    *  campaign room of this player is ended as a loss first (one duel at a time). The bot may move first; its moves are played before this returns. */
   async createCampaign(o: { pid: string; deck: unknown; evo: unknown; duel: DuelDef; storyId: string; tier?: 'easy' | 'normal' | 'hard' }): Promise<{ code: string; token: string; seat: 0 }> {
     const { pool, pairs, story } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c]));
-    const mine = await this.checkDecksFor(o.pid, o.duel.playerDeck ?? o.deck, o.duel.playerDeck ? null : o.evo, pool);
+    const mine = await this.checkDecksFor(o.pid, o.duel.playerDeck ?? o.deck, o.duel.playerDeck ? null : o.evo, pool, !!o.duel.playerDeck);   // a scripted story deck is the author's, not the player's: the free-copy rule does not apply
     const tok = newToken(), now = Date.now();
     return this.db.transaction(async (tx: Tx) => {
       await this.abandonCampaign(tx, o.pid);
@@ -230,7 +231,7 @@ export class Rooms {
         const inv = pids[s] ? await this.eco.inventory(pids[s], tx) : new Map<string, number>(), sd = seatDecks[s];
         const auto = (chains: string[]) => pool.filter(c => c.type === 'character' && (c.level ?? 0) > 15 && c.chain && chains.includes(c.chain) && inv.has(c.id)).sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
           .flatMap(c => Array.from({ length: Math.min(inv.get(c.id)!, ECONOMY.maxCopies) }, () => c)).slice(0, EVO_RULES.max);
-        const mainOk = sd.m && !validateDeck(sd.m, byId), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
+        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || !validateFreeCopies(sd.m, byId, inv)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
         if (row.tournament) {   // tournament seats are played exactly as saved: no random main deck, no auto-filled Evolution deck
           if (!mainOk) throw new AppError(409, 'เด็คของผู้เล่นใช้ไม่ได้แล้ว');
           if (sd.e && sd.e.length && !evoOk) throw new AppError(409, 'เด็คอีโวลูชันของผู้เล่นใช้ไม่ได้แล้ว');

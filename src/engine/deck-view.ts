@@ -62,6 +62,17 @@ export function validateDeck(ids: unknown, byId: Map<string, CardDef>): string |
   if (l15 < DECK_RULES.minLv15) return `ต้องมีตัวละคร Lv.15 อย่างน้อย ${DECK_RULES.minLv15} ใบ (ตอนนี้ ${l15})`;
   return null;
 }
+/** Lv.15 characters are free but only ONE copy is usable for free (owner 2026-12-16); every further copy (up to maxCopies) must come from the random draw. `owned` = the player's draw-won copies per card id (null = guest, none). */
+export function validateFreeCopies(ids: string[], byId: Map<string, CardDef>, owned: Map<string, number> | null): string | null {
+  const n = new Map<string, number>();
+  for (const id of ids) {
+    const c = byId.get(id); if (!c || c.type !== 'character' || c.level !== 15) continue;
+    const k = (n.get(id) ?? 0) + 1; n.set(id, k);
+    const cap = Math.min(DECK_RULES.maxCopies, 1 + (owned?.get(id) ?? 0));
+    if (k > cap) return `${c.name} ใส่ได้ ${cap} ใบ (ใบที่ 2-3 ได้จากการสุ่ม)`;
+  }
+  return null;
+}
 export const deckFromIds = (ids: string[], byId: Map<string, CardDef>): CardDef[] => ids.map(id => ({ ...byId.get(id)! }));
 
 /** Evolution deck (Lv40/70/99 forms, separate from the 40-card main deck). Copies are limited by what the player owns. */

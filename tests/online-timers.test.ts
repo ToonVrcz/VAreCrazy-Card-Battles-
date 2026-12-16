@@ -19,7 +19,7 @@ async function world() {
   return { db, rooms: new Rooms(svc), ids, lv15 };
 }
 /** 40 cards, max 3 each, starting with Lv15 characters. */
-function goodDeck(ids: string[], lv15: string[]) { const out: string[] = []; for (const id of [...lv15, ...ids.filter(i => !lv15.includes(i))]) for (let k = 0; k < 3 && out.length < 40; k++) out.push(id); return out; }
+function goodDeck(ids: string[], lv15: string[]) { const out: string[] = []; for (const id of [...lv15, ...ids.filter(i => !lv15.includes(i))]) for (let k = 0; k < (lv15.includes(id) ? 1 : 3) && out.length < 40; k++) out.push(id); return out; }
 const meta = async (db: any, code: string) => (await db.query(`SELECT meta, state, status, version FROM play_rooms WHERE code=$1`, [code])).rows[0];
 const setMeta = (db: any, code: string, f: (m: any) => void) => meta(db, code).then((r: any) => { const m = r.meta; f(m); return db.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(m)]); });
 async function started(w: any, d0?: string[], d1?: string[]) { const a = await w.rooms.create(d0), b = await joinStart(w.rooms, a, d1); return { a, b, code: a.code as string }; }

@@ -1,6 +1,6 @@
 import { CardService, AppError, can } from './service.ts';
 import { Economy } from './economy.ts';
-import { validateDeck, isForm, EVO_RULES } from '../engine/deck-view.ts';
+import { validateDeck, validateFreeCopies, isForm, EVO_RULES } from '../engine/deck-view.ts';
 import type { CardDef } from '../engine/game.ts';
 
 const MAX_PER_PLAYER = 3, LIST_LIMIT = 60;
@@ -29,6 +29,7 @@ export class SharedDecks {
     if (!name) throw new AppError(422, 'ตั้งชื่อเด็คก่อน');
     const byId = await this.pool(), err = validateDeck(b.cards, byId);
     if (err) throw new AppError(400, err);
+    const fe = validateFreeCopies(b.cards as string[], byId, await this.eco.inventory(pid)); if (fe) throw new AppError(400, fe);
     let evo: string[] | null = null;
     if (b.evo !== undefined && b.evo !== null) {
       if (!Array.isArray(b.evo) || b.evo.length > EVO_RULES.max || b.evo.some(x => typeof x !== 'string' || !byId.has(x) || !isForm(byId.get(x)!))) throw new AppError(400, 'เด็คอีโวไม่ถูกต้อง');

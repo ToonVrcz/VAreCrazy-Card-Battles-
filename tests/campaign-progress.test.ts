@@ -34,7 +34,7 @@ describe('campaign progress', () => {
     const w = await world();
     await w.db.query(`INSERT INTO economy_ledger(player_id,kind,points) VALUES ($1,'story',40),($1,'match',50)`, [w.id]);
     await w.db.query(`INSERT INTO economy_ledger(player_id,kind,points,created_at) VALUES ($1,'story',100, now() - interval '30 hours')`, [w.id]);
-    expect((await w.camp.get(w.key, 'follow-you')).daily).toMatchObject({ used: 40, cap: 100, perWin: 10, byLevel: { easy: 3, normal: 6, hard: 10 } });
+    expect((await w.camp.get(w.key, 'follow-you')).daily).toMatchObject({ used: 40, cap: 200, perWin: 35, byLevel: { easy: 10, normal: 20, hard: 35 } });
   }, 60000);
   it('list/get without a profile key throw a 401 AppError', async () => {
     const w = await world();

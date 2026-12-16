@@ -23,7 +23,7 @@ async function world() {
   return { db, svc, eco: new Economy(svc), rooms: new Rooms(svc), lv15, others };
 }
 type W = Awaited<ReturnType<typeof world>>;
-const mainDeck = (lv15: string[], others: string[]) => { const o: string[] = []; for (const id of [...lv15, ...others]) for (let k = 0; k < 3 && o.length < 40; k++) o.push(id); return o; };
+const mainDeck = (lv15: string[], others: string[]) => { const o: string[] = []; for (const id of [...lv15, ...others]) for (let k = 0; k < (lv15.includes(id) ? 1 : 3) && o.length < 40; k++) o.push(id); return o; };
 async function playOut(w: W, a: any, b: any, code: string) {
   for (let i = 0; i < 3000; i++) for (const t of [a, b]) {
     const v: any = await w.rooms.view(code, t.token); if (v.status === 'finished') return v;

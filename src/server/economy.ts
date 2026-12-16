@@ -24,7 +24,12 @@ export function weightedTier(rates: Record<DrawTier, number>, avail: readonly Dr
   for (const t of avail) { roll -= tot ? rates[t] : 1; if (roll < 0) return t; }
   return avail[avail.length - 1];
 }
-const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL ORDER BY character_id`;
+/** Random-draw pool: Spell/Trap (they carry a support row) and Lv.15 characters (owner 2026-12-16). */
+export const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR (card_type='character' AND level=15)) ORDER BY character_id`;
+/** Free Lv.15 characters give 1 usable copy; every further copy (up to 3 in a deck) has to come from the random draw. So a draw can add at most 2. Spell/Trap stay at maxCopies. */
+export const copyCap = (type: string) => type === 'character' ? 2 : 3;
+/** Point given back when a draw lands on a card the player already holds at its cap (owner 2026-12-16). Deliberately far below the draw price so it cannot be farmed (expected refund is ~21% of the price). */
+export const DUP_REFUND: Record<string, number> = { common: 10, uncommon: 20, rare: 40, epic: 80, legendary: 150 };
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
 
 export const ECONOMY = {
@@ -189,7 +194,7 @@ export class Economy {
     });
   }
 
-  /** Random draw (owner 2026-12-08): Point -> a random Spell/Trap from the pool (cards.in_draw). Price = game_rules.draw_price {"points":N}. */
+  /** Random draw (owner 2026-12-08): Point -> a random Spell/Trap or Lv.15 character from the pool (cards.in_draw). Price = game_rules.draw_price {"points":N}. */
   async drawPrice(db: Db = this.db): Promise<number> {
     const raw = (await db.query(`SELECT value FROM game_rules WHERE key='draw_price'`)).rows[0]?.value, v = typeof raw === 'string' ? JSON.parse(raw) : raw, x = Number(v?.points);
     return Number.isInteger(x) && x >= 1 && x <= 100000 ? x : 100;
@@ -206,7 +211,7 @@ export class Economy {
     const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
     return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0 })) };
   }
-  /** times = 1 or 10. Cards you already own 3 of are skipped; if the pool runs out mid-way you only pay for the cards you got. */
+  /** times = 1 or 10. A card the player already holds at its cap is not added again: its Point refund (DUP_REFUND) is paid instead. */
   async draw(key: string | undefined, times: unknown) {
     const pid = await this.need(key), n = times === 10 ? 10 : times === 1 || times == null ? 1 : 0;
     if (!n) throw new AppError(400, 'สุ่มได้ครั้งละ 1 หรือ 10 ใบ');
@@ -214,23 +219,30 @@ export class Economy {
       const price = await this.drawPrice(tx), p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
       const pool: { id: string; name: string; type: string; tier: string }[] = (await tx.query(DRAW_POOL_SQL)).rows;
-      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number }[] = []; let pity: number = p.draw_pity ?? 0; const rates = await this.drawRates(tx);
+      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
       for (let i = 0; i < n; i++) {
-        const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
-        if (!ok.length) { if (!got.length) throw new AppError(409, `คุณมีการ์ดในพูลครบ ${ECONOMY.maxCopies} ใบทุกใบแล้ว`); break; }
+        const ok = pool;
+        if (!ok.length) throw new AppError(409, 'ยังไม่มีการ์ดในพูลสุ่ม');
         const epicUp = ok.filter(c => c.tier === 'epic' || c.tier === 'legendary'), forced = pity >= PITY_AT - 1 && epicUp.length > 0;
         const pick = (tiers: readonly DrawTier[]): DrawTier => weightedTier(rates, tiers.filter(t => ok.some(c => c.tier === t)), randomInt(1_000_000) / 1_000_000);
         let from = ok;
         if (forced) from = epicUp.filter(c => c.tier === pick(['epic', 'legendary']));
         else { const want = pick(DRAW_TIERS), t = ok.filter(c => c.tier === want); if (t.length) from = t; }
         const c = from[randomInt(from.length)]; pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
-        const owned = (inv.get(c.id) ?? 0) + 1; inv.set(c.id, owned);
-        await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
+        const have = inv.get(c.id) ?? 0;
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);
+        if (have >= copyCap(c.type)) {   // already at the cap: no card, Point back instead
+          const refund = DUP_REFUND[c.tier] ?? DUP_REFUND.common; refunded += refund;
+          await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]);
+          got.push({ ...c, owned: have, dup: true, refund });
+          continue;
+        }
+        const owned = have + 1; inv.set(c.id, owned);
+        await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
         got.push({ ...c, owned });
       }
-      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2, draw_pity=$3 WHERE id=$1`, [pid, spent, pity]);
-      return { ok: true, cards: got, spent, points: p.points - spent, pity, pityAt: PITY_AT };
+      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2+$4, draw_pity=$3 WHERE id=$1`, [pid, spent, pity, refunded]);
+      return { ok: true, cards: got, spent, refunded, points: p.points - spent + refunded, pity, pityAt: PITY_AT };
     });
   }
 

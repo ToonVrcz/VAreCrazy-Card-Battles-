@@ -113,14 +113,15 @@ describe('random draw (server)', () => {
     const me = await eco.me(key); expect(me.points).toBe(400);
     expect(Object.values(me.inventory).reduce((a: number, b: any) => a + b, 0)).toBe(1);
   });
-  it('never gives a 4th copy; stops charging when the pool is exhausted', async () => {
+  it('never gives a 4th copy (2 for a Lv.15 character, 3 for a spell/trap); a surplus draw is refunded as Point instead of refusing', async () => {
     const { eco, key, db } = await setup();
     await db.exec("UPDATE players SET points=100000");
-    let total = 0; for (let i = 0; i < 12; i++) { const r = await eco.draw(key, 10); total += r.cards.length; }
-    expect(total).toBe(120);                                                    // 40 cards x 3 copies, then it refuses
-    const inv = (await eco.me(key)).inventory as Record<string, number>; expect(Math.max(...Object.values(inv))).toBe(3);
-    await expect(eco.draw(key, 1)).rejects.toMatchObject({ code: 409 });
-    expect((await eco.me(key)).points).toBe(100000 - 120 * 100);
+    let total = 0, refunded = 0; for (let i = 0; i < 12; i++) { const r = await eco.draw(key, 10); total += r.cards.length; refunded += r.refunded; }
+    expect(total).toBe(120);
+    const inv = (await eco.me(key)).inventory as Record<string, number>; expect(Math.max(...Object.values(inv))).toBeLessThanOrEqual(3);
+    expect(Object.values(inv).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(120);
+    expect(refunded).toBeGreaterThan(0);                                         // 40 cards x at most 3 copies < 120 draws on a small pool
+    expect((await eco.me(key)).points).toBe(100000 - 120 * 100 + refunded);
   });
   it('rejects bad counts', async () => {
     const { eco, key } = await setup();

@@ -7,7 +7,8 @@ import { Rooms } from '../src/server/rooms';
 import { Economy } from '../src/server/economy';
 import { Campaign } from '../src/server/campaign';
 import { settleCampaign } from '../src/server/campaign-settle';
-import { CAMPAIGN } from '../src/server/campaign-rules';
+import { CAMPAIGN, POINTS_BY_LEVEL } from '../src/server/campaign-rules';
+const HARD = POINTS_BY_LEVEL.hard;
 import { seedPool, legalDeck } from './helpers/seed-pool';
 
 const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
@@ -30,14 +31,14 @@ const prog = async (w: any) => (await w.db.query(`SELECT duel_id, wins FROM camp
 const fill = (w: any, n: number) => w.db.query(`INSERT INTO economy_ledger(player_id,kind,points,ref) VALUES ($1,'story',$2,'x')`, [w.id, n]);
 
 describe('campaign settlement', () => {
-  it('first win pays 10, clears the duel and grants the item once', async () => {
+  it('first win pays the hard rate, clears the duel and grants the item once', async () => {
     const w = await world(), p0 = await pts(w), m = meta('pk', true, 'tumbler'); await settle(w, m);
-    expect(m.campaignResult).toEqual({ won: true, paid: 10, firstClear: true, item: 'tumbler' }); expect(await pts(w)).toBe(p0 + 10); expect(await prog(w)).toEqual([{ duel_id: 'pk', wins: 1 }]);
+    expect(m.campaignResult).toEqual({ won: true, paid: HARD, firstClear: true, item: 'tumbler' }); expect(await pts(w)).toBe(p0 + HARD); expect(await prog(w)).toEqual([{ duel_id: 'pk', wins: 1 }]);
     expect((await w.camp.get(w.key, 'follow-you')).items).toEqual(['tumbler']);
   }, 60000);
-  it('a rematch win pays 10 again but gives no item and keeps wins counting', async () => {
+  it('a rematch win pays again but gives no item and keeps wins counting', async () => {
     const w = await world(); await settle(w, meta('pk', true, 'tumbler')); const m = meta('pk', true, 'tumbler'); await settle(w, m);
-    expect(m.campaignResult).toEqual({ won: true, paid: 10, firstClear: false, item: null }); expect(await prog(w)).toEqual([{ duel_id: 'pk', wins: 2 }]);
+    expect(m.campaignResult).toEqual({ won: true, paid: HARD, firstClear: false, item: null }); expect(await prog(w)).toEqual([{ duel_id: 'pk', wins: 2 }]);
   }, 60000);
   it('a loss pays nothing and writes no progress', async () => {
     const w = await world(), p0 = await pts(w), m = meta('pk'); await settle(w, m, 1);
@@ -58,25 +59,25 @@ describe('campaign settlement', () => {
     expect(m.campaignResult).toEqual({ won: false, paid: 0, firstClear: false, item: null, advance: true }); expect(await pts(w)).toBe(p0); expect(await ledger(w)).toEqual([]);
     expect(await prog(w)).toEqual([{ duel_id: 'opening-godwa', wins: 0 }]);
   }, 60000);
-  it('cap: 95 paid today -> next win pays 5; 100 -> pays 0 yet still clears and grants the item', async () => {
-    const w = await world(); await fill(w, 95); const m = meta('pk', true, 'tumbler'); await settle(w, m);
+  it('cap: cap-5 paid today -> next win pays 5; cap reached -> pays 0 yet still clears and grants the item', async () => {
+    const w = await world(); await fill(w, CAMPAIGN.dailyCap - 5); const m = meta('pk', true, 'tumbler'); await settle(w, m);
     expect(m.campaignResult.paid).toBe(5); const m2 = meta('bobo', true, 'cap'); await settle(w, m2);
     expect(m2.campaignResult).toEqual({ won: true, paid: 0, firstClear: true, item: 'cap' }); expect((await ledger(w)).reduce((a: number, r: any) => a + r.points, 0)).toBe(CAMPAIGN.dailyCap);
   }, 60000);
   it('cap resets on the next Bangkok day', async () => {
-    const w = await world(); await fill(w, 100); await w.db.query(`UPDATE economy_ledger SET created_at = now() - interval '30 hours' WHERE kind='story'`);
-    const m = meta('pk'); await settle(w, m); expect(m.campaignResult.paid).toBe(10);
+    const w = await world(); await fill(w, CAMPAIGN.dailyCap); await w.db.query(`UPDATE economy_ledger SET created_at = now() - interval '30 hours' WHERE kind='story'`);
+    const m = meta('pk'); await settle(w, m); expect(m.campaignResult.paid).toBe(HARD);
   }, 60000);
   it('settling twice pays once', async () => {
-    const w = await world(), p0 = await pts(w), m = meta('pk'); await settle(w, m); await settle(w, m); expect(await pts(w)).toBe(p0 + 10); expect(await ledger(w)).toHaveLength(1);
+    const w = await world(), p0 = await pts(w), m = meta('pk'); await settle(w, m); await settle(w, m); expect(await pts(w)).toBe(p0 + HARD); expect(await ledger(w)).toHaveLength(1);
   }, 60000);
   it('two simultaneous wins cannot exceed the cap', async () => {
-    const w = await world(); await fill(w, 90); await Promise.all([settle(w, meta('pk')), settle(w, meta('bobo'))]);
+    const w = await world(); await fill(w, CAMPAIGN.dailyCap - 10); await Promise.all([settle(w, meta('pk')), settle(w, meta('bobo'))]);
     expect((await ledger(w)).reduce((a: number, r: any) => a + r.points, 0)).toBeLessThanOrEqual(CAMPAIGN.dailyCap);
   }, 60000);
   it('the ledger page shows Story Mode payouts', async () => {
     const w = await world(); await settle(w, meta('pk')); const l: any = await w.eco.ledger(w.key);
-    expect(l.items.some((r: any) => r.kind === 'story' && r.points === 10)).toBe(true);
+    expect(l.items.some((r: any) => r.kind === 'story' && r.points === HARD)).toBe(true);
   }, 60000);
 });
 

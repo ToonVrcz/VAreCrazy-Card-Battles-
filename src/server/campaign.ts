@@ -1,6 +1,6 @@
 // Story Mode ("campaign") player-facing service: story list, per-story script + progress. Duel rooms live in rooms.ts, payouts in campaign-settle.ts.
 import { AppError, type CardService } from './service.ts';
-import { Economy, ECONOMY } from './economy.ts';
+import { Economy, ECONOMY, DRAW_POOL_SQL, DUP_REFUND, copyCap } from './economy.ts';
 import { randomInt } from 'node:crypto';
 import { CAMPAIGN, POINTS_BY_LEVEL, dailyUsed, storyLevel, type StoryLevel } from './campaign-rules.ts';
 import { Rooms } from './rooms.ts';
@@ -101,18 +101,19 @@ export class Campaign {
       const done = (await tx.query(`SELECT duel_id FROM campaign_run WHERE player_id=$1 AND story_id=$2 AND level=$3`, [pid, storyId, lv])).rows.map((r: any) => r.duel_id);
       if (!s.duels.length || !s.duels.every(d => done.includes(d.id))) throw new AppError(403, 'ต้องเล่น Story ระดับนี้ให้จบก่อนถึงจะสุ่มได้');
       const inv = await this.eco.inventory(pid, tx);
-      const pool: any[] = (await tx.query(`SELECT character_id id, name, card_type type, draw_tier tier FROM cards WHERE in_draw AND status='published' AND support IS NOT NULL AND draw_tier IN ('common','uncommon','rare','epic','legendary') ORDER BY character_id`)).rows;
-      const ok = pool.filter(c => (inv.get(c.id) ?? 0) < ECONOMY.maxCopies);
-      if (!ok.length) throw new AppError(409, 'คุณมีการ์ดในพูลสุ่มครบทุกใบแล้ว (สิทธิ์ยังไม่ถูกใช้)');
+      const pool: any[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((x: any) => ['common', 'uncommon', 'rare', 'epic', 'legendary'].includes(x.tier));
+      if (!pool.length) throw new AppError(409, 'ยังไม่มีการ์ดในพูลสุ่ม');
+      const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type)), ok = under.length ? under : pool;   // prefer a card the player can still gain; with none left the draw pays the duplicate refund
       const tiers = storyTiersFor(lv, randomInt(10000) / 100), first = tiers.find(t => ok.some(x => x.tier === t)) ?? ok[0].tier;
       const cand = ok.filter(c => c.tier === first);
-      const c = cand[randomInt(cand.length)], owned = (inv.get(c.id) ?? 0) + 1;
+      const c = cand[randomInt(cand.length)], have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type), owned = dup ? have : have + 1, refund = dup ? (DUP_REFUND[c.tier] ?? DUP_REFUND.common) : 0;
       const run = Number((await tx.query(`SELECT COALESCE(max(run),0)+1 AS n FROM campaign_rewards WHERE player_id=$1 AND story_id=$2 AND kind='rare_draw' AND level=$3`, [pid, storyId, lv])).rows[0].n);
-      await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
+      if (dup) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]); }
+      else await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
       await tx.query(`INSERT INTO campaign_rewards(player_id,story_id,kind,card_id,level,run) VALUES ($1,$2,'rare_draw',$3,$4,$5)`, [pid, storyId, c.id, lv, run]);
       await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story_rare_draw',0,0,$2)`, [pid, c.id]);
       await tx.query(`DELETE FROM campaign_run WHERE player_id=$1 AND story_id=$2 AND level=$3`, [pid, storyId, lv]);   // the run is spent: the next draw needs the story played through again
-      return { ok: true, level: lv, card: { ...c, owned } };
+      return { ok: true, level: lv, card: { ...c, owned, dup, refund } };
     });
   }
 }

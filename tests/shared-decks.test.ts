@@ -13,7 +13,7 @@ const setup = async () => {
   const u = (await svc.login('a@x.com', 'password123')).user;
   expect((await svc.importCards(u, JSON.parse(readFileSync('db/seed/toon-cards.json', 'utf8')))).errors).toEqual([]);
   const ids = (await db.query<any>(`SELECT character_id id FROM cards WHERE card_type='character' AND level=15 AND status<>'archived' ORDER BY character_id`)).rows.map((r: any) => r.id as string);
-  const deck: string[] = []; for (const id of ids) for (let i = 0; i < 3 && deck.length < 40; i++) deck.push(id);
+  const deck: string[] = []; for (const id of ids) if (deck.length < 40) deck.push(id);   // single-copy rule: 1 of each free Lv.15 character
   return { db, eco, sd, deck, u, a: await eco.createProfile('Alice'), b: await eco.createProfile('Bob') };
 };
 

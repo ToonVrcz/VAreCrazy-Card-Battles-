@@ -22,7 +22,7 @@ async function world() {
   const others = (await db.query<any>(`SELECT character_id id FROM cards WHERE status<>'archived' AND card_type<>'character' ORDER BY character_id`)).rows.map(r => r.id as string);
   return { db, svc, eco: new Economy(svc), rooms: new Rooms(svc), f40: forms.filter(f => f.level === 40).map(f => f.id as string), f70: forms.filter(f => f.level === 70).map(f => f.id as string), lv15, others };
 }
-const mainDeck = (lv15: string[], others: string[]) => { const o: string[] = []; for (const id of [...lv15, ...others]) for (let k = 0; k < 3 && o.length < 40; k++) o.push(id); return o; };
+const mainDeck = (lv15: string[], others: string[]) => { const o: string[] = []; for (const id of [...lv15, ...others]) for (let k = 0; k < (lv15.includes(id) ? 1 : 3) && o.length < 40; k++) o.push(id); return o; };
 const setPlayer = (db: any, id: string, points: number, vrcoin: number) => db.query(`UPDATE players SET points=$2, vrcoin=$3 WHERE id=$1`, [id, points, vrcoin]);
 async function playOut(w: any, a: any, b: any, code: string) {
   for (let i = 0; i < 3000; i++) {

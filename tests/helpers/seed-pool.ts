@@ -11,6 +11,7 @@ export function seedPool(): Map<string, CardDef> {
 /** A legal 40-card deck: 3 copies of 13 Lv.15 characters (skipping `avoid`) plus one more. */
 export function legalDeck(pool: Map<string, CardDef>, avoid: string[] = []): string[] {
   const l15 = [...pool.values()].filter(c => c.type === 'character' && c.level === 15 && !avoid.includes(c.id)).map(c => c.id), d: string[] = [];
-  for (const id of l15.slice(0, 13)) d.push(id, id, id);
-  d.push(l15[13]); return d;
+  for (const id of l15.slice(0, 40)) d.push(id);   // single-copy rule (owner 2026-12-16): a new profile may use ONE copy of each free Lv.15 character
+  for (let i = 0; d.length < 40; i++) d.push(l15[i % l15.length]);
+  return d;
 }

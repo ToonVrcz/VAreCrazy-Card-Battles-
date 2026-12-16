@@ -37,9 +37,9 @@ describe('story difficulty levels (owner 2026-12-16)', () => {
     const d = await w.camp.startDuel(w.key, 'follow-you', 'pk', deck), rd = await raw(w.db, d.code);   // no level = the old behaviour (hard)
     expect(rd.meta.campaign.tier).toBe('hard');
   }, 180000);
-  it('a win pays 3 / 6 / 10 Point by level and records the duel in that level\'s run only', async () => {
+  it('a win pays 10 / 20 / 35 Point by level and records the duel in that level\'s run only', async () => {
     const w = await world();
-    for (const [lv, pay] of [['easy', 3], ['normal', 6], ['hard', 10]] as const) {
+    for (const [lv, pay] of [['easy', 10], ['normal', 20], ['hard', 35]] as const) {
       const before = await pts(w), m: any = { campaign: { story: 'follow-you', duel: 'pk', pays: true, item: null, level: lv, tier: lv } };
       await w.db.transaction((tx: any) => settleCampaign(tx, [(w as any).id, null], { winner: 0 } as any, m));
       expect(m.campaignResult.paid).toBe(pay); expect(await pts(w)).toBe(before + pay);

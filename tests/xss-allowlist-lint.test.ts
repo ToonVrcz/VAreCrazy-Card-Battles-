@@ -40,7 +40,7 @@ const ALLOW: Allow[] = ([
   ["public/play.html", "u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ Fusion: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`:", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "d.flavor?sec('fl','💬','เรื่องราวของการ์ด',`<p><i>${esc(d.flavor)}</i></p>`):''", why("card detail section: sec() argument built from esc() pieces / constant labels (reviewed 2026-12-08)")],
   ["public/play.html", "innerHTML: html", why("card detail html assembled from sec() sections (all escaped inside)")],
-  ["public/play.html", "computed-property assignment: by[c.id]||{c,n:0}", why("draw-result tally map by[cardId] = {card, count}: plain data object, never a DOM node")],
+  ["public/play.html", "computed-property assignment: by[c.id+(c.dup?'#d':'')]||{c,n:0}", why("draw-result tally map (duplicates kept apart) by[cardId] = {card, count}: plain data object, never a DOM node")],
   ["public/admin.html", "computed-property assignment: by[d.card_id]||[]", why("story-deck admin (reviewed 2026-12-13): plain data map keyed by card id, never a DOM node")],
   ["public/admin.html", "w?`<button data-k=\"${k}\" data-i=\"${esc(i)}\" data-d=\"-1\">−</button>`:''", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
   ["public/admin.html", "m[i]", why("story-deck admin (reviewed 2026-12-13): every piece is esc()/numeric/constant (card names via esc, counts numeric, data-k is \"deck\"/\"evo\")")],
