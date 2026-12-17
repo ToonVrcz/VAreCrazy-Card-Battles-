@@ -34,6 +34,8 @@ body.ingame.land .c .el{display:none}
 .dtl .dsc.s-ab{border-color:#ffd54a}.dtl .dsc.s-evo{border-color:#8fd0ff}.dtl .dsc.s-st{border-color:#ff9ad5}.dtl .dsc.s-sy{border-color:#7dffa0}.dtl .dsc.s-fu{border-color:#c79bff}.dtl .dsc.s-fl{border-color:#8a7aa8;color:#cbbfe0;font-size:14px}
 .dtl .dsc.s-ab .fxn{display:block;margin:5px 0;padding-left:2px}
 .dtl .acts button{font-size:15px;padding:10px 14px}
+.dtl .dtt{display:flex;gap:6px;margin:0 0 8px;position:sticky;top:0;z-index:2;background:#14081f;padding:2px 0}.dtl .dtt button{flex:1;font-size:14px;padding:8px 6px;border-radius:10px;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;min-height:40px}.dtl .dtt button.on{background:#e2b440!important;color:#2a1244!important;border-color:#ffd54a!important;font-weight:700;text-shadow:none!important}
+.dtl .dtp{display:none}.dtl .dtp.on{display:block}.dtl .syb{font-size:13px;padding:2px 10px;border-radius:999px;background:#2a1244;border:1px solid #7dffa0;color:#7dffa0;min-height:28px;margin-left:4px}
 #eli{position:fixed;inset:0;z-index:120;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px}
 #eli .box{max-width:440px;width:100%}#eli .ech{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#eli .ech span{padding:4px 10px;border-radius:999px;font-size:14px;border:1px solid #6b4a9a;background:#2a1244}
 #eli .ech.win span{border-color:#4caf50;background:#12381a}#eli .ech.lose span{border-color:#e53935;background:#401414}
@@ -1788,23 +1790,35 @@ function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,f
   sv=u0?{hp:u0.hp+'/'+u0.maxHp,atk:u0.atk+u0.bonusAtk+(u0.auraAtk||0),def:u0.def+u0.bonusDef+(u0.auraDef||0)}:{hp:d.hp??'-',atk:d.atk??'-',def:d.def??0},
   gm=ci.filter(t=>t.startsWith('📖')).map(thw),sy=pick('🎮'),evo=pick('⚡'),fu=fusionBlock(d).replace(/<p>⛓/g,'<p>⛓'),
   rel=relatedCards(d),relG=rel.map(g=>`<div class="rg"><small>${esc(g[0])}</small><div class="rr">${g[1].map(c=>`<button class="rc" data-rel="${esc(c.id)}"><img src="${esc(c.img||'')}" alt="" loading="lazy"><span>${esc(dn(c))}</span>${c.level?`<small>Lv.${esc(c.level)}</small>`:''}</button>`).join('')}</div></div>`).join(''),
+  synFold=t=>{const k=t.indexOf(' — '),head=k>0?t.slice(0,k):t,tail=k>0?t.slice(k):'',parts=head.split(' · ');if(parts.length<=4)return`<p>${esc(t)}</p>`;return`<p class="syf">${parts.slice(0,3).map(esc).join(' · ')}<span class="syr" hidden> · ${parts.slice(3).map(esc).join(' · ')}</span>${esc(tail)} <button type="button" class="syb" aria-expanded="false">ดูทั้งหมด (${parts.length})</button></p>`},
+  hasSys=!!(evo.length||gm.length||sy.length||fu),hasMore=!!(d.flavor||relG),
+  tabBar=(hasSys||hasMore)?`<div class="dtt" role="tablist"><button type="button" role="tab" class="on" data-tb="m" aria-selected="true">หลัก</button>${hasSys?'<button type="button" role="tab" data-tb="s" aria-selected="false">ระบบ</button>':''}${hasMore?'<button type="button" role="tab" data-tb="o" aria-selected="false">เรื่องราว</button>':''}</div>`:'',
   html=`<div class="box dtl"><div class="dtc">${VCZ.svg(card,{})}</div><div class="dtr"><div class="dth">${DST.length?'<button id="bk" class="bkb">‹ ย้อนกลับ</button>':''}<h4 class="dtn">${esc(dn(d))}${d.chainName&&dn(d)!==d.name?`<small>${esc(d.name)}</small>`:''}</h4><button id="zm" class="rnd" aria-label="ขยายรูป">🔍</button><button id="cl" class="rnd x" aria-label="ปิด">✕</button></div>
  <div class="dtbd"><div class="dtb"><span>${esc(TN[d.type]||d.type)}</span>${chr?`<span>Lv.${esc(d.level)}</span>${d.chain?`<span>สาย ${esc(chName(d.chain))}</span>`:''}`:''}${chr&&d.element?`<button class="elb" data-el="${esc(d.element)}" style="--ec:${esc((FXE[d.element]||['','#ffd54a'])[1])}">${ELI(d.element)} ธาตุ${esc(ELN[d.element]||d.element)} · ดูแพ้/ชนะ ›</button>`:''}</div>
  ${chr?`<div class="dts"><div><small>เลือด (HP)</small><span><i class="vi vi-hp"></i><b>${esc(sv.hp)}</b></span>${u0&&u0.maxHp!==d.hp?`<small class="bsv">ฐาน ${esc(d.hp)}</small>`:''}</div><div><small>พลังโจมตี (ATK)</small><span><i class="vi vi-atk"></i><b>${esc(sv.atk)}</b></span>${u0&&sv.atk!==d.atk?`<small class="bsv">ฐาน ${esc(d.atk)}</small>`:''}</div><div><small>พลังป้องกัน (DEF)</small><span><i class="vi vi-def"></i><b>${esc(sv.def)}</b></span>${u0&&sv.def!==(d.def??0)?`<small class="bsv">ฐาน ${esc(d.def??0)}</small>`:''}</div></div>${u0?'<p class="bsn">ค่าบนสนามตอนนี้ (รวมบัฟ/ออร่า) · "ฐาน" คือค่าเดิมของการ์ด</p>':''}`:''}
+${tabBar}
+<div class="dtp on" data-tp="m">
  ${sec('ab','❗',chr?'ความสามารถ':d.type==='trap'?'เงื่อนไขและผลของกับดัก':d.type==='spell'?'ผลของเวทมนตร์':'ข้อความการ์ด',(d.text?`<p>${esc(thw(d.text))}</p>`:'')+fxs)}
+ ${u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ Fusion: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`:'')+buffHtml(u0)):''}
+</div>
+<div class="dtp" data-tp="s">
  ${sec('evo','⚡','วิวัฒนาการ',evo.map(t=>`<p>${esc(t)}</p>`).join(''))}
  ${sec('st','📖','Story (คู่เนื้อเรื่อง)',gm.map(t=>`<p>${esc(t.replace(/^\S+\s*/,''))}</p>`).join(''))}
- ${sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(t=>`<p>${esc(t)}</p>`).join(''))}
+ ${sec('sy','🎮','Synergy (กลุ่มเสริมกัน)',sy.map(synFold).join(''))}
  ${sec('fu','⛓','Fusion',fu)}
- ${u0?sec('ab','🧮','สถานะบนสนามตอนนี้',(u0.fused?`<p>⛓ Fusion: ${esc(u0.fused.map(x=>x.name).join(' + '))}</p>`:'')+buffHtml(u0)):''}
+</div>
+<div class="dtp" data-tp="o">
  ${d.flavor?sec('fl','💬','เรื่องราวของการ์ด',`<p><i>${esc(d.flavor)}</i></p>`):''}
- ${relG?`<section class="dsc s-rel"><h5>🔗 การ์ดที่เกี่ยวข้อง (แตะเพื่อดูรายละเอียด)</h5>${relG}</section>`:''}</div>
+ ${relG?`<section class="dsc s-rel"><h5>🔗 การ์ดที่เกี่ยวข้อง (แตะเพื่อดูรายละเอียด)</h5>${relG}</section>`:''}
+</div></div>
  ${b.length?`<div class="acts dtf">${b.map((x,k)=>`<button data-k="${k}">${esc(x[0])}</button>`).join('')}</div>`:''}</div></div>`;
  $('#md').className='on';$('#md').innerHTML=html;
  $('#cl').onclick=()=>{const o=DST.length?DST[0]:[d,z,i];DST=[];closeFor(o[0],o[1])()};
  const bk=$('#bk');if(bk)bk.onclick=()=>{const q=DST.pop();if(q)detail(q[0],q[1],q[2],true)};
  $('#zm').onclick=()=>{const o=document.createElement('div');o.id='eli';o.innerHTML=`<img src="${esc(d.img||'')}" style="max-width:96vw;max-height:94dvh;border-radius:10px;box-shadow:0 0 30px #000">`;o.onclick=()=>o.remove();document.body.appendChild(o)};
  document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{DST=[];closeM();b[el.dataset.k][1]()});
+ document.querySelectorAll('.dtt [data-tb]').forEach(el=>el.onclick=()=>{document.querySelectorAll('.dtt [data-tb]').forEach(x=>{const on=x===el;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});document.querySelectorAll('.dtl .dtp').forEach(x=>x.classList.toggle('on',x.dataset.tp===el.dataset.tb));const bd=document.querySelector('.dtl .dtbd');if(bd)bd.scrollTop=0});
+ document.querySelectorAll('.dtl .syb').forEach(el=>el.onclick=()=>{const r=el.parentElement.querySelector('.syr'),o=r.hidden;r.hidden=!o;el.textContent=o?'ย่อ':'ดูทั้งหมด ('+(r.textContent.split(' · ').length+2)+')';el.setAttribute('aria-expanded',o)});
  document.querySelectorAll('[data-fp],[data-rel]').forEach(el=>el.onclick=()=>{const c=BY[el.dataset.fp||el.dataset.rel];if(c){DST.push([d,z,i]);detail(c,'p',0,true)}})}
 let DST=[];
 const closeFor=(d,z)=>z==='shop'?()=>shop(d.level>15?d.level:KIND(d)||'sig'):z==='col'?()=>collection():(z&&z[0]==='g')?()=>graveView(+z[1]):z==='e'?extraView:closeM;
