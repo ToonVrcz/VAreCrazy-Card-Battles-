@@ -1281,7 +1281,7 @@ function resPop(b){const me=G.players[0],en=G.players[1],f=(pl,uid)=>{for(const 
  e.innerHTML=`<div class="lfc vsw"><h3>📊 ผลการต่อสู้ <small>ค่าก่อน → หลัง</small></h3><div class="vsr">${vsCol(b.A,aa,'ผู้โจมตี',b.R&&b.R.efA)}<div class="vv">VS</div>${tgt}</div>
  ${logs.length?`<div class="vx">${logs.map(x=>`<p>${esc(String(x))}</p>`).join('')}</div>`:''}<div class="acts"><button id="lfy" class="g">ตกลง</button></div></div>`;
  document.body.appendChild(e);document.getElementById('lfy').onclick=()=>e.remove()}
-function resWait(b,n){if(G&&G.pending&&n<40||(G&&G.log.length<=b.logLen&&n<14)){setTimeout(()=>resWait(b,n+1),350);return}if(G)resPop(b)}
+function resWait(b,n){if(G&&G.pending&&n<115||(G&&G.log.length<=b.logLen&&n<40)){setTimeout(()=>resWait(b,n+1),120);return}if(G)resPop(b)}
 function liftPop(o){document.getElementById('lft')?.remove();const d=BY[o.card.id]||o.card,fr=frameOf(d);VCZ.ref.frame=fr;
  const e=document.createElement('div');e.id='lft';e.innerHTML=`<div class="lfc"><div class="lfk">${VCZ.svg(view(o.card,{frame:fr}),{})}</div><div class="lft"><h3>${esc(o.title)}</h3>${o.ln.map(x=>`<p>${esc(x)}</p>`).join('')}<div class="acts">${o.no===false?'':'<button id="lfn" class="r">✋ ไม่ทำ</button>'}<button id="lfy" class="g">${esc(o.ok||'ทำเลย')}</button></div></div></div>`;
  document.body.appendChild(e);const done=()=>e.remove();
@@ -2037,7 +2037,7 @@ setInterval(()=>{try{if(typeof G!=='undefined'&&G&&!(typeof ON!=='undefined'&&ON
 /* Stuck-prompt watchdog (beta tester report 2026-12-16: board dead after THOMAS-015's discard cost): the prompt for MY pending decision is only drawn by render(); if it was ever wiped (e.g. a card-detail overlay shared the same #md box) nothing could be tapped. If a pending decision for me has had no prompt for 2 ticks, draw it again. */
 let _pwd=0;setInterval(()=>{try{const stuck=typeof G!=='undefined'&&G&&G.winner===null&&G.pending&&G.pending.responder===0&&!busy&&!(typeof ON!=='undefined'&&ON&&ON.spec)&&!$('#md').className&&!$('#md .resp');_pwd=stuck?_pwd+1:0;if(_pwd>=2){_pwd=0;render()}}catch(e){_pwd=0}},1000);
 async function drive(){if(driving)return;driving=true;busy=true;try{render()}catch(e){}let n=0;try{
- while(G.winner===null&&n++<80){const human=G.pending?G.pending.responder===0:G.active===0;if(human)break;await sleep(650);await NC.idle(1500);
+ while(G.winner===null&&n++<80){const human=G.pending?G.pending.responder===0:G.active===0;if(human)break;if(G.pending)await sleep(250);else{await sleep(650);await NC.idle(1500)}
   try{G=E.act(G,(SIMPASS||(typeof TUT!=='undefined'&&TUT.passive&&TUT.passive()))?{t:G.pending?'pass':'next'}:E.botPick(G,document.body.classList.contains('tutor')?'normal':GLV))}catch(e){try{G=E.act(G,{t:G.pending?'pass':'next'})}catch(e2){break}}try{render()}catch(e){}}
  }finally{driving=false;busy=false;try{render()}catch(e){}}}
 /* ===== Interactive tutorial: a scripted real game vs the bot. One thing is lit at a time, a popup explains it, and every other tap is blocked until the step is done. "ข้ามการสอน" is always there. ===== */
