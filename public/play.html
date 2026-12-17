@@ -1182,7 +1182,7 @@ function phaseGuide(SP,my){if(SP||!G||G.winner!==null||(typeof TUT!=='undefined'
  if(G.active===1||G.pending&&G.pending.responder===1)return'<div class="hint">⏳ ตาของศัตรู รอสักครู่…</div>';
  if(!my)return'';let A=[];try{A=E.legalActions(G)||[]}catch(e){}const has=t=>A.some(a=>a.t===t);let m;
  if(G.phase==='main'){const o=[];if(has('summon'))o.push('อัญเชิญตัวละคร Lv.15');if(has('evolve'))o.push('วิวัฒนาการ');if(has('fuse'))o.push('Fusion');if(has('cast'))o.push('ใช้เวทมนตร์');if(has('set'))o.push('วางกับดัก');
-  m='🟢 เฟสหลัก: '+(o.length?'แตะการ์ดบนมือเพื่อ '+o.join(' / ')+' · เสร็จแล้วกด "ไปเฟสต่อสู้"':'ไม่มีอะไรให้ทำแล้ว กด "ไปเฟสต่อสู้"')}
+  m='🟢 '+(G.turn===2?'ถึงตาคุณแล้ว (ศัตรูเล่นเทิร์น 1 ไปแล้ว) · ':'')+'เฟสหลัก: '+(o.length?'แตะการ์ดบนมือเพื่อ '+o.join(' / ')+' · เสร็จแล้วกด "ไปเฟสต่อสู้"':'ไม่มีอะไรให้ทำแล้ว กด "ไปเฟสต่อสู้"')}
  else m='⚔ เฟสต่อสู้: '+(has('attack')?'แตะตัวละครของคุณเพื่อโจมตี · เสร็จแล้วกด "จบเทิร์น"':'ไม่มีตัวที่โจมตีได้ กด "จบเทิร์น"');
  return'<div class="hint">'+esc(m)+'</div>'}
 function render(){fit();if(mode&&mode.k==='attack'&&G&&atkWhy(G.players[0].field[mode.from]))mode=null;const me=G.players[0],en=G.players[1],T=targets(),SP=!!(ON&&ON.spec),my=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending;
