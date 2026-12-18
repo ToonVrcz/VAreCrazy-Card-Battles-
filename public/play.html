@@ -1940,7 +1940,7 @@ function deckList(msg=''){if(!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe
  $('#md').className='on';$('#md').innerHTML=`<div class="box" style="max-width:480px"><h3 style="margin:2px 0;text-align:center">🃏 เด็คของฉัน</h3><p style="text-align:center;color:#f99">${esc(msg)}</p>
  <div style="border:1px solid ${DS.active&&activeDeck()?'#4a3270':'#7dffa0'};border-radius:8px;padding:8px"><b>⭐ เด็คมือใหม่ (แนะนำ)</b> <span style="font-size:12px;color:#7dffa0">${!activeDeck()?'· ✅ กำลังใช้':''}</span><br><small style="color:#bba">เด็คสำเร็จ 40 ใบ สมดุล เล่นง่าย ไม่ต้องจัดเอง</small><div class="acts" style="margin-top:6px"><button id="dru" class="g">ใช้เด็คนี้</button><button id="dsv" ${DS.list.length>=DK.slots?'disabled':''}>บันทึกไว้แก้ไข</button></div></div>
  ${DS.list.map(row).join('')||'<p style="text-align:center;color:#bba">ยังไม่มีเด็คที่บันทึกไว้</p>'}
- <div class="acts"><button id="dnw" class="g" ${DS.list.length>=DK.slots?'disabled':''}>+ เด็คใหม่</button><button id="dsd" class="g">⭐ Deck แนะนำ</button><button id="dim" ${DS.list.length>=DK.slots?'disabled':''}>นำเข้าโค้ด</button><button class="r" id="dcl">ปิด</button></div><div class="acts"><button id="dbk" class="g">💾 สำรองเด็คทั้งหมด</button><button id="dbr">♻ กู้เด็คจากโค้ดสำรอง</button></div><p style="text-align:center;font-size:12px;color:#bba">เก็บได้ ${DK.slots} เด็ค (เก็บไว้ในเบราว์เซอร์นี้ — ล้างข้อมูลเบราว์เซอร์แล้วเด็คจะหาย กด 💾 สำรองไว้กันหาย)</p>${NAV('deck')}</div>`;wireNav();
+ <div class="acts">${stBkBtn()}<button id="dnw" class="g" ${DS.list.length>=DK.slots?'disabled':''}>+ เด็คใหม่</button><button id="dsd" class="g">⭐ Deck แนะนำ</button><button id="dim" ${DS.list.length>=DK.slots?'disabled':''}>นำเข้าโค้ด</button><button class="r" id="dcl">ปิด</button></div><div class="acts"><button id="dbk" class="g">💾 สำรองเด็คทั้งหมด</button><button id="dbr">♻ กู้เด็คจากโค้ดสำรอง</button></div><p style="text-align:center;font-size:12px;color:#bba">เก็บได้ ${DK.slots} เด็ค (เก็บไว้ในเบราว์เซอร์นี้ — ล้างข้อมูลเบราว์เซอร์แล้วเด็คจะหาย กด 💾 สำรองไว้กันหาย)</p>${NAV('deck')}</div>`;wireNav();
  const by=id=>DS.list.find(d=>d.id===id);
  document.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{DS.active=el.dataset.u;saveStore();deckList('ใช้เด็ค '+by(el.dataset.u).name+' แล้ว')});
  $('#dru').onclick=()=>{DS.active=null;saveStore();deckList('ใช้เด็คมือใหม่แล้ว')};
@@ -1956,6 +1956,7 @@ function deckList(msg=''){if(!ME.ok&&!deckList.tried){deckList.tried=1;refreshMe
  document.querySelectorAll('[data-p]').forEach(el=>el.onclick=async()=>{const d=by(el.dataset.p);if(!ME.ok){deckList('ต้องมีโปรไฟล์ผู้เล่นก่อนถึงจะแปะได้');return}if(!confirm('แปะเด็ค "'+d.name+'" ให้ทุกคนเห็นในหน้า Deck แนะนำ? (แปะได้สูงสุด 3 เด็ค)'))return;
   try{await API('/decks/shared',{method:'POST',body:JSON.stringify({name:d.name,cards:d.cards,evo:d.evo})});sharedDecks('แปะเด็คแล้ว')}catch(e){deckList(e.message)}});
  if($('#dsd'))$('#dsd').onclick=()=>sharedDecks();
+ if($('#abk'))$('#abk').onclick=()=>stDeckBack();
  if($('#dbt'))$('#dbt').onclick=()=>{$('#md').className='';$('#md').innerHTML='';start()};
  $('#dcl').onclick=()=>{if(typeof tnDeckBack==='function'&&tnDeckBack())return;if(typeof stDeckBack==='function'&&stDeckBack())return;lobby()}}
 async function sharedDecks(msg='',sort='new'){let list=[];try{list=await API('/decks/shared?sort='+(sort==='popular'?'popular':'new'))}catch(e){msg=e.message}
@@ -2012,7 +2013,7 @@ function deckEditor(d,st){track('feature_opened',{feature:'deck'});const cnt={},
   ||`<p style="text-align:center;color:#bba">${isE?'ไม่พบการ์ด':'ไม่พบการ์ด'}</p>`;
   if(W){const f=document.querySelector('#dl [data-id="'+selId+'"]')?selId:((document.querySelector('#dl .dcg')||{dataset:{}}).dataset.id||null);if(f)spShow(f);else $('#sp').innerHTML=''}};
  const mark=()=>{document.querySelectorAll('#dty [data-k]').forEach(b=>{const on=b.dataset.k===ty;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-tab]').forEach(b=>b.style.outline=b.dataset.tab===tab?'2px solid #ffd54a':'none')};
- const acts=()=>{$('#dact').innerHTML=tab==='main'?`<button id="dau">เติมให้ครบ</button><button id="drd">🎲 สุ่มทั้งเด็ค</button><button id="dx" class="r">ล้าง</button><button id="dsh">แชร์โค้ด</button><button id="dcl" class="r">ปิด</button>`:`<button id="dsh">แชร์โค้ด</button><button id="dcl" class="r">ปิด</button>`;
+ const acts=()=>{$('#dact').innerHTML=stBkBtn()+(tab==='main'?`<button id="dau">เติมให้ครบ</button><button id="drd">🎲 สุ่มทั้งเด็ค</button><button id="dx" class="r">ล้าง</button><button id="dsh">แชร์โค้ด</button><button id="dcl" class="r">ปิด</button>`:`<button id="dsh">แชร์โค้ด</button><button id="dcl" class="r">ปิด</button>`);
   $('#dev').style.display=tab==='evo'?'block':'none';$('#dev').innerHTML=`<button id="dat" style="padding:4px 10px">${auto?'✅ อัตโนมัติ: ใช้ทุกใบที่มีและตรงกับสายในเด็ค (กดเพื่อเลือกเอง)':'เลือกเอง (กดเพื่อกลับเป็นอัตโนมัติ)'}</button><div style="font-size:12px;color:#bba;margin-top:3px">ใช้การ์ดวิวัฒนาการแล้วเลือกร่างจากเด็คนี้ได้ทันที ไม่ต้องรอจั่ว</div>`;
   $('#dat').onclick=()=>{if(auto){auto=false;for(const k in ecnt)delete ecnt[k];formsOf(chainsOf(idsOf(cnt).map(id=>BY[id])),true).forEach(c=>ecnt[c.id]=(ecnt[c.id]||0)+1)}else auto=true;acts();rows();head()};
   bindActs()};
@@ -2029,6 +2030,7 @@ function deckEditor(d,st){track('feature_opened',{feature:'deck'});const cnt={},
   if(g('drd'))g('drd').onclick=()=>{for(const k in cnt)delete cnt[k];deck().forEach(c=>cnt[c.id]=Math.min(capOf(c.id),(cnt[c.id]||0)+1));fill();rows();head()};
   if(g('dx'))g('dx').onclick=()=>{for(const k in cnt)delete cnt[k];rows();head()};
   g('dsh').onclick=()=>{const code=encodeDeck(name||'เด็ค',idsOf(cnt),auto?null:idsOf(ecnt));(navigator.clipboard?navigator.clipboard.writeText(code).then(()=>toast('คัดลอกโค้ดแล้ว'),()=>prompt('คัดลอกโค้ดนี้',code)):Promise.resolve(prompt('คัดลอกโค้ดนี้',code)))};
+  if(g('abk'))g('abk').onclick=()=>stDeckBack();
   g('dcl').onclick=()=>deckList()}
  $('#dsv').onclick=()=>{const c=idsOf(cnt),ev=auto?null:idsOf(ecnt),nm=(name||'').trim().slice(0,24)||'เด็คของฉัน';if(d.id){const t=DS.list.find(x=>x.id===d.id);t.name=nm;t.cards=c;t.evo=ev}else{if(DS.list.length>=DK.slots){toast('เด็คเต็มแล้ว');return}d.id=uid();DS.list.push({id:d.id,name:nm,cards:c,evo:ev})}
   const pr=deckProblem(c)||evoProblem(ev);if(!pr&&!DS.active)DS.active=d.id;saveStore();deckList(pr?'บันทึกแล้ว แต่ยังใช้เล่นไม่ได้: '+pr:'บันทึกแล้ว')};
@@ -2862,6 +2864,7 @@ function stDeckPrep(duelId){
 function stBriefAgain(duelId){STV.dp=null;if(STV.id==='adventure'){advMap();return}stBrief({duel:duelId})}
 function stGo(duelId){if(!STV||!STV.dp||!STV.dp.ok||STV.dp.duel!==duelId)return;storyDuel(duelId)}
 /* called by the deck list's close button when it was opened from Deck Preparation */
+const stBkOn=()=>!!(typeof STV!=='undefined'&&STV&&STV.dp&&STV.script);const stBkBtn=()=>stBkOn()?'<button id="abk" class="g">‹ กลับไปด่าน</button>':'';
 function stDeckBack(){if(!STV||!STV.dp||!STV.script)return false;const id=STV.dp.duel;closeM();stDeckPrep(id);return true}
 async function stPrepFromEnd(story,duelId){try{if(story==='adventure'){await advLoad();STV.dp=null;stDeckPrep(duelId);return}await storyOpen(story);STV.dp=null;stDeckPrep(duelId)}catch(e){toast(e.message)}}
 
