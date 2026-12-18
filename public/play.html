@@ -69,6 +69,7 @@ a.bl{display:block;background:#5b2d90;color:#fff;border-radius:8px;padding:10px 
 #nts{top:32%}
 @media(orientation:landscape) and (max-height:520px){#nt{top:78px}}#nt .n.sp,#nts .n.sp{justify-content:center;text-align:center;font-size:17px;font-weight:800;border:2px solid #ffd54a;background:#2a1244f5;padding:14px 16px}
 #nt .n.sm{font-size:12px;opacity:.9}
+#nt.ov .n,#nt.ov .n.im,#nt.ov .n.sm{max-width:none;box-sizing:border-box;min-height:var(--nh);font-size:var(--nf);line-height:1.2;padding:2px 8px;background:#2a1244;opacity:1;border-radius:8px}#nt.ov .n .i{font-size:1.2em}
 @keyframes ntin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#nt .n,#nts .n{animation:none}}
 #bigpop .bpi{display:flex;gap:12px;justify-content:center;margin-top:8px}#bigpop .bpi div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;max-width:110px}#bigpop .bpi img{width:96px;border-radius:6px;border:1px solid #e2b440}
@@ -464,7 +465,7 @@ body.ingame.land .c.sel{outline:4px solid #ffe27a}
 @media(prefers-reduced-motion:reduce){body.ingame .hand .c{transition:none}}
 
 .hf{position:fixed;z-index:18;transform:translate(-50%,0);text-align:center;font-weight:900;pointer-events:none;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px #000;animation:hfup 2.6s forwards}
-.hf b{display:block;font-size:24px;line-height:1.05}.hf i{display:block;font-style:normal;font-size:12px;line-height:1.25}.hf small{display:block;font-size:12px;font-weight:700;color:#e8d6ff}
+.hf b{display:block;font-size:18px;line-height:1.05}.hf i{display:block;font-style:normal;font-size:12px;line-height:1.25}.hf small{display:block;font-size:12px;font-weight:700;color:#e8d6ff}
 @keyframes hfup{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
 @media(prefers-reduced-motion:reduce){.hf{animation:hfrd 2.6s forwards}@keyframes hfrd{0%,85%{opacity:1}100%{opacity:0}}}
 #fsb{position:fixed;top:max(6px,env(safe-area-inset-top));right:6px;z-index:60;width:36px;height:36px;padding:0;border-radius:10px;border:1.5px solid #d8aa3f;background:#1b0b2ecc;display:none;align-items:center;justify-content:center}body:not(.ingame) #md.on~#fsb,body:not(.ingame) #fsb.show{display:flex}#fsb .vi{width:20px;height:20px;margin:0}.vi-fs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd978' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
@@ -1029,11 +1030,13 @@ const formsOf=(chains,own)=>DEFS.filter(c=>isForm(c)&&chains.includes(c.chain)&&
 const dn=d=>d&&(d.type==='character'||d.type==='evolution')&&d.chainName?d.chainName:(d&&d.name)||'';
 function view(c,extra={}){const d=BY[c.id]||c;return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,...extra}}
 /* Battle notifications: events come from the engine (viewer-relative, 0 = you); this only queues, de-duplicates and shows them. */
+function ntPlace(b){b.classList.remove('ov');b.style.cssText='';if(b.id!=='nt')return;const bd=document.body.classList,h=bd.contains('ingame')&&bd.contains('land')?document.querySelector('.hint'):null;if(!h)return;const r=h.getBoundingClientRect();if(!r.width||!r.height)return;
+ b.classList.add('ov');b.style.cssText=`top:${r.top}px;left:${r.left}px;right:auto;width:${r.width}px;padding:0;--nh:${r.height}px;--nf:${Math.max(10,Math.min(15,Math.floor(r.height/2.8)))}px`}
 const NC=(()=>{const MS={normal:800,important:1300,special:1800};let key=null,N=E.createNotifier(null),q=[],cur=null,waiters=[];
  const store=()=>{try{if(key!==null&&N.last!==null)sessionStorage.setItem('vcz_ev_'+key,String(N.last))}catch(e){}};
  const box=sp=>{const id=sp?'nts':'nt';let b=document.getElementById(id);if(!b){b=document.createElement('div');b.id=id;b.setAttribute('aria-live','polite');document.body.appendChild(b)}return b};
  function pump(){if(cur)return;const it=q.shift();if(!it){const w=waiters;waiters=[];w.forEach(f=>f());return}
-  const d=document.createElement('div');d.className='n '+(it.level==='special'?'sp':it.level==='important'?'im':it.n?'sm':'');d.innerHTML='<span class="i"></span><span class="x"></span>';d.firstChild.textContent=it.icon;d.lastChild.textContent=it.text;box(it.level==='special').appendChild(d);cur=d;
+  const d=document.createElement('div');d.className='n '+(it.level==='special'?'sp':it.level==='important'?'im':it.n?'sm':'');d.innerHTML='<span class="i"></span><span class="x"></span>';d.firstChild.textContent=it.icon;d.lastChild.textContent=it.text;const bx=box(it.level==='special');ntPlace(bx);bx.appendChild(d);cur=d;
   setTimeout(()=>{d.remove();cur=null;pump()},MS[it.level]*(q.length>1?.6:1))}
  return{
   reset(k,start){key=k;q=[];if(cur){cur.remove();cur=null}let v=null;if(start!==undefined)v=start;else try{const x=sessionStorage.getItem('vcz_ev_'+k);v=x===null?null:+x}catch(e){}N.reset(v)},
@@ -1129,7 +1132,7 @@ function hitFloats(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.v
  const sg=n=>(n>0?'+':'−')+Math.abs(n),col=n=>n>0?'#7dffa0':n<0?'#ff8a80':'#fff';let n=document.querySelectorAll('.hf').length;
  evs.filter(e=>e.t==='hit_detail'&&e.id>HF&&e.hit).forEach(e=>{const h=e.hit,el=document.querySelector('[data-uid="'+h.tu+'"]')||document.querySelector('[data-uid="'+h.au+'"]');if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
   const c=h.m>1?'#7dffa0':h.m<1?'#ff8a80':'#fff',d=e.v-h.b,sp=document.createElement('span');sp.className='hf';sp.style.color=c;sp.style.left=Math.min(innerWidth-80,Math.max(80,r.left+r.width/2))+'px';sp.style.top=r.top+'px';
-  sp.innerHTML=`<b>-${esc(e.v)}</b>${h.m!==1?`<i>${h.m>1?'▲ ได้เปรียบธาตุ':'▼ เสียเปรียบธาตุ'} ×${esc(h.m)} (${esc(sg(d))})</i>`:''}<small>ATK ${esc(h.atk)}${h.ba?` <span style="color:${col(h.ba)}">(${esc(sg(h.ba))})</span>`:''} − DEF ${esc(h.def)}${h.bd?` <span style="color:${col(-h.bd)}">(${esc(sg(h.bd))})</span>`:''}</small>`;
+  sp.innerHTML=`<b>-${esc(e.v)}</b>`;   // colour = element (green advantage / red disadvantage); details (ATK/DEF/element) are in the notice bar: one layer only
   document.body.appendChild(sp);placeHf(sp);setTimeout(()=>sp.remove(),2700);n++});
  HF=Math.max(HF,G.evSeq||0,...evs.map(e=>e.id))}
 /** Battle effects: element-coloured shots/bursts on attacks, shield when a hit does nothing, flashes for spells/traps, rings for buffs/heals. Driven by the same event stream as the numbers; off in eco mode or with reduced motion. */
