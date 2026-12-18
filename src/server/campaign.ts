@@ -72,7 +72,7 @@ export class Campaign {
     const pid = await this.eco.resolveRequired(key);
     const s = getScript(storyId); if (!s) throw new AppError(404, 'ไม่พบเรื่องนี้');
     const duel = s.duels.find(d => d.id === duelId); if (!duel) throw new AppError(404, 'ไม่พบการดวลนี้');
-    const tier = storyLevel(level), d0 = await new StoryDecks(this.svc).override(duel);
+    const tier = storyId === 'adventure' ? 'easy' as const : storyLevel(level), d0 = await new StoryDecks(this.svc).override(duel);
     // The chosen level sets the bot strength; the opening duel is a fixed scripted fight and keeps its own level. Bonus LP / extra cards of "very hard" duels apply on hard only.
     const d = duel.playerDeck ? d0 : { ...d0, level: tier, ...(tier === 'hard' ? {} : { bonusLp: undefined, bonusDraw: undefined }) };
     return this.rooms.createCampaign({ pid, deck, evo, duel: d, storyId, tier });

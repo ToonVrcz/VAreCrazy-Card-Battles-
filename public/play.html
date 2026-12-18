@@ -645,6 +645,27 @@ small,.hint,.lbhint,.c-hint{min-height:0}
 @media(max-width:850px) and (orientation:portrait){#stv .stm-chs{grid-template-columns:1fr}#stv .stm-chart{min-height:120px}}
 @media(max-height:500px){#stv .stm-bar{min-height:44px;padding:2px 10px}#stv .stm-main{padding:8px 12px 16px}#stv .stm-hero{min-height:0;grid-template-columns:1fr 1fr}#stv .stm-heroart{min-height:0}#stv .stm-h1{font-size:30px;margin:4px 0}#stv .stm-herocopy{padding:12px;gap:6px}#stv .stm-sechead{margin-bottom:6px}#stv .stm-h2{margin:0}#stv .stm-hub{grid-template-columns:150px 1fr;gap:8px}#stv .stm-side{flex-direction:column;overflow:visible}#stv .stm-nav{padding:6px 8px;font-size:12px}#stv .stm-map{min-height:calc(100vh - 130px)}#stv .stm-pt{width:38px;height:38px}#stv .stm-detail{grid-template-columns:1fr 200px}#stv .stm-steps{grid-template-columns:repeat(3,1fr)}#stv .stm-panel{padding:10px}#stv .stm-banner{display:none}#stv .stm-drawer{top:44px}#stv .stm-pri,#stv .stm-sec{width:auto;min-height:40px;padding:6px 14px}#stv .stm-acts{display:flex}}
 body:not(.storyon) [data-story]{display:none!important}
+body:not(.advon) [data-adv]{display:none!important}
+#stv.adv .stm-main{padding:12px 14px 24px}
+.adv-lay{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:stretch}
+.adv-map{position:relative;min-height:340px;border:2px solid #c9a24a;border-radius:12px;overflow:hidden;background:#0d0a07}
+.adv-mapimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.adv-shade{position:absolute;inset:0;background:linear-gradient(#0008,#0000 30%,#0007)}
+.adv-nd{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:3px solid #c9a24a;background:#150f0aee;color:#f3d584;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.adv-ndn{pointer-events:none}.adv-ndl{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 2px 4px #000;margin-top:4px;font-weight:600;pointer-events:none}
+.adv-nd.done{background:#3d6b2e;border-color:#b8e08a}.adv-nd.cur{box-shadow:0 0 0 6px #f3d58455,0 0 22px #f3d584}.adv-nd.lock{filter:grayscale(1);opacity:.55;cursor:not-allowed}.adv-nd.boss{width:66px;height:66px;border-color:#ff9a4d}
+.adv-side{display:flex;flex-direction:column;gap:12px}.adv-acts{display:flex;flex-direction:column;gap:8px}.adv-learn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.adv-say{display:flex;gap:10px;align-items:flex-start;background:#17110c;border:2px solid #c9a24a;border-radius:12px;padding:10px;margin:8px 0}
+.adv-face{width:84px;height:84px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid #c9a24a;background:#fff;flex:none}.adv-fb{display:flex;align-items:center;justify-content:center;color:#222;font-weight:700}
+.adv-bub{flex:1;min-width:0;background:#f6ecd0;color:#2a1d08;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.4}.adv-bub p{margin:2px 0 0}
+.adv-det{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}.adv-art{text-align:center}.adv-art .adv-face{width:200px;height:200px}
+.adv-cardimg{width:100%;max-width:240px;border-radius:12px;border:3px solid #c9a24a}.adv-art.boss .adv-cardimg{box-shadow:0 0 30px #ff7a2d99}
+.adv-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+.adv-pc{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#17110c;border:2px solid #c9a24a;border-radius:12px;padding:10px;color:#f1e6c8;cursor:pointer;font:inherit}.adv-pc p{font-size:13px;margin:4px 0 0;color:#cdbf9a}.adv-pc:hover,.adv-pc:focus-visible{box-shadow:0 0 18px #f3d584aa}
+.adv-body{height:190px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px}
+.adv-bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}.adv-bc{text-align:center}.adv-bc img{width:100%;border-radius:10px;border:2px solid #c9a24a}.adv-bc:not(.got) img{filter:brightness(0) opacity(.7)}.adv-bc small{display:block;color:#cdbf9a}
+@media(max-width:800px){.adv-lay{grid-template-columns:1fr}.adv-map{min-height:380px}.adv-det{grid-template-columns:1fr}.adv-face{width:68px;height:68px}}
+
 body:not(.tourneyon) [data-tourney]{display:none!important}
 #tnbar{position:fixed;top:0;left:0;right:0;height:34px;z-index:40;display:none;align-items:center;justify-content:center;gap:10px;background:#3a1d63;border-bottom:2px solid #ffd978;color:#fff;font-size:13px;padding:0 8px}
 #tnbar.red{background:#7a1020;border-bottom-color:#ff6b6b;animation:tnpulse 1s infinite}
@@ -1546,7 +1567,7 @@ function pvLobby(msg,ad){const m=$('#md');m.className='on pvf pvn pvl';m.dataset
  m.innerHTML=`<header class="pvt"><div class="pvid">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b></div>${pvCur()}</header>
  <section class="pvhero"><button class="pvbt" id="pvb" aria-label="เริ่มการดวล"></button><div class="pvcap">แตะ Play Battle เพื่อเริ่ม · เล่นกับบอทฟรี ไม่ต้องสมัคร</div>${botLvHtml()}</section>
  <div class="pvtl">${T.map(t=>`<button data-t="${esc(t[0])}"><i class="vi vi-${esc(t[1])}"></i><b>${esc(t[2])}</b><small>${esc(t[3])}</small></button>`).join('')}</div>
- <div class="pvsr"><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
+ <div class="pvsr"><button class="pvsh" data-adv>🗺 Adventure</button><button class="pvsh" data-story>📖 Story Mode</button><button class="pvsh" data-tut>📖 สอนเล่น</button></div>
  <section class="pvev">${EVC()}</section>${msg?`<div class="pvm">${esc(msg)}</div>`:''}${pvNav('lobby')}`;
  pvFin(m);iconize(m);m.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{const t=el.dataset.t;if(t==='mis')missions();else goTo(t)});
  m.querySelector('#pvb').onclick=()=>pvSheet(m);
@@ -1567,7 +1588,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  ${ME.ok?`<div class="row c-idf"><p>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Coin โบนัส</p><button class="cg" data-go="profile">โปรไฟล์ ›</button></div>`:'<p>เล่นกับบอทได้ตามปกติ</p>'}</section>
  <section class="cp c-nw" aria-label="ประกาศและกิจกรรม"><h4><i class="vi vi-news"></i> Events &amp; News</h4>${EVC()}<button class="cg evgo" data-go="shop">ไปที่ร้านค้า ›</button></section>
  <section class="cp c-dk" aria-label="เด็คที่ใช้"><div class="row"><h4><i class="vi vi-deck"></i> เด็คที่ใช้งาน</h4><button class="cg" data-go="deck">จัดเด็ค ›</button></div>${deckPreview(ad)}</section>
- <section class="cp c-st" data-story aria-label="Story Mode: Follow You"><div class="c-stx"><h4><i class="vi vi-news"></i> Story Mode</h4><p>Follow You · ผจญภัยตามเนื้อเรื่อง ดวลเก็บไอเท็ม ชนะรับ Point</p><button class="cg" data-story>เข้าสู่ Story ›</button></div></section>
+ <section class="cp c-st" data-story aria-label="Story Mode: Follow You"><div class="c-stx"><h4><i class="vi vi-news"></i> Story Mode</h4><p>Follow You · ผจญภัยตามเนื้อเรื่อง ดวลเก็บไอเท็ม ชนะรับ Point</p><button class="cg" data-story>เข้าสู่ Story ›</button> <button class="cg" data-adv>🗺 Adventure ›</button></div></section>
  <section class="cp c-ms" aria-label="สุ่มการ์ด"><div class="row"><h4><i class="vi vi-gem"></i> สุ่มการ์ด</h4><span><a href="#" id="lmo" style="color:#e2b440;margin-right:10px;font-size:22px">⋯ เพิ่มเติม</a><button class="cg" data-go="draw">สุ่มเลย ›</button></span></div><div class="c-fc">${featCards().map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.name)}"><figcaption>${x.t==='rare'?'💎 หายาก':'🗺️ กระดาน'}</figcaption></figure>`).join('')}</div></section>
  <button class="c-play" id="lb" aria-label="เล่นกับบอท"></button>${botLvHtml('c-blv')}
  <div class="c-fb">${FB()} <button data-tut>📖 สอนเล่น</button></div><button class="c-b c-b4" id="lq" style="left:412px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:628px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:844px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1060px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
@@ -2405,11 +2426,13 @@ const TS=new URLSearchParams(location.search).get('test');const JN=new URLSearch
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}})})();
 
 try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on','1');if(/[?&]storyall=1\b/.test(location.search))localStorage.setItem('vcz_story_all','1')}catch(e){}
+try{if(/[?&]adv=1\b/.test(location.search))localStorage.setItem('vcz_adv_on','1');if(localStorage.getItem('vcz_adv_on')==='1')document.body.classList.add('advon')}catch(e){}   /* Adventure preview gate (owner 2026-12-18) */
 if(STP)document.body.classList.add('storyon');   /* owner preview while the Admin switch is OFF */
 if(TPV){document.body.classList.add('tourneyon');setTimeout(()=>{if(typeof tnInit==='function')tnInit()},0)}   /* owner preview while the Admin switch is OFF */
 API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP);document.body.classList.toggle('tourneyon',!!(f&&f.tournament)||TPV);tnInit()}).catch(()=>{});   /* Admin switch decides for everyone */
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-story]');if(b){e.preventDefault();storyEntry()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adv]');if(b){e.preventDefault();e.stopPropagation();advEntry()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tourney]');if(b){e.preventDefault();tourneyList()}});
 /* ===== Tournament (player pages): list, detail with the one big action button, bracket. DOM is built with textContent only. ===== */
 const TNS={registration:'เปิดรับสมัคร',checkin:'เช็คอิน',running:'กำลังแข่ง',finished:'จบแล้ว',cancelled:'ยกเลิก'};
@@ -2692,7 +2715,7 @@ function stPage(crumbs,back,extra){const r=stRoot('page m'),bar=stE('div','stm-b
  if(back)bar.append(stBtn('‹',back,'stm-bk'));
  const lg=stE('div','stm-logo');lg.append(stE('b','','VAreCrazy'),stE('small','','CARD BATTLES'));bar.append(lg);
  const c=stE('div','stm-crumb');crumbs.forEach((t,i)=>{if(i)c.append(document.createTextNode(' › '));const s=stE(i===crumbs.length-1?'b':'span','',t);c.append(s)});bar.append(c,stE('span','stm-sp'));if(extra)bar.append(extra);r.append(bar);
- const m=stE('main','stm-main');r.append(m);if(STV&&STV.script)r.append(stTabBar());return{r,m}}
+ const m=stE('main','stm-main');r.append(m);if(STV&&STV.script&&STV.id!=='adventure')r.append(stTabBar());return{r,m}}
 const stNote=t=>stE('div','stm-note',t);
 const stPortrait=(key,cls)=>{const w=stE('span','stm-pt'+(cls?' '+cls:''));w.append(stImg(STV.id,'portrait-'+key,'',key));return w};
 const stDailyChip=()=>stE('span','stm-chip',STV&&STV.daily?stDaily(STV.daily):'');
@@ -2808,11 +2831,11 @@ function stDeckPrep(duelId){
  const upd=()=>{cf.setAttribute('aria-checked',String(STV.dp.ok));cf.textContent=(STV.dp.ok?'☑ ':'☐ ')+'ฉันตรวจเด็คแล้วและพร้อมท้าดวล';go.disabled=!STV.dp.ok};
  cf.onclick=()=>{STV.dp.ok=!STV.dp.ok;upd()};upd();
  const a=stE('div','stm-acts');a.append(go,stBtn('กลับไป Battle Briefing',()=>{STV.dp=null;stBriefAgain(duelId)},'stm-sec'));p.append(cf,a);m.append(p)}
-function stBriefAgain(duelId){STV.dp=null;stBrief({duel:duelId})}
+function stBriefAgain(duelId){STV.dp=null;if(STV.id==='adventure'){advMap();return}stBrief({duel:duelId})}
 function stGo(duelId){if(!STV||!STV.dp||!STV.dp.ok||STV.dp.duel!==duelId)return;storyDuel(duelId)}
 /* called by the deck list's close button when it was opened from Deck Preparation */
 function stDeckBack(){if(!STV||!STV.dp||!STV.script)return false;const id=STV.dp.duel;closeM();stDeckPrep(id);return true}
-async function stPrepFromEnd(story,duelId){try{await storyOpen(story);STV.dp=null;stDeckPrep(duelId)}catch(e){toast(e.message)}}
+async function stPrepFromEnd(story,duelId){try{if(story==='adventure'){await advLoad();STV.dp=null;stDeckPrep(duelId);return}await storyOpen(story);STV.dp=null;stDeckPrep(duelId)}catch(e){toast(e.message)}}
 
 /* Journal + Quest Log: compact drawer on top of the hub (real data only) */
 function stDrawer(tab){
@@ -2934,15 +2957,86 @@ async function storyEnd(){
  const pl=t=>{const p=stE('p','',t);p.style.color='#ffd54a';box.append(p)};
  if(w&&d&&d.pays){if(res.paid>0)pl('🎁 +'+res.paid+' Point');else pl('Point วันนี้เต็มแล้ว (100/100)')}
  if(w&&res.item&&script)pl('✨ ได้รับ '+stItemName(script,res.item));
+ if(w&&res.card)pl(res.card.granted?'🃏 ได้การ์ดรางวัลบอส: '+((BY[res.card.id]||{}).name||res.card.id)+' (เข้าคลังแล้ว)':'🃏 มีการ์ดบอสใบนี้ครบแล้ว ได้ Point คืน +'+res.card.refund);
  if(!w){const p=stE('p','',res.advance?'แม้จะแพ้ เรื่องราวก็ดำเนินต่อไป':'ลองปรับเด็คแล้วสู้ใหม่ได้ ไม่เสียอะไร');p.style.color='#bba';box.append(p)}
  const a=stE('div','acts'),btn=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;a.append(b)};
  const need=()=>{if(!STV||STV.id!==c.story)STV={id:c.story,level:stLvOf(c.story),script,cleared:new Set(),items:[],daily:null,li:0,mode:null}};
- if(w||res.advance)btn('ไปต่อ ▶',()=>{stLeave();storyOpen(c.story)},true);
+ if(w||res.advance)btn('ไปต่อ ▶',()=>{stLeave();c.story==='adventure'?advHome():storyOpen(c.story)},true);
  else btn('เริ่มใหม่',()=>{stLeave();stPrepFromEnd(c.story,c.duel)},true);
  if(!(d&&d.fixedDeck))btn('จัดเด็ค',()=>{stLeave();deckList()});
  btn('ไปที่ Lobby',()=>{stLeave();lobby()});
  box.append(a);m.append(box)}
 {const _rs=render;render=function(){const x=_rs.apply(this,arguments);try{if(ON&&ON.campaign&&G&&G.winner!==null)storyEnd()}catch(e){}return x}}
+
+/* ===== Adventure Mode (owner 2026-12-18): "The Lost World", Region 1 "Beginning Land". Same server duel as Story (story id 'adventure', always easy bots); 1-01/1-02 reuse the tutorial chapters (client side, no reward). Guide = look and words only. ===== */
+const ADV_G={toon:['Toon','ผู้นำ'],nu:['Nu','นักวิเคราะห์'],add:['Add','นักสู้'],ball:['Ball','นักวางแผน']};
+const ADV_L={toon:{pick:'เลือกฉันเป็นไกด์เลย ฉันจะพานายไปให้ถึงเป้าหมาย',welcome:'ยินดีต้อนรับสู่โลกใบนี้ ค่อย ๆ เรียนไปทีละอย่าง ไม่ต้องรีบนะ',summon:'เอาล่ะ! เรียกนักรบของนายออกมาได้เลย!',attack:'ลองโจมตีศัตรูดู ไม่ต้องรีบ ตั้งใจเล็งให้ดี',hp:'ดูพลังชีวิตของนายด้วยนะ แล้วเอาตัวรอดให้ได้',test:'ศัตรูแรงขึ้นนิดหน่อย แต่นายทำได้',boss:'ด่านสุดท้ายของเขตนี้ ใช้ทุกอย่างที่เรียนมาเลย!',win:'เก่งมาก! ไปต่อกันเลย'},
+ nu:{pick:'ฉันจะช่วยอธิบายรายละเอียดการ์ดให้เอง',welcome:'ลองดูข้อมูลการ์ดก่อนนะ แล้วค่อยตัดสินใจ',summon:'ลองดูข้อมูลการ์ดก่อน แล้วค่อยเรียกออกมา',attack:'เล็งให้ดี ดูค่าพลังของทั้งสองฝั่งก่อนโจมตี',hp:'ดูทั้ง HP ของตัวละคร และ LP ของเรา แล้วจะตัดสินใจง่ายขึ้น',test:'ลองอ่านการ์ดของศัตรูก่อน จะเห็นว่าเขาแรงแค่ไหน',boss:'อ่านการ์ดบอสให้ละเอียดก่อนเริ่มนะ',win:'ทำได้ดีมาก ข้อมูลช่วยให้ชนะได้จริง'},
+ add:{pick:'เลือกฉันสิ! สู้กันให้สนุกเลย!',welcome:'เรียนไปสู้ไป เดี๋ยวก็เป็นเอง!',summon:'เรียกมาเลย! ฉันอยากเห็นแล้วว่าจะสู้ได้แค่ไหน!',attack:'ตีเลย! ไม่ต้องกลัวพลาด!',hp:'อย่าให้เลือดหมดล่ะ แต่ลุยไปก่อน!',test:'ศัตรูเริ่มแรงแล้ว ยิ่งสนุกเลย!',boss:'ถึงบอสแล้ว! ลุยเลย!',win:'สุดยอด! ไปต่อ!'},
+ ball:{pick:'ฉันจะช่วยวางแผนให้',welcome:'ค่อย ๆ เรียนรู้ ทีละขั้น ก็พอ',summon:'การ์ดใบนี้เหมาะกับสถานการณ์ตอนนี้ ลองเรียกดู',attack:'ดูว่าตัวไหนตีได้คุ้มที่สุด แล้วค่อยโจมตี',hp:'รักษาตัวละครไว้ จะวางแผนต่อได้ง่ายกว่า',test:'ศัตรูแรงขึ้น คิดก่อนตีนะ',boss:'บอสประจำเขต เตรียมแผนให้ดี',win:'แผนได้ผล ไปต่อกัน'}};
+const ADV_S=[
+ {id:'1-01',n:'ยินดีต้อนรับสู่โลกใบนี้',type:'สอน',goal:'รู้จักหน้าจอ ชีวิต (LP) และการ์ดบนมือ',tut:0,say:'welcome'},
+ {id:'1-02',n:'อัญเชิญครั้งแรก',type:'ฝึก',goal:'ลงตัวละครลงสนาม',tut:1,say:'summon'},
+ {id:'1-03',n:'โจมตีครั้งแรก',type:'ต่อสู้',goal:'โจมตีศัตรูให้ได้',duel:'a1-03',say:'attack'},
+ {id:'1-04',n:'รอดให้ได้',type:'ท้าทาย',goal:'ดู HP ตัวละครกับ LP ของคุณ แล้วเอาตัวรอด',duel:'a1-04',say:'hp'},
+ {id:'1-05',n:'ทดสอบนักรบ',type:'ศัตรูเก่ง',goal:'สู้กับศัตรูที่ตีแรงขึ้นเล็กน้อย',duel:'a1-05',say:'test'},
+ {id:'1-06',n:'ผู้พิทักษ์แรก',type:'บอส',goal:'เอาชนะ GUIDETEN',duel:'a1-06',say:'boss',boss:'1GOKU-015'}];
+const ADV_POS={l:[[10,72],[27,56],[44,68],[60,50],[75,36],[89,22]],p:[[18,82],[62,72],[30,58],[66,46],[34,32],[70,18]]};
+const advGet=()=>{try{const g=localStorage.getItem('vcz_adv_guide');return ADV_G[g]?g:null}catch(e){return null}};
+const advSet=g=>{try{localStorage.setItem('vcz_adv_guide',g)}catch(e){}};
+const advCard=id=>'/assets/cards/'+encodeURIComponent(id)+'.jpg';
+const advFace=(g,k)=>{const im=stE('img','adv-face');im.alt=ADV_G[g][0];im.draggable=false;im.src='/assets/adventure/guides/'+g+'-face-'+(k||1)+'.webp?v=1';im.onerror=()=>{im.replaceWith(stE('div','adv-face adv-fb',ADV_G[g][0]))};return im};
+const advDone=s=>s.tut!=null?tutDoneList().includes(s.tut):STV.cleared.has(s.duel);
+const advNext=()=>ADV_S.findIndex(s=>!advDone(s));
+const advUnlocked=i=>ADV_S.slice(0,i).every(advDone);
+async function advLoad(){const g=await API('/story/adventure?level=easy');STV={id:'adventure',level:'easy',script:g.script,cleared:new Set(g.cleared),items:g.items||[],daily:g.daily,li:0,mode:null};return g}
+function advEntry(){if(!ME.ok){toast('Adventure ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}advHome()}
+function advBubble(g,key,face){const w=stE('div','adv-say');w.append(advFace(g,face||1));const b=stE('div','adv-bub');b.append(stE('b','',ADV_G[g][0]),stE('p','',ADV_L[g][key]));w.append(b);return w}
+function advGuidePick(){
+ const r=stRoot('page m adv'),bar=stE('div','stm-bar');bar.append(stBtn('‹',()=>{stClose();lobby()},'stm-bk'),stE('div','stm-crumb','ADVENTURE'));r.append(bar);
+ const m=stE('main','stm-main');m.append(stE('h2','stm-h2','เลือกไกด์ของคุณ'),stE('p','stm-sub','ไกด์เปลี่ยนแค่คำพูดและหน้าตา ไม่มีโบนัสต่อสู้หรือรางวัลต่างกัน'));
+ const g=stE('div','adv-pick');['toon','nu','add','ball'].forEach(k=>{const c=stE('button','adv-pc');const im=stE('img','adv-body');im.alt='';im.draggable=false;im.src='/assets/adventure/guides/'+k+'-body-front.webp?v=1';im.onerror=()=>im.remove();
+  c.append(im,stE('b','',ADV_G[k][0]),stE('small','',ADV_G[k][1]),stE('p','',ADV_L[k].pick));c.onclick=()=>{advSet(k);advHome()};g.append(c)});
+ m.append(g);r.append(m)}
+async function advHome(){
+ track('feature_opened',{feature:'adventure'});
+ if(!advGet()){advGuidePick();return}
+ const{r,m}=stPage(['ADVENTURE','เขต 1'],()=>{stClose();lobby()});m.append(stE('p','stm-sub','กำลังโหลด…'));
+ try{await advLoad()}catch(e){m.textContent='';m.append(stE('p','stm-sub','โหลด Adventure ไม่ได้ในตอนนี้ ลองใหม่ภายหลัง'));return}
+ advMap()}
+function advMap(){
+ STV.mode='advmap';const g=advGet(),nx=advNext(),done=ADV_S.filter(advDone).length;
+ const{r,m}=stPage(['ADVENTURE','เขต 1 แผ่นดินเริ่มต้น'],()=>{stClose();lobby()},stE('span','stm-chip','ด่าน '+done+' / '+ADV_S.length));r.classList.add('adv');
+ const lay=stE('div','adv-lay'),map=stE('div','adv-map'),pos=stLand()?ADV_POS.l:ADV_POS.p;
+ map.append(stImg('follow-you',stLand()?'map-wide':'map-tall','adv-mapimg',''),stE('div','adv-shade'));
+ ADV_S.forEach((s,i)=>{const d=advDone(s),o=advUnlocked(i),b=stE('button','adv-nd'+(d?' done':o?(i===nx?' cur':''):' lock')+(s.boss?' boss':''));b.style.left=pos[i][0]+'%';b.style.top=pos[i][1]+'%';
+  b.append(stE('span','adv-ndn',d?'✔':s.boss?'👑':String(i+1)),stE('span','adv-ndl',s.id+' '+s.n));b.setAttribute('aria-label','ด่าน '+s.id+' '+s.n+(d?' ผ่านแล้ว':o?'':' ยังล็อก'));
+  if(o)b.onclick=()=>advStage(i);else b.disabled=true;map.append(b)});
+ const side=stE('aside','adv-side');side.append(advBubble(g,nx<0?'win':ADV_S[nx].say,nx<0?5:1));
+ const lr=stE('div','adv-learn');lr.append(stE('b','','สิ่งที่เรียนในเขตนี้'));['ลงการ์ด','โจมตี','ดู HP / LP'].forEach(t=>lr.append(stE('span','stm-chip',t)));side.append(lr);
+ const a=stE('div','adv-acts');a.append(stBtn(nx<0?'เล่นด่านซ้ำ ›':'เล่นต่อ ›',()=>advStage(nx<0?ADV_S.length-1:nx),'stm-pri'),stBtn('📖 สมุดบอส '+(STV.cleared.has('a1-06')?1:0)+'/42',()=>advBook(),'stm-sec'),stBtn('เปลี่ยนไกด์',()=>advGuidePick(),'stm-sec'));side.append(a);
+ lay.append(map,side);m.append(lay)}
+function advStage(i){
+ const s=ADV_S[i],g=advGet(),d=s.duel?stDuelOf(s.duel):null,cl=advDone(s);STV.mode='advstage';
+ const{r,m}=stPage(['ADVENTURE',s.id],()=>advMap());r.classList.add('adv');
+ const lay=stE('div','adv-det'),art=stE('div','adv-art');
+ if(d){const c=stE('img','adv-cardimg');c.alt=d.enemyName;c.draggable=false;c.src=advCard(d.enemyCard);c.onerror=()=>c.remove();art.append(c);if(s.boss)art.classList.add('boss')}else art.append(advFace(g,1));
+ const p=stE('section','stm-panel');p.append(stE('div','stm-eb',s.id+' · '+s.type),stE('h2','stm-h2',s.n));
+ const row=(a,b)=>{const x=stE('div','stm-row');x.append(stE('span','',a),stE('span','stm-tag',b));p.append(x)};
+ row('เป้าหมาย',s.goal);
+ if(d){row('คู่ต่อสู้',d.enemyName+' · บอทระดับง่าย');row('ชนะรับ','+10 Point ต่อครั้ง (ตามเพดานรายวันของ Story)');
+  if(s.boss)row('รางวัลชนะครั้งแรก',cl?'ได้รับแล้ว':'การ์ด GUIDETEN Lv.15 × 1 (รวมการ์ดฟรี = 2/3)')}else row('รางวัล','ไม่มี (ด่านสอน)');
+ p.append(advBubble(g,s.say,s.boss?6:1));
+ const a=stE('div','stm-acts');
+ if(s.tut!=null)a.append(stBtn(cl?'เรียนซ้ำ':'เริ่มเรียน',()=>{stClose();TUT.begin(s.tut)},'stm-pri'));
+ else a.append(stBtn(cl?'สู้ซ้ำ ⚔':'เตรียมเด็คและสู้ ⚔',()=>stDeckPrep(s.duel),'stm-pri'));
+ a.append(stBtn('กลับแผนที่',()=>advMap(),'stm-sec'));p.append(a);
+ if(s.tut!=null)p.append(stNote('จบบทแล้วกลับมาที่ Adventure เพื่อไปด่านต่อไป'));
+ lay.append(art,p);m.append(lay)}
+function advBook(){
+ const{r,m}=stPage(['ADVENTURE','สมุดบอส'],()=>advMap());r.classList.add('adv');
+ const n=STV.cleared.has('a1-06')?1:0;m.append(stE('h2','stm-h2','สมุดบอส '+n+' / 42'),stE('p','stm-sub','เขต 1 แผ่นดินเริ่มต้น · เขตอื่นเปิดเร็ว ๆ นี้'));
+ const g=stE('div','adv-bk'),c=stE('div','adv-bc'+(n?' got':''));const im=stE('img','');im.alt='GUIDETEN';im.draggable=false;im.src=advCard('1GOKU-015');im.onerror=()=>im.remove();c.append(im,stE('b','',n?'GUIDETEN':'???'),stE('small','',n?'ชนะแล้ว':'ผู้พิทักษ์แรก'));g.append(c);m.append(g)}
 
 /* group-art banner on non-lobby pages (owner 2026-12-14) */
 (()=>{const m=document.getElementById('md');if(!m)return;new MutationObserver(()=>{if(document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.classList.contains('pvf'))return;const bx=m.querySelector('.box');if(!bx||!bx.querySelector('.nav')||bx.querySelector('.grpban'))return;const im=document.createElement('img');im.className='grpban';im.src='/assets/lobby/char/group-banner.webp';im.alt='';im.loading='lazy';bx.insertBefore(im,bx.firstChild)}).observe(m,{childList:true,subtree:true})})();
