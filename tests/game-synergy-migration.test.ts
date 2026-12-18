@@ -32,7 +32,7 @@ describe('migration 033 Game Synergy', () => {
   });
   it('playConfig snapshot carries the table and the members (including the inheriting Lv40)', async () => {
     const c = (await loadPlayConfig(db)).synergy;
-    expect(c.cap).toEqual({ hp: 10, def: 4 }); expect(c.groups['roblox'].map(t => t.stat).sort()).toEqual(['def', 'hp']);
+    expect(c.cap).toEqual({ hp: 10, def: 4, atk: 0 }); expect(c.groups['roblox'].map(t => t.stat).sort()).toEqual(['def', 'hp']);
     expect(c.members['ZZ-040'].sort()).toEqual(['among-us', 'roblox']); expect(c.members['YY-040']).toEqual(['goose-goose-duck']);
   });
   it('up is idempotent; an admin-edited group is not overwritten; down restores the proposal rows', async () => {

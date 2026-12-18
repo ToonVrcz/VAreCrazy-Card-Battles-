@@ -14,9 +14,9 @@ export interface GameConfig {
 }
 /** Game Synergy (variant B7): units of one side that share a game group get max-HP / DEF bonuses while >= min distinct units of that group are on the field.
  *  HP raises the MAX only (no instant heal); no ATK. groups = tiers per group (highest tier reached applies), members = card id -> its groups, cap = per-unit ceiling. Empty groups = off. */
-export interface SynergyTier { min: number; stat: 'hp' | 'def'; amount: number; stacks: number }
-export interface SynergyConfig { cap: { hp: number; def: number }; groups: Record<string, SynergyTier[]>; members: Record<string, string[]>; /** display names of the groups (key -> current name from the CMS taxonomy); display only */ names?: Record<string, string> }
-export const DEFAULT_SYNERGY: SynergyConfig = { cap: { hp: 10, def: 4 }, groups: {}, members: {} };
+export interface SynergyTier { min: number; stat: 'hp' | 'def' | 'atk'; amount: number; stacks: number }
+export interface SynergyConfig { cap: { hp: number; def: number; atk?: number }; groups: Record<string, SynergyTier[]>; members: Record<string, string[]>; /** display names of the groups (key -> current name from the CMS taxonomy); display only */ names?: Record<string, string> }
+export const DEFAULT_SYNERGY: SynergyConfig = { cap: { hp: 10, def: 4, atk: 0 }, groups: {}, members: {} };
 export const DEFAULT_CONFIG: GameConfig = {
   lp: 100, handMax: 10, sacrifice: { 40: 1, 70: 2, 99: 3 }, sacrificeSameLevel: false,
   strong: elementsJson.multiplier_strong, weak: elementsJson.multiplier_weak,
@@ -74,7 +74,7 @@ export function validateRuleValue(key: string, value: unknown): string | null {
     }
     case 'synergy_cap': {
       const o = value as any;
-      return int(o?.hp, 0, 100) !== null && int(o?.def, 0, 50) !== null ? null : 'ต้องเป็น {"hp":10,"def":4} (HP 0–100, DEF 0–50 ต่อใบ)';
+      return int(o?.hp, 0, 100) !== null && int(o?.def, 0, 50) !== null && (o?.atk === undefined || int(o.atk, 0, 50) !== null) ? null : 'ต้องเป็น {"hp":10,"def":4} (HP 0–100, DEF 0–50 ต่อใบ)';
     }
   }
   return null;
@@ -94,10 +94,10 @@ export function resolveConfig(rows: { key: string; value: unknown }[], syn?: Syn
   if (ok('fusion_any_pair')) { const o = m.get('fusion_any_pair') as any; c.fusionAny = o.enabled ? { hp: num(o.hp), atk: num(o.atk), def: num(o.def) } : null; }
   if (ok('fusion_stack_stats')) { const o = m.get('fusion_stack_stats') as any; c.fusionStack = { top: num(o.top_card_percent), bottom: num(o.bottom_card_percent) }; }
   c.synergy = structuredClone(DEFAULT_SYNERGY);
-  if (ok('synergy_cap')) { const o = m.get('synergy_cap') as any; c.synergy.cap = { hp: num(o.hp), def: num(o.def) }; }
+  if (ok('synergy_cap')) { const o = m.get('synergy_cap') as any; c.synergy.cap = { hp: num(o.hp), def: num(o.def), atk: o.atk === undefined ? 0 : num(o.atk) }; }
   if (syn) {
     for (const r of syn.synergies) {
-      if (!Number.isInteger(r.min) || r.min < 2 || (r.stat !== 'hp' && r.stat !== 'def') || !Number.isInteger(r.amount) || !Number.isInteger(r.stacks) || r.stacks < 1) continue;   // ATK rows and bad rows are ignored: B7 has no ATK
+      if (!Number.isInteger(r.min) || r.min < 2 || (r.stat !== 'hp' && r.stat !== 'def' && r.stat !== 'atk') || !Number.isInteger(r.amount) || !Number.isInteger(r.stacks) || r.stacks < 1) continue;   // ATK rows and bad rows are ignored: B7 has no ATK
       (c.synergy.groups[r.aff] ??= []).push({ min: r.min, stat: r.stat, amount: r.amount, stacks: r.stacks });
     }
     for (const r of syn.members) if (c.synergy.groups[r.aff]) { const l = (c.synergy.members[r.card] ??= []); if (!l.includes(r.aff)) l.push(r.aff); }
