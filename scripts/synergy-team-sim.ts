@@ -1,0 +1,61 @@
+// Synergy team balance sim (owner project 2026-12-18). Real engine + repo seed cards, in-memory DB, NOT production. Stat buffs only (team skills not simulated yet).
+// Usage: npx tsx scripts/synergy-team-sim.ts [gamesPerPair=24] [seed=3] [copies=2]     env BASE='{"t1":{"def":1,"hp":4},...}' to override base buffs
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { migrateUp } from '../db/migrate';
+import { CardService } from '../src/server/service';
+import { Rooms } from '../src/server/rooms';
+import { loadPlayConfig } from '../src/server/play-config';
+import { createGame, act, type CardDef, type Game } from '../src/engine/game';
+import { botPick } from '../src/engine/bot';
+
+const N = +(process.argv[2] ?? 24), SEED = +(process.argv[3] ?? 3), COP = +(process.argv[4] ?? 2);
+let rs = SEED * 9301 + 49297; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; };
+const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const TEAMS: Record<string, string> = {
+  t1: 'CUTIE DNMAN LINLADA MON PIKACHU SMILE', t2: 'JAOJAY SKYRA MELON ASUNA GOD-WA POINT', t3: 'BAM BAMMIE BOBO NONG-TAENGMO SOMYES BADGUY',
+  t4: 'MIKI PKXCY THAI26 I-M-GRAPE LEON-S-KENNEDY FOLLOW-YOU', t5: 'LORDNAM PK TAN CHAEM 1GOKU LALAPING', t6: 'BABY NORMAN OUFILLING SKYMOON TEE THAI32', t7: 'BACKJI LUCKY ZEESKY THOMAS WENDYWENDIE SATOSHI' };
+const BASE: Record<string, { hp?: number; atk?: number; def?: number }> = process.env.BASE ? JSON.parse(process.env.BASE) : {
+  t1: { def: 1, hp: 1 }, t2: { def: 1, hp: 5 }, t3: { hp: 3, def: 1 }, t4: { atk: 1, def: 1, hp: 3 }, t5: { atk: 2, hp: 3 }, t6: { atk: 2, hp: 3 }, t7: { atk: 2, hp: 5, def: 1 } };
+// team skills (env SKILLS='{}' = none; env SKILLS=json overrides)
+const SKILLS: Record<string, any> = process.env.SKILLS ? JSON.parse(process.env.SKILLS) : {
+  t1: { min: 5, kind: 'damage_lp', amount: 5 }, t2: { min: 4, kind: 'draw' }, t3: { min: 7, kind: 'heal_lp', amount: 3 }, t4: { min: 3, kind: 'cut', amount: 5, once: true },
+  t5: { min: 5, kind: 'survive', once: true }, t6: { min: 4, kind: 'cut', amount: 5 }, t7: { min: 4, kind: 'draw' } };
+const MULT: Record<number, number> = { 2: 1, 3: 1.5, 4: 2, 5: 2.5, 6: 3, 7: 3.5 }, round = (x: number) => Math.floor(x + 0.5);
+
+(async () => {
+  const db = new PGlite(); await migrateUp(db);
+  const svc = new CardService(db, '/tmp/vcz-sim');
+  await svc.createUser('a@x.com', 'password123', 'super_admin');
+  const admin = (await svc.login('a@x.com', 'password123')).user;
+  for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, JSON.parse(readFileSync(`db/seed/${f}`, 'utf8')));
+  const rooms: any = new Rooms(svc), { pool, pairs, story } = await rooms.loadPool(), base = await loadPlayConfig(db as any);
+  const by = new Map<string, CardDef>(pool.map((c: CardDef) => [c.id, c]));
+  const l15 = pool.filter((c: CardDef) => c.type === 'character' && c.level === 15 && c.chain);
+  const free = pool.filter((c: CardDef) => /^(SPL|TRP)-0(0\d|10)$/.test(c.id));
+  const formsOf = (chain: string) => pool.filter((c: CardDef) => c.type === 'character' && (c.level ?? 0) > 15 && c.chain === chain);
+  const mkCfg = (on: boolean) => { const cfg: any = structuredClone(base); const groups: any = {}, members: any = {};
+    if (on) for (const [t, names] of Object.entries(TEAMS)) { groups[t] = [];
+      for (let n = 2; n <= 7; n++) for (const st of ['hp', 'atk', 'def'] as const) { const b = (BASE[t] as any)?.[st]; if (b) groups[t].push({ min: n, stat: st, amount: round(b * MULT[n]), stacks: 1 }); }
+      for (const nm of names.split(' ')) { const c = by.get(nm + '-015'); if (!c) { console.log('missing', nm); continue; } for (const x of [c, ...formsOf(c.chain!)]) (members[x.id] ??= []).push(t); } }
+    cfg.synergy = { cap: { hp: 14, def: 6, atk: 5 }, groups, members, names: {}, skills: on ? SKILLS : {} }; return cfg; };
+  const mk = (ids: string[]) => { const main = ids.map(i => ({ ...by.get(i)! })), chains = [...new Set(main.filter(x => x.chain).map(x => x.chain!))];
+    return { main, extra: chains.flatMap(k => formsOf(k)).slice(0, 15).map(x => ({ ...x })) }; };
+  const supports = () => { const sup: string[] = []; for (const c of shuffle(free)) for (let k = 0; k < 2 && sup.length < 24; k++) sup.push(c.id); return sup; };
+  const teamDeck = (t: string) => { const ids = TEAMS[t].split(' ').map(x => x + '-015'); const ch: string[] = []; for (let k = 0; k < COP; k++) ch.push(...ids);
+    const others = shuffle(l15.filter((c: CardDef) => !ids.includes(c.id))).slice(0, 16 - ch.length).map((c: CardDef) => c.id); return [...ch, ...others, ...supports()]; };
+  const randDeck = () => [...shuffle(l15).slice(0, 16).map((c: CardDef) => c.id), ...supports()];
+  function play(a: any, b: any, first: 0 | 1, cfg: any) {
+    let g = createGame([a.main, b.main], Math.floor(rnd() * 1e9), first, { storyLinks: story, fusionPairs: pairs, interactive: true, extras: [a.extra, b.extra], cfg } as any) as Game;
+    for (let s = 0; g.winner === null && s < 4000; s++) { try { g = act(g, botPick(g)) as Game; } catch { try { g = act(g, { t: g.pending ? 'pass' : 'next' } as any) as Game; } catch { break; } } }
+    return g.winner;
+  }
+  const ON = mkCfg(true), OFF = mkCfg(false);
+  console.log(`games/pair ${N}, team copies ${COP}, base ${JSON.stringify(BASE)}`);
+  console.log('team | vs random decks: synergy OFF % | synergy ON %');
+  for (const t of Object.keys(TEAMS)) { let w0 = 0, w1 = 0;
+    for (let k = 0; k < N; k++) { const f = (k % 2) as 0 | 1; if (play(mk(teamDeck(t)), mk(randDeck()), f, OFF) === 0) w0++; if (play(mk(teamDeck(t)), mk(randDeck()), f, ON) === 0) w1++; }
+    console.log(t, (100 * w0 / N).toFixed(0) + '%', (100 * w1 / N).toFixed(0) + '%'); }
+  console.log('round robin teams, synergy ON (row beats column %)'); const ts = Object.keys(TEAMS);
+  for (const a of ts) { const row: string[] = []; for (const b of ts) { if (a === b) { row.push(' - '); continue; } let w = 0; for (let k = 0; k < N; k++) if (play(mk(teamDeck(a)), mk(teamDeck(b)), (k % 2) as 0 | 1, ON) === 0) w++; row.push((100 * w / N).toFixed(0).padStart(3)); } console.log(a, row.join(' '), ' avg', (row.filter(x => x.trim() !== '-').reduce((s, x) => s + +x, 0) / 6).toFixed(0)); }
+})();

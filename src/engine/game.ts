@@ -32,11 +32,11 @@ export class EngineError extends Error {}
 /** Story link: while a unit of chain `a` and a unit of chain `b` are on the SAME side's field, every unit of chain `a` gets the modifiers (directional: one row = one side of the story). Never stacked per duplicate copy of `b`. */
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
-export interface Unit { hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
+export interface Unit { hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
 export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
-export interface Game { interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
+export interface Game { interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; synUsed?: Record<string, number>; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
 /** Per-player counters of server-validated, state-changing actions (data collection only; never sent to clients, see viewFor). Absent on games created before this existed. */
 export interface PlayerStats {
   summon: number; evolve: number; fuse: number; set: number; cast: number;
@@ -266,6 +266,7 @@ function damageUnit(g: Game, pi: 0 | 1, slot: number, amount: number, by: 0 | 1,
   bump(g, by, delayed ? 'dmgDelayed' : 'dmgUnit', Math.min(Math.max(0, amount), Math.max(0, u.hp)));
   u.hp -= amount;
   if (u.hp > 0) return;
+  for (const { team, sk, units } of synTeams(g, pi, 'survive')) if (units.includes(u) && (!sk.once || synOnce(g, pi, team, 'survive'))) { u.hp = 1; log(g, `ทักษะทีม ${g.cfg?.synergy.names?.[team] ?? team}: ${u.card.name} รอดที่ HP 1`); emit(g, { t: 'ability', p: pi, card: g.cfg?.synergy.names?.[team] ?? team, why: 'รอดที่ HP 1' }); return; }
   if ((delayed || (src !== undefined && src !== 'สวนกลับ')) && fire(g, pi, 'effect_destroy', u)) { u.hp = 1; return; }      // destroyed by an effect (not battle): Signature trap may leave it at 1 HP
   if (fire(g, pi, 'on_destroyed')) { u.hp = 1; return; }
   p.field[slot] = null; toGrave(g, pi, u); log(g, `${u.card.name} ถูกทำลาย`); emit(g, { t: 'destroyed', p: pi, card: u.card.name });
@@ -361,15 +362,15 @@ export function refreshAuras(g: Game) {
       }
     }
     // Game Synergy (B7): >= tier.min DISTINCT units of this side sharing a game group get max-HP / DEF; recomputed every time, per-unit cap, never accumulates.
-    const S = g.cfg?.synergy, syn = new Map<Unit, { hp: number; def: number; gr: string[] }>();
+    const S = g.cfg?.synergy, syn = new Map<Unit, { hp: number; def: number; atk: number; gr: string[] }>();
     if (S && Object.keys(S.groups).length) {
       const by = new Map<string, Unit[]>();
       for (const u of us) for (const gr of new Set([u.card, ...(u.fused ?? [])].flatMap(c => S.members[c.id] ?? []))) (by.get(gr) ?? by.set(gr, []).get(gr)!).push(u);
-      for (const [gr, ms] of by) for (const stat of ['hp', 'def'] as const) {
+      for (const [gr, ms] of by) for (const stat of ['hp', 'def', 'atk'] as const) {
         const t = (S.groups[gr] ?? []).filter(x => x.stat === stat && x.min <= ms.length).sort((a, b) => b.min - a.min)[0];
         if (!t) continue;
         const add = t.amount * Math.min(t.stacks, Math.floor(ms.length / t.min));
-        for (const u of ms) { const x = syn.get(u) ?? { hp: 0, def: 0, gr: [] }; x[stat] += add; if (!x.gr.includes(gr)) x.gr.push(gr); syn.set(u, x); }
+        for (const u of ms) { const x = syn.get(u) ?? { hp: 0, def: 0, atk: 0, gr: [] }; x[stat] += add; if (!x.gr.includes(gr)) x.gr.push(gr); syn.set(u, x); }
       }
     }
     // Board element: every unit of that element (both sides) gets +ATK/+DEF, every unit whose element it beats gets -ATK/-DEF; recomputed each time, never accumulates.
@@ -377,8 +378,8 @@ export function refreshAuras(g: Game) {
       for (const u of us) { const e = (u.card.element ?? 'neutral'); const k = e === B.element ? 1 : beat.includes(e) ? -1 : 0; if (k) { atk.set(u, (atk.get(u) ?? 0) + k * B.atk); def.set(u, (def.get(u) ?? 0) + k * B.def); note(u, 'board', B.element, 'atk', k * B.atk); note(u, 'board', B.element, 'def', k * B.def); } } }
     for (const u of us) if (u.timed?.length) { u.timed = u.timed.filter(x => x.until >= g.turn); for (const x of u.timed) { const mm = x.stat === 'atk' ? atk : def; mm.set(u, (mm.get(u) ?? 0) + x.amount); note(u, 'timed', '', x.stat, x.amount); } }   // Signature buffs with a duration
     for (const u of us) {
-      const sy = syn.get(u), sd = sy ? Math.min(sy.def, g.cfg!.synergy.cap.def) : 0, sh = sy ? Math.min(sy.hp, g.cfg!.synergy.cap.hp) : 0;
-      u.auraAtk = atk.get(u) ?? 0; u.auraDef = (def.get(u) ?? 0) + sd; u.storyNames = names.get(u); u.synDef = sd; u.synGroups = sy?.gr; if (sy) { note(u, 'syn', sy.gr.join(', '), 'def', sd); note(u, 'syn', sy.gr.join(', '), 'hp', sh); } u.buffs = why.get(u);
+      const sy = syn.get(u), sa = sy ? Math.min(sy.atk, g.cfg!.synergy.cap.atk ?? 0) : 0, sd = sy ? Math.min(sy.def, g.cfg!.synergy.cap.def) : 0, sh = sy ? Math.min(sy.hp, g.cfg!.synergy.cap.hp) : 0;
+      u.auraAtk = (atk.get(u) ?? 0) + sa; u.synAtk = sa; u.auraDef = (def.get(u) ?? 0) + sd; u.storyNames = names.get(u); u.synDef = sd; u.synGroups = sy?.gr; if (sy) { note(u, 'syn', sy.gr.join(', '), 'def', sd); if (sa) note(u, 'syn', sy.gr.join(', '), 'atk', sa); note(u, 'syn', sy.gr.join(', '), 'hp', sh); } u.buffs = why.get(u);
       const dh = sh - (u.synHp ?? 0);   // max HP only: no instant heal; when it drops, current HP is clamped
       if (dh) { u.maxHp += dh; if (dh < 0) u.hp = Math.max(1, Math.min(u.hp, u.maxHp)); u.synHp = sh; }
       const want = hp.get(u) ?? 0, d = want - (u.auraHp ?? 0);
@@ -387,11 +388,31 @@ export function refreshAuras(g: Game) {
   }
 }
 
+/** Team skills (Game Synergy, 2026-12-18). The team's distinct units on `side`'s field, if it has a skill of `kind` that is active. */
+function synTeams(g: Game, side: 0 | 1, kind: string): { team: string; sk: NonNullable<NonNullable<GameConfig['synergy']['skills']>[string]>; units: Unit[] }[] {
+  const S = g.cfg?.synergy, out: { team: string; sk: any; units: Unit[] }[] = [];
+  if (!S?.skills) return out;
+  for (const [team, sk] of Object.entries(S.skills)) {
+    if (sk.kind !== kind) continue;
+    const units = g.players[side].field.filter((u): u is Unit => !!u && [u.card, ...(u.fused ?? [])].some(c => (S.members[c.id] ?? []).includes(team)));
+    if (units.length >= sk.min) out.push({ team, sk, units });
+  }
+  return out;
+}
+/** `once` skills: true the first time per side and turn, false after. */
+function synOnce(g: Game, side: 0 | 1, team: string, kind: string) { const k = `${side}:${team}:${kind}`, u = (g.synUsed ??= {}); if (u[k] === g.turn) return false; u[k] = g.turn; return true; }
+function synTurnSkills(g: Game, pi: 0 | 1) {
+  const name = (t: string) => g.cfg?.synergy.names?.[t] ?? t;
+  for (const { team, sk } of synTeams(g, pi, 'draw')) { if (g.winner !== null) return; draw(g, pi); log(g, `ทักษะทีม ${name(team)}: จั่วการ์ด ${sk.amount ?? 1} ใบ`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'จั่วการ์ด' }); }
+  for (const { team, sk } of synTeams(g, pi, 'damage_lp')) { if (g.winner !== null) return; dealLp(g, other(pi), sk.amount ?? 0, pi); log(g, `ทักษะทีม ${name(team)}: ทำดาเมจ LP ศัตรู ${sk.amount ?? 0}`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'ดาเมจ LP' }); }
+  for (const { team, sk } of synTeams(g, pi, 'heal_lp')) { healLp(g, pi, sk.amount ?? 0, name(team)); log(g, `ทักษะทีม ${name(team)}: ฟื้น LP ${sk.amount ?? 0}`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'ฟื้น LP' }); }
+}
 function startTurn(g: Game) {
   const pi = g.active, p = g.players[pi]; p.summoned = false; p.evolved = false; p.sigUsed = false; emit(g, { t: 'turn_start', p: pi });
   p.field.forEach(u => { if (u) u.attacked = false; });
   p.field.forEach((u, i) => { if (u?.poison) { u.poison--; damageUnit(g, pi, i, RULES.poison.dmg, other(pi), true, 'พิษ'); } });
   if (fire(g, other(pi), 'turn_start')) p.field.forEach((u, i) => { if (u) damageUnit(g, pi, i, 5, other(pi), true, 'กับดัก'); });
+  if (g.winner === null) synTurnSkills(g, pi);
   if (g.winner === null) p.field.forEach(u => { if (u) runEffects(g, pi, u, 'turn_start'); });
   if (g.winner === null) draw(g, pi, true);
   g.phase = 'main';
@@ -562,12 +583,14 @@ function step(g: Game, a: Action): Game {
         const fx = runOps(g, opp, FIRED, { unit: tgt, victim: tgt, attacker: u }, mods);
         if (fx.redirect && en.field.some(x => x && x !== tgt)) { u.attacked = false; log(g, 'การโจมตีถูกเบี่ยงเบน'); emit(g, { t: 'attack_cancelled', p: pi, card: u.card.name }); return done(); }
       }
-      const bd = (side: 0 | 1, n: number) => { if (n > 0 && fire(g, side, 'ally_battle_damage') && FIRED) return Math.max(0, n - (runOps(g, side, FIRED, {}, mods).dmgCut ?? 0)); return n; };
+      const bd = (side: 0 | 1, n: number, hurt?: Unit) => { if (n > 0 && fire(g, side, 'ally_battle_damage') && FIRED) n = Math.max(0, n - (runOps(g, side, FIRED, {}, mods).dmgCut ?? 0));
+        if (n > 0 && hurt) for (const { team, sk, units } of synTeams(g, side, 'cut')) if (units.includes(hurt) && (!sk.once || synOnce(g, side, team, 'cut'))) { n = Math.max(0, n - (sk.amount ?? 0)); break; }
+        return n; };
       runEffects(g, pi, u, 'on_attack', { target: tgt ?? undefined });
       if (direct) { const d = Math.min(effAtk(u), RULES.directCap); dealLp(g, opp, t === 'TRP-003' ? Math.floor(d / 2) : d, pi); if (t === 'TRP-002') damageUnit(g, pi, a.from, Math.floor(d / 2), opp, false, 'สะท้อนความเสียหาย'); log(g, `${u.card.name} โจมตีตรง`); { const w = `${atkParts(u)} ตรงเข้า LP = ${t === 'TRP-003' ? Math.floor(d / 2) : d}${effAtk(u) > d ? ' (เพดานโจมตีตรง ' + RULES.directCap + ')' : ''}`; log(g, `  ↳ ${w}`); emit(g, { t: 'hit_detail', p: pi, card: u.card.name, v: t === 'TRP-003' ? Math.floor(d / 2) : d, why: `↳ ${w}` }); } return done(); }
-      const d1 = bd(opp, hit(u, tgt!)); if (d1 > 0) damageUnit(g, opp, a.to as number, d1, pi); log(g, `${u.card.name} โจมตี ${tgt!.card.name} ${d1}`); log(g, hitDetail(u, tgt!, d1)); emit(g, { t: 'hit_detail', p: pi, card: u.card.name, to: tgt!.card.name, v: d1, why: hitDetail(u, tgt!, d1).trim(), hit: hitInfo(u, tgt!) });
+      const d1 = bd(opp, hit(u, tgt!), tgt!); if (d1 > 0) damageUnit(g, opp, a.to as number, d1, pi); log(g, `${u.card.name} โจมตี ${tgt!.card.name} ${d1}`); log(g, hitDetail(u, tgt!, d1)); emit(g, { t: 'hit_detail', p: pi, card: u.card.name, to: tgt!.card.name, v: d1, why: hitDetail(u, tgt!, d1).trim(), hit: hitInfo(u, tgt!) });
       if (t === 'TRP-002') damageUnit(g, pi, a.from, Math.floor(d1 / 2), opp, false, 'สะท้อนความเสียหาย');
-      if (en.field[a.to as number] === tgt && tgt!.hp > 0 && me.field[a.from] === u) { const dc = bd(pi, hit(tgt!, u)); if (dc > 0) { damageUnit(g, pi, a.from, dc, opp, false, 'สวนกลับ'); log(g, `สวนกลับ${hitDetail(tgt!, u, dc)}`); emit(g, { t: 'hit_detail', p: opp, card: tgt!.card.name, to: u.card.name, v: dc, why: `สวนกลับ ${hitDetail(tgt!, u, dc).trim()}`, hit: hitInfo(tgt!, u) }); } }
+      if (en.field[a.to as number] === tgt && tgt!.hp > 0 && me.field[a.from] === u) { const dc = bd(pi, hit(tgt!, u), u); if (dc > 0) { damageUnit(g, pi, a.from, dc, opp, false, 'สวนกลับ'); log(g, `สวนกลับ${hitDetail(tgt!, u, dc)}`); emit(g, { t: 'hit_detail', p: opp, card: tgt!.card.name, to: u.card.name, v: dc, why: `สวนกลับ ${hitDetail(tgt!, u, dc).trim()}`, hit: hitInfo(tgt!, u) }); } }
       if (me.field[a.from] === u && en.field[a.to as number] !== tgt && fire(g, pi, 'kill_by_attack', u) && FIRED) runOps(g, pi, FIRED, { unit: u }, mods);
       if (me.field[a.from] === u && en.field[a.to as number] !== tgt) runEffects(g, pi, u, 'on_attack', { after: true });
       return done();

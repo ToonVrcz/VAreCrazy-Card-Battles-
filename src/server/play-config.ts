@@ -12,7 +12,8 @@ export async function loadPlayConfig(db: Q): Promise<GameConfig> {
      SELECT c.character_id, v.key FROM cards c JOIN cards b ON b.chain_id=c.chain_id AND b.level=15 AND b.status<>'archived'
        JOIN card_affiliations ca ON ca.card_id=b.id JOIN taxonomy_values v ON v.id=ca.value_id
       WHERE c.status<>'archived' AND c.card_type='character' AND c.level>15 AND NOT EXISTS (SELECT 1 FROM card_affiliations x WHERE x.card_id=c.id)`)).rows;
-  const cfg = resolveConfig(rules, { synergies, members });
+  const skills = await db.query(`SELECT v.key aff, s.min_members "min", s.kind, s.amount, s.once FROM affiliation_skills s JOIN taxonomy_values v ON v.id=s.affiliation_id`).then(r => r.rows).catch(() => []);   // table is absent before migration 092
+  const cfg = resolveConfig(rules, { synergies, members, skills });
   const names = (await db.query<{ key: string; name: string }>(`SELECT key, name FROM taxonomy_values WHERE taxonomy_key='affiliation'`)).rows;
   cfg.synergy.names = Object.fromEntries(names.map(r => [r.key, r.name]));   // display only: the client shows these instead of the group keys
   return cfg;

@@ -19,11 +19,10 @@ const game = (c = cfg()) => createGame([[...filler], [...filler]], 1, 0, { inter
 const put = (g: Game, side: 0 | 1, slot: number, c: CardDef, fused: CardDef[] = []) => { const u: any = { uid: ++g.uid, card: c, fused, hp: c.hp!, maxHp: c.hp!, atk: c.atk!, def: c.def, bonusAtk: 0, bonusDef: 0, summonedTurn: 0, attacked: false, lockedUntil: 0, poison: 0 }; g.players[side].field[slot] = u; return u; };
 
 describe('Game Synergy runtime', () => {
-  it('is off without data (default config) and ignores ATK rows', () => {
+  it('is off without data (default config); ATK rows are accepted (2026-12-18) but add nothing while the ATK cap is 0', () => {
     expect(resolveConfig([])).toEqual(DEFAULT_CONFIG);
     const g = game(DEFAULT_CONFIG), a = put(g, 0, 0, ch('A')), b = put(g, 0, 1, ch('B')); refreshAuras(g);
     expect([a.maxHp, a.auraDef, b.maxHp]).toEqual([80, 0, 80]);
-    expect(cfg().synergy.groups.g1.every(t => t.stat !== ('atk' as any))).toBe(true);
     const a2 = put(game(), 0, 0, ch('A')); expect(a2.atk + a2.bonusAtk).toBe(20);
   });
   it('one unit alone gets nothing; the second distinct unit gives both max HP +3 and DEF +2 (HP raises the MAX only, current HP unchanged)', () => {
@@ -62,11 +61,30 @@ describe('Game Synergy runtime', () => {
   it('validate synergy_cap', () => {
     expect(validateRuleValue('synergy_cap', { hp: 10, def: 4 })).toBeNull();
     for (const v of [{ hp: -1, def: 4 }, { hp: 10 }, 'x', { hp: 1000, def: 4 }]) expect(validateRuleValue('synergy_cap', v)).toBeTruthy();
-    expect(resolveConfig([{ key: 'synergy_cap', value: { hp: 5, def: 1 } }]).synergy.cap).toEqual({ hp: 5, def: 1 });
+    expect(resolveConfig([{ key: 'synergy_cap', value: { hp: 5, def: 1 } }]).synergy.cap).toEqual({ hp: 5, def: 1, atk: 0 });
   });
   it('a whole real action keeps working with synergy on (summon through act)', () => {
     const g = game(); g.players[0].hand = [ch('A'), ch('B')]; g.players[0].field = Array(7).fill(null);
     let x = act(g, { t: 'summon', hand: 0, slot: 0 }) as Game; x.players[0].summoned = false; x = act(x, { t: 'summon', hand: 0, slot: 1 }) as Game;   // Lv.15 summon is 1 per turn
     expect([x.players[0].field[0]?.maxHp, x.players[0].field[1]?.maxHp, x.players[0].field[0]?.hp]).toEqual([83, 83, 80]);
+  });
+});
+
+describe('Game Synergy ATK (2026-12-18)', () => {
+  it('an ATK tier raises ATK of every unit in the group, limited by cap.atk', () => {
+    const c = resolveConfig([{ key: 'synergy_cap', value: { hp: 10, def: 4, atk: 3 } }], { synergies: [{ aff: 'g1', min: 2, stat: 'atk', amount: 5, stacks: 1 }], members: [{ card: 'A', aff: 'g1' }, { card: 'B', aff: 'g1' }] });
+    expect(c.synergy.groups.g1[0].stat).toBe('atk');
+    const g = createGame([[], []], 1, 0, { cfg: c } as any) as any, a = put(g, 0, 0, ch('A')); put(g, 0, 1, ch('B')); refreshAuras(g);
+    expect(a.auraAtk).toBe(3);
+  });
+});
+
+describe('Game Synergy team skills (2026-12-18)', () => {
+  const sk = (skills: any) => { const c = resolveConfig([], { synergies: [{ aff: 'g1', min: 2, stat: 'hp', amount: 1, stacks: 1 }], members: [{ card: 'A', aff: 'g1' }, { card: 'B', aff: 'g1' }] }); c.synergy.skills = skills; return c; };
+  it('heal_lp / damage_lp run at the start of the owner turn only while the team has enough distinct units', () => {
+    let g = createGame([[], []], 1, 0, { cfg: sk({ g1: { min: 2, kind: "damage_lp", amount: 7 } }) } as any) as any;
+    put(g, 0, 0, ch('A')); put(g, 0, 1, ch('B')); refreshAuras(g);
+    const lp = g.players[1].lp; g = act(g, { t: 'next' } as any); g = act(g, { t: 'next' } as any);   // ends turn 1 -> opponent turn
+    expect(g.players[1].lp).toBe(lp);                      // skill belongs to the owner, not triggered on the opponent turn start
   });
 });

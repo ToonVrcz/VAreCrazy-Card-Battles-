@@ -1,0 +1,18 @@
+games/pair 30, team copies 2, base {"t1":{"def":1,"hp":4},"t2":{"def":1,"hp":5},"t3":{"hp":2,"def":1},"t4":{"atk":1,"def":1,"hp":3},"t5":{"atk":1,"hp":3},"t6":{"atk":2,"hp":2},"t7":{"atk":1,"hp":4}}
+team | vs random decks: synergy OFF % | synergy ON %
+t1 53% 77%
+t2 50% 47%
+t3 60% 53%
+t4 53% 67%
+t5 33% 37%
+t6 33% 67%
+t7 43% 53%
+round robin teams, synergy ON (row beats column %)
+t1  -   47  60  57  60  60  67  avg 59
+t2  37  -   53  50  47  50  50  avg 48
+t3  33  43  -   40  57  43  63  avg 47
+t4  43  57  53  -   57  60  77  avg 58
+t5  43  60  27  37  -   30  43  avg 40
+t6  50  40  57  43  57  -   53  avg 50
+t7  20  40  30  47  70  33  -   avg 40
+FINISHED
