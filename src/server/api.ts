@@ -51,6 +51,9 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/feedback' && m === 'POST') return send(res, 201, await new Economy(svc).submitFeedback(pkey, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/play/ranking' && m === 'GET') return send(res, 200, await new Economy(svc).ranking(pkey, Number(url.searchParams.get('limit') ?? 50)));
       if (path === '/api/play/events' && m === 'GET') return send(res, 200, await new Economy(svc).events());
+      if (path === '/api/play/first-win' && m === 'POST') return send(res, 200, await new Economy(svc).claimFirstWin(pkey));
+      if (path === '/api/play/season' && m === 'GET') return send(res, 200, await new Economy(svc).season(pkey));
+      if (path === '/api/play/season/claim' && m === 'POST') return send(res, 200, await new Economy(svc).claimSeason(pkey));
       if (path === '/api/play/login-bonus' && m === 'GET') return send(res, 200, await new Economy(svc).loginBonus(pkey));
       if (path === '/api/play/login-bonus/claim' && m === 'POST') return send(res, 200, await new Economy(svc).claimLogin(pkey));
       if (path === '/api/play/missions/claim' && m === 'POST') return send(res, 200, await new Economy(svc).claimMission(pkey, JSON.parse((await body(req)).toString() || '{}').id));

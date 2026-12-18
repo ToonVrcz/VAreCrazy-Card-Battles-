@@ -3,6 +3,12 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { AppError, type CardService } from './service.ts';
 
+/** One-time reward for the first bot win (owner 2026-12-18; amount is a proposal). */
+export const FIRST_WIN_POINTS = 50;
+/** Monthly season tiers: minimum PvP wins in the month and the Point reward paid for the previous season (proposal, owner may change). */
+export const SEASON_TIERS = [{ min: 0, name: 'ทองแดง', reward: 20 }, { min: 3, name: 'เงิน', reward: 50 }, { min: 8, name: 'ทอง', reward: 100 }, { min: 15, name: 'แพลตินัม', reward: 200 }, { min: 30, name: 'เพชร', reward: 400 }] as const;
+export const seasonTier = (wins: number) => { let t: (typeof SEASON_TIERS)[number] = SEASON_TIERS[0]; for (const x of SEASON_TIERS) if (wins >= x.min) t = x; const i = SEASON_TIERS.indexOf(t), nx = SEASON_TIERS[i + 1]; return { index: i, name: t.name, reward: t.reward, next: nx ? nx.name : null, need: nx ? nx.min - wins : 0 }; };
+
 /** Daily missions (progress is counted from today's finished PvP matches, Asia/Bangkok day). Only matches that paid the normal match reward count (so instant resigns / farmed matches never progress a mission). Total 100 points/day max = 1/6 of the 600/day a player can earn from PvP (3 rewarded matches per pair); a Lv.40 card costs 500, so missions alone need ~5 days per card. Owner wants no point inflation: keep these small. */
 export const MISSIONS = [
   { id: 'play1', th: 'เล่น PvP 1 แมตช์', kind: 'played', goal: 1, points: 20 },
@@ -164,6 +170,50 @@ export class Economy {
       await tx.query(`UPDATE players SET points=points+$2, login_streak=$3, login_day=(now() AT TIME ZONE 'Asia/Bangkok')::date WHERE id=$1`, [id, pts, day]);
       await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'login',$2,0,$3)`, [id, pts, 'day' + day]);
       return { ok: true, day, points: pts };
+    });
+  }
+
+  /** One-time welcome win reward (owner 2026-12-18). The bot game is played in the browser, so the server cannot see it: the claim is capped at ONE per profile (ledger kind 'first_win'), which is also the most a client could ever gain from lying. */
+  async claimFirstWin(key: string | undefined) {
+    const id = await this.need(key);
+    return this.db.transaction(async (tx: any) => {
+      await tx.query(`SELECT 1 FROM players WHERE id=$1 FOR UPDATE`, [id]);
+      if ((await tx.query(`SELECT 1 FROM economy_ledger WHERE player_id=$1 AND kind='first_win' LIMIT 1`, [id])).rows.length) throw new AppError(409, 'รับรางวัลชนะเกมแรกไปแล้ว');
+      await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [id, FIRST_WIN_POINTS]);
+      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'first_win',$2,0,'first_win')`, [id, FIRST_WIN_POINTS]);
+      return { ok: true, points: FIRST_WIN_POINTS };
+    });
+  }
+
+  /** Monthly ranked season (Asia/Bangkok calendar month). Tier = PvP wins this month among matches that paid the normal reward. */
+  private async seasonWins(db: Db, playerId: string, season: string) {
+    const r = (await db.query(`SELECT count(*) FILTER (WHERE p.is_winner)::int wins FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id
+      WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [playerId, season])).rows[0];
+    return Number(r?.wins ?? 0);
+  }
+  async season(key: string | undefined) {
+    const id = await this.need(key);
+    const k = (await this.db.query(`SELECT to_char(now() AT TIME ZONE 'Asia/Bangkok','YYYY-MM') cur, to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Bangkok') - interval '1 month','YYYY-MM') prev,
+      to_char(((date_trunc('month', now() AT TIME ZONE 'Asia/Bangkok') + interval '1 month') AT TIME ZONE 'Asia/Bangkok') AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') ends`)).rows[0];
+    const wins = await this.seasonWins(this.db, id, k.cur), pw = await this.seasonWins(this.db, id, k.prev), pt = seasonTier(pw);
+    const claimed = !!(await this.db.query(`SELECT 1 FROM economy_ledger WHERE player_id=$1 AND kind='season' AND ref=$2 LIMIT 1`, [id, k.prev])).rows.length;
+    const total = Number((await this.db.query(`SELECT count(*)::int n FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [id, k.prev])).rows[0].n);
+    return { season: k.cur, endsAt: k.ends, wins, tier: seasonTier(wins), tiers: SEASON_TIERS.map(t => ({ min: t.min, name: t.name, reward: t.reward })),
+      prev: { season: k.prev, wins: pw, tier: pt, reward: total > 0 ? pt.reward : 0, claimed, claimable: total > 0 && !claimed } };
+  }
+  /** Pays the PREVIOUS season's tier reward once per player and season. Needs at least one rewarded PvP match in that season. */
+  async claimSeason(key: string | undefined) {
+    const id = await this.need(key);
+    return this.db.transaction(async (tx: any) => {
+      await tx.query(`SELECT 1 FROM players WHERE id=$1 FOR UPDATE`, [id]);
+      const prev = (await tx.query(`SELECT to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Bangkok') - interval '1 month','YYYY-MM') prev`)).rows[0].prev as string;
+      const played = Number((await tx.query(`SELECT count(*)::int n FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [id, prev])).rows[0].n);
+      if (!played) throw new AppError(409, 'ฤดูกาลที่แล้วคุณไม่ได้เล่น PvP ที่นับอันดับ');
+      if ((await tx.query(`SELECT 1 FROM economy_ledger WHERE player_id=$1 AND kind='season' AND ref=$2 LIMIT 1`, [id, prev])).rows.length) throw new AppError(409, 'รับรางวัลฤดูกาลนี้ไปแล้ว');
+      const t = seasonTier(await this.seasonWins(tx, id, prev));
+      await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [id, t.reward]);
+      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'season',$2,0,$3)`, [id, t.reward, prev]);
+      return { ok: true, season: prev, tier: t.name, points: t.reward };
     });
   }
 
