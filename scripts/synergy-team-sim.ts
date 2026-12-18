@@ -16,7 +16,11 @@ const TEAMS: Record<string, string> = {
   t1: 'CUTIE DNMAN LINLADA MON PIKACHU SMILE', t2: 'JAOJAY SKYRA MELON ASUNA GOD-WA POINT', t3: 'BAM BAMMIE BOBO NONG-TAENGMO SOMYES BADGUY',
   t4: 'MIKI PKXCY THAI26 I-M-GRAPE LEON-S-KENNEDY FOLLOW-YOU', t5: 'LORDNAM PK TAN CHAEM 1GOKU LALAPING', t6: 'BABY NORMAN OUFILLING SKYMOON TEE THAI32', t7: 'BACKJI LUCKY ZEESKY THOMAS WENDYWENDIE SATOSHI' };
 const BASE: Record<string, { hp?: number; atk?: number; def?: number }> = process.env.BASE ? JSON.parse(process.env.BASE) : {
-  t1: { def: 1, hp: 4 }, t2: { def: 1, hp: 5 }, t3: { hp: 2, def: 1 }, t4: { atk: 1, def: 1, hp: 3 }, t5: { atk: 1, hp: 3 }, t6: { atk: 2, hp: 2 }, t7: { atk: 1, hp: 4 } };
+  t1: { def: 1, hp: 1 }, t2: { def: 1, hp: 5 }, t3: { hp: 3, def: 1 }, t4: { atk: 1, def: 1, hp: 3 }, t5: { atk: 2, hp: 3 }, t6: { atk: 2, hp: 3 }, t7: { atk: 2, hp: 5, def: 1 } };
+// team skills (env SKILLS='{}' = none; env SKILLS=json overrides)
+const SKILLS: Record<string, any> = process.env.SKILLS ? JSON.parse(process.env.SKILLS) : {
+  t1: { min: 5, kind: 'damage_lp', amount: 5 }, t2: { min: 4, kind: 'draw' }, t3: { min: 7, kind: 'heal_lp', amount: 3 }, t4: { min: 3, kind: 'cut', amount: 5, once: true },
+  t5: { min: 5, kind: 'survive', once: true }, t6: { min: 4, kind: 'cut', amount: 5 }, t7: { min: 4, kind: 'draw' } };
 const MULT: Record<number, number> = { 2: 1, 3: 1.5, 4: 2, 5: 2.5, 6: 3, 7: 3.5 }, round = (x: number) => Math.floor(x + 0.5);
 
 (async () => {
@@ -34,7 +38,7 @@ const MULT: Record<number, number> = { 2: 1, 3: 1.5, 4: 2, 5: 2.5, 6: 3, 7: 3.5 
     if (on) for (const [t, names] of Object.entries(TEAMS)) { groups[t] = [];
       for (let n = 2; n <= 7; n++) for (const st of ['hp', 'atk', 'def'] as const) { const b = (BASE[t] as any)?.[st]; if (b) groups[t].push({ min: n, stat: st, amount: round(b * MULT[n]), stacks: 1 }); }
       for (const nm of names.split(' ')) { const c = by.get(nm + '-015'); if (!c) { console.log('missing', nm); continue; } for (const x of [c, ...formsOf(c.chain!)]) (members[x.id] ??= []).push(t); } }
-    cfg.synergy = { cap: { hp: 14, def: 6, atk: 5 }, groups, members, names: {} }; return cfg; };
+    cfg.synergy = { cap: { hp: 14, def: 6, atk: 5 }, groups, members, names: {}, skills: on ? SKILLS : {} }; return cfg; };
   const mk = (ids: string[]) => { const main = ids.map(i => ({ ...by.get(i)! })), chains = [...new Set(main.filter(x => x.chain).map(x => x.chain!))];
     return { main, extra: chains.flatMap(k => formsOf(k)).slice(0, 15).map(x => ({ ...x })) }; };
   const supports = () => { const sup: string[] = []; for (const c of shuffle(free)) for (let k = 0; k < 2 && sup.length < 24; k++) sup.push(c.id); return sup; };

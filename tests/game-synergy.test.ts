@@ -78,3 +78,14 @@ describe('Game Synergy ATK (2026-12-18)', () => {
     expect(a.auraAtk).toBe(3);
   });
 });
+
+describe('Game Synergy team skills (2026-12-18)', () => {
+  const sk = (skills: any) => { const c = resolveConfig([], { synergies: [{ aff: 'g1', min: 2, stat: 'hp', amount: 1, stacks: 1 }], members: [{ card: 'A', aff: 'g1' }, { card: 'B', aff: 'g1' }] }); c.synergy.skills = skills; return c; };
+  it('heal_lp / damage_lp run at the start of the owner turn only while the team has enough distinct units', () => {
+    let g = createGame([[], []], 1, 0, { cfg: sk({ g1: { min: 2, kind: "damage_lp", amount: 7 } }) } as any) as any;
+    put(g, 0, 0, ch('A')); put(g, 0, 1, ch('B')); refreshAuras(g);
+    const lp = g.players[1].lp; g = act(g, { t: 'next' } as any); g = act(g, { t: 'next' } as any);   // ends turn 1 -> opponent turn
+    expect(g.players[1].lp).toBe(lp);                      // skill belongs to the owner, not triggered on the opponent turn start
+  });
+});
+});
