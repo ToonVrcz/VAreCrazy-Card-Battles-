@@ -231,6 +231,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((a = path.match(/^\/api\/rules\/([\w-]+)$/)) && m === 'PUT') { const b = await jb(); return send(res, 200, await g.setRule(u, a[1], b.value, b.status)); }
       if (path === '/api/affiliations' && m === 'GET') return send(res, 200, await g.affiliations(u));
       if (path === '/api/affiliations' && m === 'POST') return send(res, 200, await g.upsertAffiliation(u, await jb()));
+      if (path === '/api/synergy-skills' && m === 'PUT') return send(res, 200, await g.setSkill(u, await jb()));
       if (path === '/api/synergies' && m === 'POST') return send(res, 200, await g.upsertSynergy(u, await jb()));
       if ((a = path.match(/^\/api\/synergies\/([\w-]+)$/)) && m === 'DELETE') return send(res, 200, await g.deleteSynergy(u, a[1]));
       if (path === '/api/genders' && m === 'POST') return send(res, 200, await g.upsertGender(u, await jb()));
