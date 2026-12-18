@@ -88,4 +88,3 @@ describe('Game Synergy team skills (2026-12-18)', () => {
     expect(g.players[1].lp).toBe(lp);                      // skill belongs to the owner, not triggered on the opponent turn start
   });
 });
-});
