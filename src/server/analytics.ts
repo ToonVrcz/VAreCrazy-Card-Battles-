@@ -9,7 +9,7 @@ const PROPS: Record<string, string[] | null> = {
   outcome: ['win', 'loss', 'draw', 'quit'],
   level: ['easy', 'normal', 'hard'],
   first: ['1', '0'], orient: ['portrait', 'landscape'], device: ['phone', 'tablet', 'desktop'],
-  turns: null, step: null, feature: null, action: null, code: null, route: null, v: null,
+  turns: null, lp: null, foe: null, ph: ['main', 'battle'], mine: ['1', '0'], step: null, feature: null, action: null, code: null, route: null, v: null,
 };
 const CODE = /^[a-z0-9_.-]{1,24}$/i;
 
