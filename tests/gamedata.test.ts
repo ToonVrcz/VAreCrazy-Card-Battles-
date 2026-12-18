@@ -29,6 +29,18 @@ describe('game rules', () => {
 });
 
 describe('affiliation / gender / synergy', () => {
+  it('team skill: set, list, replace and remove (validated, editor only)', async () => {
+    const find = async () => (await g.affiliations(ed)).find((a: any) => a.key === 'team-sun');
+    expect((await find()).skill).toMatchObject({ kind: 'heal_lp', min_members: 7, amount: 3 });
+    await g.setSkill(ed, { affiliation: 'team-sun', min_members: 4, kind: 'cut', amount: 6, once: true });
+    expect((await find()).skill).toMatchObject({ kind: 'cut', min_members: 4, amount: 6, once: true });
+    await expect(g.setSkill(ed, { affiliation: 'team-sun', min_members: 4, kind: 'cut' })).rejects.toThrow();            // cut needs an amount
+    await expect(g.setSkill(ed, { affiliation: 'team-sun', min_members: 9, kind: 'draw' })).rejects.toThrow();
+    await expect(g.setSkill(ed, { affiliation: 'team-sun', min_members: 4, kind: 'boom' })).rejects.toThrow();
+    await expect(g.setSkill(viewer, { affiliation: 'team-sun', min_members: 4, kind: 'draw' })).rejects.toThrow();
+    await g.setSkill(ed, { affiliation: 'team-sun', kind: '' });
+    expect((await find()).skill).toBeNull();
+  });
   it('assigns gender + affiliations, rejects unknown, locks non-draft', async () => {
     await g.upsertAffiliation(ed, { key: 'detective-gang', name: 'แก๊งนักสืบ' });
     await g.setCardMeta(ed, 'GUIDE-015', { gender: 'male', affiliations: [{ key: 'detective-gang', reason: 'เล่น Among ด้วยกัน' }] });

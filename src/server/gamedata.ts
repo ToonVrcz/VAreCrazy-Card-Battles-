@@ -55,7 +55,25 @@ export class GameData {
          (SELECT count(*)::int FROM card_affiliations ca WHERE ca.value_id=v.id) members
        FROM taxonomy_values v WHERE v.taxonomy_key='affiliation' ORDER BY v.name`)).rows;
     const s = (await this.db.query<any>(`SELECT * FROM affiliation_synergies ORDER BY min_members`)).rows;
-    return a.map(x => ({ ...x, synergies: s.filter(y => y.affiliation_id === x.id) }));
+    const k = (await this.db.query<any>(`SELECT affiliation_id,min_members,kind,amount,once,description FROM affiliation_skills`)).rows;
+    return a.map(x => ({ ...x, synergies: s.filter(y => y.affiliation_id === x.id), skill: k.find(y => y.affiliation_id === x.id) ?? null }));
+  }
+  /** Team skill (one per team, owner 2026-12-18): kind null/'' removes it. */
+  async setSkill(u: User, b: any) {
+    need(u, 'write');
+    const v = (await this.db.query<any>(`SELECT id FROM taxonomy_values WHERE taxonomy_key='affiliation' AND key=$1`, [b.affiliation])).rows[0];
+    if (!v) bad('ไม่พบสังกัด');
+    if (!b.kind) { await this.db.query(`DELETE FROM affiliation_skills WHERE affiliation_id=$1`, [v.id]); await this.svc.audit(u, 'synergy.skill.delete', b.affiliation, b, 'affiliation'); return { ok: true }; }
+    if (!['draw', 'damage_lp', 'heal_lp', 'cut', 'survive'].includes(b.kind)) bad('kind ต้องเป็น draw/damage_lp/heal_lp/cut/survive');
+    if (!Number.isInteger(b.min_members) || b.min_members < 2 || b.min_members > 7) bad('min_members ต้อง 2–7');
+    const needAmt = ['damage_lp', 'heal_lp', 'cut'].includes(b.kind);
+    if (needAmt && !(Number.isInteger(b.amount) && b.amount >= 1 && b.amount <= 50)) bad('amount ต้องเป็นจำนวนเต็ม 1–50');
+    await this.db.query(
+      `INSERT INTO affiliation_skills(affiliation_id,min_members,kind,amount,once,description) VALUES ($1,$2,$3,$4,$5,$6)
+       ON CONFLICT (affiliation_id) DO UPDATE SET min_members=EXCLUDED.min_members,kind=EXCLUDED.kind,amount=EXCLUDED.amount,once=EXCLUDED.once,description=EXCLUDED.description`,
+      [v.id, b.min_members, b.kind, needAmt ? b.amount : null, !!b.once, b.description ?? null]);
+    await this.svc.audit(u, 'synergy.skill.upsert', b.affiliation, b, 'affiliation');
+    return { ok: true };
   }
   async upsertAffiliation(u: User, b: { key: string; name?: string }) {
     need(u, 'write');

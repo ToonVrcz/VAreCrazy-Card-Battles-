@@ -80,11 +80,44 @@ describe('Game Synergy ATK (2026-12-18)', () => {
 });
 
 describe('Game Synergy team skills (2026-12-18)', () => {
-  const sk = (skills: any) => { const c = resolveConfig([], { synergies: [{ aff: 'g1', min: 2, stat: 'hp', amount: 1, stacks: 1 }], members: [{ card: 'A', aff: 'g1' }, { card: 'B', aff: 'g1' }] }); c.synergy.skills = skills; return c; };
-  it('heal_lp / damage_lp run at the start of the owner turn only while the team has enough distinct units', () => {
-    let g = createGame([[], []], 1, 0, { cfg: sk({ g1: { min: 2, kind: "damage_lp", amount: 7 } }) } as any) as any;
-    put(g, 0, 0, ch('A')); put(g, 0, 1, ch('B')); refreshAuras(g);
-    const lp = g.players[1].lp; g = act(g, { t: 'next' } as any); g = act(g, { t: 'next' } as any);   // ends turn 1 -> opponent turn
-    expect(g.players[1].lp).toBe(lp);                      // skill belongs to the owner, not triggered on the opponent turn start
+  const MEM = [{ card: 'A', aff: 'g1' }, { card: 'B', aff: 'g1' }];
+  const withSkill = (skill: any) => { const c = resolveConfig([], { synergies: [{ aff: 'g1', min: 2, stat: 'hp', amount: 1, stacks: 1 }], members: MEM, skills: skill ? [{ aff: 'g1', ...skill }] : [] }); return c; };
+  const mk = (skill: any) => createGame([[...filler], [...filler]], 1, 0, { interactive: true, cfg: withSkill(skill) }) as any;
+  const toTurn = (g: any, n: number) => { for (let i = 0; i < 40 && g.turn < n; i++) g = act(g, { t: 'next' } as any); return g; };
+  const team = (g: any, side: 0 | 1, n = 2) => { const us = ['A', 'B'].slice(0, n).map((id, i) => put(g, side, i, ch(id))); refreshAuras(g); return us; };
+  it('damage_lp hits the opponent at the start of the owner turn, never on the opponent turn, and only with enough team units', () => {
+    let g = mk({ min: 2, kind: 'damage_lp', amount: 7, once: false }); team(g, 0);
+    const lp = g.players[1].lp; g = toTurn(g, 2); expect(g.players[1].lp).toBe(lp);           // opponent turn start: nothing
+    g = toTurn(g, 3); expect(g.players[1].lp).toBe(lp - 7);                                      // owner turn start
+    let h = mk({ min: 2, kind: 'damage_lp', amount: 7, once: false }); team(h, 0, 1); const lp2 = h.players[1].lp;
+    h = toTurn(h, 3); expect(h.players[1].lp).toBe(lp2);                                         // only 1 team unit: skill off
+  });
+  it('heal_lp restores the owner LP at the start of their turn (capped by the rules)', () => {
+    let g = mk({ min: 2, kind: 'heal_lp', amount: 4, once: false }); team(g, 0); g.players[0].lp = 50;
+    g = toTurn(g, 3); expect(g.players[0].lp).toBe(54);
+  });
+  it('draw gives one extra card at the start of the owner turn', () => {
+    const run = (skill: any) => { let g = mk(skill); team(g, 0); g = toTurn(g, 3); return g.players[0].hand.length; };
+    expect(run({ min: 2, kind: 'draw', once: false })).toBe(run(null) + 1);
+  });
+  const hitDef = (skill: any, atk = 30) => {                                                       // side 0 attacks a side 1 team unit on turn 3
+    let g = mk(skill); team(g, 1); g = toTurn(g, 3);
+    const a = put(g, 0, 3, ch('X', { atk, hp: 200 })); a.summonedTurn = 0; a.attacked = false; g.phase = 'battle';
+    const tgt = g.players[1].field[0]; const before = tgt.hp; g = act(g, { t: 'attack', from: 3, to: 0 } as any);
+    return { loss: before - (g.players[1].field[0]?.hp ?? 0), alive: !!g.players[1].field[0], g };
+  };
+  it('cut lowers combat damage taken by a team unit (and is a no-op without the skill)', () => {
+    const base = hitDef(null).loss, cut = hitDef({ min: 2, kind: 'cut', amount: 5, once: false }).loss;
+    expect(base).toBeGreaterThan(5); expect(cut).toBe(base - 5);
+  });
+  it('cut with once only reduces the first hit of the turn', () => {
+    let r = hitDef({ min: 2, kind: 'cut', amount: 5, once: true }); const g = r.g;
+    const a2 = put(g, 0, 4, ch('Y', { atk: 30, hp: 200 })); a2.summonedTurn = 0; a2.attacked = false;
+    const b4 = g.players[1].field[1].hp; const g2 = act(g, { t: 'attack', from: 4, to: 1 } as any);
+    const base = hitDef(null).loss; expect(b4 - g2.players[1].field[1].hp).toBe(base);          // second hit: full damage
+  });
+  it('survive leaves a team unit at 1 HP instead of destroying it, once per turn', () => {
+    const none = hitDef(null, 500); expect(none.alive).toBe(false);
+    const s = hitDef({ min: 2, kind: 'survive', once: true }, 500); expect(s.alive).toBe(true); expect(s.g.players[1].field[0].hp).toBe(1);
   });
 });
