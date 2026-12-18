@@ -858,7 +858,7 @@ body .hand .c .st{font-size:10px;letter-spacing:-.4px}body .hand .c .st .vi{widt
 /* wide-lobby round 2026-12-18: on screens wider than 16:9 the side panels move out to the screen edges (--lx set by lobbyK); bottom row enlarged */
 body:not(.ingame) #md.on.lbc{--lx:0px}
 body:not(.ingame) #md.on.lbc::before{display:block;content:'';position:absolute;inset:-24px;background:url(/assets/lobby/lobby-art.jpg?v=1214b) center/cover no-repeat;filter:blur(16px) brightness(.55)}
-.cv{background-image:none}.cv::before{content:'';position:absolute;inset:0;z-index:-1;background:url(/assets/lobby/lobby-art.jpg?v=1214b) 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%)}
+#md.lbc:not(.pg) .cv{background-image:none}#md.lbc:not(.pg) .cv::before{content:'';position:absolute;inset:0;z-index:-1;background:url(/assets/lobby/lobby-art.jpg?v=1214b) 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%)}
 .cv .c-id,.cv .c-dk,.cv .c-st{margin-left:calc(var(--lx,0px) * -1)}
 .cv .c-nw,.cv .c-ms,.cv .c-cur,.cv .c-top,.cv .c-fb{margin-left:var(--lx,0px)}
 .cv .c-st{height:238px}.cv .c-ms{height:252px}.cv .c-fc img{height:128px}
