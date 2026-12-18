@@ -658,6 +658,7 @@ body:not(.advon) [data-adv]{display:none!important}
 .adv-say{display:flex;gap:10px;align-items:flex-start;background:#17110c;border:2px solid #c9a24a;border-radius:12px;padding:10px;margin:8px 0}
 .adv-face{transition:opacity .14s;width:84px;height:84px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid #c9a24a;background:#fff;flex:none}.adv-fb{display:flex;align-items:center;justify-content:center;color:#222;font-weight:700}
 .adv-bub{flex:1;min-width:0;background:#f6ecd0;color:#2a1d08;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.4}.adv-bub p{margin:2px 0 0}
+.adv-rt{display:flex;gap:8px;margin-bottom:10px}.adv-rb{flex:1;padding:8px;border-radius:10px;border:2px solid #4a3c1e;background:#10131f;color:#e8d9a8;font-weight:700}.adv-rb.on{border-color:#c9a24a;background:#2a2112}.adv-rb:disabled{opacity:.45}
 .adv-det{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}.adv-art{text-align:center}.adv-art .adv-face{width:200px;height:200px}
 .adv-cardimg{width:100%;max-width:240px;border-radius:12px;border:3px solid #c9a24a}.adv-art.boss .adv-cardimg{box-shadow:0 0 30px #ff7a2d99}
 .adv-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
@@ -2429,7 +2430,7 @@ try{if(/[?&]story=1\b/.test(location.search))localStorage.setItem('vcz_story_on'
 try{if(/[?&]adv=1\b/.test(location.search))localStorage.setItem('vcz_adv_on','1');if(localStorage.getItem('vcz_adv_on')==='1')document.body.classList.add('advon')}catch(e){}   /* Adventure preview gate (owner 2026-12-18) */
 if(STP)document.body.classList.add('storyon');   /* owner preview while the Admin switch is OFF */
 if(TPV){document.body.classList.add('tourneyon');setTimeout(()=>{if(typeof tnInit==='function')tnInit()},0)}   /* owner preview while the Admin switch is OFF */
-API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP);document.body.classList.toggle('tourneyon',!!(f&&f.tournament)||TPV);tnInit()}).catch(()=>{});   /* Admin switch decides for everyone */
+API('/features').then(f=>{document.body.classList.toggle('storyon',!!(f&&f.story)||STP);document.body.classList.toggle('tourneyon',!!(f&&f.tournament)||TPV);if(f&&f.adventure)document.body.classList.add('advon');tnInit()}).catch(()=>{});   /* Admin switch decides for everyone */
 function storyEntry(){if(!ME.ok){toast('Story Mode ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}storyHome()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-story]');if(b){e.preventDefault();storyEntry()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adv]');if(b){e.preventDefault();e.stopPropagation();advEntry()}},true);
@@ -2970,17 +2971,29 @@ async function storyEnd(){
 
 /* ===== Adventure Mode (owner 2026-12-18): "The Lost World", Region 1 "Beginning Land". Same server duel as Story (story id 'adventure', always easy bots); 1-01/1-02 reuse the tutorial chapters (client side, no reward). Guide = look and words only. ===== */
 const ADV_G={toon:['Toon','ผู้นำ'],nu:['Nu','นักวิเคราะห์'],add:['Add','นักสู้'],ball:['Ball','นักวางแผน']};
-const ADV_L={toon:{pick:'เลือกฉันเป็นไกด์เลย ฉันจะพานายไปให้ถึงเป้าหมาย',welcome:'ยินดีต้อนรับสู่โลกใบนี้ ค่อย ๆ เรียนไปทีละอย่าง ไม่ต้องรีบนะ',summon:'เอาล่ะ! เรียกนักรบของนายออกมาได้เลย!',attack:'ลองโจมตีศัตรูดู ไม่ต้องรีบ ตั้งใจเล็งให้ดี',hp:'ดูพลังชีวิตของนายด้วยนะ แล้วเอาตัวรอดให้ได้',test:'ศัตรูแรงขึ้นนิดหน่อย แต่นายทำได้',boss:'ด่านสุดท้ายของเขตนี้ ใช้ทุกอย่างที่เรียนมาเลย!',win:'เก่งมาก! ไปต่อกันเลย'},
- nu:{pick:'ฉันจะช่วยอธิบายรายละเอียดการ์ดให้เอง',welcome:'ลองดูข้อมูลการ์ดก่อนนะ แล้วค่อยตัดสินใจ',summon:'ลองดูข้อมูลการ์ดก่อน แล้วค่อยเรียกออกมา',attack:'เล็งให้ดี ดูค่าพลังของทั้งสองฝั่งก่อนโจมตี',hp:'ดูทั้ง HP ของตัวละคร และ LP ของเรา แล้วจะตัดสินใจง่ายขึ้น',test:'ลองอ่านการ์ดของศัตรูก่อน จะเห็นว่าเขาแรงแค่ไหน',boss:'อ่านการ์ดบอสให้ละเอียดก่อนเริ่มนะ',win:'ทำได้ดีมาก ข้อมูลช่วยให้ชนะได้จริง'},
- add:{pick:'เลือกฉันสิ! สู้กันให้สนุกเลย!',welcome:'เรียนไปสู้ไป เดี๋ยวก็เป็นเอง!',summon:'เรียกมาเลย! ฉันอยากเห็นแล้วว่าจะสู้ได้แค่ไหน!',attack:'ตีเลย! ไม่ต้องกลัวพลาด!',hp:'อย่าให้เลือดหมดล่ะ แต่ลุยไปก่อน!',test:'ศัตรูเริ่มแรงแล้ว ยิ่งสนุกเลย!',boss:'ถึงบอสแล้ว! ลุยเลย!',win:'สุดยอด! ไปต่อ!'},
- ball:{pick:'ฉันจะช่วยวางแผนให้',welcome:'ค่อย ๆ เรียนรู้ ทีละขั้น ก็พอ',summon:'การ์ดใบนี้เหมาะกับสถานการณ์ตอนนี้ ลองเรียกดู',attack:'ดูว่าตัวไหนตีได้คุ้มที่สุด แล้วค่อยโจมตี',hp:'รักษาตัวละครไว้ จะวางแผนต่อได้ง่ายกว่า',test:'ศัตรูแรงขึ้น คิดก่อนตีนะ',boss:'บอสประจำเขต เตรียมแผนให้ดี',win:'แผนได้ผล ไปต่อกัน'}};
-const ADV_S=[
+const ADV_L={toon:{turn:'ทุกเทิร์นมีลำดับ: ลงการ์ด ต่อสู้ แล้วจบเทิร์น ค่อย ๆ ทำไปทีละเฟส',target:'ศัตรูเริ่มเลือกเป้าหมายแล้ว เลือกตัวที่เหมาะจะตีเหมือนกันนะ',pick:'เลือกฉันเป็นไกด์เลย ฉันจะพานายไปให้ถึงเป้าหมาย',welcome:'ยินดีต้อนรับสู่โลกใบนี้ ค่อย ๆ เรียนไปทีละอย่าง ไม่ต้องรีบนะ',summon:'เอาล่ะ! เรียกนักรบของนายออกมาได้เลย!',attack:'ลองโจมตีศัตรูดู ไม่ต้องรีบ ตั้งใจเล็งให้ดี',hp:'ดูพลังชีวิตของนายด้วยนะ แล้วเอาตัวรอดให้ได้',test:'ศัตรูแรงขึ้นนิดหน่อย แต่นายทำได้',boss:'ด่านสุดท้ายของเขตนี้ ใช้ทุกอย่างที่เรียนมาเลย!',win:'เก่งมาก! ไปต่อกันเลย'},
+ nu:{turn:'ดูเฟสที่มุมจอก่อนกดทุกครั้ง จะไม่พลาดลำดับ',target:'ดูค่า HP กับ ATK ของเป้าหมายก่อนเลือกตี',pick:'ฉันจะช่วยอธิบายรายละเอียดการ์ดให้เอง',welcome:'ลองดูข้อมูลการ์ดก่อนนะ แล้วค่อยตัดสินใจ',summon:'ลองดูข้อมูลการ์ดก่อน แล้วค่อยเรียกออกมา',attack:'เล็งให้ดี ดูค่าพลังของทั้งสองฝั่งก่อนโจมตี',hp:'ดูทั้ง HP ของตัวละคร และ LP ของเรา แล้วจะตัดสินใจง่ายขึ้น',test:'ลองอ่านการ์ดของศัตรูก่อน จะเห็นว่าเขาแรงแค่ไหน',boss:'อ่านการ์ดบอสให้ละเอียดก่อนเริ่มนะ',win:'ทำได้ดีมาก ข้อมูลช่วยให้ชนะได้จริง'},
+ add:{turn:'เทิร์นเราก็ลุย จบเทิร์นก็รอดู ง่ายนิดเดียว!',target:'เลือกตัวที่ตีแล้วคุ้มที่สุดเลย!',pick:'เลือกฉันสิ! สู้กันให้สนุกเลย!',welcome:'เรียนไปสู้ไป เดี๋ยวก็เป็นเอง!',summon:'เรียกมาเลย! ฉันอยากเห็นแล้วว่าจะสู้ได้แค่ไหน!',attack:'ตีเลย! ไม่ต้องกลัวพลาด!',hp:'อย่าให้เลือดหมดล่ะ แต่ลุยไปก่อน!',test:'ศัตรูเริ่มแรงแล้ว ยิ่งสนุกเลย!',boss:'ถึงบอสแล้ว! ลุยเลย!',win:'สุดยอด! ไปต่อ!'},
+ ball:{turn:'จำลำดับไว้: ลงการ์ด ต่อสู้ จบเทิร์น แล้วจะวางแผนง่ายขึ้น',target:'ตัวไหนเลือดน้อย ตัวไหนตีแรง จดไว้ในหัวก่อนเลือกเป้า',pick:'ฉันจะช่วยวางแผนให้',welcome:'ค่อย ๆ เรียนรู้ ทีละขั้น ก็พอ',summon:'การ์ดใบนี้เหมาะกับสถานการณ์ตอนนี้ ลองเรียกดู',attack:'ดูว่าตัวไหนตีได้คุ้มที่สุด แล้วค่อยโจมตี',hp:'รักษาตัวละครไว้ จะวางแผนต่อได้ง่ายกว่า',test:'ศัตรูแรงขึ้น คิดก่อนตีนะ',boss:'บอสประจำเขต เตรียมแผนให้ดี',win:'แผนได้ผล ไปต่อกัน'}};
+const ADV_R=[
+ {n:'เขต 1 แผ่นดินเริ่มต้น',learn:['ลงการ์ด','โจมตี','ดู HP / LP'],boss:'a1-06',bossCard:'1GOKU-015',bossName:'GUIDETEN',s:[
  {id:'1-01',n:'ยินดีต้อนรับสู่โลกใบนี้',type:'สอน',goal:'รู้จักหน้าจอ ชีวิต (LP) และการ์ดบนมือ',tut:0,say:'welcome'},
  {id:'1-02',n:'อัญเชิญครั้งแรก',type:'ฝึก',goal:'ลงตัวละครลงสนาม',tut:1,say:'summon'},
  {id:'1-03',n:'โจมตีครั้งแรก',type:'ต่อสู้',goal:'โจมตีศัตรูให้ได้',duel:'a1-03',say:'attack'},
  {id:'1-04',n:'รอดให้ได้',type:'ท้าทาย',goal:'ดู HP ตัวละครกับ LP ของคุณ แล้วเอาตัวรอด',duel:'a1-04',say:'hp'},
  {id:'1-05',n:'ทดสอบนักรบ',type:'ศัตรูเก่ง',goal:'สู้กับศัตรูที่ตีแรงขึ้นเล็กน้อย',duel:'a1-05',say:'test'},
- {id:'1-06',n:'ผู้พิทักษ์แรก',type:'บอส',goal:'เอาชนะ GUIDETEN',duel:'a1-06',say:'boss',boss:'1GOKU-015'}];
+ {id:'1-06',n:'ผู้พิทักษ์แรก',type:'บอส',goal:'เอาชนะ GUIDETEN',duel:'a1-06',say:'boss',boss:'1GOKU-015'}]},
+ {n:'เขต 2 ชายแดนสงคราม',learn:['เฟสและจบเทิร์น','เลือกเป้าหมาย','ดูแล HP'],boss:'a2-06',bossCard:'BADGUY-015',bossName:'BADGUY',s:[
+ {id:'2-01',n:'ช่องเขาหิน',type:'สอน',goal:'เข้าใจลำดับเฟสและการจบเทิร์น',tut:2,say:'turn'},
+ {id:'2-02',n:'ท่าตั้งรับ',type:'ฝึก',goal:'โจมตี ดูผลสวนกลับ และชนะ',tut:3,say:'attack'},
+ {id:'2-03',n:'เส้นทางนักล่า',type:'ต่อสู้',goal:'สู้กับศัตรูที่เลือกเป้าหมาย',duel:'a2-03',say:'target'},
+ {id:'2-04',n:'นักรบบาดเจ็บ',type:'ท้าทาย',goal:'ดูแลตัวละครที่เลือดน้อย',duel:'a2-04',say:'hp'},
+ {id:'2-05',n:'บททดสอบนักลอบสังหาร',type:'ศัตรูเก่ง',goal:'วางลำดับการโจมตีให้ดี',duel:'a2-05',say:'test'},
+ {id:'2-06',n:'ผู้ไร้ความปรานี',type:'บอส',goal:'เอาชนะ BADGUY (ตีแรงขึ้นเมื่อเป้าหมาย HP น้อยกว่ามัน)',duel:'a2-06',say:'boss',boss:'BADGUY-015'}]}];
+let ADV_RI=0,ADV_S=ADV_R[0].s;
+const advRegion=i=>{ADV_RI=i;ADV_S=ADV_R[i].s};
+const advRUnlocked=i=>i===0||STV.cleared.has(ADV_R[i-1].boss);
+const advBossN=()=>ADV_R.filter(r=>STV.cleared.has(r.boss)).length;
 const ADV_POS={l:[[10,72],[27,56],[44,68],[60,50],[75,36],[89,22]],p:[[18,82],[62,72],[30,58],[66,46],[34,32],[70,18]]};
 const advGet=()=>{try{const g=localStorage.getItem('vcz_adv_guide');return ADV_G[g]?g:null}catch(e){return null}};
 const advSet=g=>{try{localStorage.setItem('vcz_adv_guide',g)}catch(e){}};
@@ -3007,18 +3020,20 @@ async function advHome(){
  if(!advGet()){advGuidePick();return}
  const{r,m}=stPage(['ADVENTURE','เขต 1'],()=>{stClose();lobby()});m.append(stE('p','stm-sub','กำลังโหลด…'));
  try{await advLoad()}catch(e){m.textContent='';m.append(stE('p','stm-sub','โหลด Adventure ไม่ได้ในตอนนี้ ลองใหม่ภายหลัง'));return}
+ {let ri=0;ADV_R.forEach((r,k)=>{if(advRUnlocked(k)&&!STV.cleared.has(r.boss))ri=k});if(!ADV_R.some((r,k)=>advRUnlocked(k)&&!STV.cleared.has(r.boss)))ri=ADV_R.length-1;advRegion(ri)}
  advMap()}
 function advMap(){
  STV.mode='advmap';const g=advGet(),nx=advNext(),done=ADV_S.filter(advDone).length;
- const{r,m}=stPage(['ADVENTURE','เขต 1 แผ่นดินเริ่มต้น'],()=>{stClose();lobby()},stE('span','stm-chip','ด่าน '+done+' / '+ADV_S.length));r.classList.add('adv');
+ const{r,m}=stPage(['ADVENTURE',ADV_R[ADV_RI].n],()=>{stClose();lobby()},stE('span','stm-chip','ด่าน '+done+' / '+ADV_S.length));r.classList.add('adv');
  const lay=stE('div','adv-lay'),map=stE('div','adv-map'),pos=stLand()?ADV_POS.l:ADV_POS.p;
  map.append(stImg('follow-you',stLand()?'map-wide':'map-tall','adv-mapimg',''),stE('div','adv-shade'));
  ADV_S.forEach((s,i)=>{const d=advDone(s),o=advUnlocked(i),b=stE('button','adv-nd'+(d?' done':o?(i===nx?' cur':''):' lock')+(s.boss?' boss':''));b.style.left=pos[i][0]+'%';b.style.top=pos[i][1]+'%';
   b.append(stE('span','adv-ndn',d?'✔':s.boss?'👑':String(i+1)),stE('span','adv-ndl',s.id+' '+s.n));b.setAttribute('aria-label','ด่าน '+s.id+' '+s.n+(d?' ผ่านแล้ว':o?'':' ยังล็อก'));
   if(o)b.onclick=()=>advStage(i);else b.disabled=true;map.append(b)});
- const side=stE('aside','adv-side');side.append(advBubble(g,nx<0?'win':ADV_S[nx].say,nx<0?5:1));
- const lr=stE('div','adv-learn');lr.append(stE('b','','สิ่งที่เรียนในเขตนี้'));['ลงการ์ด','โจมตี','ดู HP / LP'].forEach(t=>lr.append(stE('span','stm-chip',t)));side.append(lr);
- const a=stE('div','adv-acts');a.append(stBtn(nx<0?'เล่นด่านซ้ำ ›':'เล่นต่อ ›',()=>advStage(nx<0?ADV_S.length-1:nx),'stm-pri'),stBtn('📖 สมุดบอส '+(STV.cleared.has('a1-06')?1:0)+'/42',()=>advBook(),'stm-sec'),stBtn('เปลี่ยนไกด์',()=>advGuidePick(),'stm-sec'));side.append(a);
+ const tabs=stE('div','adv-rt');ADV_R.forEach((r,k)=>{const u=advRUnlocked(k),t=stE('button','adv-rb'+(k===ADV_RI?' on':''),'เขต '+(k+1)+(u?'':' 🔒'));if(u)t.onclick=()=>{advRegion(k);advMap()};else t.disabled=true;tabs.append(t)});
+ const side=stE('aside','adv-side');side.append(tabs,advBubble(g,nx<0?'win':ADV_S[nx].say,nx<0?5:1));
+ const lr=stE('div','adv-learn');lr.append(stE('b','','สิ่งที่เรียนในเขตนี้'));ADV_R[ADV_RI].learn.forEach(t=>lr.append(stE('span','stm-chip',t)));side.append(lr);
+ const a=stE('div','adv-acts');a.append(stBtn(nx<0?'เล่นด่านซ้ำ ›':'เล่นต่อ ›',()=>advStage(nx<0?ADV_S.length-1:nx),'stm-pri'),stBtn('📖 สมุดบอส '+advBossN()+'/42',()=>advBook(),'stm-sec'),stBtn('เปลี่ยนไกด์',()=>advGuidePick(),'stm-sec'));side.append(a);
  lay.append(map,side);m.append(lay)}
 function advStage(i){
  const s=ADV_S[i],g=advGet(),d=s.duel?stDuelOf(s.duel):null,cl=advDone(s);STV.mode='advstage';
@@ -3029,7 +3044,7 @@ function advStage(i){
  const row=(a,b)=>{const x=stE('div','stm-row');x.append(stE('span','',a),stE('span','stm-tag',b));p.append(x)};
  row('เป้าหมาย',s.goal);
  if(d){row('คู่ต่อสู้',d.enemyName+' · บอทระดับง่าย');row('ชนะรับ','+10 Point ต่อครั้ง (ตามเพดานรายวันของ Story)');
-  if(s.boss)row('รางวัลชนะครั้งแรก',cl?'ได้รับแล้ว':'การ์ด GUIDETEN Lv.15 × 1 (รวมการ์ดฟรี = 2/3)')}else row('รางวัล','ไม่มี (ด่านสอน)');
+  if(s.boss)row('รางวัลชนะครั้งแรก',cl?'ได้รับแล้ว':'การ์ด '+ADV_R[ADV_RI].bossName+' Lv.15 × 1 (รวมการ์ดฟรี = 2/3)')}else row('รางวัล','ไม่มี (ด่านสอน)');
  p.append(advBubble(g,s.say,s.boss?6:1));
  const a=stE('div','stm-acts');
  if(s.tut!=null)a.append(stBtn(cl?'เรียนซ้ำ':'เริ่มเรียน',()=>{stClose();TUT.begin(s.tut)},'stm-pri'));
@@ -3039,8 +3054,8 @@ function advStage(i){
  lay.append(art,p);m.append(lay)}
 function advBook(){
  const{r,m}=stPage(['ADVENTURE','สมุดบอส'],()=>advMap());r.classList.add('adv');
- const n=STV.cleared.has('a1-06')?1:0;m.append(stE('h2','stm-h2','สมุดบอส '+n+' / 42'),stE('p','stm-sub','เขต 1 แผ่นดินเริ่มต้น · เขตอื่นเปิดเร็ว ๆ นี้'));
- const g=stE('div','adv-bk'),c=stE('div','adv-bc'+(n?' got':''));const im=stE('img','');im.alt='GUIDETEN';im.draggable=false;im.src=advCard('1GOKU-015');im.onerror=()=>im.remove();c.append(im,stE('b','',n?'GUIDETEN':'???'),stE('small','',n?'ชนะแล้ว':'ผู้พิทักษ์แรก'));g.append(c);m.append(g)}
+ const n=advBossN();m.append(stE('h2','stm-h2','สมุดบอส '+n+' / 42'),stE('p','stm-sub','เขต 1-2 เปิดแล้ว · เขตอื่นเปิดเร็ว ๆ นี้'));
+ const g=stE('div','adv-bk');ADV_R.forEach(R=>{const got=STV.cleared.has(R.boss),c=stE('div','adv-bc'+(got?' got':''));const im=stE('img','');im.alt=R.bossName;im.draggable=false;im.src=advCard(R.bossCard);im.onerror=()=>im.remove();c.append(im,stE('b','',got?R.bossName:'???'),stE('small','',got?'ชนะแล้ว':R.n));g.append(c)});m.append(g)}
 
 /* group-art banner on non-lobby pages (owner 2026-12-14) */
 (()=>{const m=document.getElementById('md');if(!m)return;new MutationObserver(()=>{if(document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.classList.contains('pvf'))return;const bx=m.querySelector('.box');if(!bx||!bx.querySelector('.nav')||bx.querySelector('.grpban'))return;const im=document.createElement('img');im.className='grpban';im.src='/assets/lobby/char/group-banner.webp';im.alt='';im.loading='lazy';bx.insertBefore(im,bx.firstChild)}).observe(m,{childList:true,subtree:true})})();

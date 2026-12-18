@@ -200,6 +200,203 @@
    "level": "easy",
    "pays": true,
    "rewardCard": "1GOKU-015"
+  },
+  {
+   "id": "a2-03",
+   "enemyName": "นักล่าแห่งช่องเขา",
+   "enemyCard": "LINLADA-015",
+   "deck": [
+    "LINLADA-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "MELON-015",
+    "MELON-015",
+    "MELON-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015"
+   ],
+   "level": "easy",
+   "pays": true
+  },
+  {
+   "id": "a2-04",
+   "enemyName": "นักรบบาดเจ็บ",
+   "enemyCard": "MELON-015",
+   "deck": [
+    "MELON-015",
+    "MELON-015",
+    "MELON-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "LINLADA-015"
+   ],
+   "level": "easy",
+   "pays": true
+  },
+  {
+   "id": "a2-05",
+   "enemyName": "การทดสอบนักลอบสังหาร",
+   "enemyCard": "BACKJI-015",
+   "deck": [
+    "BACKJI-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "MELON-015"
+   ],
+   "level": "easy",
+   "pays": true
+  },
+  {
+   "id": "a2-06",
+   "enemyName": "BADGUY",
+   "enemyCard": "BADGUY-015",
+   "deck": [
+    "BADGUY-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "LINLADA-015",
+    "MELON-015",
+    "MELON-015",
+    "MELON-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "GOD-WA-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015"
+   ],
+   "level": "easy",
+   "pays": true,
+   "rewardCard": "BADGUY-015"
   }
  ],
  "chapters": [
@@ -344,6 +541,150 @@
     {
      "kind": "end",
      "text": "จบเขต 1"
+    }
+   ]
+  },
+  {
+   "id": "r2-battle-frontier",
+   "title": "เขต 2 ชายแดนสงคราม",
+   "nodes": [
+    {
+     "kind": "hub",
+     "prompt": "เลือกด่านถัดไป",
+     "targets": [
+      {
+       "id": "s2-03",
+       "label": "2-03 เส้นทางนักล่า",
+       "card": "LINLADA-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ศัตรูเริ่มเลือกเป้าหมายแล้ว ดูให้ดีว่าเขาเล็งตัวไหน"
+          }
+         ]
+        }
+       ],
+       "duel": "a2-03",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "อ่านเกมได้ดีมาก!"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 40,
+        "y": 60
+       }
+      },
+      {
+       "id": "s2-04",
+       "label": "2-04 นักรบบาดเจ็บ",
+       "card": "MELON-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ตัวที่เลือดน้อยอย่าปล่อยให้โดนตีง่าย ๆ"
+          }
+         ]
+        }
+       ],
+       "duel": "a2-04",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ดูแลทีมได้ดี"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 58,
+        "y": 48
+       }
+      },
+      {
+       "id": "s2-05",
+       "label": "2-05 บททดสอบนักลอบสังหาร",
+       "card": "BACKJI-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "นักลอบสังหารมาแล้ว ดูลำดับการโจมตีให้ดี"
+          }
+         ]
+        }
+       ],
+       "duel": "a2-05",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ผ่านการทดสอบ!"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 72,
+        "y": 40
+       }
+      },
+      {
+       "id": "s2-06",
+       "label": "2-06 ผู้ไร้ความปรานี",
+       "card": "BADGUY-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "BADGUY ตีแรงขึ้นเมื่อเป้าหมายมี HP น้อยกว่ามัน ระวังตัวที่เลือดน้อยให้ดี"
+          }
+         ]
+        }
+       ],
+       "duel": "a2-06",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "นายชนะ BADGUY แล้ว!"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 86,
+        "y": 24
+       }
+      }
+     ]
+    },
+    {
+     "kind": "end",
+     "text": "จบเขต 2"
     }
    ]
   }

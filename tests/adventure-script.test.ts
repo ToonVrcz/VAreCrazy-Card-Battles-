@@ -7,9 +7,10 @@ const s = () => getScript('adventure')!;
 describe('Adventure script (Region 1)', () => {
   it('validates against the card pool', () => { expect(validateScript(s(), pool)).toEqual([]); });
   it('has stages 1-03..1-06, all easy bots', () => {
-    expect(s().duels.map(d => d.id)).toEqual(['a1-03', 'a1-04', 'a1-05', 'a1-06']);
+    expect(s().duels.map(d => d.id)).toEqual(['a1-03', 'a1-04', 'a1-05', 'a1-06', 'a2-03', 'a2-04', 'a2-05', 'a2-06']);
     expect(s().duels.every(d => d.level === 'easy')).toBe(true);
   });
+  it('Region 2 boss is BADGUY and rewards its card', () => { const d = s().duels[7]; expect(d.enemyCard).toBe('BADGUY-015'); expect(d.rewardCard).toBe('BADGUY-015'); expect(d.deck.filter(c => c === 'BADGUY-015')).toHaveLength(3); });
   it('the main boss is GUIDETEN (1GOKU-015) in the last stage', () => { const d = s().duels[3]; expect(d.enemyCard).toBe('1GOKU-015'); expect(d.deck.filter(c => c === '1GOKU-015')).toHaveLength(3); });
   it('enemy decks are plain: Lv.15 characters only (easy-first rule)', () => {
     for (const d of s().duels) { expect(d.deck).toHaveLength(40); expect(d.deck.every(c => /-015$/.test(c))).toBe(true); expect(d.evo ?? []).toEqual([]); }

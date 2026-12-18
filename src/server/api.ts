@@ -156,6 +156,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       }
       if (path === '/api/admin/story' && m === 'GET') return send(res, 200, await new Features(svc).storyStatus(u));
       if (path === '/api/admin/story' && m === 'PUT') return send(res, 200, await new Features(svc).setStory(u, JSON.parse((await body(req)).toString() || '{}')));
+      if (path === '/api/admin/adventure' && m === 'GET') return send(res, 200, await new Features(svc).adventureStatus(u));
+      if (path === '/api/admin/adventure' && m === 'PUT') return send(res, 200, await new Features(svc).setAdventure(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);
       if (path === '/api/logout' && m === 'POST') { await svc.logout(token); return send(res, 200, { ok: true }); }
       if (path === '/api/cards' && m === 'GET') return send(res, 200, await svc.listCards(u, { status: url.searchParams.get('status') || undefined, q: url.searchParams.get('q') || undefined }));
