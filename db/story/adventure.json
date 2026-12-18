@@ -1,0 +1,350 @@
+{
+ "id": "adventure",
+ "title": "Adventure: The Lost World",
+ "cover": "cover-wide",
+ "items": [],
+ "duels": [
+  {
+   "id": "a1-03",
+   "enemyName": "นักเดินทางหน้าใหม่",
+   "enemyCard": "BABY-015",
+   "deck": [
+    "BABY-015",
+    "BABY-015",
+    "BABY-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "ZEESKY-015"
+   ],
+   "level": "easy",
+   "pays": true
+  },
+  {
+   "id": "a1-04",
+   "enemyName": "ผู้พิทักษ์หมู่บ้าน",
+   "enemyCard": "WENDYWENDIE-015",
+   "deck": [
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "BABY-015"
+   ],
+   "level": "easy",
+   "pays": true
+  },
+  {
+   "id": "a1-05",
+   "enemyName": "นักรบทดสอบ",
+   "enemyCard": "THAI32-015",
+   "deck": [
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "I-M-GRAPE-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "BACKJI-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "PKXCY-015",
+    "PKXCY-015",
+    "PKXCY-015",
+    "MIKI-015",
+    "MIKI-015",
+    "MIKI-015",
+    "THAI26-015",
+    "THAI26-015",
+    "THAI26-015",
+    "CHAEM-015"
+   ],
+   "level": "easy",
+   "pays": true
+  },
+  {
+   "id": "a1-06",
+   "enemyName": "GUIDETEN",
+   "enemyCard": "1GOKU-015",
+   "deck": [
+    "1GOKU-015",
+    "1GOKU-015",
+    "1GOKU-015",
+    "BABY-015",
+    "BABY-015",
+    "BABY-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "BADGUY-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "FOLLOW-YOU-015",
+    "TAN-015",
+    "TAN-015",
+    "TAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "I-M-GRAPE-015"
+   ],
+   "level": "easy",
+   "pays": true
+  }
+ ],
+ "chapters": [
+  {
+   "id": "r1-beginning-land",
+   "title": "เขต 1 แผ่นดินเริ่มต้น",
+   "nodes": [
+    {
+     "kind": "hub",
+     "prompt": "เลือกด่านถัดไป",
+     "targets": [
+      {
+       "id": "s1-03",
+       "label": "1-03 โจมตีครั้งแรก",
+       "card": "BABY-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ลองโจมตีศัตรูดูสิ ไม่ต้องรีบ"
+          }
+         ]
+        }
+       ],
+       "duel": "a1-03",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "เก่งมาก! โจมตีได้แล้ว"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 40,
+        "y": 60
+       }
+      },
+      {
+       "id": "s1-04",
+       "label": "1-04 รอดให้ได้",
+       "card": "WENDYWENDIE-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ดูพลังชีวิตของนายด้วยนะ"
+          }
+         ]
+        }
+       ],
+       "duel": "a1-04",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "รอดมาได้แล้ว!"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 58,
+        "y": 48
+       }
+      },
+      {
+       "id": "s1-05",
+       "label": "1-05 ทดสอบนักรบ",
+       "card": "THAI32-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ศัตรูตีแรงขึ้นหน่อย แต่นายทำได้"
+          }
+         ]
+        }
+       ],
+       "duel": "a1-05",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ผ่านการทดสอบแล้ว"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 72,
+        "y": 40
+       }
+      },
+      {
+       "id": "s1-06",
+       "label": "1-06 ผู้พิทักษ์แรก",
+       "card": "1GOKU-015",
+       "before": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "ด่านสุดท้ายของเขตนี้ ใช้ทุกอย่างที่เรียนมาเลย"
+          }
+         ]
+        }
+       ],
+       "duel": "a1-06",
+       "after": [
+        {
+         "kind": "scene",
+         "lines": [
+          {
+           "who": "ไกด์",
+           "text": "นายชนะผู้พิทักษ์แรกแล้ว!"
+          }
+         ]
+        }
+       ],
+       "map": {
+        "x": 86,
+        "y": 24
+       }
+      }
+     ]
+    },
+    {
+     "kind": "end",
+     "text": "จบเขต 1"
+    }
+   ]
+  }
+ ]
+}
