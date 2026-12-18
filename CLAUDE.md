@@ -51,6 +51,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-18, Adventure analytics + switch ON: web + edge `api` v76, no migration)
+Next new migration = 093. Edge `api` v76 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s62` (commit 2c2ac3b); rollback refs, do not delete: `s61` (v75), `s60` (v74), `s59`. Owner turned the Adventure switch ON for everyone (flag `adventure` in `feature_flags`, 2026-12-18; Admin page can turn it off again).
+- Events `adventure_guide_picked`, `adventure_stage_started`, `adventure_stage_result` (outcome, turns), `adventure_boss_defeated` with props `stage` (duel id like `a1-03`, tutorial stages `1-01`) and `guide`. Query in `docs/ux/funnel-queries.sql`. Next: read real data after players try it.
+
 ## Status (2026-12-18, Adventure Region 2 + Admin switch DEPLOYED: web + edge `api` v75, no migration)
 Next new migration = 093. Edge `api` v75 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s61` (commit 3219a40); rollback refs, do not delete: `s60` (v74), `s59` (v73). Web: merged `feat/adventure-region2`.
 - Admin page "Adventure เปิด/ปิด" (super_admin; `GET/PUT /api/admin/adventure`, flag `adventure` in `feature_flags`, no row = OFF, exposed in `/api/play/features`). Client-only gating (`advon` class); `/play?adv=1` still previews while OFF. Switch is OFF until the owner flips it.
