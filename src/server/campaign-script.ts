@@ -20,6 +20,7 @@ export function validateScript(input: unknown, pool: Map<string, CardDef>): stri
     if (duelIds.has(d.id)) out.push(`duel ${d.id}: duplicate id`); duelIds.add(d.id);
     const e = validateDeck(d.deck, pool); if (e) out.push(`duel ${d.id}: enemy deck: ${e}`);
     if (d.playerDeck) { const pe = validateDeck(d.playerDeck, pool); if (pe) out.push(`duel ${d.id}: player deck: ${pe}`); }
+    if (d.rewardCard && !pool.has(d.rewardCard)) out.push(`duel ${d.id}: unknown rewardCard ${d.rewardCard}`);
     if (!pool.has(d.enemyCard)) out.push(`duel ${d.id}: unknown enemyCard ${d.enemyCard}`);
     if (d.item) { if (!items.has(d.item)) out.push(`duel ${d.id}: item ${d.item} is not in items`); else if (granted.has(d.item)) out.push(`duel ${d.id}: item ${d.item} is granted by another duel too`); granted.add(d.item); }
   }

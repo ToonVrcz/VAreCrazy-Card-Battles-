@@ -15,7 +15,7 @@ duels = [
  dict(id='a1-03', enemyName='นักเดินทางหน้าใหม่', enemyCard=weak[0], deck=deck(weak[0], weak), level='easy', pays=True),
  dict(id='a1-04', enemyName='ผู้พิทักษ์หมู่บ้าน', enemyCard=weak[1], deck=deck(weak[1], weak[1:] + weak[:1]), level='easy', pays=True),
  dict(id='a1-05', enemyName='นักรบทดสอบ', enemyCard=mid[0], deck=deck(mid[0], mid), level='easy', pays=True),
- dict(id='a1-06', enemyName='GUIDETEN', enemyCard='1GOKU-015', deck=deck('1GOKU-015', weak[:13]), level='easy', pays=True),
+ dict(id='a1-06', enemyName='GUIDETEN', enemyCard='1GOKU-015', deck=deck('1GOKU-015', weak[:13]), level='easy', pays=True, rewardCard='1GOKU-015'),
 ]
 sc = lambda *lines: [dict(kind='scene', lines=[dict(who='ไกด์', text=t) for t in lines])]
 targets = [

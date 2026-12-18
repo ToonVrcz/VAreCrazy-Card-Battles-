@@ -4,7 +4,7 @@ import { act, type Game, type Action } from '../engine/game.ts';
 import { botPick, type BotLevel } from '../engine/bot.ts';
 import { mover, turnLen, forfeit, type RoomMeta } from '../engine/turn-timer.ts';
 
-export interface CampaignMeta { story: string; duel: string; pays: boolean; item: string | null; level: BotLevel; scripted?: boolean; tier?: 'easy' | 'normal' | 'hard' }
+export interface CampaignMeta { story: string; duel: string; pays: boolean; item: string | null; rewardCard?: string; level: BotLevel; scripted?: boolean; tier?: 'easy' | 'normal' | 'hard' }
 export const BOT_SEAT = 1 as const;
 export const BOT_ACTION_CAP = 400, BOT_FORCE_CAP = 20;
 export type CampaignRoomMeta = RoomMeta & { campaign?: CampaignMeta };

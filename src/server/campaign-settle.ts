@@ -3,8 +3,9 @@ import type { Game } from '../engine/game.ts';
 import type { RoomMeta } from '../engine/turn-timer.ts';
 import type { CampaignMeta } from './campaign-bot.ts';
 import { CAMPAIGN, POINTS_BY_LEVEL, dailyUsed } from './campaign-rules.ts';
+import { DUP_REFUND, copyCap } from './economy.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
-export interface CampaignResult { won: boolean; paid: number; firstClear: boolean; item: string | null; advance?: boolean }
+export interface CampaignResult { won: boolean; paid: number; firstClear: boolean; item: string | null; advance?: boolean; card?: { id: string; granted: boolean; refund: number } }
 
 export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Game, meta: RoomMeta & { campaign: CampaignMeta; campaignResult?: CampaignResult }): Promise<void> {
   if (g.winner === null || meta.campaignResult) return;
@@ -31,5 +32,23 @@ export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Gam
     await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story',$2,0,$3)`, [pid, paid, `${c.story}:${c.duel}`]);
   }
   await log(true);
-  meta.campaignResult = { won: true, paid, firstClear, item: firstClear ? c.item : null };
+  // Boss reward (Adventure Mode): the first clear gives the boss's Lv.15 card (copy 2 of 3 with the free base copy). At the cap the Point refund of a duplicate draw is paid instead.
+  let card: CampaignResult['card'];
+  if (firstClear && c.rewardCard) {
+    const cd = (await tx.query<any>(`SELECT card_type AS type, draw_tier AS tier FROM cards WHERE character_id=$1`, [c.rewardCard])).rows[0];
+    if (cd) {
+      const have = Number((await tx.query<any>(`SELECT qty FROM player_cards WHERE player_id=$1 AND card_id=$2`, [pid, c.rewardCard])).rows[0]?.qty ?? 0);
+      if (have >= copyCap(cd.type)) {
+        const refund = DUP_REFUND[cd.tier] ?? DUP_REFUND.common;
+        await tx.query(`UPDATE players SET points = points + $2 WHERE id=$1`, [pid, refund]);
+        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story_card_refund',$2,0,$3)`, [pid, refund, c.rewardCard]);
+        card = { id: c.rewardCard, granted: false, refund };
+      } else {
+        await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.rewardCard]);
+        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story_card',0,0,$2)`, [pid, c.rewardCard]);
+        card = { id: c.rewardCard, granted: true, refund: 0 };
+      }
+    }
+  }
+  meta.campaignResult = { won: true, paid, firstClear, item: firstClear ? c.item : null, ...(card ? { card } : {}) };
 }
