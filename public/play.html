@@ -917,7 +917,7 @@ const trkMode=()=>(typeof TUT!=='undefined'&&TUT.active&&TUT.active())?'tutorial
 function trkStart(mode,first){const k=mode+':'+(ON?ON.code:BKEY);if(TKST===k)return;TKST=k;const p={mode,orient:innerHeight>innerWidth?'portrait':'landscape'};if(mode==='bot')p.level=GLV;if(first){track('first_battle_started',p)}track('battle_started',p)}
 function trkEnd(w){const m=trkMode(),k=m+':'+(ON?ON.code:BKEY);if(TKEND===k)return;TKEND=k;track('battle_completed',{mode:m,outcome:w?'win':'loss',turns:Math.min(+G.turn||0,999)})}
 track('game_opened',{orient:innerHeight>innerWidth?'portrait':'landscape',device:Math.min(innerWidth,innerHeight)<600?'phone':Math.min(innerWidth,innerHeight)<900?'tablet':'desktop'});
-addEventListener('pagehide',()=>{try{if(G&&G.winner===null&&TKST&&TKEND!==TKST&&!(ON&&ON.spec))track('battle_abandoned',{mode:trkMode()})}catch(e){}});
+addEventListener('pagehide',()=>{try{if(G&&G.winner===null&&TKST&&TKEND!==TKST&&!(ON&&ON.spec))track('battle_abandoned',{mode:trkMode(),turns:Math.min(+G.turn||0,999)})}catch(e){}});
 addEventListener('error',()=>{track('client_error',{code:'js',route:'play'})});addEventListener('unhandledrejection',()=>{track('client_error',{code:'promise',route:'play'})});
 function deckMigrate(){try{const fk='vcz_single_copy_v2'+(BETA_MODE?'_b':'');if(!ME.ok||BETA_MODE||localStorage.getItem(fk)||typeof BY==='undefined'||!BY||!Object.keys(BY).length)return;
  const over=d=>{const n={};for(const id of d.cards||[]){n[id]=(n[id]||0)+1;if(n[id]>capOf(id))return true}return false},old=DS.list.filter(over);
@@ -1025,7 +1025,7 @@ function nxsHtml(on){if(!on)return'';let seenRec=true;try{seenRec=localStorage.g
  const items=[];if(bgN()<=1)items.push('<li>⚔ <b>สรุปเกมแรก:</b> ดาเมจ = ATK ของผู้โจมตี − DEF ของเป้า (อย่างน้อย 1) และเป้าที่รอดจะสวนกลับ · ศัตรูโจมตีเราได้ในเทิร์นของเขา ดังนั้นอย่าให้ตัวเลือดน้อยอยู่หน้าสุด</li>');if(ME&&ME.ok&&!seenRec)items.push('<li>🔑 <b>บัญชีนี้ผูกกับเบราว์เซอร์นี้</b> ถ้าล้างข้อมูลหรือเปลี่ยนเครื่อง Point และการ์ดจะหาย — <button id="nxr" class="g" style="padding:3px 10px">บันทึกรหัสกู้คืน</button></li>');
  if(!items.length)return'';
  return'<div class="nxs" style="text-align:left;font-size:12.5px;background:#1b1230;border:1px solid #4a3270;border-radius:10px;padding:8px 10px;margin:6px 0"><b style="color:#ffd54a">ก้าวต่อไป</b><ul style="margin:4px 0 0;padding-left:18px;line-height:1.7">'+items.join('')+'</ul></div>'}
-function start(){SIMPASS=false;GLV=botLv();REPLAY=()=>start();BKEY=Date.now();const wasFirst=bgN()===0;CHAL=null;HFK='';NC.reset('bot'+Date.now(),0);const nb=bgN()<3&&!DS.list.length,mm=myCards(),bm=deck();G=E.createGame([mm,bm],Date.now()%1e9,Math.random()<.5?0:1,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[myExtra(mm),nb?[]:formsOf(chainsOf(bm),false)]});if(GLV==='hard'&&G.players[1].deck.length>1)G.players[1].hand.push(G.players[1].deck.shift());bgBump();trkStart('bot',wasFirst);if(nb)HINT.arm(G);loadCfg();mode=null;sel=null;snap=take();render();drive()}
+function start(){SIMPASS=false;GLV=botLv();REPLAY=()=>start();BKEY=Date.now();const wasFirst=bgN()===0;CHAL=null;HFK='';NC.reset('bot'+Date.now(),0);const nb=bgN()<3&&!DS.list.length,mm=myCards(),bm=deck();G=E.createGame([mm,bm],Date.now()%1e9,Math.random()<.5?0:1,{storyLinks:VCZE.story,fusionPairs:PAIRS,interactive:true,cfg:BOTCFG||undefined,extras:[myExtra(mm),nb?[]:formsOf(chainsOf(bm),false)]});if(GLV==='hard'&&G.players[1].deck.length>1)G.players[1].hand.push(G.players[1].deck.shift());bgBump();trkStart('bot',wasFirst);HINT.arm(G,nb?'start':'later');loadCfg();mode=null;sel=null;snap=take();render();drive()}
 function take(){const m={};G.players.forEach((p,i)=>{m['lp'+i]=+p.lp;p.field.forEach(u=>{if(u)m[u.uid]=[u.hp,u.atk+u.bonusAtk+(u.auraAtk||0),u.def+u.bonusDef+(u.auraDef||0)]})});return m}
 /* Sound effects: synthesised with WebAudio (no files, no cost). Toggle #sxb, remembered in localStorage. */
 const SFX=(()=>{let ac=null,on=true,last=0;try{on=localStorage.getItem('vcz_sfx')!=='0'}catch(e){}
@@ -2244,9 +2244,9 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
  new MutationObserver(()=>{if(!on)return;clearTimeout(timer);timer=setTimeout(tick,40)}).observe(document.body,{childList:true,subtree:true});
  return{begin,stop,seen,passive:()=>on&&cur!==7,act:a=>{if(on&&a&&a.t==='attack'){acted=true;setTimeout(tick,0)}},active:()=>on}})();
 /* ===== Beginner hints: during the first 3 bot games (or a lesson practice game) a small bubble explains the next useful thing, each tip once per game. Non-blocking; "✕ ปิด" turns hints off (vcz_hints=0). ===== */
-const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='';
+const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='',md='all';const CORE=['sum','atk','dir','next','end'],TIPK='vcz_tips',tipsSeen=()=>{try{const a=JSON.parse(localStorage.getItem(TIPK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},tipMark=id=>{try{const a=tipsSeen();if(!a.includes(id)){a.push(id);localStorage.setItem(TIPK,JSON.stringify(a))}}catch(e){}};
  const on=()=>{try{return localStorage.getItem('vcz_hints')!=='0'}catch(e){return false}},hide=()=>{if(el){el.remove();el=null}clearTimeout(tm);cur=''};
- function show(id,txt){if(cur===id)return;hide();cur=id;seen[id]=1;el=document.createElement('div');el.id='hnt';el.setAttribute('role','status');const sp=document.createElement('span');sp.textContent='💡 '+txt;const b=document.createElement('button');b.textContent='✕ ปิด';b.setAttribute('aria-label','ปิดคำแนะนำ');b.onclick=()=>{try{localStorage.setItem('vcz_hints','0')}catch(e){}hide()};el.append(sp,b);document.body.appendChild(el);tm=setTimeout(hide,9000)}
+ function show(id,txt){if(cur===id)return;hide();cur=id;seen[id]=1;if(md==='later')tipMark(id);el=document.createElement('div');el.id='hnt';el.setAttribute('role','status');const sp=document.createElement('span');sp.textContent='💡 '+txt;const b=document.createElement('button');b.textContent='✕ ปิด';b.setAttribute('aria-label','ปิดคำแนะนำ');b.onclick=()=>{try{localStorage.setItem('vcz_hints','0')}catch(e){}hide()};el.append(sp,b);document.body.appendChild(el);tm=setTimeout(hide,9000)}
  function pick(){if(!G||G.winner!==null||G.active!==0||G.pending||busy)return null;let A;try{A=E.legalActions(G)}catch(e){return null}
   const has=t=>A.some(a=>a.t===t),T=[];
   if(G.phase==='main'){
@@ -2261,8 +2261,9 @@ const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='';
     if(at.some(a=>a.to==='player'))T.push(['dir','ศัตรูไม่มีตัวละครบนสนาม โจมตีผู้เล่นตรงๆ ได้ (ลด LP ได้สูงสุด 60 ต่อครั้ง)']);
     T.push(['elm','ขอบเขียวบนเป้าหมาย = ธาตุได้เปรียบ (เสียหาย ×1.5) · ขอบแดง = เสียเปรียบ (×0.75)'])}
    else T.push(['end','โจมตีไม่ได้ตอนนี้ (เทิร์นแรก หรือยังไม่มีตัวที่พร้อม) กดจบเทิร์น'])}
-  return T.find(x=>!seen[x[0]])||null}
- return{arm(g){g0=g;seen={};hide()},
+  const ok=md==='start'?(x=>CORE.includes(x[0])):md==='later'?(x=>!CORE.includes(x[0])&&!tipsSeen().includes(x[0])):(()=>true);
+  return T.find(x=>!seen[x[0]]&&ok(x))||null}
+ return{arm(g,m){g0=g;seen={};md=m||'all';hide()},
   tick(){if(!G||g0!==G||!on()||(typeof ON!=='undefined'&&ON)||TUT.active()){hide();return}if(G.active!==0||G.winner!==null){hide();return}const p=pick();if(p)show(p[0],p[1])}}})();
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{HINT.tick()}catch(e){}return r}}
 
