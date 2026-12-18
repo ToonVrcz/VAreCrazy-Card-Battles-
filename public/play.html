@@ -2935,7 +2935,7 @@ async function storyDuel(duelId){
   const r=await API('/story/'+encodeURIComponent(STV.id)+'/duel',{method:'POST',body:JSON.stringify(body)});
   ON={code:r.code,token:r.token,seat:r.seat,campaign:{story:STV.id,duel:duelId},deckName:d.fixedDeck?'เด็คสำเร็จ':(activeDeck()?.name||'เด็คมือใหม่')};saveRoom();
   try{localStorage.setItem('vcz_story_ctx',STV.id)}catch(e){}
-  STV.dp=null;stClose();closeM();startPoll()}catch(e){toast(e.message)}}
+  if(STV.id==='adventure')track('adventure_stage_started',{stage:duelId});STV.dp=null;stClose();closeM();startPoll()}catch(e){toast(e.message)}}
 
 /* defeat art: the scene played right before that duel (the confrontation); no new art needed */
 function stDuelArt(sc,duelId){let key=null;
@@ -2951,6 +2951,7 @@ async function storyEnd(){
  let script=STV&&STV.id===c.story?STV.script:null;if(!script){try{script=(await API('/story/'+encodeURIComponent(c.story))).script}catch(e){}}
  if(!ON||ON.sEnd!==key)return;
  const d=script&&script.duels.find(x=>x.id===c.duel),w=G.winner===0,res=c.result||{},m=$('#md');
+ if(c.story==='adventure'){track('adventure_stage_result',{stage:c.duel,outcome:w?'win':'loss',turns:G.turn});if(w&&res.card)track('adventure_boss_defeated',{stage:c.duel})}
  m.className='on';m.textContent='';const box=stE('div','box govr'+(w?' win':''));box.style.textAlign='center';
  if(!w&&script){const key=stDuelArt(script,c.duel);if(key){const im=stImg(c.story,key,'',d?d.enemyName:'');im.style.cssText='width:100%;max-height:34vh;object-fit:cover;border-radius:12px;margin:0 0 8px;filter:grayscale(.55) brightness(.7) sepia(.25) hue-rotate(-20deg);box-shadow:0 0 0 2px #7a2a2a';box.append(im)}}
  box.append(stE('h2','',w?'🎉 ชนะ!':'💀 แพ้'));if(d)box.append(stE('p','',w?'คุณเอาชนะ '+d.enemyName+' ได้':d.enemyName+' ชนะไปก่อน'));
@@ -3013,7 +3014,7 @@ function advGuidePick(){
  const r=stRoot('page m adv'),bar=stE('div','stm-bar');bar.append(stBtn('‹',()=>{stClose();lobby()},'stm-bk'),stE('div','stm-crumb','ADVENTURE'));r.append(bar);
  const m=stE('main','stm-main');m.append(stE('h2','stm-h2','เลือกไกด์ของคุณ'),stE('p','stm-sub','ไกด์เปลี่ยนแค่คำพูดและหน้าตา ไม่มีโบนัสต่อสู้หรือรางวัลต่างกัน'));
  const g=stE('div','adv-pick');['toon','nu','add','ball'].forEach(k=>{const c=stE('button','adv-pc');const im=stE('img','adv-body');im.alt='';im.draggable=false;im.src='/assets/adventure/guides/'+k+'-body-front.webp?v=1';im.onerror=()=>im.remove();
-  c.append(im,stE('b','',ADV_G[k][0]),stE('small','',ADV_G[k][1]),stE('p','',ADV_L[k].pick));c.onclick=()=>{advSet(k);advHome()};g.append(c)});
+  c.append(im,stE('b','',ADV_G[k][0]),stE('small','',ADV_G[k][1]),stE('p','',ADV_L[k].pick));c.onclick=()=>{advSet(k);track('adventure_guide_picked',{guide:k});advHome()};g.append(c)});
  m.append(g);r.append(m)}
 async function advHome(){
  track('feature_opened',{feature:'adventure'});
@@ -3047,7 +3048,7 @@ function advStage(i){
   if(s.boss)row('รางวัลชนะครั้งแรก',cl?'ได้รับแล้ว':'การ์ด '+ADV_R[ADV_RI].bossName+' Lv.15 × 1 (รวมการ์ดฟรี = 2/3)')}else row('รางวัล','ไม่มี (ด่านสอน)');
  p.append(advBubble(g,s.say,s.boss?6:1));
  const a=stE('div','stm-acts');
- if(s.tut!=null)a.append(stBtn(cl?'เรียนซ้ำ':'เริ่มเรียน',()=>{stClose();TUT.begin(s.tut)},'stm-pri'));
+ if(s.tut!=null)a.append(stBtn(cl?'เรียนซ้ำ':'เริ่มเรียน',()=>{track('adventure_stage_started',{stage:s.id});stClose();TUT.begin(s.tut)},'stm-pri'));
  else a.append(stBtn(cl?'สู้ซ้ำ ⚔':'เตรียมเด็คและสู้ ⚔',()=>stDeckPrep(s.duel),'stm-pri'));
  a.append(stBtn('กลับแผนที่',()=>advMap(),'stm-sec'));p.append(a);
  if(s.tut!=null)p.append(stNote('จบบทแล้วกลับมาที่ Adventure เพื่อไปด่านต่อไป'));

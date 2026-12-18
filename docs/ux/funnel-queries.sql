@@ -20,3 +20,13 @@ WITH f AS (SELECT player_id, min((at AT TIME ZONE 'Asia/Bangkok')::date) d0 FROM
 SELECT count(*) AS cohort, count(*) FILTER (WHERE EXISTS (SELECT 1 FROM player_events e WHERE e.player_id=f.player_id AND (e.at AT TIME ZONE 'Asia/Bangkok')::date = f.d0+1)) AS returned_d1 FROM f WHERE d0 < (now() AT TIME ZONE 'Asia/Bangkok')::date;
 -- 8) Client errors by code
 SELECT props->>'code' AS code, count(*) FROM player_events WHERE name='client_error' AND at > now() - interval '1 day' GROUP BY 1;
+
+-- Adventure (2026-12-18): where do players stop? one row per stage with starts, wins, losses, distinct players
+SELECT props->>'stage' AS stage,
+       count(*) FILTER (WHERE name='adventure_stage_started') AS started,
+       count(*) FILTER (WHERE name='adventure_stage_result' AND props->>'outcome'='win') AS wins,
+       count(*) FILTER (WHERE name='adventure_stage_result' AND props->>'outcome'='loss') AS losses,
+       count(DISTINCT session) AS sessions
+FROM player_events WHERE name LIKE 'adventure_%' AND props ? 'stage' GROUP BY 1 ORDER BY 1;
+-- guide choice
+SELECT props->>'guide' AS guide, count(*) FROM player_events WHERE name='adventure_guide_picked' GROUP BY 1;

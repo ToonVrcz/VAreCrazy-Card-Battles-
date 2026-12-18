@@ -46,3 +46,9 @@ it('keeps the abandon context (turns, LP, phase, whose turn) and drops bad value
   expect(e.props).toEqual({ mode: 'bot', turns: 7, lp: 40, foe: 55, ph: 'battle', mine: '1' });
   expect(cleanEvent({ name: 'battle_abandoned', session: 'abcdefgh1234', props: { ph: 'x<y', mine: '2' } })!.props).toEqual({});
 });
+it('accepts the Adventure events with stage/guide codes and rejects bad ones', () => {
+  expect(cleanEvent({ name: 'adventure_stage_result', session: 'abcdefgh1234', props: { stage: 'a1-03', outcome: 'win', turns: 9, evil: 'x' } })!.props).toEqual({ stage: 'a1-03', outcome: 'win', turns: 9 });
+  expect(cleanEvent({ name: 'adventure_guide_picked', session: 'abcdefgh1234', props: { guide: 'toon' } })!.props).toEqual({ guide: 'toon' });
+  expect(cleanEvent({ name: 'adventure_boss_defeated', session: 'abcdefgh1234', props: { stage: 'a2-06' } })).toMatchObject({ name: 'adventure_boss_defeated' });
+  expect(cleanEvent({ name: 'adventure_stage_started', session: 'abcdefgh1234', props: { stage: '<script>' } })!.props).toEqual({});
+});

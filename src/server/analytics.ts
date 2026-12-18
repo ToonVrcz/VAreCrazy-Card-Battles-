@@ -2,14 +2,14 @@ import type { CardService } from './service.ts';
 import { Economy } from './economy.ts';
 
 /** Minimal funnel analytics. Never throws to the caller and never blocks a battle: every failure is swallowed (events are dropped). */
-const NAMES = new Set(['game_opened', 'profile_created', 'first_battle_started', 'battle_started', 'battle_completed', 'battle_abandoned', 'tutorial_step_completed', 'feature_opened', 'next_action_selected', 'result_shown', 'next_action_shown', 'client_error', 'connection_issue']);
+const NAMES = new Set(['game_opened', 'profile_created', 'first_battle_started', 'battle_started', 'battle_completed', 'battle_abandoned', 'tutorial_step_completed', 'feature_opened', 'next_action_selected', 'result_shown', 'next_action_shown', 'client_error', 'connection_issue', 'adventure_guide_picked', 'adventure_stage_started', 'adventure_stage_result', 'adventure_boss_defeated']);
 /** Allowlisted props: key -> allowed values (null = short code string [a-z0-9_.-]{1,24} or small integer). */
 const PROPS: Record<string, string[] | null> = {
   mode: ['bot', 'online', 'story', 'tournament', 'tutorial', 'test'],
   outcome: ['win', 'loss', 'draw', 'quit'],
   level: ['easy', 'normal', 'hard'],
   first: ['1', '0'], orient: ['portrait', 'landscape'], device: ['phone', 'tablet', 'desktop'],
-  turns: null, lp: null, foe: null, ph: ['main', 'battle'], mine: ['1', '0'], step: null, feature: null, action: null, code: null, route: null, v: null,
+  turns: null, lp: null, foe: null, ph: ['main', 'battle'], mine: ['1', '0'], step: null, stage: null, guide: null, feature: null, action: null, code: null, route: null, v: null,
 };
 const CODE = /^[a-z0-9_.-]{1,24}$/i;
 
