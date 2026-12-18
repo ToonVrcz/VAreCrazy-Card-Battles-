@@ -40,3 +40,9 @@ describe('player funnel events (migration 085)', () => {
     expect(await an.track(undefined, { name: 'game_opened', session: 'zzzzzzzz9' })).toBe(false);
   });
 });
+
+it('keeps the abandon context (turns, LP, phase, whose turn) and drops bad values', () => {
+  const e = cleanEvent({ name: 'battle_abandoned', session: 'abcdefgh1234', props: { mode: 'bot', turns: 7, lp: 40, foe: 55, ph: 'battle', mine: '1', evil: 'x' } })!;
+  expect(e.props).toEqual({ mode: 'bot', turns: 7, lp: 40, foe: 55, ph: 'battle', mine: '1' });
+  expect(cleanEvent({ name: 'battle_abandoned', session: 'abcdefgh1234', props: { ph: 'x<y', mine: '2' } })!.props).toEqual({});
+});
