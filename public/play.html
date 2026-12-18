@@ -66,7 +66,8 @@ a.bl{display:block;background:#5b2d90;color:#fff;border-radius:8px;padding:10px 
 #nt,#nts{position:fixed;top:6px;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:15;padding:0 16px}#nts{z-index:30}
 #nt .n,#nts .n{max-width:520px;width:100%;display:flex;align-items:center;gap:8px;background:#2a1244ee;border:1px solid #6b4a9a;border-left:4px solid #8f7ab8;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;color:#f3e2b0;box-shadow:0 4px 14px #0008;animation:ntin .18s ease-out}
 #nt .n .i{font-size:18px}#nt .n.im{border-left-color:#ffd54a;background:#3a1a5aee;font-size:15px}
-#nts{top:32%}#nt .n.sp,#nts .n.sp{justify-content:center;text-align:center;font-size:17px;font-weight:800;border:2px solid #ffd54a;background:#2a1244f5;padding:14px 16px}
+#nts{top:32%}
+@media(orientation:landscape) and (max-height:520px){#nt{top:78px}}#nt .n.sp,#nts .n.sp{justify-content:center;text-align:center;font-size:17px;font-weight:800;border:2px solid #ffd54a;background:#2a1244f5;padding:14px 16px}
 #nt .n.sm{font-size:12px;opacity:.9}
 @keyframes ntin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#nt .n,#nts .n{animation:none}}
@@ -1028,12 +1029,12 @@ const formsOf=(chains,own)=>DEFS.filter(c=>isForm(c)&&chains.includes(c.chain)&&
 const dn=d=>d&&(d.type==='character'||d.type==='evolution')&&d.chainName?d.chainName:(d&&d.name)||'';
 function view(c,extra={}){const d=BY[c.id]||c;return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,...extra}}
 /* Battle notifications: events come from the engine (viewer-relative, 0 = you); this only queues, de-duplicates and shows them. */
-const NC=(()=>{const MS={normal:1200,important:2000,special:2400};let key=null,N=E.createNotifier(null),q=[],cur=null,waiters=[];
+const NC=(()=>{const MS={normal:800,important:1300,special:1800};let key=null,N=E.createNotifier(null),q=[],cur=null,waiters=[];
  const store=()=>{try{if(key!==null&&N.last!==null)sessionStorage.setItem('vcz_ev_'+key,String(N.last))}catch(e){}};
  const box=sp=>{const id=sp?'nts':'nt';let b=document.getElementById(id);if(!b){b=document.createElement('div');b.id=id;b.setAttribute('aria-live','polite');document.body.appendChild(b)}return b};
  function pump(){if(cur)return;const it=q.shift();if(!it){const w=waiters;waiters=[];w.forEach(f=>f());return}
   const d=document.createElement('div');d.className='n '+(it.level==='special'?'sp':it.level==='important'?'im':it.n?'sm':'');d.innerHTML='<span class="i"></span><span class="x"></span>';d.firstChild.textContent=it.icon;d.lastChild.textContent=it.text;box(it.level==='special').appendChild(d);cur=d;
-  setTimeout(()=>{d.remove();cur=null;pump()},MS[it.level]*(q.length>3?.55:1))}
+  setTimeout(()=>{d.remove();cur=null;pump()},MS[it.level]*(q.length>1?.6:1))}
  return{
   reset(k,start){key=k;q=[];if(cur){cur.remove();cur=null}let v=null;if(start!==undefined)v=start;else try{const x=sessionStorage.getItem('vcz_ev_'+k);v=x===null?null:+x}catch(e){}N.reset(v)},
   ingest(evs,latest){const shown=N.ingest(evs||[],latest);store();if(!shown.length)return;q=E.squash(q.concat(shown));pump()},
@@ -1381,7 +1382,8 @@ function atkPop(a){const me=G.players[0],en=G.players[1],A=uInf(me.field[a.from]
  e.innerHTML=`<div class="lfc vsw"><h3>⚔ โจมตี? <small>ตัวเลขด้านล่างเป็นการคาดการณ์ (ยังไม่นับกับดักที่ศัตรูอาจเปิด)</small></h3><div class="vsr">${mine}<div class="vv">VS</div>${tgt}</div>
  <div class="vx">${R.L.map(x=>`<p>${esc(x)}</p>`).join('')}${fx.map(x=>`<p class="fxl">${esc(x)}</p>`).join('')}</div><div class="acts"><button id="lfn" class="r">✋ ไม่ทำ</button><button id="lfy" class="g">⚔ โจมตีเลย</button></div></div>`;
  document.body.appendChild(e);document.getElementById('lfn').onclick=()=>{e.remove();if(mode&&mode.k==='attack')mode.pv=null;render()};document.getElementById('lfy').onclick=()=>{e.remove();doAttack(a)}}
-function resPop(b){const me=G.players[0],en=G.players[1],f=(pl,uid)=>{for(const u of pl.field)if(u&&u.uid===uid)return u;return null},
+function resPop(b){if(b.dir)return;   // direct hit on the player: LP bar, floating number and the event notice already show it; no extra modal to tap
+ const me=G.players[0],en=G.players[1],f=(pl,uid)=>{for(const u of pl.field)if(u&&u.uid===uid)return u;return null},
   fa=f(me,b.A.uid),ia=fa?uInf(fa):null,aa=ia?{hp:ia.hp,atk:ia.atk,def:ia.def,dead:false}:{hp:0,atk:0,def:0,dead:true};
  const ft=b.dir?null:f(en,b.T.uid),it=ft?uInf(ft):null,at=it?{hp:it.hp,atk:it.atk,def:it.def,dead:false}:{hp:0,atk:0,def:0,dead:true},
   tgt=b.dir?`<div class="vc"><div class="vh">ผลลัพธ์</div><div class="vk vp">👾</div><div class="vn">ผู้เล่นศัตรู</div><div class="vr"><small>LP</small><b>${+b.lp}</b><span>→</span><b class="dn">${+en.lp}</b></div></div>`:vsCol(b.T,at,'เป้าหมาย',b.R&&b.R.efT);
