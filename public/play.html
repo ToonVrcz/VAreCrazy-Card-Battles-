@@ -879,6 +879,10 @@ body:not(.ingame) #md.on.pg.pg-shop .pgbx>.box,body:not(.ingame) #md.on.pg.pg-hi
 body:not(.ingame) #md.on.pg.pg-col .pgbx>.box{zoom:1.6}
 #md.pg.pg-col .cgrid{grid-template-columns:repeat(4,1fr);gap:12px}#md.pg.pg-col .cgrid>div{font-size:15px}
 #md.pg.pg-col .cwrap{gap:18px}#md.pg.pg-col .sp{flex:0 0 46%;max-height:none;font-size:17px;padding:14px}#md.pg.pg-col .sp .spm{width:170px}#md.pg.pg-col .sp .spf,#md.pg.pg-col .sp .spx{font-size:17px;line-height:1.45}#md.pg.pg-col .sp .spb{font-size:17px;padding:10px}#md.pg.pg-col .rc small{font-size:15px}#md.pg.pg-col .rc img{max-width:96px}#md.pg.pg-col .sps img{width:110px}
+/* shop + deck compaction 2026-12-18 */
+#md.pg.pg-shop .shtabs button{flex-direction:row;justify-content:center;gap:10px;padding:4px 6px}#md.pg.pg-shop .shtabs button i{font-size:1.5em}
+#md.pg.pg-deck .dtl-none{}#md.pg.pg-deck #dh button,#md.pg.pg-deck .box>div>button{font-size:15px!important;padding:6px 14px!important;min-height:44px}
+#md.pg.pg-deck #dl{grid-template-columns:repeat(4,1fr)!important;gap:12px}#md.pg.pg-deck .cwrap{gap:18px}#md.pg.pg-deck .sp{flex:0 0 44%;max-height:none;font-size:17px;padding:14px}#md.pg.pg-deck .sp .spm{width:170px}#md.pg.pg-deck .sp .spf,#md.pg.pg-deck .sp .spx{font-size:17px;line-height:1.45}#md.pg.pg-deck .sp .spb{font-size:17px;padding:10px}#md.pg.pg-deck .dcg{font-size:15px}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -1960,7 +1964,7 @@ function deckEditor(d,st){track('feature_opened',{feature:'deck'});const cnt={},
   g('dcl').onclick=()=>deckList()}
  $('#dsv').onclick=()=>{const c=idsOf(cnt),ev=auto?null:idsOf(ecnt),nm=(name||'').trim().slice(0,24)||'เด็คของฉัน';if(d.id){const t=DS.list.find(x=>x.id===d.id);t.name=nm;t.cards=c;t.evo=ev}else{if(DS.list.length>=DK.slots){toast('เด็คเต็มแล้ว');return}d.id=uid();DS.list.push({id:d.id,name:nm,cards:c,evo:ev})}
   const pr=deckProblem(c)||evoProblem(ev);if(!pr&&!DS.active)DS.active=d.id;saveStore();deckList(pr?'บันทึกแล้ว แต่ยังใช้เล่นไม่ได้: '+pr:'บันทึกแล้ว')};
- mark();acts();rows();head();fltHide('deck',[$('#dty')])}
+ mark();acts();rows();head();if(W&&FLH.deck===undefined)FLH.deck=true;fltHide('deck',[$('#dty'),...document.querySelectorAll('#md .fel')])}
 /** After a purchase, put the card into every saved Evolution deck that is set by hand (automatic decks pick it up on their own). */
 function addToEvoDecks(id,owned){const own=Math.min(DK.max,owned);let n=0,full=0;DS.list.forEach(d=>{if(!d.evo)return;if(d.evo.filter(x=>x===id).length>=own)return;if(d.evo.length>=DK.evoMax){full++;return}d.evo.push(id);n++});if(n)saveStore();return{n,full}}
 let SHCAT='cards';
