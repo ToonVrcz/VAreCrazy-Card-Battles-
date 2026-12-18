@@ -81,7 +81,7 @@ export function validateRuleValue(key: string, value: unknown): string | null {
   }
   return null;
 }
-export interface SynergyInput { synergies: { aff: string; min: number; stat: string; amount: number; stacks: number }[]; members: { card: string; aff: string }[] }
+export interface SynergyInput { synergies: { aff: string; min: number; stat: string; amount: number; stacks: number }[]; members: { card: string; aff: string }[]; skills?: { aff: string; min: number; kind: string; amount: number | null; once: boolean }[] }
 
 /** Build the snapshot from game_rules rows. Any missing or invalid row falls back to the default (never throws), so a bad edit cannot break new games. */
 export function resolveConfig(rows: { key: string; value: unknown }[], syn?: SynergyInput): GameConfig {
@@ -102,6 +102,7 @@ export function resolveConfig(rows: { key: string; value: unknown }[], syn?: Syn
       if (!Number.isInteger(r.min) || r.min < 2 || (r.stat !== 'hp' && r.stat !== 'def' && r.stat !== 'atk') || !Number.isInteger(r.amount) || !Number.isInteger(r.stacks) || r.stacks < 1) continue;   // ATK rows and bad rows are ignored: B7 has no ATK
       (c.synergy.groups[r.aff] ??= []).push({ min: r.min, stat: r.stat, amount: r.amount, stacks: r.stacks });
     }
+    for (const r of syn.skills ?? []) { if (!Number.isInteger(r.min) || r.min < 2 || !['draw', 'damage_lp', 'heal_lp', 'cut', 'survive'].includes(r.kind)) continue; (c.synergy.skills ??= {})[r.aff] = { min: r.min, kind: r.kind as any, ...(r.amount != null ? { amount: +r.amount } : {}), ...(r.once ? { once: true } : {}) }; if (!c.synergy.groups[r.aff]) c.synergy.groups[r.aff] = []; }
     for (const r of syn.members) if (c.synergy.groups[r.aff]) { const l = (c.synergy.members[r.card] ??= []); if (!l.includes(r.aff)) l.push(r.aff); }
   }
   return c;
