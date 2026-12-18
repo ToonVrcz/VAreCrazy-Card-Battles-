@@ -656,7 +656,7 @@ body:not(.advon) [data-adv]{display:none!important}
 .adv-nd.done{background:#3d6b2e;border-color:#b8e08a}.adv-nd.cur{box-shadow:0 0 0 6px #f3d58455,0 0 22px #f3d584}.adv-nd.lock{filter:grayscale(1);opacity:.55;cursor:not-allowed}.adv-nd.boss{width:66px;height:66px;border-color:#ff9a4d}
 .adv-side{display:flex;flex-direction:column;gap:12px}.adv-acts{display:flex;flex-direction:column;gap:8px}.adv-learn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .adv-say{display:flex;gap:10px;align-items:flex-start;background:#17110c;border:2px solid #c9a24a;border-radius:12px;padding:10px;margin:8px 0}
-.adv-face{width:84px;height:84px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid #c9a24a;background:#fff;flex:none}.adv-fb{display:flex;align-items:center;justify-content:center;color:#222;font-weight:700}
+.adv-face{transition:opacity .14s;width:84px;height:84px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid #c9a24a;background:#fff;flex:none}.adv-fb{display:flex;align-items:center;justify-content:center;color:#222;font-weight:700}
 .adv-bub{flex:1;min-width:0;background:#f6ecd0;color:#2a1d08;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.4}.adv-bub p{margin:2px 0 0}
 .adv-det{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}.adv-art{text-align:center}.adv-art .adv-face{width:200px;height:200px}
 .adv-cardimg{width:100%;max-width:240px;border-radius:12px;border:3px solid #c9a24a}.adv-art.boss .adv-cardimg{box-shadow:0 0 30px #ff7a2d99}
@@ -2991,7 +2991,11 @@ const advNext=()=>ADV_S.findIndex(s=>!advDone(s));
 const advUnlocked=i=>ADV_S.slice(0,i).every(advDone);
 async function advLoad(){const g=await API('/story/adventure?level=easy');STV={id:'adventure',level:'easy',script:g.script,cleared:new Set(g.cleared),items:g.items||[],daily:g.daily,li:0,mode:null};return g}
 function advEntry(){if(!ME.ok){toast('Adventure ต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}advHome()}
-function advBubble(g,key,face){const w=stE('div','adv-say');w.append(advFace(g,face||1));const b=stE('div','adv-bub');b.append(stE('b','',ADV_G[g][0]),stE('p','',ADV_L[g][key]));w.append(b);return w}
+const ADV_FN={toon:6,nu:6,add:6,ball:7};
+function advBubble(g,key,face){const w=stE('div','adv-say');w.append(advFace(g,face||1));const b=stE('div','adv-bub');b.append(stE('b','',ADV_G[g][0]),stE('p','',ADV_L[g][key]));w.append(b);
+ const n=ADV_FN[g]||1;let k=face||1,t=0;
+ const iv=setInterval(()=>{const im=w.querySelector('img.adv-face');if(!w.isConnected&&++t>3){clearInterval(iv);return}if(!im||n<2)return;let nk;do{nk=1+Math.floor(Math.random()*n)}while(nk===k);k=nk;im.style.opacity='0';setTimeout(()=>{im.src='/assets/adventure/guides/'+g+'-face-'+k+'.webp?v=1';im.style.opacity='1'},140)},1800);
+ return w}
 function advGuidePick(){
  const r=stRoot('page m adv'),bar=stE('div','stm-bar');bar.append(stBtn('‹',()=>{stClose();lobby()},'stm-bk'),stE('div','stm-crumb','ADVENTURE'));r.append(bar);
  const m=stE('main','stm-main');m.append(stE('h2','stm-h2','เลือกไกด์ของคุณ'),stE('p','stm-sub','ไกด์เปลี่ยนแค่คำพูดและหน้าตา ไม่มีโบนัสต่อสู้หรือรางวัลต่างกัน'));
