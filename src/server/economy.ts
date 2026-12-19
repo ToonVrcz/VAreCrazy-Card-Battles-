@@ -262,14 +262,18 @@ export class Economy {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
     const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
-    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })) };
+    const freeAvailable = id ? (await this.db.query(`SELECT free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS ok FROM players WHERE id=$1`, [id])).rows[0]?.ok === true : false;
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })) };
   }
   /** times = 1 or 10. A card the player already holds at its cap is not added again: its Point refund (DUP_REFUND) is paid instead. */
-  async draw(key: string | undefined, times: unknown) {
-    const pid = await this.need(key), n = times === 10 ? 10 : times === 1 || times == null ? 1 : 0;
+  async draw(key: string | undefined, times: unknown, free?: unknown) {
+    const pid = await this.need(key), n = times === 10 ? 10 : times === 1 || times == null ? 1 : 0, useFree = free === true;
     if (!n) throw new AppError(400, 'สุ่มได้ครั้งละ 1 หรือ 10 ใบ');
+    if (useFree && n !== 1) throw new AppError(400, 'สุ่มฟรีได้ครั้งละ 1 ใบ');
     return this.db.transaction(async (tx: Db) => {
-      const price = await this.drawPrice(tx), p = (await tx.query(`SELECT * FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
+      const p = (await tx.query(`SELECT *, free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS free_ok FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
+      if (useFree && !p.free_ok) throw new AppError(409, 'วันนี้สุ่มฟรีไปแล้ว');
+      const price = useFree ? 0 : await this.drawPrice(tx);
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
       const pool: { id: string; name: string; type: string; tier: string }[] = (await tx.query(DRAW_POOL_SQL)).rows;
       const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
@@ -283,7 +287,7 @@ export class Economy {
         else { const want = pick(DRAW_TIERS), t = ok.filter(c => c.tier === want); if (t.length) from = t; }
         const c = from[randomInt(from.length)]; pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
         const have = inv.get(c.id) ?? 0;
-        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw',$2,0,$3)`, [pid, -price, c.id]);
+        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,$4,$2,0,$3)`, [pid, -price, c.id, useFree ? 'draw_free' : 'draw']);
         if (have >= copyCap(c.type, (c as any).free)) {   // already at the cap: no card, Point back instead
           const refund = DUP_REFUND[c.tier] ?? DUP_REFUND.common; refunded += refund;
           await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]);
@@ -294,7 +298,7 @@ export class Economy {
         await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
         got.push({ ...c, owned });
       }
-      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2+$4, draw_pity=$3 WHERE id=$1`, [pid, spent, pity, refunded]);
+      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2+$4, draw_pity=$3${useFree ? `, free_draw_day=(now() AT TIME ZONE 'Asia/Bangkok')::date` : ''} WHERE id=$1`, [pid, spent, pity, refunded]);
       return { ok: true, cards: got, spent, refunded, points: p.points - spent + refunded, pity, pityAt: PITY_AT };
     });
   }
