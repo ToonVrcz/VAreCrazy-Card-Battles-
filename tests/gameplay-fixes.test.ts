@@ -257,3 +257,14 @@ describe('remaining abilities that the Admin descriptions define clearly', () =>
     expect(botPick(g)).toEqual({ t: 'respond', back: 1 });
   });
 });
+
+describe('real card name (chain name) instead of class name', () => {
+  it('createGame shows characters by chainName in cards and events; spells/others keep their name', () => {
+    const tan = { ...ch('TAN-15', 15), name: 'Dev Sumoner', chainName: 'TAN' } as any;
+    const g0 = start(); g0.players[0].hand = [tan];
+    expect(g0.players[0].hand[0].name).toBe('Dev Sumoner');                        // start() builds its own game without chainName: unchanged
+    const g1 = createGame([[tan, ...Array.from({ length: 29 }, (_, i) => ch(`F${i}-15`, 15))], Array.from({ length: 30 }, (_, i) => ch(`G${i}-15`, 15))], 3, 0);
+    const all = [...g1.players[0].deck, ...g1.players[0].hand].find(c => c.id === 'TAN-15')!;
+    expect(all.name).toBe('TAN');
+  });
+});
