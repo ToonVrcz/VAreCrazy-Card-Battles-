@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-20, result popup OK button DEPLOYED, web only)
+No migration, edge `api` v78 unchanged (next new migration = 093). Merged `fix/result-popup-button`: in landscape (max-height 560) the battle popup grid has rows `auto 1fr auto`; fighter cards (`.vsr`) and log (`.vx`) scroll inside their cells so the OK/confirm button stays pinned bottom-right; `#lft.res` top padding 4px there. Rollback: previous Vercel deployment.
+
 ## Status (2026-12-20, icon-only target labels DEPLOYED, web only)
 No migration, edge `api` v78 unchanged (next new migration = 093). Merged `fix/target-label-icon`: target-selection labels in `elovSync` are now 26px round icon badges (`span.tgl`: attack, cast, pick) so they no longer overlap when many targets. Rollback: previous Vercel deployment.
 
