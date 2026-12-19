@@ -71,4 +71,41 @@ describe('monthly season', () => {
     expect((await eco.season(key)).prev).toMatchObject({ wins: 0, claimable: false });
     await expect(eco.claimSeason(key)).rejects.toMatchObject({ code: 409 });
   });
+
+  describe('season rewards v2 (flag season_rewards)', () => {
+    const on = (db: PGlite) => db.query(`INSERT INTO feature_flags(key,enabled) VALUES ('season_rewards',true) ON CONFLICT (key) DO UPDATE SET enabled=true`);
+    it('flag OFF: nothing changes (1 match is enough, no card)', async () => {
+      const { eco, key, db, pid, oid } = await setup();
+      for (let i = 0; i < 30; i++) await match(db, pid, oid, true, 1);
+      expect((await eco.season(key)).v2).toBeNull();
+      const r: any = await eco.claimSeason(key); expect(r.tier).toBe('เพชร'); expect(r.card).toBeUndefined();
+    });
+    it('flag ON: needs 20 matches; below that is refused and not claimable', async () => {
+      const { eco, key, db, pid, oid } = await setup(); await on(db);
+      for (let i = 0; i < 19; i++) await match(db, pid, oid, true, 1);
+      const s: any = await eco.season(key);
+      expect(s.v2).toMatchObject({ minMatches: 20 }); expect(s.prev).toMatchObject({ matches: 19, claimable: false });
+      await expect(eco.claimSeason(key)).rejects.toMatchObject({ code: 409 });
+      await match(db, pid, oid, true, 1);
+      expect((await eco.season(key)).prev).toMatchObject({ claimable: true });
+    });
+    it('flag ON: diamond tier also gets one rare card (once), lower tier gets none', async () => {
+      const { eco, key, db, pid, oid } = await setup(); await on(db);
+      await db.exec(`INSERT INTO cards(character_id,name,card_type,rules_text,status,support,in_draw,draw_tier) VALUES
+        ('SPL-S01','s1','spell','x','published','{"kind":"spell","link":"","ops":[{"op":"buff","who":"ally","stat":"atk","amount":30,"until":"turn"}]}'::jsonb,true,'rare')`);
+      for (let i = 0; i < 30; i++) await match(db, pid, oid, true, 1);
+      const r: any = await eco.claimSeason(key);
+      expect(r.tier).toBe('เพชร'); expect(r.card).toMatchObject({ id: 'SPL-S01', dup: false });
+      expect((await db.query(`SELECT qty FROM player_cards WHERE card_id='SPL-S01'`)).rows).toEqual([{ qty: 1 }]);
+      expect((await db.query(`SELECT 1 FROM economy_ledger WHERE kind='season_card'`)).rows).toHaveLength(1);
+      await expect(eco.claimSeason(key)).rejects.toMatchObject({ code: 409 });
+      expect((await db.query(`SELECT 1 FROM economy_ledger WHERE kind='season_card'`)).rows).toHaveLength(1);
+    });
+    it('flag ON: silver tier with 20 matches gets Point only', async () => {
+      const { eco, key, db, pid, oid } = await setup(); await on(db);
+      for (let i = 0; i < 17; i++) await match(db, pid, oid, false, 1);
+      for (let i = 0; i < 3; i++) await match(db, pid, oid, true, 1);
+      const r: any = await eco.claimSeason(key); expect(r).toMatchObject({ tier: 'เงิน', points: 50 }); expect(r.card).toBeUndefined();
+    });
+  });
 });

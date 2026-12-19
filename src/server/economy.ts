@@ -7,6 +7,8 @@ import { AppError, type CardService } from './service.ts';
 export const FIRST_WIN_POINTS = 50;
 /** Monthly season tiers: minimum PvP wins in the month and the Point reward paid for the previous season (proposal, owner may change). */
 export const SEASON_TIERS = [{ min: 0, name: 'ทองแดง', reward: 20 }, { min: 3, name: 'เงิน', reward: 50 }, { min: 8, name: 'ทอง', reward: 100 }, { min: 15, name: 'แพลตินัม', reward: 200 }, { min: 30, name: 'เพชร', reward: 400 }] as const;
+/** Season rewards v2 (owner 2026-12-20, behind feature flag `season_rewards`, OFF by default): claim needs this many rewarded PvP matches in the season, and the top tier also gets one rare-tier card. Flag OFF = the old Point-only rule. */
+export const SEASON_V2 = { minMatches: 20 } as const;
 export const seasonTier = (wins: number) => { let t: (typeof SEASON_TIERS)[number] = SEASON_TIERS[0]; for (const x of SEASON_TIERS) if (wins >= x.min) t = x; const i = SEASON_TIERS.indexOf(t), nx = SEASON_TIERS[i + 1]; return { index: i, name: t.name, reward: t.reward, next: nx ? nx.name : null, need: nx ? nx.min - wins : 0 }; };
 
 /** Daily missions (progress is counted from today's finished PvP matches, Asia/Bangkok day). Only matches that paid the normal match reward count (so instant resigns / farmed matches never progress a mission). Total 100 points/day max = 1/6 of the 600/day a player can earn from PvP (3 rewarded matches per pair); a Lv.40 card costs 500, so missions alone need ~5 days per card. Owner wants no point inflation: keep these small. */
@@ -191,6 +193,18 @@ export class Economy {
       WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [playerId, season])).rows[0];
     return Number(r?.wins ?? 0);
   }
+  private async seasonV2(db: Db) { return !!(await db.query<any>(`SELECT enabled FROM feature_flags WHERE key='season_rewards'`)).rows[0]?.enabled; }
+  /** One rare-tier card for the top season tier: prefers a card the player can still gain; a duplicate pays the Point refund instead. */
+  private async grantSeasonCard(tx: Db, pid: string, season: string) {
+    const inv = await this.inventory(pid, tx), pool: any[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((x: any) => x.tier === 'rare');
+    if (!pool.length) return null;
+    const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type, c.free)), ok = under.length ? under : pool, c = ok[randomInt(ok.length)];
+    const have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type, c.free), refund = dup ? DUP_REFUND.rare : 0;
+    if (dup) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]); }
+    else await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
+    await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'season_card',0,0,$2)`, [pid, c.id + '@' + season]);
+    return { id: c.id, name: c.name, tier: c.tier, dup, refund };
+  }
   async season(key: string | undefined) {
     const id = await this.need(key);
     const k = (await this.db.query(`SELECT to_char(now() AT TIME ZONE 'Asia/Bangkok','YYYY-MM') cur, to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Bangkok') - interval '1 month','YYYY-MM') prev,
@@ -198,8 +212,10 @@ export class Economy {
     const wins = await this.seasonWins(this.db, id, k.cur), pw = await this.seasonWins(this.db, id, k.prev), pt = seasonTier(pw);
     const claimed = !!(await this.db.query(`SELECT 1 FROM economy_ledger WHERE player_id=$1 AND kind='season' AND ref=$2 LIMIT 1`, [id, k.prev])).rows.length;
     const total = Number((await this.db.query(`SELECT count(*)::int n FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [id, k.prev])).rows[0].n);
+    const v2 = await this.seasonV2(this.db), played = v2 ? Number((await this.db.query(`SELECT count(*)::int n FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [id, k.cur])).rows[0].n) : 0;
     return { season: k.cur, endsAt: k.ends, wins, tier: seasonTier(wins), tiers: SEASON_TIERS.map(t => ({ min: t.min, name: t.name, reward: t.reward })),
-      prev: { season: k.prev, wins: pw, tier: pt, reward: total > 0 ? pt.reward : 0, claimed, claimable: total > 0 && !claimed } };
+      v2: v2 ? { minMatches: SEASON_V2.minMatches, played, topCard: SEASON_TIERS[SEASON_TIERS.length - 1].name } : null,
+      prev: { season: k.prev, wins: pw, tier: pt, reward: total > 0 ? pt.reward : 0, claimed, claimable: total > 0 && !claimed && (!v2 || total >= SEASON_V2.minMatches), matches: total, card: v2 && pt.index === SEASON_TIERS.length - 1 } };
   }
   /** Pays the PREVIOUS season's tier reward once per player and season. Needs at least one rewarded PvP match in that season. */
   async claimSeason(key: string | undefined) {
@@ -210,10 +226,13 @@ export class Economy {
       const played = Number((await tx.query(`SELECT count(*)::int n FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id WHERE p.player_id=$1 AND p.reward_points>0 AND to_char(m.ended_at AT TIME ZONE 'Asia/Bangkok','YYYY-MM')=$2`, [id, prev])).rows[0].n);
       if (!played) throw new AppError(409, 'ฤดูกาลที่แล้วคุณไม่ได้เล่น PvP ที่นับอันดับ');
       if ((await tx.query(`SELECT 1 FROM economy_ledger WHERE player_id=$1 AND kind='season' AND ref=$2 LIMIT 1`, [id, prev])).rows.length) throw new AppError(409, 'รับรางวัลฤดูกาลนี้ไปแล้ว');
+      const v2 = await this.seasonV2(tx);
+      if (v2 && played < SEASON_V2.minMatches) throw new AppError(409, `ต้องเล่น PvP ที่นับอันดับอย่างน้อย ${SEASON_V2.minMatches} แมตช์ในฤดูกาลนั้น (คุณเล่นไป ${played})`);
       const t = seasonTier(await this.seasonWins(tx, id, prev));
       await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [id, t.reward]);
       await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'season',$2,0,$3)`, [id, t.reward, prev]);
-      return { ok: true, season: prev, tier: t.name, points: t.reward };
+      const card = v2 && t.index === SEASON_TIERS.length - 1 ? await this.grantSeasonCard(tx, id, prev) : null;
+      return { ok: true, season: prev, tier: t.name, points: t.reward, ...(card ? { card } : {}) };
     });
   }
 
