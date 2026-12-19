@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-20, attack/result popup fix DEPLOYED, web only)
+No migration, edge `api` v78 unchanged (next new migration = 093). Merged `fix/attack-popup-stack`: result popup (`resPop`) is a non-blocking top bar (`#lft.res`), auto-closes in 5 s, stale results are cancelled by token `RTK` when a new attack/`atkPop` starts; centre pop-ups are appended into an open battle modal instead of stacking. Rollback: previous Vercel deployment.
+
 ## Status (2026-12-20, Adventure/Story deck banner DEPLOYED, web only)
 No migration, edge `api` v78 unchanged (next new migration = 093). Merged `feat/adventure-deck-banner`: deck list + deck editor opened from Adventure/Story deck prep show a gold banner "จัดเด็คสำหรับ Adventure/Story" (enemy name) with a big "‹ กลับไปด่าน" button (`stBanner`, `#abk2`). Rollback: previous Vercel deployment (status 2026-12-20 docs commit 9a59fc6).
 
