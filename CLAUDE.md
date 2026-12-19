@@ -51,6 +51,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-20, draw page redesign + free daily draw DEPLOYED: web + edge `api` v79 + migration 093)
+Next new migration = 094. Edge `api` v79 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s65` (commit a535c01); rollback refs, do not delete: `s64` (v78), `s63`, `s62`. Merged `feat/draw-landscape-layout`.
+- Landscape draw page: left column (buttons, collection/pity bars, tier counters, featured, recent history), right grid fills the screen; no bottom nav. Default filter "ยังไม่มี", "ใหม่" badge, star wishlist (localStorage `vcz_draw_wish`), skip-animation option for x10 (`vcz_draw_skip`), history `vcz_draw_hist`.
+- Free daily draw: `players.free_draw_day`; `POST /api/play/draw {times:1,free:true}`, once per Bangkok day, price 0, ledger `draw_free`, same pool/pity, duplicate refund still paid (owner may retune). `GET /api/play/draw` returns `freeAvailable`. Tests `tests/free-daily-draw.test.ts`. Rollback web: previous Vercel deployment.
+
 ## Status (2026-12-20, result popup OK button DEPLOYED, web only)
 No migration, edge `api` v78 unchanged (next new migration = 093). Merged `fix/result-popup-button`: in landscape (max-height 560) the battle popup grid has rows `auto 1fr auto`; fighter cards (`.vsr`) and log (`.vx`) scroll inside their cells so the OK/confirm button stays pinned bottom-right; `#lft.res` top padding 4px there. Rollback: previous Vercel deployment.
 
