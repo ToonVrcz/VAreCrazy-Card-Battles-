@@ -128,3 +128,14 @@ describe('random draw (server)', () => {
     await expect(eco.draw(key, 5)).rejects.toMatchObject({ code: 400 });
   });
 });
+
+describe('search-Evolution spell says why when nothing is found', () => {
+  it('top-3 search without an Evolution card in the top 3 emits an ability notice and keeps the deck order', () => {
+    const spell: CardDef = { id: 'SPL-X', name: 'แผนค้นหา', type: 'spell', level: null, chain: null, hp: null, atk: null, def: 0, element: null, support: { kind: 'spell', link: '', ops: [{ op: 'search_evo_top3' }] } as any };
+    const g0 = createGame([filler(), filler()], 5, 0); g0.players[0].hand = [spell];
+    const before = g0.players[0].deck.slice(0, 3).map(c => c.id);
+    const r = run(g0, { t: 'cast', hand: 0 } as Action);
+    expect(JSON.stringify(r.events)).toContain('ไม่เจอการ์ด Evolution');
+    expect(r.players[0].hand.length).toBe(0); expect(r.players[0].deck.slice(-3).map(c => c.id)).toEqual(before);
+  });
+});
