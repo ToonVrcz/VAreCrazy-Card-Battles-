@@ -239,6 +239,7 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
     else if (o.op === 'search_evo_top3') {
       const top = me.deck.splice(0, 3), k = top.findIndex(x => x.type === 'evolution');
       if (k >= 0 && me.hand.length - 1 < RULES.handMax) { me.hand.push(top.splice(k, 1)[0]); emit(g, { t: 'search_evo', p: pi, card: c.name, to: me.hand[me.hand.length - 1].name }); }
+      else emit(g, { t: 'ability', p: pi, card: c.name, why: k < 0 ? 'ไม่เจอการ์ด Evolution ใน 3 ใบบนสุดของเด็ค' : 'หาไม่ได้: มือเต็ม' });
       me.deck.push(...top);                                                 // the rest go to the bottom in their original order
     }
   }
