@@ -322,12 +322,13 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     else if (e.target === 'deck') ts = [];
     else { const t = chooseTarget(g, pi, e, u); if (!t) return; ts = [t]; }   // nothing to target: the ability does not fire and is not used up
     if (e.cost === 'discard1') { const idx = chooseDiscard(g, pi, e, u); if (idx === null) return; const c = g.players[pi].hand.splice(idx, 1)[0]; g.players[pi].grave.push(c); log(g, `${u.card.name}: ทิ้ง ${c.name}`); emit(g, { t: 'discard', p: pi, card: u.card.name, to: c.name }); }
-    emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     if (e.kind === 'search_evo') {
       const p = g.players[pi], di = p.deck.findIndex(c => c.type === 'evolution');
-      if (di < 0 || p.hand.length >= RULES.handMax) return;                       // nothing to find / hand is full: not used up
+      if (di < 0 || p.hand.length >= RULES.handMax) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: di < 0 ? 'ค้นไม่เจอ: ไม่มีการ์ด Evolution เหลือในเด็คหลัก' : 'ค้นไม่ได้: มือเต็ม' }); return; }   // nothing to find / hand is full: not used up, but say why
+      emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
       p.hand.push(p.deck.splice(di, 1)[0]); u.used[k] = e.limit === 'game' ? 1 : g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'search_evo', p: pi, card: u.card.name, to: p.hand[p.hand.length - 1].name }); return;
     }
+    emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     u.used[k] = e.limit === 'game' ? 1 : g.turn;
     if (e.kind === 'protect') { u.untargetableTurn = g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'protect', p: pi, card: u.card.name }); return; }
     for (const t of ts) {
