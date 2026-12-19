@@ -51,6 +51,10 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-20, season rewards v2 DEPLOYED, switch OFF: web + edge `api` v80, no migration)
+Next new migration = 094. Edge `api` v80 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s66` (commit a34697e); rollback refs, do not delete: `s65` (v79), `s64`, `s63`. Merged `feat/season-rewards`.
+- Flag `season_rewards` in `feature_flags` (no row = OFF; Admin page "🏅 รางวัลซีซัน เปิด/ปิด", `GET/PUT /api/admin/season-rewards`). OFF = old monthly Point-by-tier rule. ON = claim needs >=20 rewarded PvP matches in that season (`SEASON_V2.minMatches`), and the top tier (เพชร) also gets one rare-tier card (ledger `season_card`; duplicate at cap -> `DUP_REFUND.rare` Point). Tests in `tests/first-win-season.test.ts`. Owner cancelled weekly missions (2026-12-20). Owner may retune Point numbers.
+
 ## Status (2026-12-20, card detail landscape fit DEPLOYED, web only)
 No migration, edge `api` v79 unchanged (next new migration = 094). Merged `fix/detail-landscape-fit`: in landscape `.dtl .dtc` card column is `height:calc(100dvh - 84px)` and the SVG uses `aspect-ratio:1023/1538;height:100%` so the whole card shows (was cropped at the bottom). Checked 667x375, 740x360, 844x390, 1280x720. Rollback: previous Vercel deployment.
 
