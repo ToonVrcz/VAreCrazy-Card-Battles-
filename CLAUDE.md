@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-20, Adventure/Story deck banner DEPLOYED, web only)
+No migration, edge `api` v78 unchanged (next new migration = 093). Merged `feat/adventure-deck-banner`: deck list + deck editor opened from Adventure/Story deck prep show a gold banner "จัดเด็คสำหรับ Adventure/Story" (enemy name) with a big "‹ กลับไปด่าน" button (`stBanner`, `#abk2`). Rollback: previous Vercel deployment (status 2026-12-20 docs commit 9a59fc6).
+
 ## Status (2026-12-20, real card names + search-top3 notice + target highlight DEPLOYED: web + edge `api` v78, no migration)
 Next new migration = 093. Edge `api` v78 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s64` (commit 02d7a45); rollback refs, do not delete: `s63` (v77), `s62` (v76). Web: merged `fix/search-top3-feedback`, `feat/real-card-name`, `feat/target-highlight`.
 - Characters show the REAL card name (`evolution_chains.name`, e.g. TAN) via `CardDef.chainName`; class (Dev Sumoner) stays the subtitle. Spell "แผนค้นหาวิวัฒนาการ" now says why nothing was found. Landscape target selection: `body.tgsel` dims non-targets, pulsing outline, floating label (`#elov .tgl`).
