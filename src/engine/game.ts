@@ -16,7 +16,7 @@ export type TrapTrigger = 'enemy_attack' | 'self_attacked' | 'own_attack' | 'all
 export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' | 'victim';
 export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
-export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[] }
+export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[]; chainName?: string | null }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: false, directCap: 60, poison: { dmg: 5, turns: 3 } };
 /** Run `fn` with this game's rules snapshot active (RULES + element matrix are module state; the engine is synchronous so this is safe). */
 let CFG_ON = false;
@@ -90,6 +90,9 @@ export function createGame(decks: [CardDef[], CardDef[]], seed = 1, first: 0 | 1
   return withCfg(opts.cfg, () => { const g = createGame0(decks, seed, first, opts); if (opts.cfg) g.cfg = structuredClone(opts.cfg); return g; });
 }
 function createGame0(decks: [CardDef[], CardDef[]], seed: number, first: 0 | 1, opts: { storyLinks?: StoryLink[]; fusionPairs?: FusionPair[]; topPct?: number; bottomPct?: number; interactive?: boolean; extras?: [CardDef[], CardDef[]] }): Game {
+  // Owner rule 2026-12-19: characters are shown by their real card name (the evolution chain's name, e.g. TAN), not by their class (Dev Sumoner). Logs, notices and pop-ups read card.name.
+  const nm = (c: CardDef): CardDef => (c.type === 'character' && c.chainName ? { ...c, name: c.chainName } : c);
+  decks = [decks[0].map(nm), decks[1].map(nm)]; if (opts.extras) opts = { ...opts, extras: [opts.extras[0].map(nm), opts.extras[1].map(nm)] };
   // extras = each player's separate Evolution deck (Lv40/70/99 forms). Without it, forms live in the hand (legacy rules).
   const g: Game = { players: [0, 1].map(i => ({ lp: RULES.lp, deck: [...decks[i]], hand: [], field: Array(RULES.fieldSlots).fill(null), back: Array(RULES.backSlots).fill(null), grave: [], summoned: false, evolved: false, sigUsed: false, noAttackUntil: 0 })) as unknown as [Player, Player], turn: 1, active: first, phase: 'main', winner: null, log: [], seed, uid: 0, interactive: !!opts.interactive, fusion: { pairs: opts.fusionPairs ?? [], topPct: opts.topPct ?? opts.cfg?.fusionStack.top ?? 100, bottomPct: opts.bottomPct ?? opts.cfg?.fusionStack.bottom ?? 50 }, stats: [newStats(), newStats()] };
   if (opts.storyLinks?.length) g.story = opts.storyLinks.map(l => ({ a: l.a, b: l.b, name: l.name, mods: l.mods.map(m => ({ ...m })) }));
