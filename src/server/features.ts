@@ -30,4 +30,12 @@ export class Features {
     return { enabled: b.enabled };
   }
   async adventureStatus(u: any) { if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users'); return { enabled: await this.on('adventure') }; }
+  async setSeasonRewards(u: any, b: { enabled?: unknown }) {
+    if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');
+    if (typeof b.enabled !== 'boolean') throw new AppError(422, 'enabled ต้องเป็น true/false');
+    await this.db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('season_rewards', $1) ON CONFLICT (key) DO UPDATE SET enabled=$1, updated_at=now()`, [b.enabled]);
+    await this.svc.audit(u, 'feature.season_rewards', 'season_rewards', { enabled: b.enabled }, 'feature');
+    return { enabled: b.enabled };
+  }
+  async seasonRewardsStatus(u: any) { if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users'); return { enabled: await this.on('season_rewards') }; }
 }
