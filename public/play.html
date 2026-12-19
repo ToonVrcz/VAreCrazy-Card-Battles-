@@ -91,6 +91,38 @@ body:not(.ingame) #md.on .box{position:relative;z-index:1;max-width:min(520px,10
 body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
 @media (orientation:portrait){body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-tall.webp) center/cover no-repeat,#0b0716}}
 body:not(.ingame) #md.on.drstage::before{display:none}
+/* Landscape draw page (owner 2026-12-20): left = Point + draw buttons + pity, right = full-height card grid */
+.drpg{display:none}.drp{height:8px;background:#0d0618;border:1px solid #6b4a9a;border-radius:6px;overflow:hidden}.drp i{display:block;height:100%;background:linear-gradient(90deg,#b8892f,#ffd54a)}.drp.g i{background:linear-gradient(90deg,#2f8f4e,#7dffa0)}
+@media(orientation:landscape){
+body:not(.ingame) #md.on.drstage{padding:6px}
+body:not(.ingame) #md.on.drstage .box.drbox{max-width:99vw!important;width:99vw;height:calc(100dvh - 12px);max-height:none;margin:0 auto;display:grid;grid-template-columns:minmax(240px,31%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"l r";gap:8px 14px;padding:10px 12px 8px}
+body:not(.ingame) #md.on.drstage .drbox>.grpban{display:none}
+.drbox .drl{grid-area:l;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto;padding-right:2px}
+.drbox .drr{grid-area:r;display:flex;flex-direction:column;min-height:0}
+.drbox .drr .shg{flex:1;min-height:0;overflow:auto;margin:6px 0 0;grid-template-columns:repeat(auto-fill,minmax(clamp(108px,15vw,190px),1fr));align-content:start}
+.drbox .drr .shc .shi{aspect-ratio:10/11}
+.drbox .drsb{display:none}
+.drbox .drl .bar{position:static!important}
+.drbox .drl>p:not(.drpt){font-size:11px!important;line-height:1.35;margin:2px 0!important}
+.drbox .drl .drpt{display:none}
+.drbox .drpg{display:block}.drbox .drpg small{display:block;font-size:11px;color:#c9b8e8;margin-bottom:2px}
+.drbox .drbt{flex-direction:column;gap:8px;margin:4px 0}.drbox .drbt button{width:100%;padding:12px 10px;font-size:18px}
+.drbox #dr10{padding:16px 10px;font-size:20px;box-shadow:0 0 18px #ffd54a66}
+.drbox .nav{grid-area:n;position:static;margin:0;padding:4px 6px}
+.drbox .nav button{padding:5px 2px}
+}
+@media(orientation:landscape) and (max-height:460px){
+.drbox .drbt button{padding:9px 8px;font-size:16px}.drbox #dr10{padding:12px 8px;font-size:17px}
+.drbox .drl h3{font-size:16px!important}
+.drbox .drin{display:none}.drbox .drl{gap:5px}.drbox .nav button{padding:3px 2px;font-size:11px;line-height:1.15}.drbox .nav{padding:3px 6px}
+}
+.drbox .drl p:empty{display:none}
+.drfr{width:100%;padding:11px 10px;font-size:16px;background:linear-gradient(180deg,#2f8f4e,#1b5c33)!important;border:2px solid #7dffa0!important;box-shadow:0 0 14px #7dffa055}.drfn{font-size:12px;color:#9fb;text-align:center;opacity:.8}
+.drtc{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;font-size:11px;font-weight:700}
+.drft small,.drhs small{display:block;font-size:11px;color:#c9b8e8;margin:2px 0}.drft div,.drhs div{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.drft img{width:50px;aspect-ratio:10/11;object-fit:cover;border-radius:6px;border:2px solid #ffd54a;cursor:pointer}.drhs img{width:34px;aspect-ratio:10/11;object-fit:cover;border-radius:5px;border:2px solid #b8b8c4;cursor:pointer}
+.shc .drw{position:absolute;left:6px;top:6px;z-index:4;width:30px;height:30px;padding:0;margin:0;border-radius:50%;background:#10061dcc;border:1.5px solid #ffd54a;color:#ffd54a;font-size:17px;line-height:1}.shc .drw.on{background:#ffd54a;color:#3a2200}.shc .drw::after{content:"";position:absolute;inset:-6px}
+.shc .drnw{position:absolute;right:30px;top:8px;z-index:3;background:#7dffa0;color:#0b2a14;border-radius:8px;padding:0 6px;font-size:11px;font-weight:800}
+@media(orientation:landscape) and (max-height:460px){.drft,.drhs{display:none}}
 /* the game's own draw page inside the landscape / portrait page frames shares the same stage */
 body:not(.ingame) #md.on.pg.pg-draw .pgbx{background:url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
 body:not(.ingame) #md.on.pg.pg-draw .pgbx>.box{background:linear-gradient(180deg,#2b1248b8,#150826d0)}
@@ -1780,7 +1812,7 @@ async function colSet(g){g=g||'evo';if(!BOTCFG){try{const r=await fetch('/api/pl
  const full=id=>{const t=scGet();detail(BY[id],'col',0);$('#cl').onclick=()=>{colSet(g);scSet(t)}},pick=id=>{if(!BY[id])return;document.querySelectorAll('[data-cd]').forEach(e=>e.classList.toggle('on',e.dataset.cd===id));$('#sp').innerHTML=spHtml(BY[id],{});spWire({pick,full})};
  document.querySelectorAll('[data-cd]').forEach(el=>el.onclick=()=>W?pick(el.dataset.cd):full(el.dataset.cd));
  if(W&&first)pick(first)}
-let COLEL='';let DRF='all';let DRT='all';const DTK=['common','uncommon','rare','epic','legendary'];const DTI={common:['ธรรมดา','#b8b8c4'],uncommon:['ดี','#6fdc8c'],rare:['หายาก','#5ab0ff'],epic:['ยอดเยี่ยม','#c77dff'],legendary:['ตำนาน','#ffd54a']};
+let COLEL='';let DRF='all';let DRINIT=false;let DRT='all';const lsJ=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,200):[]}catch(e){return[]}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};const DTK=['common','uncommon','rare','epic','legendary'];const DTI={common:['ธรรมดา','#b8b8c4'],uncommon:['ดี','#6fdc8c'],rare:['หายาก','#5ab0ff'],epic:['ยอดเยี่ยม','#c77dff'],legendary:['ตำนาน','#ffd54a']};
 /** Element filter chips (DOM element, data-fel) shared by Shop / Deck builder; same COLEL choice as Collection. */
 /* Category chips (owner 2026-12-15): two rows, one colour per kind. Row 1 = characters by level, row 2 = spell / trap kinds. */
 const CCL={all:'ทั้งหมด',L15:'Lv.15',L40:'Lv.40',L70:'Lv.70',L99:'Lv.99',spell:'เวทมนตร์',trap:'กับดัก',sig:'✨ Signature',elem:'🌐 กระดานธาตุ',rare:'💎 หายาก',evf:'🔁 อีโว/ฟิวชั่น',evolution:'Evolution',fusion:'Fusion'};
@@ -2083,21 +2115,33 @@ async function shop(lv=40,msg=''){track('feature_opened',{feature:'shop'});$('#m
 async function drawView(msg=''){$('#md').className='on drstage';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
  const P=d.price,cap=d.maxCopies,left=d.pool.length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
- $('#md').innerHTML=`<div class="box" style="max-width:480px"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ด</h3></div>
+ if(!DRINIT){DRINIT=true;if(d.pool.some(c=>!c.owned))DRF='new'}
+ const wish=lsJ('vcz_draw_wish'),ft=(()=>{try{return featCards().filter(c=>d.pool.some(x=>x.id===c.id))}catch(e){return[]}})(),hs=lsJ('vcz_draw_hist').map(id=>d.pool.find(c=>c.id===id)).filter(c=>c&&BY[c.id]).slice(0,10);
+ $('#md').innerHTML=`<div class="box drbox" style="max-width:480px"><div class="drl"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ด</h3></div>
  <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>สะสมแล้ว ${got}/${+d.pool.length} แบบ</b></div>
- <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดในพูล ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length} · ตัวละคร Lv.15 ${d.pool.filter(c=>c.type==='character').length}) · ตัวละคร Lv.15 มีฟรี 1 ใบ สุ่มได้เพิ่มอีก 2 ใบ · ได้การ์ดซ้ำเกินลิมิตจะได้ Point คืน</p>
- <p style="text-align:center;font-size:12px;color:#c9b8e8;margin:2px 0">🍀 การันตี: สุ่มไม่ได้ระดับยอดเยี่ยมขึ้นไป ${+d.pity}/${+d.pityAt} ครั้ง — ครบแล้วใบถัดไปได้ระดับยอดเยี่ยมขึ้นไปแน่นอน</p><p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
- <div class="acts"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
+
+ <p style="text-align:center;color:#ffd54a;min-height:0;margin:2px 0">${esc(msg)}</p>
+ ${left&&d.freeAvailable?'<button class="g drfr" id="drf">🎁 สุ่มฟรีวันนี้ (1 ใบ)</button>':(left?'<div class="drfn">🎁 สุ่มฟรีรอบใหม่พรุ่งนี้</div>':'')}
+ <div class="acts drbt"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
  ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">ยังไม่มีการ์ดในพูล</p>'}
- <div class="chips fel" role="group" aria-label="กรองการ์ด">${[['all','ทั้งหมด'],['character','ตัวละคร'],['spell','เวท'],['trap','กับดัก'],['new','ยังไม่มี']].map(([k,t])=>`<button class="chip ${k===DRF?'on':''}" data-drf="${esc(k)}">${t}</button>`).join('')}</div>
+ <p class="drpt" style="text-align:center;font-size:12px;color:#c9b8e8;margin:2px 0">🍀 การันตี: สุ่มไม่ได้ระดับยอดเยี่ยมขึ้นไป ${+d.pity}/${+d.pityAt} ครั้ง — ครบแล้วใบถัดไปได้ระดับยอดเยี่ยมขึ้นไปแน่นอน</p><div class="drpg" aria-hidden="true"><small>🍀 การันตี ${+d.pity}/${+d.pityAt}</small><div class="drp g"><i style="width:${+Math.min(100,Math.round(100*d.pity/Math.max(1,d.pityAt)))}%"></i></div></div>
+ <div class="drpg" aria-hidden="true"><small>คอลเลกชัน ${+got}/${+d.pool.length}</small><div class="drp"><i style="width:${+Math.min(100,Math.round(100*got/Math.max(1,d.pool.length)))}%"></i></div></div>
+ <div class="drtc" aria-label="สะสมตามระดับ">${DTK.slice().reverse().map(k=>{const t=d.pool.filter(c=>c.tier===k);return t.length?`<span style="color:${esc(DTI[k][1])}">${esc(DTI[k][0])} ${+t.filter(c=>c.owned>0).length}/${+t.length}</span>`:''}).join('')}</div>
+ <p class="drin" style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดในพูล ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length} · ตัวละคร Lv.15 ${d.pool.filter(c=>c.type==='character').length}) · ตัวละคร Lv.15 มีฟรี 1 ใบ สุ่มได้เพิ่มอีก 2 ใบ · ได้การ์ดซ้ำเกินลิมิตจะได้ Point คืน</p>
+ ${ft.length?`<div class="drft"><small>⭐ การ์ดเด่นวันนี้</small><div>${ft.map(c=>`<img src="${esc(c.img)}" data-pv="${esc(c.id)}" alt="${esc(c.name)}" title="${esc(c.name)}">`).join('')}</div></div>`:''}
+ ${hs.length?`<div class="drhs"><small>ล่าสุดที่ได้</small><div>${hs.map(c=>`<img src="${esc(BY[c.id].img||'')}" data-pv="${esc(c.id)}" alt="${esc(c.name)}" title="${esc(c.name)}" style="border-color:${esc((DTI[c.tier]||DTI.common)[1])}">`).join('')}</div></div>`:''}
+ </div><div class="drr"><div class="chips fel" role="group" aria-label="กรองการ์ด">${[['all','ทั้งหมด'],['character','ตัวละคร'],['spell','เวท'],['trap','กับดัก'],['new','ยังไม่มี'],['wish','⭐ อยากได้']].map(([k,t])=>`<button class="chip ${k===DRF?'on':''}" data-drf="${esc(k)}">${t}</button>`).join('')}</div>
  <div class="chips fel" role="group" aria-label="กรองตามระดับ">${[['all','ทุกระดับ']].concat(DTK.slice().reverse().map(k=>[k,DTI[k][0]])).map(([k,t])=>`<button class="chip ${k===DRT?'on':''}" data-drt="${esc(k)}">${esc(t)}</button>`).join('')}</div>
- <div class="shg" style="margin-top:8px">${d.pool.filter(c=>(DRF==='all'||(DRF==='new'?!c.owned:c.type===DRF))&&(DRT==='all'||c.tier===DRT)).sort((a,b)=>DTK.indexOf(b.tier)-DTK.indexOf(a.tier)).map(c=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="${c.owned?'':'opacity:.5;'}border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt="">${infoBtn()}<b>${esc(c.name)}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · ${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(c.cap||cap)}</small></div>`}).join('')}</div>
- <div class="acts"><button id="drb">⬅ กลับร้านค้า</button></div>${NAV('shop')}</div>`;
+ <div class="shg" style="margin-top:8px">${d.pool.filter(c=>(DRF==='all'||(DRF==='new'?!c.owned:DRF==='wish'?wish.includes(c.id):c.type===DRF))&&(DRT==='all'||c.tier===DRT)).sort((a,b)=>(wish.includes(b.id)-wish.includes(a.id))||(DTK.indexOf(b.tier)-DTK.indexOf(a.tier))).map(c=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common,w=wish.includes(c.id);return`<div class="shc" style="${c.owned?'opacity:.75;':''}border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt=""><button class="drw ${w?'on':''}" data-dw="${esc(c.id)}" aria-pressed="${w?'true':'false'}" aria-label="รายการที่อยากได้: ${esc(c.name)}">${w?'★':'☆'}</button>${c.owned?'':'<span class="drnw">ใหม่</span>'}${infoBtn()}<b>${esc(c.name)}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · ${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(c.cap||cap)}</small></div>`}).join('')}</div>
+ <div class="acts drsb"><button id="drb">⬅ กลับร้านค้า</button></div></div></div>`;
  if(FLH.draw===undefined)FLH.draw=true;fltHide('draw',[...document.querySelectorAll('#md .fel')]);wireNav();$('#drb').onclick=()=>{SHCAT='packs';shop(40)};$('#drh').onclick=()=>lobby();document.querySelectorAll('[data-drf]').forEach(el=>el.onclick=()=>{DRF=el.dataset.drf;drawView()});document.querySelectorAll('[data-drt]').forEach(el=>el.onclick=()=>{DRT=el.dataset.drt;drawView()});
  document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{const t=scGet();detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=async()=>{await drawView();scSet(t)}});
- const go=async n=>{const b1=$('#dr1'),b2=$('#dr10');if(b1)b1.disabled=true;if(b2)b2.disabled=true;let r;try{r=await API('/draw',{method:'POST',body:JSON.stringify({times:n})})}catch(e){drawView('สุ่มไม่สำเร็จ: '+e.message);return}
-  await refreshMe();drawSeq(r)};
- const ask=n=>{const cost=P*n;$('#md').innerHTML=`<div class="box" style="max-width:380px;text-align:center"><h3 style="margin:2px 0">ยืนยันการสุ่ม</h3><p>สุ่มการ์ด <b>${+n}</b> ครั้ง</p><p>ราคา ${esc(cost)} Ⓟ<br>ยอดคงเหลือ ${esc(ME.points)} → <b>${esc(ME.points-cost)}</b> Ⓟ</p><p style="color:#bba;font-size:12px">ได้แบบสุ่ม · ได้การ์ดที่มีครบลิมิตแล้วจะได้ Point คืนตามระดับ · สุ่มแล้วยกเลิกไม่ได้</p><div class="acts"><button class="r" id="dcn">ยกเลิก</button><button class="g" id="dok">ยืนยันสุ่ม</button></div></div>`;$('#dcn').onclick=()=>drawView();$('#dok').onclick=()=>go(n)};
+ const go=async(n,fr)=>{const b1=$('#dr1'),b2=$('#dr10'),b3=$('#drf');if(b1)b1.disabled=true;if(b2)b2.disabled=true;if(b3)b3.disabled=true;let r;try{r=await API('/draw',{method:'POST',body:JSON.stringify(fr?{times:1,free:true}:{times:n})})}catch(e){drawView('สุ่มไม่สำเร็จ: '+e.message);return}
+  await refreshMe();lsS('vcz_draw_hist',[...new Set([...r.cards.map(c=>c.id),...lsJ('vcz_draw_hist')])].slice(0,20));
+  if(n>1&&localStorage.getItem('vcz_draw_skip')==='1')drawResult(r);else drawSeq(r)};
+ document.querySelectorAll('[data-dw]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const id=el.dataset.dw,L=lsJ('vcz_draw_wish'),on=!L.includes(id);lsS('vcz_draw_wish',on?[id,...L]:L.filter(x=>x!==id));el.classList.toggle('on',on);el.textContent=on?'★':'☆';el.setAttribute('aria-pressed',on?'true':'false')});
+ if($('#drf'))$('#drf').onclick=()=>go(1,true);
+ const ask=n=>{const cost=P*n;$('#md').innerHTML=`<div class="box" style="max-width:380px;text-align:center"><h3 style="margin:2px 0">ยืนยันการสุ่ม</h3><p>สุ่มการ์ด <b>${+n}</b> ครั้ง</p><p>ราคา ${esc(cost)} Ⓟ<br>ยอดคงเหลือ ${esc(ME.points)} → <b>${esc(ME.points-cost)}</b> Ⓟ</p><p style="color:#bba;font-size:12px">ได้แบบสุ่ม · ได้การ์ดที่มีครบลิมิตแล้วจะได้ Point คืนตามระดับ · สุ่มแล้วยกเลิกไม่ได้</p>${n>1?`<label style="display:block;font-size:13px;margin:6px 0"><input type="checkbox" id="dsk" ${localStorage.getItem('vcz_draw_skip')==='1'?'checked':''}> ข้ามอนิเมชัน ไปดูสรุปเลย</label>`:''}<div class="acts"><button class="r" id="dcn">ยกเลิก</button><button class="g" id="dok">ยืนยันสุ่ม</button></div></div>`;$('#dcn').onclick=()=>drawView();$('#dok').onclick=()=>{if(n>1&&$('#dsk')){try{localStorage.setItem('vcz_draw_skip',$('#dsk').checked?'1':'0')}catch(e){}}go(n)}};
  $('#dr1').onclick=()=>ask(1);$('#dr10').onclick=()=>ask(10)}
 function drawSeq(r,from){const L=r.cards,n=L.length,show=i=>{if(i>=n){drawResult(r);return}reveal(BY[L[i].id]||L[i],()=>show(i+1),{i,n,prev:i>0?()=>show(i-1):null,skip:()=>drawResult(r)})};show(from||0)}
 function drawResult(r){const by={};r.cards.forEach((c,i)=>{(by[c.id+(c.dup?'#d':'')]=by[c.id+(c.dup?'#d':'')]||{c,n:0}).n++});

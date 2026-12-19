@@ -93,7 +93,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       }
       if (path === '/api/play/shop' && m === 'GET') return send(res, 200, await new Economy(svc).shop(pkey));
       if (path === '/api/play/draw' && m === 'GET') return send(res, 200, await new Economy(svc).drawInfo(pkey));
-      if (path === '/api/play/draw' && m === 'POST') return send(res, 200, await new Economy(svc).draw(pkey, JSON.parse((await body(req)).toString() || '{}').times));
+      if (path === '/api/play/draw' && m === 'POST') return send(res, 200, await (async () => { const b = JSON.parse((await body(req)).toString() || '{}'); return new Economy(svc).draw(pkey, b.times, b.free === true); })());
       if (path === '/api/play/shop/buy' && m === 'POST') return send(res, 200, await new Economy(svc).buy(pkey, JSON.parse((await body(req)).toString() || '{}').cardId));
       if ((a = path.match(/^\/api\/play\/rooms\/([A-Za-z0-9]{5})(?:\/(join|act|leave|ready|start|kick|spectate|emote|rematch))?$/))) {
         const rooms = new Rooms(svc);
