@@ -1112,7 +1112,7 @@ function popEv(e,pop,evs){const me=e.p===0,nm=e.card||'';
  else if(e.t==='evolve_cancelled')pop.push(['⚡',me?'วิวัฒนาการของคุณถูกยกเลิก!':'วิวัฒนาการของศัตรูถูกยกเลิก!',(nm?nm+' ไม่เปลี่ยนร่าง · ':'')+'การ์ดอีโวที่ใช้ลงสุสาน · ไม่ต้องสังเวยตัวละคร (กับดักขัดขวางการเติบโต)'])
  else if(e.t==='attack_cancelled')pop.push(['🛡️',me?'การโจมตีของคุณถูกยกเลิก!':'การโจมตีของศัตรูถูกยกเลิก!',nm||''])}
 let POPT=0;
-function showPop(pop){if(!pop.length)return;let d=document.getElementById('bigpop');if(!d){d=document.createElement('div');d.id='bigpop';d.onclick=()=>d.remove();document.body.appendChild(d)}
+function showPop(pop){if(!pop.length)return;if(document.querySelector('#lft.vs')){const l=document.querySelector('#lft.vs .vx');if(l)pop.slice(-3).forEach(x=>{const q=document.createElement('p');q.className='fxl';q.textContent=x[0]+' '+x[1]+(x[2]?' — '+x[2]:'');l.appendChild(q)});return}let d=document.getElementById('bigpop');if(!d){d=document.createElement('div');d.id='bigpop';d.onclick=()=>d.remove();document.body.appendChild(d)}
  d.textContent='';pop.slice(-3).forEach(x=>{const r=document.createElement('div');r.className='bp';const xb=document.createElement('button');xb.className='bpx';xb.type='button';xb.textContent='✕';xb.setAttribute('aria-label','ปิด');xb.onclick=ev=>{ev.stopPropagation();r.remove();if(!d.querySelector('.bp'))d.remove()};r.appendChild(xb);const a=document.createElement('b');a.textContent=x[0]+' '+x[1];r.appendChild(a);if(x[2]){const t=document.createElement('small');t.textContent=x[2];r.appendChild(t)}if(x[3]&&x[3].length){const w=document.createElement('div');w.className='bpi';x[3].forEach(m=>{if(!/^\/(assets|media)\//.test(m.src||''))return;const c=document.createElement('div'),i=document.createElement('img');i.src=m.src;i.alt='';const q=document.createElement('span');q.textContent=m.cap;c.append(i,q);w.appendChild(c)});if(w.children.length)r.appendChild(w)}d.appendChild(r)});
  clearTimeout(POPT);POPT=setTimeout(()=>{const z=document.getElementById('bigpop');if(z)z.remove()},60000)}
 let SQ=0,SQK='',SW=false;
@@ -1383,7 +1383,7 @@ function atkPop(a){const me=G.players[0],en=G.players[1],A=uInf(me.field[a.from]
  const R=dir?vsRows(A,T,dir):simR(a,A,T),fx=((BY[A.card.id]||A.card).fx||[]).filter(x=>/เมื่อโจมตี|ตอนโจมตี/.test(x.t||'')).map(x=>'⚡ '+x.t);
  const tgt=dir?`<div class="vc"><div class="vh">เป้าหมาย</div><div class="vk vp">👾</div><div class="vn">ผู้เล่นศัตรู</div><div class="vr"><small>LP</small><b>${+en.lp}</b><span>→</span><b class="dn">${Math.max(0,en.lp-R.d)}</b></div></div>`:vsCol(T,R.sim?(R.T2?{hp:R.T2.hp,atk:R.T2.atk,def:R.T2.def,dead:false}:{hp:0,atk:0,def:0,dead:true}):{hp:Math.max(0,T.hp-R.d),atk:T.atk,def:T.def,dead:R.kill},'เป้าหมาย',R.efT);
  const mine=vsCol(A,R.sim?(R.A2?{hp:R.A2.hp,atk:R.A2.atk,def:R.A2.def,dead:false}:{hp:0,atk:0,def:0,dead:true}):{hp:Math.max(0,A.hp-R.c),atk:A.atk,def:A.def,dead:A.hp-R.c<=0},'ผู้โจมตี',R.efA);
- document.getElementById('lft')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
+ document.getElementById('lft')?.remove();document.getElementById('bigpop')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
  e.innerHTML=`<div class="lfc vsw"><h3>⚔ โจมตี? <small>ตัวเลขด้านล่างเป็นการคาดการณ์ (ยังไม่นับกับดักที่ศัตรูอาจเปิด)</small></h3><div class="vsr">${mine}<div class="vv">VS</div>${tgt}</div>
  <div class="vx">${R.L.map(x=>`<p>${esc(x)}</p>`).join('')}${fx.map(x=>`<p class="fxl">${esc(x)}</p>`).join('')}</div><div class="acts"><button id="lfn" class="r">✋ ไม่ทำ</button><button id="lfy" class="g">⚔ โจมตีเลย</button></div></div>`;
  document.body.appendChild(e);document.getElementById('lfn').onclick=()=>{e.remove();if(mode&&mode.k==='attack')mode.pv=null;render()};document.getElementById('lfy').onclick=()=>{e.remove();doAttack(a)}}
@@ -1392,7 +1392,7 @@ function resPop(b){if(b.dir)return;   // direct hit on the player: LP bar, float
   fa=f(me,b.A.uid),ia=fa?uInf(fa):null,aa=ia?{hp:ia.hp,atk:ia.atk,def:ia.def,dead:false}:{hp:0,atk:0,def:0,dead:true};
  const ft=b.dir?null:f(en,b.T.uid),it=ft?uInf(ft):null,at=it?{hp:it.hp,atk:it.atk,def:it.def,dead:false}:{hp:0,atk:0,def:0,dead:true},
   tgt=b.dir?`<div class="vc"><div class="vh">ผลลัพธ์</div><div class="vk vp">👾</div><div class="vn">ผู้เล่นศัตรู</div><div class="vr"><small>LP</small><b>${+b.lp}</b><span>→</span><b class="dn">${+en.lp}</b></div></div>`:vsCol(b.T,at,'เป้าหมาย',b.R&&b.R.efT);
- const logs=(G.log||[]).slice(b.logLen).slice(0,8);document.getElementById('lft')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
+ const logs=(G.log||[]).slice(b.logLen).slice(0,8);document.getElementById('lft')?.remove();document.getElementById('bigpop')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
  e.innerHTML=`<div class="lfc vsw"><h3>📊 ผลการต่อสู้ <small>ค่าก่อน → หลัง</small></h3><div class="vsr">${vsCol(b.A,aa,'ผู้โจมตี',b.R&&b.R.efA)}<div class="vv">VS</div>${tgt}</div>
  ${logs.length?`<div class="vx">${logs.map(x=>`<p>${esc(String(x))}</p>`).join('')}</div>`:''}<div class="acts"><button id="lfy" class="g">ตกลง</button></div></div>`;
  document.body.appendChild(e);document.getElementById('lfy').onclick=()=>e.remove()}
