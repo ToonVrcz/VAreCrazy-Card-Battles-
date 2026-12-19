@@ -91,6 +91,32 @@ body:not(.ingame) #md.on .box{position:relative;z-index:1;max-width:min(520px,10
 body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
 @media (orientation:portrait){body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-tall.webp) center/cover no-repeat,#0b0716}}
 body:not(.ingame) #md.on.drstage::before{display:none}
+/* Landscape draw page (owner 2026-12-20): left = Point + draw buttons + pity, right = full-height card grid */
+.drpg{display:none}.drp{height:8px;background:#0d0618;border:1px solid #6b4a9a;border-radius:6px;overflow:hidden}.drp i{display:block;height:100%;background:linear-gradient(90deg,#b8892f,#ffd54a)}.drp.g i{background:linear-gradient(90deg,#2f8f4e,#7dffa0)}
+@media(orientation:landscape){
+body:not(.ingame) #md.on.drstage{padding:6px}
+body:not(.ingame) #md.on.drstage .box.drbox{max-width:99vw!important;width:99vw;height:calc(100dvh - 12px);max-height:none;margin:0 auto;display:grid;grid-template-columns:minmax(240px,31%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"l r" "n n";gap:8px 14px;padding:10px 12px 8px}
+body:not(.ingame) #md.on.drstage .drbox>.grpban{display:none}
+.drbox .drl{grid-area:l;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto;padding-right:2px}
+.drbox .drr{grid-area:r;display:flex;flex-direction:column;min-height:0}
+.drbox .drr .shg{flex:1;min-height:0;overflow:auto;margin:6px 0 0;grid-template-columns:repeat(auto-fill,minmax(clamp(108px,15vw,190px),1fr));align-content:start}
+.drbox .drr .shc .shi{aspect-ratio:10/11}
+.drbox .drsb{display:none}
+.drbox .drl .bar{position:static!important}
+.drbox .drl>p:not(.drpt){font-size:11px!important;line-height:1.35;margin:2px 0!important}
+.drbox .drl .drpt{display:none}
+.drbox .drpg{display:block}.drbox .drpg small{display:block;font-size:11px;color:#c9b8e8;margin-bottom:2px}
+.drbox .drbt{flex-direction:column;gap:8px;margin:4px 0}.drbox .drbt button{width:100%;padding:12px 10px;font-size:18px}
+.drbox #dr10{padding:16px 10px;font-size:20px;box-shadow:0 0 18px #ffd54a66}
+.drbox .nav{grid-area:n;position:static;margin:0;padding:4px 6px}
+.drbox .nav button{padding:5px 2px}
+}
+@media(orientation:landscape) and (max-height:460px){
+.drbox .drbt button{padding:9px 8px;font-size:16px}.drbox #dr10{padding:12px 8px;font-size:17px}
+.drbox .drl h3{font-size:16px!important}
+.drbox .drin{display:none}.drbox .drl{gap:5px}.drbox .nav button{padding:3px 2px;font-size:11px;line-height:1.15}.drbox .nav{padding:3px 6px}
+}
+.drbox .drl p:empty{display:none}
 /* the game's own draw page inside the landscape / portrait page frames shares the same stage */
 body:not(.ingame) #md.on.pg.pg-draw .pgbx{background:url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
 body:not(.ingame) #md.on.pg.pg-draw .pgbx>.box{background:linear-gradient(180deg,#2b1248b8,#150826d0)}
@@ -2083,16 +2109,17 @@ async function shop(lv=40,msg=''){track('feature_opened',{feature:'shop'});$('#m
 async function drawView(msg=''){$('#md').className='on drstage';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
  const P=d.price,cap=d.maxCopies,left=d.pool.length,can=n=>ME.points>=P*n&&left>0,got=d.pool.filter(c=>c.owned>0).length;
- $('#md').innerHTML=`<div class="box" style="max-width:480px"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ด</h3></div>
+ $('#md').innerHTML=`<div class="box drbox" style="max-width:480px"><div class="drl"><div style="position:relative"><button id="drh" class="bkb" aria-label="กลับหน้าหลัก" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🎲 สุ่มการ์ด</h3></div>
  <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>สะสมแล้ว ${got}/${+d.pool.length} แบบ</b></div>
- <p style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดในพูล ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length} · ตัวละคร Lv.15 ${d.pool.filter(c=>c.type==='character').length}) · ตัวละคร Lv.15 มีฟรี 1 ใบ สุ่มได้เพิ่มอีก 2 ใบ · ได้การ์ดซ้ำเกินลิมิตจะได้ Point คืน</p>
- <p style="text-align:center;font-size:12px;color:#c9b8e8;margin:2px 0">🍀 การันตี: สุ่มไม่ได้ระดับยอดเยี่ยมขึ้นไป ${+d.pity}/${+d.pityAt} ครั้ง — ครบแล้วใบถัดไปได้ระดับยอดเยี่ยมขึ้นไปแน่นอน</p><p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
- <div class="acts"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
+ <div class="drpg" aria-hidden="true"><small>คอลเลกชัน</small><div class="drp"><i style="width:${+Math.min(100,Math.round(100*got/Math.max(1,d.pool.length)))}%"></i></div></div>
+ <p class="drin" style="text-align:center;font-size:12px;color:#bba;margin:6px 0">การ์ดในพูล ${+d.pool.length} ใบ (เวท ${d.pool.filter(c=>c.type==='spell').length} · กับดัก ${d.pool.filter(c=>c.type==='trap').length} · ตัวละคร Lv.15 ${d.pool.filter(c=>c.type==='character').length}) · ตัวละคร Lv.15 มีฟรี 1 ใบ สุ่มได้เพิ่มอีก 2 ใบ · ได้การ์ดซ้ำเกินลิมิตจะได้ Point คืน</p>
+ <p class="drpt" style="text-align:center;font-size:12px;color:#c9b8e8;margin:2px 0">🍀 การันตี: สุ่มไม่ได้ระดับยอดเยี่ยมขึ้นไป ${+d.pity}/${+d.pityAt} ครั้ง — ครบแล้วใบถัดไปได้ระดับยอดเยี่ยมขึ้นไปแน่นอน</p><div class="drpg" aria-hidden="true"><small>🍀 ${+d.pity}/${+d.pityAt}</small><div class="drp g"><i style="width:${+Math.min(100,Math.round(100*d.pity/Math.max(1,d.pityAt)))}%"></i></div></div><p style="text-align:center;color:#ffd54a;min-height:18px">${esc(msg)}</p>
+ <div class="acts drbt"><button class="g" id="dr1" ${can(1)?'':'disabled'}>สุ่ม 1 ครั้ง · ${esc(P)} Ⓟ</button><button class="g" id="dr10" ${can(10)?'':'disabled'}>สุ่ม 10 ครั้ง · ${esc(P*10)} Ⓟ</button></div>
  ${left?(ME.points<P?`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(P-ME.points)} (เล่น PvP หรือทำภารกิจรายวันเพื่อหา Point)</p>`:''):'<p style="text-align:center;font-size:12px;color:#9f9">ยังไม่มีการ์ดในพูล</p>'}
- <div class="chips fel" role="group" aria-label="กรองการ์ด">${[['all','ทั้งหมด'],['character','ตัวละคร'],['spell','เวท'],['trap','กับดัก'],['new','ยังไม่มี']].map(([k,t])=>`<button class="chip ${k===DRF?'on':''}" data-drf="${esc(k)}">${t}</button>`).join('')}</div>
+ </div><div class="drr"><div class="chips fel" role="group" aria-label="กรองการ์ด">${[['all','ทั้งหมด'],['character','ตัวละคร'],['spell','เวท'],['trap','กับดัก'],['new','ยังไม่มี']].map(([k,t])=>`<button class="chip ${k===DRF?'on':''}" data-drf="${esc(k)}">${t}</button>`).join('')}</div>
  <div class="chips fel" role="group" aria-label="กรองตามระดับ">${[['all','ทุกระดับ']].concat(DTK.slice().reverse().map(k=>[k,DTI[k][0]])).map(([k,t])=>`<button class="chip ${k===DRT?'on':''}" data-drt="${esc(k)}">${esc(t)}</button>`).join('')}</div>
  <div class="shg" style="margin-top:8px">${d.pool.filter(c=>(DRF==='all'||(DRF==='new'?!c.owned:c.type===DRF))&&(DRT==='all'||c.tier===DRT)).sort((a,b)=>DTK.indexOf(b.tier)-DTK.indexOf(a.tier)).map(c=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="${c.owned?'':'opacity:.5;'}border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt="">${infoBtn()}<b>${esc(c.name)}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · ${c.type==='trap'?'กับดัก':'เวทมนตร์'} · มีแล้ว ${esc(c.owned)}/${esc(c.cap||cap)}</small></div>`}).join('')}</div>
- <div class="acts"><button id="drb">⬅ กลับร้านค้า</button></div>${NAV('shop')}</div>`;
+ <div class="acts drsb"><button id="drb">⬅ กลับร้านค้า</button></div></div>${NAV('shop')}</div>`;
  if(FLH.draw===undefined)FLH.draw=true;fltHide('draw',[...document.querySelectorAll('#md .fel')]);wireNav();$('#drb').onclick=()=>{SHCAT='packs';shop(40)};$('#drh').onclick=()=>lobby();document.querySelectorAll('[data-drf]').forEach(el=>el.onclick=()=>{DRF=el.dataset.drf;drawView()});document.querySelectorAll('[data-drt]').forEach(el=>el.onclick=()=>{DRT=el.dataset.drt;drawView()});
  document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{const t=scGet();detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=async()=>{await drawView();scSet(t)}});
  const go=async n=>{const b1=$('#dr1'),b2=$('#dr10');if(b1)b1.disabled=true;if(b2)b2.disabled=true;let r;try{r=await API('/draw',{method:'POST',body:JSON.stringify({times:n})})}catch(e){drawView('สุ่มไม่สำเร็จ: '+e.message);return}
