@@ -21,6 +21,7 @@ const VCZ = (() => {
     swords: '<g stroke="#e6e6ef" stroke-width="2.6" stroke-linecap="round"><path d="M5 19L19 5M5 5l14 14"/></g><g stroke="#d9a93b" stroke-width="2" stroke-linecap="round"><path d="M4 16l4 4M20 16l-4 4"/></g>',
     halo: '<ellipse cx="12" cy="8" rx="7" ry="3" fill="none" stroke="#ffe28a" stroke-width="2.4"/><circle cx="12" cy="16" r="4" fill="#ffe9b8"/>',
     rock_mp: p('M4 18l3-9 5-4 6 4 2 9z', '#c8924a'),
+    wind: '<g fill="none" stroke="#8fe3d0" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 13h15a3 3 0 1 1-3 3"/><path d="M3 18h7"/></g>',
     coin: '<circle cx="12" cy="12" r="9" fill="#f2c94c"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b8860b" stroke-width="1.6"/>',
     skull: p('M12 3a8 8 0 0 0-5 14v3h3v-2h4v2h3v-3A8 8 0 0 0 12 3z', '#ececf2') + '<circle cx="9" cy="11" r="2" fill="#2a1646"/><circle cx="15" cy="11" r="2" fill="#2a1646"/>',
     smoke: p('M7 19a4 4 0 0 1 0-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 1 9z', '#a99cc4'),

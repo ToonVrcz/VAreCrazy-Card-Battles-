@@ -22,7 +22,8 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
   const ins = async (t: string, rows: any[]) => { if (rows.length) await db.query(`INSERT INTO ${t} SELECT * FROM jsonb_populate_recordset(null::${t}, $1::jsonb)`, [JSON.stringify(rows)]); };
   for (const t of ['taxonomy_values', 'evolution_chains']) await ins(t, prod[t]);
   await ins('cards', prod.cards.map((c: any) => ({ ...c, created_by: null })));
-  for (const t of ['card_effects', 'card_fusion_partners', 'card_story_links', 'card_affiliations', 'affiliation_synergies']) await ins(t, prod[t]);
+  for (const t of ['card_effects', 'card_fusion_partners', 'card_story_links', 'card_affiliations', 'affiliation_synergies', 'affiliation_skills']) await ins(t, prod[t] ?? []);
+  if (process.env.APPLY) await db.exec(readFileSync(process.env.APPLY, 'utf8')); // e.g. APPLY=db/migrations/095_new_chars_6.up.sql: simulate a not-yet-applied migration on the production snapshot
   for (const r of prod.game_rules) await db.query(`INSERT INTO game_rules(key, value, label, note, status) VALUES ($1,$2::jsonb,$3,$4,$5) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [r.key, JSON.stringify(r.value), r.label, r.note, r.status]).catch(() => db.query(`UPDATE game_rules SET value=$2::jsonb WHERE key=$1`, [r.key, JSON.stringify(r.value)]));
   if (process.env.SIM_V3 !== '0') { for (const f of ['055_element_matrix_v3', '056_signature_v2']) await db.exec(readFileSync(`db/migrations/${f}.up.sql`, 'utf8')); }
   const rooms: any = new Rooms(svc);

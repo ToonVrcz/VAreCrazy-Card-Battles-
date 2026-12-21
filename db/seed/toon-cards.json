@@ -1656,5 +1656,185 @@
     "card_type": "character",
     "level": 15,
     "has_combo": false
+  },
+  {
+    "character_id": "NOTE-015",
+    "name": "Gale Ranger",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "note",
+    "chain_name": "Note",
+    "hp": 82,
+    "atk": 32,
+    "atk_icon": "wind",
+    "image_path": "assets/cards/NOTE-015.jpg",
+    "def": 9,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
+        "action_text": "ATK −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ผมสีฟ้าพลิ้วตามลม ลูกธนูของเขาไปถึงเป้าก่อนเสียงจะตามทัน",
+    "class": "Gale Ranger",
+    "element": "wind",
+    "has_combo": false
+  },
+  {
+    "character_id": "LEGO-015",
+    "name": "Soldier",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "lego",
+    "chain_name": "Lego",
+    "hp": 88,
+    "atk": 24,
+    "atk_icon": "rock_mp",
+    "image_path": "assets/cards/LEGO-015.jpg",
+    "def": 15,
+    "effects": [
+      {
+        "trigger": "on_destroyed",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "ทรงผมทหาร แว่นตาเรียบร้อย และวินัยที่ไม่เคยพังแม้ในสนามรบ",
+    "class": "Soldier",
+    "element": "earth",
+    "has_combo": false
+  },
+  {
+    "character_id": "MELODY-015",
+    "name": "Alchemist",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "melody",
+    "chain_name": "Melody",
+    "hp": 80,
+    "atk": 28,
+    "atk_icon": "potion_mortar",
+    "image_path": "assets/cards/MELODY-015.jpg",
+    "def": 12,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ฝ่ายเรา 1 ตัว ATK +10 ถาวร (1 ครั้ง/เกม)",
+        "action_text": "ATK +10 ถาวร",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "permanent",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ผมยาวสีเหลืองกับสูตรยาที่ฮัมเป็นเพลง ขวดไหนเดือดก็รู้ว่าถึงท่อนเด็ด",
+    "class": "Alchemist",
+    "element": "alchemy",
+    "has_combo": false
+  },
+  {
+    "character_id": "NENE-015",
+    "name": "Brawler",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "nene",
+    "chain_name": "Nene",
+    "hp": 95,
+    "atk": 28,
+    "atk_icon": "rock_mp",
+    "image_path": "assets/cards/NENE-015.jpg",
+    "def": 10,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "ชุดสีส้มตัวกลมหนักแน่น ใครเข้าใกล้ก็เหมือนชนกำแพงที่ยิ้มอยู่",
+    "class": "Brawler",
+    "element": "earth",
+    "has_combo": false
+  },
+  {
+    "character_id": "KK-015",
+    "name": "Potion Sage",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "kk",
+    "chain_name": "KK",
+    "hp": 85,
+    "atk": 25,
+    "atk_icon": "potion_mortar",
+    "image_path": "assets/cards/KK-015.jpg",
+    "def": 13,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "action_text": "จั่ว 1 ใบ",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "หน้าง่วงผมขาว แต่ขวดยาในมือไม่เคยหลับ และสูตรลับก็ไม่เคยพลาด",
+    "class": "Potion Sage",
+    "element": "alchemy",
+    "has_combo": false
+  },
+  {
+    "character_id": "CAT-015",
+    "name": "Wind Rogue",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "cat",
+    "chain_name": "Cat",
+    "hp": 78,
+    "atk": 34,
+    "atk_icon": "wind",
+    "image_path": "assets/cards/CAT-015.jpg",
+    "def": 6,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
+        "action_text": "HP −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ผมสีน้ำตาลปลิวไปกับสายลม เขาหายไปก่อนที่ใครจะทันเอ่ยชื่อ",
+    "class": "Wind Rogue",
+    "element": "wind",
+    "has_combo": false
   }
 ]

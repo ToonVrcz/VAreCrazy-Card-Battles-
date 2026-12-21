@@ -50,6 +50,6 @@ describe('Story deck library (migration 079)', () => {
     expect(tee.map((d: any) => d.level)).toEqual(['easy', 'normal', 'hard']);
     for (const d of l.decks) { expect(d.deck.length, d.key).toBe(40); const c: Record<string, number> = {}; for (const i of d.deck) c[i] = (c[i] ?? 0) + 1; expect(Math.max(...Object.values(c)), d.key).toBeLessThanOrEqual(3); }
     expect(tee[0].evo).toEqual(['TEE-040', 'TEE-040', 'TEE-040']);
-    expect(l.decks.filter((d: any) => /-(easy|normal|hard)$/.test(d.key)).length).toBe(126);
+    expect(l.decks.filter((d: any) => /-(easy|normal|hard)$/.test(d.key)).length).toBe(144);
   }, 120000);
 });
