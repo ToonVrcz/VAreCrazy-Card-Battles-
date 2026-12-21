@@ -1038,7 +1038,8 @@ function deckProblem(cards){const fm=cards.find(id=>BY[id]&&isForm(BY[id]));if(f
  const l=cards.filter(id=>BY[id].type==='character'&&BY[id].level===15).length;return l<DK.min15?`ต้องมี Lv.15 อย่างน้อย ${+DK.min15} ใบ (ตอนนี้ ${l})`:null}
 const activeDeck=()=>DS.list.find(d=>d.id===DS.active&&!deckProblem(d.cards)&&!evoProblem(d.evo));
 const myIds=()=>activeDeck()?.cards||null;
-const myCards=()=>myIds()?myIds().map(id=>({...BY[id]})):starterDeck();
+function fbWarn(){const d=DS.list.find(x=>x.id===DS.active);if(d&&!activeDeck()&&!fbWarn.t){fbWarn.t=1;setTimeout(()=>{fbWarn.t=0},4000);const t=document.createElement('div');t.className='t';t.setAttribute('role','alert');t.textContent='เด็คที่เลือกไว้ใช้ไม่ได้ (ใบไม่ครบหรือผิดกฎ) เกมนี้จึงใช้เด็คมือใหม่แทน ไปที่ จัดเด็ค เพื่อแก้';document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}}
+const myCards=()=>{if(!myIds())fbWarn();return myIds()?myIds().map(id=>({...BY[id]})):starterDeck()};
 const myEvoIds=()=>activeDeck()?.evo||null;
 const myExtra=main=>myEvoIds()?myEvoIds().map(id=>({...BY[id]})):formsOf(chainsOf(main),true);
 function deck(){const pick=a=>a[Math.floor(Math.random()*a.length)],chars=DEFS.filter(d=>d.type==='character'),all=[...new Set(chars.map(d=>d.chain))],pc=new Set(PAIRS.flatMap(p=>[p.a,p.b])),
@@ -1547,7 +1548,7 @@ function createRoom(msg=''){$('#md').className='on';
  <p style="font-size:12px;color:#bba;margin:6px 0">เด็คที่ใช้: ${activeDeck()?esc(activeDeck().name):'เด็คมือใหม่'} (เปลี่ยนได้ที่แท็บ "เด็ค" ก่อนสร้างห้อง)</p>
  <div class="acts"><button class="g" id="rgo">สร้างห้อง</button></div></div>`;
  $('#sbk').onclick=()=>lobby();
- $('#rgo').onclick=async()=>{$('#rgo').disabled=true;try{const r=await OA('',{method:'POST',body:JSON.stringify({deck:myIds()||starterDeck().map(c=>c.id),evo:myEvoIds()||undefined,name:$('#rnm').value.trim()||undefined,public:$('#rpb').checked,turnSec:+$('#rtm').value})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'เด็คมือใหม่'};saveRoom();waitBox();startPoll()}catch(e){createRoom(e.message)}}}
+ $('#rgo').onclick=async()=>{$('#rgo').disabled=true;try{const r=await OA('',{method:'POST',body:JSON.stringify({deck:(myIds()||(fbWarn(),starterDeck())).map(c=>c.id),evo:myEvoIds()||undefined,name:$('#rnm').value.trim()||undefined,public:$('#rpb').checked,turnSec:+$('#rtm').value})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'เด็คมือใหม่'};saveRoom();waitBox();startPoll()}catch(e){createRoom(e.message)}}}
 async function roomList(msg=''){$('#md').className='on';$('#md').innerHTML='<div class="box" style="text-align:center">กำลังโหลดรายชื่อห้อง…</div>';
  let r;try{r=await API('/rooms/public')}catch(e){lobby('โหลดรายชื่อห้องไม่ได้: '+e.message);return}
  $('#md').innerHTML=`<div class="box">${subHead('🌍 ห้องสาธารณะ')}${msg?`<p style="color:#f99">${esc(msg)}</p>`:''}
@@ -1873,9 +1874,9 @@ let COLFO=false,DCKO=false,COLMS=false;function collection(cat='c15',only=false,
  document.querySelectorAll('[data-cd]').forEach(el=>el.onclick=()=>W?pick(el.dataset.cd):(()=>{const t=scGet();detail(BY[el.dataset.cd],'col',0);$('#cl').onclick=()=>{collection(cat,only);scSet(t)}})());
  if(W&&L.length)pick(selId&&BY[selId]?selId:L[0].id);
  if(!ME.ok&&!collection.tried){collection.tried=1;refreshMe().then(()=>{if($('#conly')||$('.cgrid'))collection(cat,only)})}}
-async function quickMatch(){toast('กำลังหาคู่…');try{const r=await OA('/quick',{method:'POST',body:JSON.stringify({deck:myIds()||starterDeck().map(c=>c.id),evo:myEvoIds()||undefined})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'เด็คมือใหม่'};saveRoom();if(!r.matched)waitBox();closeM();startPoll()}catch(e){lobby(e.message)}}
+async function quickMatch(){toast('กำลังหาคู่…');try{const r=await OA('/quick',{method:'POST',body:JSON.stringify({deck:(myIds()||(fbWarn(),starterDeck())).map(c=>c.id),evo:myEvoIds()||undefined})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'เด็คมือใหม่'};saveRoom();if(!r.matched)waitBox();closeM();startPoll()}catch(e){lobby(e.message)}}
 function joinPop(){const o=document.createElement('div');o.className='pvs jcp';o.innerHTML='<div class="pvsb"><div class="row"><h4><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</h4><button class="pvib" id="jcx" aria-label="ปิด">✕</button></div><input id="jcin" maxlength="5" placeholder="รหัสห้อง 5 ตัว" aria-label="รหัสห้อง" autocomplete="off"><button class="pvbig" id="jcgo">เข้าห้อง</button></div>';document.body.appendChild(o);try{iconize(o)}catch(e){}const i=o.querySelector('#jcin'),go=()=>{const c=i.value.trim().toUpperCase();o.remove();joinRoom(c)};o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#jcx').onclick=()=>o.remove();o.querySelector('#jcgo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')o.remove()};setTimeout(()=>i.focus(),50)}
-async function joinRoom(code){if(!/^[A-Z0-9]{5}$/.test(code)){lobby('รหัสห้องต้องมี 5 ตัวอักษร');return}try{const r=await OA('/'+code+'/join',{method:'POST',body:JSON.stringify({deck:myIds()||starterDeck().map(c=>c.id),evo:myEvoIds()||undefined})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'เด็คมือใหม่'};saveRoom();closeM();startPoll()}catch(e){lobby(e.message)}}
+async function joinRoom(code){if(!/^[A-Z0-9]{5}$/.test(code)){lobby('รหัสห้องต้องมี 5 ตัวอักษร');return}try{const r=await OA('/'+code+'/join',{method:'POST',body:JSON.stringify({deck:(myIds()||(fbWarn(),starterDeck())).map(c=>c.id),evo:myEvoIds()||undefined})});ON={code:r.code,token:r.token,seat:r.seat,deckName:activeDeck()?.name||'เด็คมือใหม่'};saveRoom();closeM();startPoll()}catch(e){lobby(e.message)}}
 function go(a,sure){if(!sure&&needConfirm(a)){askAct(a);return true}return go0(a)}
 function go0(a){if(typeof TUT!=='undefined')TUT.act(a);SELD=null;if(ON){mode=null;sel=null;OA('/'+ON.code+'/act',{method:'POST',body:JSON.stringify({action:a})}).then(pollNow).catch(e=>{toast(e.message);pollNow()});if(G)render();return true}
  try{G=E.act(G,a)}catch(e){toast(e.message);return false}mode=null;sel=null;render();drive();return true}
@@ -3078,7 +3079,7 @@ function stEndPage(st){STV.mode='end';const r=stRoot('page'),top=stE('div','stv-
 async function storyDuel(duelId){
  if(!STV||!STV.dp||!STV.dp.ok||STV.dp.duel!==duelId)return;   // every Story duel needs Deck Preparation + an explicit confirm
  const d=STV.script.duels.find(x=>x.id===duelId);if(!d)return;
- try{const body={duel:duelId,level:STV.level||'normal'};if(!d.fixedDeck){body.deck=myIds()||starterDeck().map(c=>c.id);const ev=myEvoIds();if(ev)body.evo=ev}
+ try{const body={duel:duelId,level:STV.level||'normal'};if(!d.fixedDeck){body.deck=myIds()||(fbWarn(),starterDeck()).map(c=>c.id);const ev=myEvoIds();if(ev)body.evo=ev}
   const r=await API('/story/'+encodeURIComponent(STV.id)+'/duel',{method:'POST',body:JSON.stringify(body)});
   ON={code:r.code,token:r.token,seat:r.seat,campaign:{story:STV.id,duel:duelId},deckName:d.fixedDeck?'เด็คสำเร็จ':(activeDeck()?.name||'เด็คมือใหม่')};saveRoom();
   try{localStorage.setItem('vcz_story_ctx',STV.id)}catch(e){}
