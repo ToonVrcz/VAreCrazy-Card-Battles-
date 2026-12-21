@@ -77,7 +77,7 @@ describe('Story data', () => {
       ['chaem', 'tee', 'แอบรักข้างเดียว', 'def', -5],
       ['nong-taengmo', 'backji', 'รันแกงซ์ Apocalypse', 'atk', 5]
     ];
-    expect(s).toHaveLength(48);
+    expect(s).toHaveLength(60);
     for (const [a, b, name, stat, amount] of baseline) {
       expect(s).toContainEqual({ a, b, name, mods: [{ stat, amount }] });
     }
