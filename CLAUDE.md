@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-21, shop pack banners DEPLOYED, web only)
+No migration, edge `api` v84 unchanged (next new migration = 098). Merged `feat/pack-banner`: Shop "สุ่ม/แพ็ก" entries are banner cards (`.pkb`): Follow You = Story cover art + 4 featured cards fanned (`packFan`, top tier first), normal draw renamed "สุ่ม · แท่นอัญเชิญการ์ด" with altar art + 5 featured cards. Banner art `assets/shop/pack-*.webp`; `.pkfan` excluded from `vgScan`. Rollback: previous Vercel deployment.
+
 ## Status (2026-12-21, related-card links for themed Fusion DEPLOYED, web only)
 No migration, edge `api` v84 unchanged (next new migration = 098). Merged `feat/related-cards-link`: card detail "related cards" now links Fusion cards FUS-002..005 to their character pair and each of those characters back to its themed Fusion card (`TFUS` map in play.html, mirrors `THEMED_FUSION` in game.ts; keep both in sync). Rollback: previous Vercel deployment.
 
