@@ -1,6 +1,8 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VAreCrazy Card Battle</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120620"><link rel="apple-touch-icon" href="/assets/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><script src="/card-renderer.js"></script><script src="/engine.js"></script>
 <style>
+#rot{display:none;position:fixed;inset:0;z-index:99999;background:radial-gradient(80% 60% at 50% 45%,#2a1450,#07020f);color:#f3e9ff;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-family:inherit}#rot .ri{width:84px;height:130px;border:5px solid #ffd76a;border-radius:16px;position:relative;animation:rotph 2.4s ease-in-out infinite}#rot .ri::after{content:'';position:absolute;left:50%;bottom:8px;width:22px;height:4px;margin-left:-11px;border-radius:2px;background:#ffd76a}#rot b{font-size:22px}#rot span{font-size:15px;opacity:.85;line-height:1.5}#rot button{background:none;border:1px solid #6b4a9a;color:#cdb8ee;border-radius:8px;padding:8px 14px;font-size:13px;min-height:40px}@keyframes rotph{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media(prefers-reduced-motion:reduce){#rot .ri{animation:none;transform:rotate(-90deg)}}@media(orientation:portrait) and (max-width:900px){body:not(.vcz-pt) #rot{display:flex}}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#120620;color:#f3e2b0;font:13px system-ui,sans-serif;touch-action:manipulation}
 #app{max-width:520px;margin:0 auto;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:100vh}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#2a1244;border:1px solid #6b4a9a;border-radius:8px;padding:5px 8px}
@@ -2233,8 +2235,11 @@ document.getElementById('bgb').onclick=toggleBgm;bgmSync();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)BGM.pause();else bgmPlay()});
 document.getElementById('fsb').onclick=()=>toggleFs();
 function toggleFs(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
+ if(on)window.__fsOff=1;
  if(!rq){toast('เบราว์เซอร์นี้ไม่รองรับเต็มจอ (iPhone: กดแชร์ → เพิ่มลงหน้าจอโฮม)');return}
  try{const r=on?ex.call(d):rq.call(el);if(r&&r.catch)r.catch(()=>toast('เปิดเต็มจอไม่ได้'))}catch(e){toast('เปิดเต็มจอไม่ได้')}}
+/* landscape phones: the first tap enters full screen (browsers need a tap); leaving it by the full-screen button stops auto re-entry */
+addEventListener('pointerup',()=>{try{const d=document,el=d.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq||window.__fsOff||d.fullscreenElement||d.webkitFullscreenElement)return;if(innerWidth<=innerHeight||Math.min(innerWidth,innerHeight)>600)return;const r=rq.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}},{passive:true});
 function toggleEco(){const on=document.body.classList.toggle('eco');try{localStorage.setItem('vcz_eco',on?'1':'0')}catch(e){}}
 function scEls(){const m=$('#md');return[m,m.querySelector('.pgbx>.box')||m.querySelector('.box'),m.querySelector('main')]}
 function scGet(){return scEls().map(e=>e?e.scrollTop:0)}
@@ -3209,4 +3214,6 @@ function advBook(){
 
 /* group-art banner on non-lobby pages (owner 2026-12-14) */
 (()=>{const m=document.getElementById('md');if(!m)return;new MutationObserver(()=>{if(document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.classList.contains('pvf'))return;const bx=m.querySelector('.box');if(!bx||!bx.querySelector('.nav')||bx.querySelector('.grpban'))return;const im=document.createElement('img');im.className='grpban';im.src='/assets/lobby/char/group-banner.webp';im.alt='';im.loading='lazy';bx.insertBefore(im,bx.firstChild)}).observe(m,{childList:true,subtree:true})})();
-</script></body></html>
+</script><div id="rot" role="alert"><div class="ri" aria-hidden="true"></div><b>กรุณาหมุนจอเป็นแนวนอน</b><span>เกมนี้เล่นในแนวนอนเท่านั้น<br>ปลดล็อกการหมุนจอของมือถือ แล้วหมุนเครื่อง</span><button id="rotx" type="button">ใช้แนวตั้งไปก่อน</button></div>
+<script>(function(){try{if(localStorage.getItem('vcz_portrait')==='1')document.body.classList.add('vcz-pt')}catch(e){}var b=document.getElementById('rotx');if(b)b.onclick=function(){document.body.classList.add('vcz-pt');try{localStorage.setItem('vcz_portrait','1')}catch(e){}};function lk(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}document.addEventListener('click',lk,{once:true})})()</script>
+</body></html>
