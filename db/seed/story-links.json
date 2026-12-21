@@ -566,5 +566,141 @@
         "amount": -10
       }
     ]
+  },
+  {
+    "a": "copter",
+    "b": "follow-you",
+    "name": "ข้ามมิติมาช่วย",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "a": "follow-you",
+    "b": "copter",
+    "name": "ผู้เรียกที่ไว้ใจ",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "wolf-cub",
+    "b": "follow-you",
+    "name": "กลับมาหาผู้ปกป้อง",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "follow-you",
+    "b": "wolf-cub",
+    "name": "ร่างเดิมของตน",
+    "mods": [
+      {
+        "stat": "def",
+        "amount": 3
+      }
+    ]
+  },
+  {
+    "a": "forest-seeker",
+    "b": "wolf-cub",
+    "name": "ผู้ค้นพบลูกหมาป่า",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "a": "relic-keeper",
+    "b": "forest-seeker",
+    "name": "ผู้ถือพิธี",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "alpha-mother",
+    "b": "god-wa",
+    "name": "สมคบคิดในเงา",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "a": "god-wa",
+    "b": "alpha-mother",
+    "name": "ใช้ฝูงเป็นเครื่องมือ",
+    "mods": [
+      {
+        "stat": "def",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "a": "disciple",
+    "b": "god-wa",
+    "name": "สาวกผู้ภักดี",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "a": "cloaked-copter",
+    "b": "follow-you",
+    "name": "ถูกคลุมด้วยมนต์",
+    "mods": [
+      {
+        "stat": "def",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "map-keeper",
+    "b": "god-wa",
+    "name": "แผนที่ถูกแย่งชิง",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": -10
+      }
+    ]
+  },
+  {
+    "a": "moonfang",
+    "b": "alpha-mother",
+    "name": "ศัตรูเก่าใต้แสงจันทร์",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      },
+      {
+        "stat": "def",
+        "amount": -3
+      }
+    ]
   }
 ]

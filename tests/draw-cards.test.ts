@@ -8,7 +8,7 @@ import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
 import { Economy } from '../src/server/economy';
 
-const POOL: any[] = JSON.parse(readFileSync('db/seed/draw-cards.json', 'utf8'));
+const POOL: any[] = (JSON.parse(readFileSync('db/seed/draw-cards.json', 'utf8')) as any[]).filter(c => !/^(SPL-08[0-7]|TRP-069|TRP-07[0-4])$/.test(c.character_id)); // the 14 Follow You pack generics are covered in follow-you-pack.test.ts
 const ch = (id: string, level = 15, o: Partial<CardDef> = {}): CardDef => ({ id, name: id, type: 'character', level, chain: id.split('-')[0], hp: 60, atk: 30, def: 5, element: 'neutral', ...o });
 const card = (c: any): CardDef => ({ id: c.character_id, name: c.name, type: c.card_type, level: null, chain: null, hp: null, atk: null, def: 0, element: null, support: c.support });
 const byId = (id: string) => card(POOL.find(c => c.character_id === id));
