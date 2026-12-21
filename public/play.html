@@ -2171,21 +2171,24 @@ async function shop(lv=40,msg=''){track('feature_opened',{feature:'shop'});$('#m
 async function packView(msg=''){$('#md').className='on drstage';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดแพ็กไม่ได้: '+e.message);return}
  const pk=(d.packs||[]).find(x=>x.id==='follow-you');if(!pk){shop(40,'ยังไม่เปิดขายแพ็กนี้');return}
- const L=d.pool.filter(c=>c.pack==='follow-you'),got=L.filter(c=>c.owned>0).length,can=ME.vrcoin>=pk.coin&&L.length>0;
- $('#md').innerHTML=`<div class="box drbox" style="max-width:480px"><div style="position:relative"><button id="pkb" class="bkb" aria-label="กลับร้านค้า" style="position:absolute;left:0;top:0">‹</button><h3 style="margin:2px 0;text-align:center">🐺 Follow You Collection</h3></div>
- <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>🪙 ${esc(ME.vrcoin)} Coin</b><b>สะสมแล้ว ${+got}/${+L.length} แบบ</b></div>
+ const L=d.pool.filter(c=>c.pack==='follow-you'),got=L.filter(c=>c.owned>0).length,P=d.price,can=ME.vrcoin>=pk.coin&&L.length>0,canP=ME.points>=P&&d.pool.length>0;
+ $('#md').innerHTML=`<div class="box drbox" style="max-width:480px"><div class="drl"><div style="position:relative"><button id="pkb" class="bkb" aria-label="กลับ" style="position:absolute;left:0;top:0;background:#2a1244;border:1px solid #6b4a9a;color:#f3e9ff;border-radius:10px;padding:6px 12px;font-size:15px;z-index:3">‹ กลับ</button><h3 style="margin:2px 0;text-align:center">🐺 Follow You Collection</h3></div>
+ <div class="bar" style="position:sticky;top:-10px;z-index:2"><b>Ⓟ ${esc(ME.points)} Point</b><b>🪙 ${esc(ME.vrcoin)} Coin</b><b>สะสมแล้ว ${+got}/${+L.length} แบบ</b></div>
  <p style="text-align:center;color:#ffd54a;min-height:0;margin:2px 0">${esc(msg)}</p>
- <p style="text-align:center;font-size:13px;margin:4px 0">แพ็กละ <b>${+pk.coin} Coin</b> = สุ่มการ์ดในชุดนี้ <b>${+pk.count} ใบ</b> (การันตี rare ขึ้นไป 1 ใบ) · การ์ดชุดนี้ยังออกจากการสุ่ม Point และรางวัล Story ได้ด้วย</p>
- <div class="acts"><button class="g" id="pko" ${can?'':'disabled'}>เปิดแพ็ก · ${+pk.coin} Coin</button></div>
+ <div class="acts drbt"><button class="g" id="pkp" ${canP?'':'disabled'}>สุ่ม 1 ใบ · ${esc(P)} Ⓟ</button><button class="g" id="pko" ${can?'':'disabled'}>เปิดแพ็ก 20 ใบ · ${+pk.coin} Coin</button></div>
+ ${canP?'':`<p style="text-align:center;font-size:12px;color:#f99">Point ไม่พอ ขาดอีก ${esc(Math.max(0,P-ME.points))}</p>`}
  ${can?'':`<p style="text-align:center;font-size:12px;color:#f99">Coin ไม่พอ ขาดอีก ${+Math.max(0,pk.coin-ME.vrcoin)} (Coin ได้จากการเล่น PvP ครบ 50 แมตช์ หรือกิจกรรม)</p>`}
- <div class="shg" style="margin-top:8px">${L.slice().sort((a,b)=>DTK.indexOf(b.tier)-DTK.indexOf(a.tier)||a.id.localeCompare(b.id)).map(c=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="${c.owned?'':'opacity:.5'}"><div class="shw"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt=""><span class="shb ${c.owned>=c.cap?'full':''}">${+c.owned}/${+c.cap}</span></div><b class="shn">${esc(c.name)}</b><small style="color:${esc(ti[1])}">${esc(ti[0])}</small></div>`}).join('')}</div></div>`;
- $('#pkb').onclick=()=>{SHCAT='packs';shop(40)};
+ <p class="drin" style="text-align:center;font-size:12px;color:#bba;margin:6px 0">แพ็ก ${+pk.coin} Coin = การ์ดในชุดนี้ ${+pk.count} ใบ (การันตี rare ขึ้นไป 1 ใบ) · สุ่ม ${esc(P)} Point = 1 ใบ จากพูลสุ่มรวมทุกชุด (การ์ดชุดนี้ออกได้ด้วย) · ได้การ์ดซ้ำเกินลิมิตจะได้ Point คืน</p>
+ </div><div class="drr"><div class="shg" style="margin-top:8px">${L.slice().sort((a,b)=>DTK.indexOf(b.tier)-DTK.indexOf(a.tier)||a.id.localeCompare(b.id)).map(c=>{const x=BY[c.id]||{},ti=DTI[c.tier]||DTI.common;return`<div class="shc" style="${c.owned?'':'opacity:.5;'}border:1px solid ${esc(ti[1])}"><img class="shi" src="${esc(x.img||'')}" data-pv="${esc(c.id)}" alt=""><b>${esc(c.name)}</b><small style="color:#bba"><span style="color:${esc(ti[1])};font-weight:700">${esc(ti[0])}</span> · มีแล้ว ${+c.owned}/${+(c.cap||3)}</small></div>`}).join('')}</div>
+ <div class="acts drsb"><button id="pkr">⬅ กลับร้านค้า</button></div></div></div>`;
+ wireNav();const back=()=>{SHCAT='packs';shop(40)};$('#pkb').onclick=back;$('#pkr').onclick=back;
  document.querySelectorAll('img[data-pv]').forEach(el=>el.onclick=()=>{detail(BY[el.dataset.pv],'shop',0);$('#cl').onclick=()=>packView()});
- $('#pko').onclick=()=>{$('#md').innerHTML=`<div class="box" style="max-width:380px;text-align:center"><h3 style="margin:2px 0">ยืนยันการเปิดแพ็ก</h3><p>ใช้ <b>${+pk.coin} Coin</b> สุ่มการ์ด ${+pk.count} ใบ</p><p style="font-size:12px;color:#bba">การ์ดที่ถึงจำนวนสูงสุดแล้วจะคืนเป็น Point แทน</p><div class="acts"><button class="g" id="pky">ยืนยัน</button><button id="pkn">ยกเลิก</button></div></div>`;
-  $('#pkn').onclick=()=>packView();
-  $('#pky').onclick=async()=>{$('#pky').disabled=true;let r;try{r=await API('/draw',{method:'POST',body:JSON.stringify({pack:'follow-you'})})}catch(e){packView('เปิดแพ็กไม่สำเร็จ: '+e.message);return}
-   await refreshMe();lsS('vcz_draw_hist',[...new Set([...r.cards.map(c=>c.id),...lsJ('vcz_draw_hist')])].slice(0,20));
-   if(localStorage.getItem('vcz_draw_skip')==='1')drawResult(r);else drawSeq(r)}}}
+ const fin=async r=>{await refreshMe();lsS('vcz_draw_hist',[...new Set([...r.cards.map(c=>c.id),...lsJ('vcz_draw_hist')])].slice(0,20));
+  if(r.cards.length>1&&localStorage.getItem('vcz_draw_skip')==='1')drawResult(r);else drawSeq(r)};
+ const ask=(title,body,cb)=>{$('#md').innerHTML=`<div class="box" style="max-width:380px;text-align:center"><h3 style="margin:2px 0">${esc(title)}</h3>${body}<div class="acts"><button class="r" id="pkn">ยกเลิก</button><button class="g" id="pky">ยืนยัน</button></div></div>`;
+  $('#pkn').onclick=()=>packView();$('#pky').onclick=async()=>{$('#pky').disabled=true;try{await cb()}catch(e){packView('สุ่มไม่สำเร็จ: '+e.message)}}};
+ $('#pkp').onclick=()=>ask('ยืนยันการสุ่ม',`<p>สุ่มการ์ด <b>1</b> ใบ จากพูลสุ่มรวม</p><p>ราคา ${esc(P)} Ⓟ<br>ยอดคงเหลือ ${esc(ME.points)} → <b>${esc(ME.points-P)}</b> Ⓟ</p><p style="font-size:12px;color:#bba">ได้การ์ดที่มีครบลิมิตแล้วจะได้ Point คืนตามระดับ</p>`,async()=>fin(await API('/draw',{method:'POST',body:JSON.stringify({times:1})})));
+ $('#pko').onclick=()=>ask('ยืนยันการเปิดแพ็ก',`<p>ใช้ <b>${+pk.coin} Coin</b> สุ่มการ์ด ${+pk.count} ใบ</p><p style="font-size:12px;color:#bba">การ์ดที่ถึงจำนวนสูงสุดแล้วจะคืนเป็น Point แทน</p>`,async()=>fin(await API('/draw',{method:'POST',body:JSON.stringify({pack:'follow-you'})})))}
 /** Random draw (owner 2026-12-08): spend Point on 1 or 10 random Spell/Trap cards from the pool. */
 async function drawView(msg=''){$('#md').className='on drstage';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
  let d;try{await refreshMe();d=await API('/draw')}catch(e){shop(40,'เปิดหน้าสุ่มไม่ได้: '+e.message);return}
