@@ -184,7 +184,7 @@ function setBoardElement(g: Game, owner: 0 | 1, card: CardDef, o: SupportOp) {
   g.boardEl = { element: el, atk: Math.max(0, o.amount ?? 10), def: Math.max(0, o.def ?? 5), name: card.name };
   emit(g, { t: 'cast', p: owner, card: card.name, why: 'board:' + el }); log(g, `${card.name}: กระดานเปลี่ยนเป็นธาตุ ${el}`);
 }
-function healLp(g: Game, pi: 0 | 1, n: number, src: string) { const p = g.players[pi], b = p.lp; p.lp = Math.min(Math.max(b, g.cfg?.lp ?? RULES.lp), b + Math.max(0, n)); if (p.lp > b) { emit(g, { t: 'heal', p: pi, v: p.lp - b, src, why: 'lp' }); log(g, `ผู้เล่น ${pi + 1} ฟื้น LP ${p.lp - b}`); } }
+function healLp(g: Game, pi: 0 | 1, n: number, src: string): number { const p = g.players[pi], b = p.lp; p.lp = Math.min(Math.max(b, g.cfg?.lp ?? RULES.lp), b + Math.max(0, n)); if (p.lp > b) { emit(g, { t: 'heal', p: pi, v: p.lp - b, src, why: 'lp' }); log(g, `ผู้เล่น ${pi + 1} ฟื้น LP ${p.lp - b}`); } return p.lp - b; }
 /** Destroy every character on the enemy side (or both sides). Each one goes through damageUnit, so a face-down "survive" trap can still answer. The full wipe also destroys the board element. */
 function wipeBoard(g: Game, owner: 0 | 1, both: boolean, src: string) {
   const sides: (0 | 1)[] = both ? [other(owner), owner] : [other(owner)];
@@ -327,11 +327,12 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     else { const t = chooseTarget(g, pi, e, u); if (!t) return; ts = [t]; }   // nothing to target: the ability does not fire and is not used up
     if (e.cost === 'discard1') { const idx = chooseDiscard(g, pi, e, u); if (idx === null) return; const c = g.players[pi].hand.splice(idx, 1)[0]; g.players[pi].grave.push(c); log(g, `${u.card.name}: ทิ้ง ${c.name}`); emit(g, { t: 'discard', p: pi, card: u.card.name, to: c.name }); }
     if (e.kind === 'search_evo') {
-      const p = g.players[pi], di = p.deck.findIndex(c => c.type === 'evolution');
-      if (di < 0 || p.hand.length >= RULES.handMax) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: di < 0 ? 'ค้นไม่เจอ: ไม่มีการ์ด Evolution เหลือในเด็คหลัก' : 'ค้นไม่ได้: มือเต็ม' }); return; }   // nothing to find / hand is full: not used up, but say why
+      const p = g.players[pi], di = p.deck.findIndex(c => c.type === 'evolution'), gi = di < 0 ? p.grave.findIndex(c => c.type === 'evolution') : -1;   // owner 2026-12-21: from the main deck OR the graveyard
+      if ((di < 0 && gi < 0) || p.hand.length >= RULES.handMax) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: di < 0 && gi < 0 ? 'ค้นไม่เจอ: ไม่มีการ์ด Evolution เหลือในเด็คหลักหรือสุสาน' : 'ค้นไม่ได้: มือเต็ม' }); return; }   // nothing to find / hand is full: not used up, but say why
       emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
-      p.hand.push(p.deck.splice(di, 1)[0]); u.used[k] = e.limit === 'game' ? 1 : g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'search_evo', p: pi, card: u.card.name, to: p.hand[p.hand.length - 1].name }); return;
+      p.hand.push(di >= 0 ? p.deck.splice(di, 1)[0] : p.grave.splice(gi, 1)[0]); u.used[k] = e.limit === 'game' ? 1 : g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'search_evo', p: pi, card: u.card.name, to: p.hand[p.hand.length - 1].name }); return;
     }
+    if (e.kind === 'heal' && !ts.some(t => t.hp < t.maxHp)) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: 'ไม่มีเป้าหมายที่เลือดไม่เต็ม (ยังไม่ใช้สิทธิ์)' }); return; }   // nothing to heal: not used up
     emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     u.used[k] = e.limit === 'game' ? 1 : g.turn;
     if (e.kind === 'protect') { u.untargetableTurn = g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'protect', p: pi, card: u.card.name }); return; }
@@ -408,9 +409,9 @@ function synTeams(g: Game, side: 0 | 1, kind: string): { team: string; sk: NonNu
 function synOnce(g: Game, side: 0 | 1, team: string, kind: string) { const k = `${side}:${team}:${kind}`, u = (g.synUsed ??= {}); if (u[k] === g.turn) return false; u[k] = g.turn; return true; }
 function synTurnSkills(g: Game, pi: 0 | 1) {
   const name = (t: string) => g.cfg?.synergy.names?.[t] ?? t;
-  for (const { team, sk } of synTeams(g, pi, 'draw')) { if (g.winner !== null) return; draw(g, pi); log(g, `ทักษะทีม ${name(team)}: จั่วการ์ด ${sk.amount ?? 1} ใบ`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'จั่วการ์ด' }); }
+  for (const { team, sk } of synTeams(g, pi, 'draw')) { if (g.winner !== null) return; const hf = g.players[pi].hand.length >= RULES.handMax; if (!draw(g, pi)) { log(g, `ทักษะทีม ${name(team)}: จั่วไม่ได้ (เด็คหมด)`); continue; } log(g, `ทักษะทีม ${name(team)}: จั่วการ์ด 1 ใบ${hf ? ' (มือเต็ม การ์ดลงสุสาน)' : ''}`); emit(g, { t: 'ability', p: pi, card: name(team), why: hf ? 'จั่วการ์ด (มือเต็ม การ์ดลงสุสาน)' : 'จั่วการ์ด' }); }
   for (const { team, sk } of synTeams(g, pi, 'damage_lp')) { if (g.winner !== null) return; dealLp(g, other(pi), sk.amount ?? 0, pi); log(g, `ทักษะทีม ${name(team)}: ทำดาเมจ LP ศัตรู ${sk.amount ?? 0}`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'ดาเมจ LP' }); }
-  for (const { team, sk } of synTeams(g, pi, 'heal_lp')) { healLp(g, pi, sk.amount ?? 0, name(team)); log(g, `ทักษะทีม ${name(team)}: ฟื้น LP ${sk.amount ?? 0}`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'ฟื้น LP' }); }
+  for (const { team, sk } of synTeams(g, pi, 'heal_lp')) { const got = healLp(g, pi, sk.amount ?? 0, name(team)); if (got > 0) { log(g, `ทักษะทีม ${name(team)}: ฟื้น LP ${got}`); emit(g, { t: 'ability', p: pi, card: name(team), why: `ฟื้น LP ${got}` }); } else log(g, `ทักษะทีม ${name(team)}: LP เต็มแล้ว ไม่ฟื้น`); }
 }
 function startTurn(g: Game) {
   const pi = g.active, p = g.players[pi]; p.summoned = false; p.evolved = false; p.sigUsed = false; emit(g, { t: 'turn_start', p: pi });
@@ -589,7 +590,7 @@ function step(g: Game, a: Action): Game {
         if (fx.redirect && en.field.some(x => x && x !== tgt)) { u.attacked = false; log(g, 'การโจมตีถูกเบี่ยงเบน'); emit(g, { t: 'attack_cancelled', p: pi, card: u.card.name }); return done(); }
       }
       const bd = (side: 0 | 1, n: number, hurt?: Unit) => { if (n > 0 && fire(g, side, 'ally_battle_damage') && FIRED) n = Math.max(0, n - (runOps(g, side, FIRED, {}, mods).dmgCut ?? 0));
-        if (n > 0 && hurt) for (const { team, sk, units } of synTeams(g, side, 'cut')) if (units.includes(hurt) && (!sk.once || synOnce(g, side, team, 'cut'))) { n = Math.max(0, n - (sk.amount ?? 0)); break; }
+        if (n > 0 && hurt) for (const { team, sk, units } of synTeams(g, side, 'cut')) if (units.includes(hurt) && (!sk.once || synOnce(g, side, team, 'cut'))) { const cutN = Math.min(n, sk.amount ?? 0); n -= cutN; if (cutN > 0) { log(g, `ทักษะทีม ${g.cfg?.synergy.names?.[team] ?? team}: ลดดาเมจ ${cutN}`); emit(g, { t: 'ability', p: side, card: g.cfg?.synergy.names?.[team] ?? team, why: `ลดดาเมจ ${cutN}` }); } break; }
         return n; };
       runEffects(g, pi, u, 'on_attack', { target: tgt ?? undefined });
       if (direct) { const d = Math.min(effAtk(u), RULES.directCap); dealLp(g, opp, t === 'TRP-003' ? Math.floor(d / 2) : d, pi); if (t === 'TRP-002') damageUnit(g, pi, a.from, Math.floor(d / 2), opp, false, 'สะท้อนความเสียหาย'); log(g, `${u.card.name} โจมตีตรง`); { const w = `${atkParts(u)} ตรงเข้า LP = ${t === 'TRP-003' ? Math.floor(d / 2) : d}${effAtk(u) > d ? ' (เพดานโจมตีตรง ' + RULES.directCap + ')' : ''}`; log(g, `  ↳ ${w}`); emit(g, { t: 'hit_detail', p: pi, card: u.card.name, v: t === 'TRP-003' ? Math.floor(d / 2) : d, why: `↳ ${w}` }); } return done(); }
