@@ -33,7 +33,9 @@ export function weightedTier(rates: Record<DrawTier, number>, avail: readonly Dr
   return avail[avail.length - 1];
 }
 /** Random-draw pool: Spell/Trap (they carry a support row) and Lv.15 characters (owner 2026-12-16). */
-export const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier, (support IS NULL) free FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`;
+export const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier, (support IS NULL) free, pack FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR card_type IN ('spell','trap','fusion') OR (card_type='character' AND level=15)) ORDER BY character_id`;
+/** Card packs (owner 2026-12-21): Coin buys `count` random cards of one themed set (cards.pack); the set is also in the shared Point draw pool. One rare-or-better card is guaranteed per pack. */
+export const PACKS_SRV: Record<string, { coin: number; count: number }> = { 'follow-you': { coin: 100, count: 20 } };
 /** Free Lv.15 characters give 1 usable copy; every further copy (up to 3 in a deck) has to come from the random draw. So a draw can add at most 2. Spell/Trap stay at maxCopies. */
 export const copyCap = (type: string, free: boolean = type === 'character') => free ? 2 : 3;
 /** Free base cards (Lv.15 characters, plain Spell/Trap, Evolution, Fusion) give 1 usable copy; at most 2 more can be won or bought. */
@@ -282,19 +284,22 @@ export class Economy {
     const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
     const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
     const freeAvailable = id ? (await this.db.query(`SELECT free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS ok FROM players WHERE id=$1`, [id])).rows[0]?.ok === true : false;
-    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })) };
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, pack: c.pack ?? null, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })), packs: Object.entries(PACKS_SRV).map(([id, v]) => ({ id, coin: v.coin, count: v.count })) };
   }
   /** times = 1 or 10. A card the player already holds at its cap is not added again: its Point refund (DUP_REFUND) is paid instead. */
-  async draw(key: string | undefined, times: unknown, free?: unknown) {
-    const pid = await this.need(key), n = times === 10 ? 10 : times === 1 || times == null ? 1 : 0, useFree = free === true;
+  async draw(key: string | undefined, times: unknown, free?: unknown, pack?: unknown) {
+    const pk = typeof pack === 'string' && pack ? pack : null, pdef = pk ? PACKS_SRV[pk] : null;
+    if (pk && !pdef) throw new AppError(400, 'ไม่พบแพ็กนี้');
+    const pid = await this.need(key), n = pdef ? pdef.count : times === 10 ? 10 : times === 1 || times == null ? 1 : 0, useFree = free === true && !pk;
     if (!n) throw new AppError(400, 'สุ่มได้ครั้งละ 1 หรือ 10 ใบ');
     if (useFree && n !== 1) throw new AppError(400, 'สุ่มฟรีได้ครั้งละ 1 ใบ');
     return this.db.transaction(async (tx: Db) => {
       const p = (await tx.query(`SELECT *, free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS free_ok FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
       if (useFree && !p.free_ok) throw new AppError(409, 'วันนี้สุ่มฟรีไปแล้ว');
-      const price = useFree ? 0 : await this.drawPrice(tx);
+      const price = useFree || pdef ? 0 : await this.drawPrice(tx);
+      if (pdef && p.vrcoin < pdef.coin) throw new AppError(402, `Coin ไม่พอ (ต้องการ ${pdef.coin} มี ${p.vrcoin})`);
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
-      const pool: { id: string; name: string; type: string; tier: string }[] = (await tx.query(DRAW_POOL_SQL)).rows;
+      const pool: { id: string; name: string; type: string; tier: string; pack?: string }[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((c: any) => !pk || c.pack === pk);
       const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
       for (let i = 0; i < n; i++) {
         const ok = pool;
@@ -302,11 +307,13 @@ export class Economy {
         const epicUp = ok.filter(c => c.tier === 'epic' || c.tier === 'legendary'), forced = pity >= PITY_AT - 1 && epicUp.length > 0;
         const pick = (tiers: readonly DrawTier[]): DrawTier => weightedTier(rates, tiers.filter(t => ok.some(c => c.tier === t)), randomInt(1_000_000) / 1_000_000);
         let from = ok;
-        if (forced) from = epicUp.filter(c => c.tier === pick(['epic', 'legendary']));
+        const rareUp = ok.filter(c => c.tier === 'rare' || c.tier === 'epic' || c.tier === 'legendary');
+        if (pdef && i === n - 1 && !got.some(g => ['rare', 'epic', 'legendary'].includes(g.tier)) && rareUp.length) from = rareUp;   // one rare-or-better per pack
+        else if (forced && !pdef) from = epicUp.filter(c => c.tier === pick(['epic', 'legendary']));
         else { const want = pick(DRAW_TIERS), t = ok.filter(c => c.tier === want); if (t.length) from = t; }
-        const c = from[randomInt(from.length)]; pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
+        const c = from[randomInt(from.length)]; if (!pdef) pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
         const have = inv.get(c.id) ?? 0;
-        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,$4,$2,0,$3)`, [pid, -price, c.id, useFree ? 'draw_free' : 'draw']);
+        await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,$4,$2,0,$3)`, [pid, -price, c.id, pdef ? 'pack_card' : useFree ? 'draw_free' : 'draw']);
         if (have >= copyCap(c.type, (c as any).free)) {   // already at the cap: no card, Point back instead
           const refund = DUP_REFUND[c.tier] ?? DUP_REFUND.common; refunded += refund;
           await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]);
@@ -317,8 +324,9 @@ export class Economy {
         await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
         got.push({ ...c, owned });
       }
-      const spent = price * got.length; await tx.query(`UPDATE players SET points=points-$2+$4, draw_pity=$3${useFree ? `, free_draw_day=(now() AT TIME ZONE 'Asia/Bangkok')::date` : ''} WHERE id=$1`, [pid, spent, pity, refunded]);
-      return { ok: true, cards: got, spent, refunded, points: p.points - spent + refunded, pity, pityAt: PITY_AT };
+      if (pdef) await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'pack',0,$2,$3)`, [pid, -pdef.coin, pk]);
+      const spent = price * got.length; await tx.query(`UPDATE players SET vrcoin=vrcoin-${pdef ? pdef.coin : 0}, points=points-$2+$4, draw_pity=$3${useFree ? `, free_draw_day=(now() AT TIME ZONE 'Asia/Bangkok')::date` : ''} WHERE id=$1`, [pid, spent, pity, refunded]);
+      return { ok: true, cards: got, spent, refunded, points: p.points - spent + refunded, pity, pityAt: PITY_AT, ...(pdef ? { pack: pk, coinSpent: pdef.coin, vrcoin: p.vrcoin - pdef.coin } : {}) };
     });
   }
 

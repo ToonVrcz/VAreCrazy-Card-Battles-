@@ -89,5 +89,61 @@
     "hp": 20,
     "atk": 3,
     "def": 4
+  },
+  {
+    "a": "copter",
+    "b": "follow-you",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "follow-you",
+    "b": "copter",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "wolf-cub",
+    "b": "moonfang",
+    "hp": 20,
+    "atk": 5,
+    "def": 2
+  },
+  {
+    "a": "moonfang",
+    "b": "wolf-cub",
+    "hp": 20,
+    "atk": 5,
+    "def": 2
+  },
+  {
+    "a": "alpha-mother",
+    "b": "alpha-hound",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "alpha-hound",
+    "b": "alpha-mother",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "forest-seeker",
+    "b": "relic-keeper",
+    "hp": 20,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "relic-keeper",
+    "b": "forest-seeker",
+    "hp": 20,
+    "atk": 7,
+    "def": 0
   }
 ]

@@ -1,38 +1,110 @@
 [
- {
-  "character_id": "EVO-001",
-  "name": "การ์ดวิวัฒนาการ",
-  "card_type": "evolution",
-  "image_path": "assets/cards/EVO-001.jpg",
-  "rules_text": "ใช้วิวัฒนาการตัวละครฝ่ายเราได้ทุกตัว: ทิ้งการ์ดนี้จากมือ 1 ใบต่อการวิวัฒนาการ 1 ขั้น พร้อมสังเวยตัวละครบนสนาม 1/2/3 ตัว (Lv.15→40→70→99)",
-  "flavor_text": "ทุกตำนานเริ่มจากการเปลี่ยนแปลงครั้งแรก",
-  "effects": [
-   {
-    "trigger": "on_evolve",
-    "description": "ใช้เป็นเงื่อนไขวิวัฒนาการของตัวละครได้ทุกตัว ไม่มีโบนัสเพิ่มเติม",
-    "action_text": "ใช้วิวัฒนาการได้ทุกใบ",
-    "target_text": "ตัวละครที่วิวัฒนาการ",
-    "duration": "instant",
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "FUS-001",
-  "name": "ฟิวชั่น",
-  "card_type": "fusion",
-  "image_path": "assets/cards/FUS-001.jpg",
-  "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน: วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่)",
-  "flavor_text": "สองหัวใจ หนึ่งร่าง",
-  "effects": [
-   {
-    "trigger": "passive",
-    "description": "ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ไม่มีโบนัสเพิ่มจากการ์ดนี้",
-    "action_text": "ซ้อนกันในช่องเดียว",
-    "target_text": "ตัวละครคู่ Fusion",
-    "duration": "permanent",
-    "use_limit": "none"
-   }
-  ]
- }
+  {
+    "character_id": "EVO-001",
+    "name": "การ์ดวิวัฒนาการ",
+    "card_type": "evolution",
+    "image_path": "assets/cards/EVO-001.jpg",
+    "rules_text": "ใช้วิวัฒนาการตัวละครฝ่ายเราได้ทุกตัว: ทิ้งการ์ดนี้จากมือ 1 ใบต่อการวิวัฒนาการ 1 ขั้น พร้อมสังเวยตัวละครบนสนาม 1/2/3 ตัว (Lv.15→40→70→99)",
+    "flavor_text": "ทุกตำนานเริ่มจากการเปลี่ยนแปลงครั้งแรก",
+    "effects": [
+      {
+        "trigger": "on_evolve",
+        "description": "ใช้เป็นเงื่อนไขวิวัฒนาการของตัวละครได้ทุกตัว ไม่มีโบนัสเพิ่มเติม",
+        "action_text": "ใช้วิวัฒนาการได้ทุกใบ",
+        "target_text": "ตัวละครที่วิวัฒนาการ",
+        "duration": "instant",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-001",
+    "name": "ฟิวชั่น",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-001.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน: วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่)",
+    "flavor_text": "สองหัวใจ หนึ่งร่าง",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ไม่มีโบนัสเพิ่มจากการ์ดนี้",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-002",
+    "name": "ฟิวชั่นข้ามมิติ",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-002.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Follow You + Copter): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่)",
+    "flavor_text": "เสียงเรียกและคนที่ตอบรับ รวมเป็นหนึ่งเดียว",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ไม่มีโบนัสเพิ่มจากการ์ดนี้",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-003",
+    "name": "ฟิวชั่นสายเลือดป่า",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-003.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Wolf Cub + Moonfang): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่)",
+    "flavor_text": "ลูกหมาป่ากับหมาป่าแห่งจันทร์ ใจเดียวกัน",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ไม่มีโบนัสเพิ่มจากการ์ดนี้",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-004",
+    "name": "ฟิวชั่นฝูงเงา",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-004.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Alpha Mother + Alpha Hound): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่)",
+    "flavor_text": "ราชินีกับสุนัขล่าเงา ฝูงเดียวกันไม่เคยแยก",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ไม่มีโบนัสเพิ่มจากการ์ดนี้",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-005",
+    "name": "ฟิวชั่นผู้ถือพิธี",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-005.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Forest Seeker + Relic Keeper): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่)",
+    "flavor_text": "ผู้ตามรอยกับผู้เฝ้าแท่น ทางเดียวกัน",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ไม่มีโบนัสเพิ่มจากการ์ดนี้",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  }
 ]

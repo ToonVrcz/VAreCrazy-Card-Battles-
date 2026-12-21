@@ -14,7 +14,7 @@ import { emit, type GameEvent } from './events';
 /** Data-driven Spell/Trap (Signature cards). Everything a card does is described here, never by card id. */
 export type TrapTrigger = 'enemy_attack' | 'self_attacked' | 'own_attack' | 'ally_grave' | 'self_destroyed' | 'kill_by_attack' | 'ally_battle_damage' | 'enemy_target' | 'effect_destroy' | 'enemy_trap';
 export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' | 'victim';
-export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
+export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp' | 'revive' | 'bounce'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[]; chainName?: string | null }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: false, directCap: 60, poison: { dmg: 5, turns: 3 } };
@@ -168,7 +168,7 @@ function fire(g: Game, owner: 0 | 1, ev: string, ctx?: Unit): string | null {
 }
 
 /** What a fired Signature trap asks the caller to do (the immediate parts, e.g. buffs and heals, are already done). */
-interface Fx { redirect?: boolean; negate?: boolean; reduce?: number; dmgCut?: number }
+interface Fx { bounce?: boolean; redirect?: boolean; negate?: boolean; reduce?: number; dmgCut?: number }
 type BattleMods = [Unit, 'atk' | 'def', number][];
 const mostHurt = (g: Game, pi: 0 | 1, not?: Unit) => g.players[pi].field.reduce<Unit | null>((b, u) => (!u || u === not || (b && b.hp / b.maxHp <= u.hp / u.maxHp) ? b : u), null);
 function addMod(g: Game, pi: 0 | 1, u: Unit, stat: 'atk' | 'def', amount: number, until: SupportOp['until'], src: string, mods?: BattleMods) {
@@ -193,6 +193,19 @@ function wipeBoard(g: Game, owner: 0 | 1, both: boolean, src: string) {
 }
 /** `to` = "raise the weak stat up to N" (buff) / "heal up to N HP" (heal): the amount is whatever is missing, 0 when the unit is already there. */
 const opAmt = (o: SupportOp, u: Unit | undefined) => (o.to != null && u ? Math.max(0, o.to - (o.op === 'heal' ? u.hp : o.stat === 'def' ? effDef(u) : effAtk(u))) : o.amount ?? 0);
+/** A character goes back to its owner's hand (forms go back to the Evolution deck; a full hand sends it to the graveyard). Used by bounce effects. */
+function returnToHand(g: Game, side: 0 | 1, slot: number) {
+  const p = g.players[side], u = p.field[slot]; if (!u) return;
+  p.field[slot] = null;
+  for (const c of u.fused ?? [u.card]) { if (p.extra && isForm(c)) p.extra.push(c); else if (p.hand.length < RULES.handMax) p.hand.push(c); else p.grave.push(c); }
+  emit(g, { t: 'attack_returned', p: side, card: u.card.name }); log(g, `${u.card.name} ถูกส่งกลับ`);
+}
+/** Take up to n Lv.15 characters from `owner`'s graveyard (most recent first) back to the hand, as far as the hand has room. */
+function reviveFromGrave(g: Game, owner: 0 | 1, n: number, src: string) {
+  const p = g.players[owner]; let got = 0;
+  for (let i = p.grave.length - 1; i >= 0 && got < n && p.hand.length < RULES.handMax; i--) { const c = p.grave[i]; if (c.type === 'character' && !isForm(c)) { p.grave.splice(i, 1); p.hand.push(c); got++; } }
+  emit(g, got ? { t: 'ability', p: owner, card: src, why: `เรียกกลับจากสุสาน ${got} ใบ` } : { t: 'ability', p: owner, card: src, why: 'ไม่มีตัวละคร Lv.15 ในสุสาน หรือมือเต็ม' });
+}
 function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attacker?: Unit; victim?: Unit }, mods?: BattleMods): Fx {
   const sp = card.support!, fx: Fx = {};
   for (const o of sp.ops) {
@@ -209,6 +222,8 @@ function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attack
     else if (o.op === 'heal_lp') healLp(g, owner, o.amount ?? 0, card.name);
     else if (o.op === 'damage_lp') dealLp(g, other(owner), o.amount ?? 0, owner);
     else if (o.op === 'wipe_all' || o.op === 'wipe_enemy') wipeBoard(g, owner, o.op === 'wipe_all', card.name);
+    else if (o.op === 'revive') reviveFromGrave(g, owner, o.amount ?? 1, card.name);
+    else if (o.op === 'bounce') fx.bounce = true;
   }
   return fx;
 }
@@ -238,6 +253,8 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
     else if (o.op === 'heal_lp') healLp(g, pi, o.amount ?? 0, c.name);
     else if (o.op === 'damage_lp') dealLp(g, opp, o.amount ?? 0, pi);
     else if (o.op === 'wipe_all' || o.op === 'wipe_enemy') wipeBoard(g, pi, o.op === 'wipe_all', c.name);
+    else if (o.op === 'revive') reviveFromGrave(g, pi, o.amount ?? 1, c.name);
+    else if (o.op === 'bounce' && u && u === tu && !fx.negate) { const slot = en.field.indexOf(u); if (slot >= 0) returnToHand(g, opp, slot); }
     else if (o.op === 'draw') { let n = 0; for (let i = 0; i < (o.amount ?? 1); i++) if (draw(g, pi)) n++; if (n) emit(g, { t: 'draw', p: pi, v: n, src: c.name }); }
     else if (o.op === 'search_evo_top3') {
       const top = me.deck.splice(0, 3), k = top.findIndex(x => x.type === 'evolution');
@@ -584,9 +601,10 @@ function step(g: Game, a: Action): Game {
       if (t === 'TRP-009') { emit(g, { t: 'attack_returned', p: pi, card: u.card.name }); me.field[a.from] = null; for (const c of u.fused ?? [u.card]) { if (me.extra && isForm(c)) me.extra.push(c); else if (me.hand.length < RULES.handMax) me.hand.push(c); else me.grave.push(c); } return done(); }
       // Signature traps: own attack declared / enemy attack declared / my linked character is attacked (may redirect the attack)
       if (fire(g, pi, 'own_attack', u) && FIRED) runOps(g, pi, FIRED, { unit: u }, mods);
-      if (fire(g, opp, 'enemy_attack') && FIRED) runOps(g, opp, FIRED, { attacker: u }, mods);
+      if (fire(g, opp, 'enemy_attack') && FIRED) { const bx = runOps(g, opp, FIRED, { attacker: u }, mods); if (bx.bounce) { returnToHand(g, pi, a.from); return done(); } }
       if (tgt && fire(g, opp, 'self_attacked', tgt) && FIRED) {
         const fx = runOps(g, opp, FIRED, { unit: tgt, victim: tgt, attacker: u }, mods);
+        if (fx.bounce) { returnToHand(g, pi, a.from); return done(); }
         if (fx.redirect && en.field.some(x => x && x !== tgt)) { u.attacked = false; log(g, 'การโจมตีถูกเบี่ยงเบน'); emit(g, { t: 'attack_cancelled', p: pi, card: u.card.name }); return done(); }
       }
       const bd = (side: 0 | 1, n: number, hurt?: Unit) => { if (n > 0 && fire(g, side, 'ally_battle_damage') && FIRED) n = Math.max(0, n - (runOps(g, side, FIRED, {}, mods).dmgCut ?? 0));

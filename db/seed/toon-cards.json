@@ -1836,5 +1836,305 @@
     "class": "Wind Rogue",
     "element": "wind",
     "has_combo": false
+  },
+  {
+    "character_id": "COPTER-015",
+    "name": "Dimension Pilot",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "copter",
+    "chain_name": "Copter",
+    "hp": 82,
+    "atk": 30,
+    "atk_icon": "wind",
+    "image_path": "assets/cards/COPTER-015.jpg",
+    "def": 9,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
+        "action_text": "ATK −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "เขาหลุดมาจากอีกมิติเพราะเสียงเรียกของ Follow You และยังไม่เคยลืมทางกลับ",
+    "class": "Dimension Pilot",
+    "element": "wind",
+    "has_combo": false
+  },
+  {
+    "character_id": "ALPHA-MOTHER-015",
+    "name": "Shadow Matriarch",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "alpha-mother",
+    "chain_name": "Alpha Mother",
+    "hp": 90,
+    "atk": 24,
+    "atk_icon": "purple_flame",
+    "image_path": "assets/cards/ALPHA-MOTHER-015.jpg",
+    "def": 12,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +10",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "ผู้นำฝูงเงามืดที่ปกป้องลูกของตนด้วยทุกวิถีทาง แม้ต้องเป็นศัตรูกับใครก็ตาม",
+    "class": "Shadow Matriarch",
+    "element": "dark",
+    "has_combo": false
+  },
+  {
+    "character_id": "WOLF-CUB-015",
+    "name": "Young Wolf",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "wolf-cub",
+    "chain_name": "Wolf Cub",
+    "hp": 70,
+    "atk": 22,
+    "atk_icon": "leaf",
+    "image_path": "assets/cards/WOLF-CUB-015.jpg",
+    "def": 8,
+    "effects": [
+      {
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์น: ฟื้น HP 10 ให้ตัวนี้",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "ลูกหมาป่าตัวเล็กที่ผู้เล่นพบในป่า ยังตัวสั่นแต่ไม่ยอมแพ้",
+    "class": "Young Wolf",
+    "element": "nature",
+    "has_combo": false
+  },
+  {
+    "character_id": "FOREST-SEEKER-015",
+    "name": "Trail Scout",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "forest-seeker",
+    "chain_name": "Forest Seeker",
+    "hp": 88,
+    "atk": 26,
+    "atk_icon": "leaf",
+    "image_path": "assets/cards/FOREST-SEEKER-015.jpg",
+    "def": 11,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "action_text": "จั่ว 1 ใบ",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "นักเดินป่าผู้ตามรอยของทั้งห้าชิ้น เขาเชื่อว่าทุกรอยเท้ามีเรื่องเล่า",
+    "class": "Trail Scout",
+    "element": "nature",
+    "has_combo": false
+  },
+  {
+    "character_id": "RELIC-KEEPER-015",
+    "name": "Relic Guardian",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "relic-keeper",
+    "chain_name": "Relic Keeper",
+    "hp": 85,
+    "atk": 20,
+    "atk_icon": "halo",
+    "image_path": "assets/cards/RELIC-KEEPER-015.jpg",
+    "def": 15,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ผู้ดูแลแท่นโบราณ เธอรู้ว่าพิธีนี้ต้องใช้ใจมากกว่าของวิเศษ",
+    "class": "Relic Guardian",
+    "element": "holy",
+    "has_combo": false
+  },
+  {
+    "character_id": "DISCIPLE-015",
+    "name": "Poison Cultist",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "disciple",
+    "chain_name": "Disciple",
+    "hp": 80,
+    "atk": 32,
+    "atk_icon": "drop_green",
+    "image_path": "assets/cards/DISCIPLE-015.jpg",
+    "def": 6,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
+        "action_text": "HP −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "สาวกผู้ภักดีต่อ GOD WA เขาแอบหยดยาพิษลงทุกที่ที่ผ่าน",
+    "class": "Poison Cultist",
+    "element": "poison",
+    "has_combo": false
+  },
+  {
+    "character_id": "MOONFANG-015",
+    "name": "Moon Wolf",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "moonfang",
+    "chain_name": "Moonfang",
+    "hp": 90,
+    "atk": 28,
+    "atk_icon": "sun",
+    "image_path": "assets/cards/MOONFANG-015.jpg",
+    "def": 11,
+    "effects": [
+      {
+        "trigger": "on_destroyed",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "หมาป่าเงินที่เฝ้าป่าใต้แสงจันทร์ ใครมีใจบริสุทธิ์จะได้รับการปกป้อง",
+    "class": "Moon Wolf",
+    "element": "holy",
+    "has_combo": false
+  },
+  {
+    "character_id": "CLOAKED-COPTER-015",
+    "name": "Cloak Phantom",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "cloaked-copter",
+    "chain_name": "Cloaked Copter",
+    "hp": 84,
+    "atk": 34,
+    "atk_icon": "moon",
+    "image_path": "assets/cards/CLOAKED-COPTER-015.jpg",
+    "def": 7,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "เสื้อคลุมดำที่ไม่มีใครรู้ที่มา เขากลับมาพร้อมพลังที่ไม่ใช่ของเดิม",
+    "class": "Cloak Phantom",
+    "element": "dark",
+    "has_combo": false
+  },
+  {
+    "character_id": "ALPHA-HOUND-015",
+    "name": "Night Hound",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "alpha-hound",
+    "chain_name": "Alpha Hound",
+    "hp": 78,
+    "atk": 32,
+    "atk_icon": "smoke",
+    "image_path": "assets/cards/ALPHA-HOUND-015.jpg",
+    "def": 8,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
+        "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "สุนัขล่าเงาของ Alpha Mother วิ่งเร็วจนเงาตามไม่ทัน",
+    "class": "Night Hound",
+    "element": "dark",
+    "has_combo": false
+  },
+  {
+    "character_id": "MAP-KEEPER-015",
+    "name": "Cartographer",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "map-keeper",
+    "chain_name": "Map Keeper",
+    "hp": 88,
+    "atk": 22,
+    "atk_icon": "coin",
+    "image_path": "assets/cards/MAP-KEEPER-015.jpg",
+    "def": 14,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "action_text": "จั่ว 1 ใบ",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ผู้เก็บแผนที่ที่ GOD WA ตามหา เธอซ่อนมันไว้ในที่ที่ไม่มีใครคิดถึง",
+    "class": "Cartographer",
+    "element": "neutral",
+    "has_combo": false
   }
 ]

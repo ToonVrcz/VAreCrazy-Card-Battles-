@@ -1211,5 +1211,281 @@
         }
       ]
     }
+  },
+  {
+    "character_id": "SPL-075",
+    "name": "เปิดประตูมิติ",
+    "card_type": "spell",
+    "linked_character": "COPTER-015",
+    "rules_text": "ต้องมี Copter Lv.15 ในสนาม: จั่ว 1 ใบ และ Copter ATK ขึ้นเป็นอย่างน้อย 36 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-075.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "copter",
+      "ops": [
+        {
+          "op": "draw",
+          "amount": 1
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "to": 36
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-064",
+    "name": "ราชินีไร้เงา",
+    "card_type": "trap",
+    "linked_character": "ALPHA-MOTHER-015",
+    "rules_text": "เมื่อ Alpha Mother ถูกทำลาย: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-064.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "alpha-mother",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ],
+      "trigger": "self_destroyed"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-076",
+    "name": "เสียงหอนแรก",
+    "card_type": "spell",
+    "linked_character": "WOLF-CUB-015",
+    "rules_text": "ต้องมี Wolf Cub Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25 และ Wolf Cub DEF ขึ้นเป็นอย่างน้อย 12 จนจบเทิร์นของฝ่ายตรงข้าม",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-076.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "wolf-cub",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 25
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "opp_turn",
+          "to": 12
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-065",
+    "name": "รอยตามป่า",
+    "card_type": "trap",
+    "linked_character": "FOREST-SEEKER-015",
+    "rules_text": "เมื่อ Forest Seeker ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี ATK −10 และ Forest Seeker DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-065.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "forest-seeker",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "battle",
+          "to": 14
+        }
+      ],
+      "trigger": "self_attacked"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-077",
+    "name": "แท่นศักดิ์สิทธิ์",
+    "card_type": "spell",
+    "linked_character": "RELIC-KEEPER-015",
+    "rules_text": "ต้องมี Relic Keeper Lv.15 ในสนาม: ฟื้น LP 20 และตัวละครฝ่ายเรา 1 ตัว ATK +8 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-077.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "relic-keeper",
+      "ops": [
+        {
+          "op": "heal_lp",
+          "amount": 20
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 8
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-066",
+    "name": "หมอกพิษหลอก",
+    "card_type": "trap",
+    "linked_character": "DISCIPLE-015",
+    "rules_text": "เมื่อมีตัวละครฝ่ายตรงข้ามประกาศโจมตี (ต้องมี Disciple Lv.15 ในสนาม): ผู้โจมตี ATK −10 และ DEF −5 จนจบการต่อสู้นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-066.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "disciple",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "def",
+          "until": "battle",
+          "amount": -5
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-078",
+    "name": "ผนึกจันทร์เสี้ยว",
+    "card_type": "spell",
+    "linked_character": "MOONFANG-015",
+    "rules_text": "ต้องมี Moonfang Lv.15 ในสนาม: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-078.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "moonfang",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-067",
+    "name": "พิธีปกคลุม",
+    "card_type": "trap",
+    "linked_character": "CLOAKED-COPTER-015",
+    "rules_text": "เมื่อศัตรูเลือก Cloaked Copter เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-067.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "cloaked-copter",
+      "ops": [
+        {
+          "op": "negate_target"
+        }
+      ],
+      "trigger": "enemy_target"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-079",
+    "name": "เสียงเห่าเรียกพวก",
+    "card_type": "spell",
+    "linked_character": "ALPHA-HOUND-015",
+    "rules_text": "ต้องมี Alpha Hound Lv.15 ในสนาม: Alpha Hound ATK +12 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้ และโจมตี LP ศัตรูโดยตรง 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-079.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "alpha-hound",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "next_attack",
+          "amount": 12
+        },
+        {
+          "op": "damage_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-068",
+    "name": "แผนที่ลวง",
+    "card_type": "trap",
+    "linked_character": "MAP-KEEPER-015",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้ (ต้องมี Map Keeper Lv.15 ในสนาม): ลดความเสียหายนั้น 10 และ Map Keeper ฟื้นฟู HP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-068.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "map-keeper",
+      "ops": [
+        {
+          "op": "reduce_battle_damage",
+          "amount": 10
+        },
+        {
+          "op": "heal",
+          "who": "link",
+          "amount": 10
+        }
+      ],
+      "trigger": "ally_battle_damage"
+    },
+    "in_draw": true
   }
 ]
