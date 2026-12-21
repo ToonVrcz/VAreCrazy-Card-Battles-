@@ -332,6 +332,7 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
       emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
       p.hand.push(di >= 0 ? p.deck.splice(di, 1)[0] : p.grave.splice(gi, 1)[0]); u.used[k] = e.limit === 'game' ? 1 : g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'search_evo', p: pi, card: u.card.name, to: p.hand[p.hand.length - 1].name }); return;
     }
+    if (e.kind === 'heal' && !ts.some(t => t.hp < t.maxHp)) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: 'ไม่มีเป้าหมายที่เลือดไม่เต็ม (ยังไม่ใช้สิทธิ์)' }); return; }   // nothing to heal: not used up
     emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     u.used[k] = e.limit === 'game' ? 1 : g.turn;
     if (e.kind === 'protect') { u.untargetableTurn = g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'protect', p: pi, card: u.card.name }); return; }
@@ -408,7 +409,7 @@ function synTeams(g: Game, side: 0 | 1, kind: string): { team: string; sk: NonNu
 function synOnce(g: Game, side: 0 | 1, team: string, kind: string) { const k = `${side}:${team}:${kind}`, u = (g.synUsed ??= {}); if (u[k] === g.turn) return false; u[k] = g.turn; return true; }
 function synTurnSkills(g: Game, pi: 0 | 1) {
   const name = (t: string) => g.cfg?.synergy.names?.[t] ?? t;
-  for (const { team, sk } of synTeams(g, pi, 'draw')) { if (g.winner !== null) return; draw(g, pi); log(g, `ทักษะทีม ${name(team)}: จั่วการ์ด ${sk.amount ?? 1} ใบ`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'จั่วการ์ด' }); }
+  for (const { team, sk } of synTeams(g, pi, 'draw')) { if (g.winner !== null) return; const hf = g.players[pi].hand.length >= RULES.handMax; if (!draw(g, pi)) { log(g, `ทักษะทีม ${name(team)}: จั่วไม่ได้ (เด็คหมด)`); continue; } log(g, `ทักษะทีม ${name(team)}: จั่วการ์ด 1 ใบ${hf ? ' (มือเต็ม การ์ดลงสุสาน)' : ''}`); emit(g, { t: 'ability', p: pi, card: name(team), why: hf ? 'จั่วการ์ด (มือเต็ม การ์ดลงสุสาน)' : 'จั่วการ์ด' }); }
   for (const { team, sk } of synTeams(g, pi, 'damage_lp')) { if (g.winner !== null) return; dealLp(g, other(pi), sk.amount ?? 0, pi); log(g, `ทักษะทีม ${name(team)}: ทำดาเมจ LP ศัตรู ${sk.amount ?? 0}`); emit(g, { t: 'ability', p: pi, card: name(team), why: 'ดาเมจ LP' }); }
   for (const { team, sk } of synTeams(g, pi, 'heal_lp')) { const got = healLp(g, pi, sk.amount ?? 0, name(team)); if (got > 0) { log(g, `ทักษะทีม ${name(team)}: ฟื้น LP ${got}`); emit(g, { t: 'ability', p: pi, card: name(team), why: `ฟื้น LP ${got}` }); } else log(g, `ทักษะทีม ${name(team)}: LP เต็มแล้ว ไม่ฟื้น`); }
 }
@@ -589,7 +590,7 @@ function step(g: Game, a: Action): Game {
         if (fx.redirect && en.field.some(x => x && x !== tgt)) { u.attacked = false; log(g, 'การโจมตีถูกเบี่ยงเบน'); emit(g, { t: 'attack_cancelled', p: pi, card: u.card.name }); return done(); }
       }
       const bd = (side: 0 | 1, n: number, hurt?: Unit) => { if (n > 0 && fire(g, side, 'ally_battle_damage') && FIRED) n = Math.max(0, n - (runOps(g, side, FIRED, {}, mods).dmgCut ?? 0));
-        if (n > 0 && hurt) for (const { team, sk, units } of synTeams(g, side, 'cut')) if (units.includes(hurt) && (!sk.once || synOnce(g, side, team, 'cut'))) { n = Math.max(0, n - (sk.amount ?? 0)); break; }
+        if (n > 0 && hurt) for (const { team, sk, units } of synTeams(g, side, 'cut')) if (units.includes(hurt) && (!sk.once || synOnce(g, side, team, 'cut'))) { const cutN = Math.min(n, sk.amount ?? 0); n -= cutN; if (cutN > 0) { log(g, `ทักษะทีม ${g.cfg?.synergy.names?.[team] ?? team}: ลดดาเมจ ${cutN}`); emit(g, { t: 'ability', p: side, card: g.cfg?.synergy.names?.[team] ?? team, why: `ลดดาเมจ ${cutN}` }); } break; }
         return n; };
       runEffects(g, pi, u, 'on_attack', { target: tgt ?? undefined });
       if (direct) { const d = Math.min(effAtk(u), RULES.directCap); dealLp(g, opp, t === 'TRP-003' ? Math.floor(d / 2) : d, pi); if (t === 'TRP-002') damageUnit(g, pi, a.from, Math.floor(d / 2), opp, false, 'สะท้อนความเสียหาย'); log(g, `${u.card.name} โจมตีตรง`); { const w = `${atkParts(u)} ตรงเข้า LP = ${t === 'TRP-003' ? Math.floor(d / 2) : d}${effAtk(u) > d ? ' (เพดานโจมตีตรง ' + RULES.directCap + ')' : ''}`; log(g, `  ↳ ${w}`); emit(g, { t: 'hit_detail', p: pi, card: u.card.name, v: t === 'TRP-003' ? Math.floor(d / 2) : d, why: `↳ ${w}` }); } return done(); }

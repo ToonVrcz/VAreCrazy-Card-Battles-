@@ -251,6 +251,11 @@ describe('remaining abilities that the Admin descriptions define clearly', () =>
     const r = act(g0, { t: 'summon', hand: 0, slot: 0 });
     expect(r.players[0].hand.map(c => c.id)).toEqual(['EVO-001']); expect(r.players[0].grave.length).toBe(0); expect(r.players[0].deck.length).toBe(1);
   });
+  it('heal ability with nothing hurt says so and is not used up (once per game)', () => {
+    const g0 = start(); g0.players[0].hand = [withFx('A-15', 15, [E({ trigger: 'on_summon', kind: 'heal', target: 'self', amount: 10, limit: 'game' })])];
+    const r = act(g0, { t: 'summon', hand: 0, slot: 0 });
+    expect(r.players[0].field[0]!.used).toEqual({}); expect(JSON.stringify(r.events)).toContain('ยังไม่ใช้สิทธิ์');
+  });
   it('discard-to-draw: asks which card to throw away, can be declined, then draws', () => {
     const fx = E({ trigger: 'on_summon', kind: 'draw', amount: 1, limit: 'game', cost: 'discard1' });
     const g0 = createGame([filler(), filler()], 7, 0, { interactive: true }); g0.players[0].hand = [withFx('A-15', 15, [fx]), ch('K-15', 15), ch('L-15', 15)];
