@@ -16,7 +16,7 @@ describe('POINT / ASUNA / Skyra (Lv.15)', () => {
     expect(['POINT-015', 'ASUNA-015', 'SKYRA-015'].map(i => { const c = by.get(i); return [c.hp, c.atk, c.def, c.element]; }))
       .toEqual([[87, 30, 8, 'dark'], [50, 50, 1, 'holy'], [60, 40, 2, 'lightning']]);
     const chains = new Set(cards.map(c => c.chain_key));
-    const added = story.slice(29);
+    const added = story.slice(29, 36);   // POINT/ASUNA/SKYRA rows; the 12 rows of migration 095 follow
     expect(added).toHaveLength(7);
     for (const s of added) { expect(chains.has(s.a), s.a).toBe(true); expect(chains.has(s.b), s.b).toBe(true); expect(s.mods.length).toBeGreaterThan(0); }
     expect(added.filter(s => s.mods.length > 1).map(s => s.name)).toEqual(['เสียงเชียร์สายลุย', 'บทเพลงปลอบประโลม', 'คลื่นเสียงพายุ']);

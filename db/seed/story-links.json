@@ -426,5 +426,145 @@
         "amount": 10
       }
     ]
+  },
+  {
+    "a": "note",
+    "b": "bam",
+    "name": "ลมหนุนคมดาบ",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "a": "bam",
+    "b": "note",
+    "name": "ปะทะลมแรง",
+    "mods": [
+      {
+        "stat": "def",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "lego",
+    "b": "1goku",
+    "name": "ทหารกล้าผู้ฝึกสอน",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "1goku",
+    "b": "lego",
+    "name": "ซ้อมหนักเกินไป",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "melody",
+    "b": "bammie",
+    "name": "สูตรยาของเพื่อนสนิท",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "bammie",
+    "b": "melody",
+    "name": "ปรุงยาผิดสูตร",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      },
+      {
+        "stat": "hp",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "nene",
+    "b": "nong-taengmo",
+    "name": "ของกินระหว่างทาง",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": 10
+      }
+    ]
+  },
+  {
+    "a": "nong-taengmo",
+    "b": "nene",
+    "name": "แย่งอาหารกัน",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "kk",
+    "b": "point",
+    "name": "ตื่นเพราะเสียงเพลง",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      },
+      {
+        "stat": "def",
+        "amount": -3
+      }
+    ]
+  },
+  {
+    "a": "point",
+    "b": "kk",
+    "name": "ปลุกเท่าไรก็ไม่ตื่น",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": -5
+      }
+    ]
+  },
+  {
+    "a": "cat",
+    "b": "follow-you",
+    "name": "ตามติดแบบแมว ๆ",
+    "mods": [
+      {
+        "stat": "atk",
+        "amount": 5
+      }
+    ]
+  },
+  {
+    "a": "follow-you",
+    "b": "cat",
+    "name": "ถูกตามจนรำคาญ",
+    "mods": [
+      {
+        "stat": "hp",
+        "amount": -10
+      }
+    ]
   }
 ]

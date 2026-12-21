@@ -1044,5 +1044,172 @@
         }
       ]
     }
+  },
+  {
+    "character_id": "SPL-072",
+    "name": "ลมกรรโชกจู่โจม",
+    "card_type": "spell",
+    "linked_character": "NOTE-015",
+    "rules_text": "ต้องมี Note Lv.15 ในสนาม: ทำความเสียหาย 10 ใส่ตัวละครฝ่ายตรงข้าม 1 ตัว และ Note ATK ขึ้นเป็นอย่างน้อย 34 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-072.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "note",
+      "ops": [
+        {
+          "op": "damage",
+          "who": "enemy",
+          "amount": 10
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "next_attack",
+          "to": 34
+        }
+      ]
+    }
+  },
+  {
+    "character_id": "TRP-061",
+    "name": "แนวป้องกันเหล็กกล้า",
+    "card_type": "trap",
+    "linked_character": "LEGO-015",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดลง 12 (ต้องมี Lego ในสนาม)",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-061.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "lego",
+      "ops": [
+        {
+          "op": "reduce_battle_damage",
+          "amount": 12
+        }
+      ],
+      "trigger": "ally_battle_damage"
+    }
+  },
+  {
+    "character_id": "SPL-073",
+    "name": "ยาปรุงเสียงเพลง",
+    "card_type": "spell",
+    "linked_character": "MELODY-015",
+    "rules_text": "ต้องมี Melody Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 20 และ Melody DEF ขึ้นเป็นอย่างน้อย 15 จนจบเทิร์นของฝ่ายตรงข้าม",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-073.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "melody",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 20
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "opp_turn",
+          "to": 15
+        }
+      ]
+    }
+  },
+  {
+    "character_id": "TRP-062",
+    "name": "ปะทะแล้วไม่ถอย",
+    "card_type": "trap",
+    "linked_character": "NENE-015",
+    "rules_text": "เมื่อ Nene ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี ATK −12 จนจบการต่อสู้นั้น และ Nene DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-062.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "nene",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -12
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "battle",
+          "to": 14
+        }
+      ],
+      "trigger": "self_attacked"
+    }
+  },
+  {
+    "character_id": "TRP-063",
+    "name": "ยาปลุกตาให้ตื่น",
+    "card_type": "trap",
+    "linked_character": "KK-015",
+    "rules_text": "เมื่อตัวละครฝ่ายเราตัวอื่นถูกส่งลงสุสาน: KK ฟื้นฟู HP 15 และ KK ATK ขึ้นเป็นอย่างน้อย 28 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-063.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "kk",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "link",
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "to": 28
+        }
+      ],
+      "trigger": "ally_grave"
+    }
+  },
+  {
+    "character_id": "SPL-074",
+    "name": "ก้าวพริ้วสายลม",
+    "card_type": "spell",
+    "linked_character": "CAT-015",
+    "rules_text": "ต้องมี Cat Lv.15 ในสนาม: Cat ATK ขึ้นเป็นอย่างน้อย 36 จนจบเทิร์นนี้ และ Cat DEF ขึ้นเป็นอย่างน้อย 12 จนจบเทิร์นของฝ่ายตรงข้าม",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-074.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "cat",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "to": 36
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "opp_turn",
+          "to": 12
+        }
+      ]
+    }
   }
 ]

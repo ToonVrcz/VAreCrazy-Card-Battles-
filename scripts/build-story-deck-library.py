@@ -61,8 +61,11 @@ duels = {d['id']: d for d in story['duels']}
 q = lambda s: "'" + s.replace("'", "''") + "'"
 def packed(ids):
     c = collections.Counter(ids); return ','.join('%s:%d' % (k, n) for k, n in sorted(c.items()))
+import os
+ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))
 rows = []
 for cid, c in sorted(CH.items()):
+    if ONLY and cid not in ONLY: continue
     if cid in HAND: deck, evo, style = duels[HAND[cid]]['deck'], duels[HAND[cid]].get('evo') or [], 'hand'
     else: deck, evo, style = build(c)
     rows.append("(%s,%s,%s,%s,%s)" % (q(c['chain']), q(cid), q(packed(deck)), q(packed(evo)), q(style)))
@@ -75,6 +78,7 @@ sql = "-- Story enemy deck library: every Lv.15 character x 3 levels (easy/norma
       "l.lv, 'สร้างตามกติกา docs/story/DECK-BUILDING-RULES.md (' || d.style || ')'\n" \
       "FROM (VALUES\n" + ",\n".join(rows) + "\n) AS d(chain, card_id, deck, evo, style)\n" \
       "CROSS JOIN (VALUES ('easy', 'ง่าย'), ('normal', 'ธรรมดา'), ('hard', 'ยาก')) AS l(lv, th)\nON CONFLICT (key) DO NOTHING;\n"
+if os.environ.get('OUT'): open(os.environ['OUT'], 'w').write(sql); print(len(rows) * 3, 'decks ->', os.environ['OUT']); raise SystemExit
 open('db/migrations/079_story_deck_library.up.sql', 'w').write(sql)
 open('db/migrations/079_story_deck_library.down.sql', 'w').write("DELETE FROM story_enemy_decks WHERE key ~ '-(easy|normal|hard)$';\n")
 print(len(rows) * 3, 'decks;', len(sql), 'bytes')
