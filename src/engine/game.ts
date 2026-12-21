@@ -17,6 +17,9 @@ export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' |
 export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp' | 'revive' | 'bounce'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[]; chainName?: string | null }
+/** Themed Fusion cards (owner 2026-12-21): using the card with exactly its own pair of chains adds this on top of the pair bonus. */
+export const THEMED_FUSION: Record<string, { pair: [string, string]; bonus: { hp: number; atk: number; def: number } }> = Object.fromEntries(([['FUS-002', 'copter', 'follow-you'], ['FUS-003', 'wolf-cub', 'moonfang'], ['FUS-004', 'alpha-mother', 'alpha-hound'], ['FUS-005', 'forest-seeker', 'relic-keeper']] as const).map(([id, a, b]) => [id, { pair: [a, b] as [string, string], bonus: { hp: 10, atk: 3, def: 1 } }]));
+export function themedFusionBonus(fc: CardDef, x: CardDef, y: CardDef) { const t = THEMED_FUSION[fc.id]; if (!t || !x.chain || !y.chain) return null; const [p, q] = t.pair; return (x.chain === p && y.chain === q) || (x.chain === q && y.chain === p) ? t.bonus : null; }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: false, directCap: 60, poison: { dmg: 5, turns: 3 } };
 /** Run `fn` with this game's rules snapshot active (RULES + element matrix are module state; the engine is synchronous so this is safe). */
 let CFG_ON = false;
@@ -550,7 +553,7 @@ function step(g: Game, a: Action): Game {
       if (new Set(handIdx).size !== handIdx.length || new Set(fieldIdx).size !== fieldIdx.length) fail('ต้องเลือกการ์ดคนละใบ');
       const b = fusionBonus(g, top, bot) ?? fail('การ์ดสองใบนี้ไม่ได้ติ๊กเป็นคู่ Fusion กัน');
       if (a.slot < 0 || a.slot >= RULES.fieldSlots || (me.field[a.slot] && !fieldIdx.includes(a.slot))) fail('ช่องไม่ว่าง');
-      const f = g.fusion, mix = (k: 'hp' | 'atk' | 'def') => Math.floor((top[k] ?? 0) * f.topPct / 100) + Math.floor((bot[k] ?? 0) * f.bottomPct / 100) + b[k];
+      const tb = themedFusionBonus(fc, top, bot), f = g.fusion, mix = (k: 'hp' | 'atk' | 'def') => Math.floor((top[k] ?? 0) * f.topPct / 100) + Math.floor((bot[k] ?? 0) * f.bottomPct / 100) + b[k] + (tb?.[k] ?? 0);
       handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
       const u = mk(g, top, Math.max(1, mix('hp'))); u.maxHp = u.hp; u.atk = mix('atk'); u.def = mix('def'); u.fused = [top, bot];
       me.field[a.slot] = u; me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
