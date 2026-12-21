@@ -2235,8 +2235,11 @@ document.getElementById('bgb').onclick=toggleBgm;bgmSync();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)BGM.pause();else bgmPlay()});
 document.getElementById('fsb').onclick=()=>toggleFs();
 function toggleFs(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
+ if(on)window.__fsOff=1;
  if(!rq){toast('เบราว์เซอร์นี้ไม่รองรับเต็มจอ (iPhone: กดแชร์ → เพิ่มลงหน้าจอโฮม)');return}
  try{const r=on?ex.call(d):rq.call(el);if(r&&r.catch)r.catch(()=>toast('เปิดเต็มจอไม่ได้'))}catch(e){toast('เปิดเต็มจอไม่ได้')}}
+/* landscape phones: the first tap enters full screen (browsers need a tap); leaving it by the full-screen button stops auto re-entry */
+addEventListener('pointerup',()=>{try{const d=document,el=d.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq||window.__fsOff||d.fullscreenElement||d.webkitFullscreenElement)return;if(innerWidth<=innerHeight||Math.min(innerWidth,innerHeight)>600)return;const r=rq.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}},{passive:true});
 function toggleEco(){const on=document.body.classList.toggle('eco');try{localStorage.setItem('vcz_eco',on?'1':'0')}catch(e){}}
 function scEls(){const m=$('#md');return[m,m.querySelector('.pgbx>.box')||m.querySelector('.box'),m.querySelector('main')]}
 function scGet(){return scEls().map(e=>e?e.scrollTop:0)}
