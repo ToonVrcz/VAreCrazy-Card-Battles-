@@ -195,7 +195,7 @@ w("END $mig$;")
 open('db/migrations/096_follow_you_pack.up.sql', 'w').write('\n'.join(L) + '\n')
 ids = ','.join(q(c['id']) for c in CH); oth = ','.join(q(x['id']) for x in CARDS + FUS); keys = ','.join(q(c['key']) for c in CH)
 open('db/migrations/096_follow_you_pack.down.sql', 'w').write(
- f"DELETE FROM player_cards WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({ids},{oth}));\n"
+ f"DELETE FROM player_cards WHERE card_id IN ({ids},{oth});\n"
  f"DELETE FROM card_story_links WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({ids})) OR partner_chain_id IN (SELECT id FROM evolution_chains WHERE key IN ({keys}));\n"
  f"DELETE FROM card_fusion_partners WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({ids})) OR partner_chain_id IN (SELECT id FROM evolution_chains WHERE key IN ({keys}));\n"
  f"DELETE FROM card_affiliations WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({ids}));\n"
