@@ -2009,13 +2009,16 @@ ${tabBar}
 let DST=[];
 const closeFor=(d,z)=>z==='shop'?()=>shop(d.level>15?d.level:KIND(d)||'sig'):z==='col'?()=>collection():(z&&z[0]==='g')?()=>graveView(+z[1]):z==='dk'?deckView:z==='e'?extraView:closeM;
 /** Cards related to this one (shown at the bottom of the detail window; tap one to open it, ‹ back returns). */
+const TFUS={'FUS-002':['copter','follow-you'],'FUS-003':['wolf-cub','moonfang'],'FUS-004':['alpha-mother','alpha-hound'],'FUS-005':['forest-seeker','relic-keeper']};/* themed Fusion cards: card -> its own character pair (matches THEMED_FUSION in game.ts) */
 function relatedCards(d){const out=[],add=(t,list)=>{const seen=new Set(),l=list.filter(c=>c&&c.id!==d.id&&!seen.has(c.id)&&seen.add(c.id));if(l.length)out.push([t,l.slice(0,14)])};
  const l15=k=>DEFS.find(x=>x.chain===k&&x.type==='character'&&x.level===15)||DEFS.find(x=>x.chain===k&&x.type==='character');
  if(d.type==='character'&&d.chain){add('สายวิวัฒนาการ',DEFS.filter(x=>x.type==='character'&&x.chain===d.chain).sort((a,b)=>a.level-b.level));
   const sg=SIGOF.get(String(d.chain).toLowerCase());if(sg)add('การ์ด Signature',[sg]);
+  const ck=String(d.chain).toLowerCase();add('การ์ด Fusion เฉพาะคู่นี้',Object.keys(TFUS).filter(k=>TFUS[k].includes(ck)).map(k=>BY[k]));
   const fp=new Set();PAIRS.forEach(x=>{const o=x.a===d.chain?x.b:x.b===d.chain?x.a:null;if(o&&o!==d.chain)fp.add(o)});add('Fusion ได้กับ',[...fp].map(l15));
   const sp=new Set();(VCZE.story||[]).forEach(x=>{if(x.a===d.chain)sp.add(x.b);else if(x.b===d.chain)sp.add(x.a)});add('คู่ Story',[...sp].map(l15));
   const S=(BOTCFG||RL()||{}).synergy||{},gs=(S.members||{})[d.id]||[];if(gs.length)add('กลุ่ม Synergy เดียวกัน',DEFS.filter(x=>x.id!==d.id&&((S.members||{})[x.id]||[]).some(k=>gs.includes(k))&&x.level===15))}
+ else if(TFUS[d.id])add('ตัวละครที่ใช้คู่กัน (ได้โบนัสพิเศษ)',TFUS[d.id].map(l15));
  else if(d.support&&d.support.link)add('ตัวละครเจ้าของ Signature',[l15(String(d.support.link))].concat(DEFS.filter(x=>x.type==='character'&&x.chain&&String(x.chain).toLowerCase()===String(d.support.link).toLowerCase()&&x.level>15)));
  return out}
 const TN={character:'ตัวละคร',evolution:'Evolution',fusion:'Fusion',spell:'เวทมนตร์',trap:'กับดัก',item:'ไอเทม'},TORD={character:0,evolution:1,fusion:2,spell:3,trap:4,item:5};
