@@ -84,3 +84,45 @@ Out of P0 (kept for later priorities): summon circles and elemental variants, bu
 1. Approve the P0 plan above (or tell me what to cut)?
 2. Setting names: "Animation: เต็ม / ลดลง / ปิด" replacing Eco — OK? (Eco players keep "off".)
 3. Add `uid` to battle events later (additive, needs engine + edge deploy)? Not needed for P0.
+
+## 7. Owner/Ball feedback 2026-12-22: concerns, 3 speed tiers, 4 systems
+
+Principle (Ball): keep the game spectacular; the system must make it fast and smooth, not drop the effects because it is a web game.
+
+### 7.1 The 5 concerns and where they stand
+| Concern | Answer in the design | Status |
+|---|---|---|
+| 1. Animations stacking | Priority + queue (7.3, 7.4): one sequential lane for story beats, a parallel lane for small ones | Built (P0 step 1, `src/engine/anim-queue.ts`) |
+| 2. Animations slow the game | 3 speed tiers (7.2); per-job time cap 1500 ms; `skip()` on new game/leave; max 12 waiting jobs | Cap + skip built; tiers need tagging of each job |
+| 3. Phones cannot cope | Adaptive performance (7.5): fewer particles/blur/shadow by device and live FPS | Partly built in `VGFX` (tier high/mid/low, FPS probe); queue does not use it yet |
+| 4. PvP must not depend on animation | Animation reads the finished game state/events only and never feeds back; final state identical at every level | Built and checked in e2e (final DOM equal for full/reduced/off) |
+| 5. Slow first load | Asset loading (7.6): load effects on demand | Partly built (gfx files lazy-load) |
+
+### 7.2 Three speed tiers (targets, tune after real-device tests)
+| Tier | Length | Examples |
+|---|---|---|
+| Quick | 0.1-0.4 s | select, hover, number change, draw flight |
+| Standard | 0.4-0.9 s | summon, attack, spell, destroy, cancelled effect |
+| Cinematic | 1-2 s | Evolution, Fusion, Signature card |
+
+Rule: a Cinematic job may be skipped by a tap and is shortened to Standard when more than 2 jobs are waiting (so 5 cards in a row never take 5 s). Player setting stays Full / Reduced / Off (built, `vcz_anim`).
+Today's code roughly fits: step 5 numbers + step 2 flights = Quick, steps 3/4/6 = Standard; existing lift-card flows and Lv.70/99 entrance = Cinematic and are not yet on the queue (to do).
+
+### 7.3 Animation Priority System
+Each job carries `priority` (already in the queue). Proposed classes: P1 game-result (win/lose, LP hits 0) > P2 cinematic (Evolution/Fusion/Signature) > P3 combat (attack, hit, destroy, cancelled) > P4 card movement (summon, draw) > P5 numbers/ambience. Rules: a higher class may pre-empt lower waiting jobs; P5 never blocks anything; jobs of the same event id are deduplicated. Needed change: tag lift-card flows + Lv.70/99 entrance with P2 and route them through the queue.
+
+### 7.4 Animation Queue System
+Built: lanes `seq`/`par`, per-job cap, `settle()` always runs once (restores the real card/DOM), overflow drops lowest-priority first, `skip()` clears everything. Needed: a "catch-up" mode (when more than 3 jobs wait, play each at half length) and a hard guarantee test that the final DOM equals the no-animation DOM after a burst of 20 events.
+
+### 7.5 Adaptive Performance
+Use the existing `VGFX.quality` (tier from device cores/memory + a live FPS probe, events `vg:quality`). Proposal: the queue reads the tier: high = full particles; mid = half particles, no blur; low = no blur/shadow, one particle layer, Standard jobs shortened. Runtime check: if the measured FPS stays under 40 for 3 s, step the tier down once and never back up in that match. Player can still force a level in Settings. Needs a real-phone test (not done).
+
+### 7.6 Asset Loading System
+Today: `/gfx/*` lazy-loads when new graphics are on; card art is loaded by `<img>`; sounds on first use. Proposal: (a) classes: core (board, card back, fonts) at start; per-element effect sheets, level frames and cinematic art only when the first card needing them is on the board or in hand; (b) preload the next likely assets in idle time (opponent deck elements once the match starts); (c) never block a render on an effect asset: if it is not ready, play the Quick fallback; (d) report load time per asset class in `track()` events to find slow ones. Needs an inventory of current asset sizes before choosing budgets.
+
+### 7.7 Proposed next steps (each own branch + preview link, wait for "Deploy")
+1. Tag every existing job with tier + priority class and move lift-card flows / Lv.70-99 entrance onto the queue.
+2. Catch-up mode + burst test (20 events: final DOM identical, total time under a cap).
+3. Queue reads `VGFX.quality`; FPS step-down.
+4. Asset inventory + lazy loading by element/level.
+Open question to owner: is a Cinematic skip-by-tap acceptable, and should Cinematic be auto-shortened when many jobs are waiting (suggested yes)?
