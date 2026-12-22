@@ -1020,6 +1020,9 @@ body:not(.ingame) #md.on.pg.pg-col .pgbx>.box{zoom:1.6}
 #md.pg.pg-deck #dl{grid-template-columns:repeat(4,1fr)!important;gap:12px}#md.pg.pg-deck .cwrap{gap:18px}#md.pg.pg-deck .sp{flex:0 0 44%;max-height:none;font-size:17px;padding:14px}#md.pg.pg-deck .sp .spm{width:170px}#md.pg.pg-deck .sp .spf,#md.pg.pg-deck .sp .spx{font-size:17px;line-height:1.45}#md.pg.pg-deck .sp .spb{font-size:17px;padding:10px}#md.pg.pg-deck .dcg{font-size:15px}
 
 .eqb{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;font-weight:700;color:#ffd770;text-shadow:0 1px 2px #000;pointer-events:none}
+/* PC layout (body.pc = big window + mouse). In-game: the hint no longer drops onto the enemy field; wider hint, steady 2-3 lines. */
+body.ingame.land.pc .hint{width:700px;font-size:21px;line-height:1.3;padding:6px 14px;max-height:104px;overflow:hidden}
+body.ingame.land.pc .bn{width:700px;left:566px}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -1404,7 +1407,7 @@ function targets(){const t={f1:[],f0:[],b1:[],h:[],lp1:false};if(!mode)return t;
 let SELD=null,AKF={};
 const LANDING=()=>document.body.classList.contains('land')&&document.body.classList.contains('ingame');
 const PHCROP=110;
-function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);if(!l){b.classList.remove('phl');return}const W=innerWidth,H=innerHeight;let k=Math.min(W/1672,H/941),cr=0;/* Phone landscape (short and wide screen): the 1672x941 canvas leaves unused side bars. Trim up to PHCROP canvas px off the decorative top (spectator art; the HUD below stays whole) and scale up. */if(H<=520&&W/H>1.85){const kc=Math.min(W/1672,H/(941-PHCROP));if(kc>k){k=kc;cr=Math.max(0,941-H/k)}}b.classList.toggle('phl',cr>0);b.style.setProperty('--cr',cr+'px');b.style.setProperty('--k',k);b.style.setProperty('--ox',(W-1672*k)/2+'px');b.style.setProperty('--oy',(cr>0?-cr*k:(H-941*k)/2)+'px')}
+function fit(){const b=document.body,l=innerWidth/innerHeight>1.3&&b.classList.contains('ingame')||innerWidth/innerHeight>1.3&&!!G;b.classList.toggle('land',l);b.classList.toggle('pc',l&&innerWidth>=1100&&innerHeight>=620&&matchMedia('(pointer:fine)').matches);   /* PC: big window + mouse; phones/tablets keep the phone layout */if(!l){b.classList.remove('phl');return}const W=innerWidth,H=innerHeight;let k=Math.min(W/1672,H/941),cr=0;/* Phone landscape (short and wide screen): the 1672x941 canvas leaves unused side bars. Trim up to PHCROP canvas px off the decorative top (spectator art; the HUD below stays whole) and scale up. */if(H<=520&&W/H>1.85){const kc=Math.min(W/1672,H/(941-PHCROP));if(kc>k){k=kc;cr=Math.max(0,941-H/k)}}b.classList.toggle('phl',cr>0);b.style.setProperty('--cr',cr+'px');b.style.setProperty('--k',k);b.style.setProperty('--ox',(W-1672*k)/2+'px');b.style.setProperty('--oy',(cr>0?-cr*k:(H-941*k)/2)+'px')}
 addEventListener('resize',()=>{if(G){fit();render()}});
 const AQ=VCZE.animQueue,ANL={full:'เต็ม',reduced:'ลดลง',off:'ปิด'};
 function animLevel(){let a=null,e=null;try{a=localStorage.getItem('vcz_anim');e=localStorage.getItem('vcz_eco')}catch(x){}return AQ.resolveLevel(a,e,!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))}
