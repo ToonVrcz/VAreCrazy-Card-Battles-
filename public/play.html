@@ -1303,8 +1303,10 @@ function gfxRun(e){if(!gfxOn()||!window.VGFX)return false;
  const P=(el,type,elm)=>{if(!el||!el.getBoundingClientRect().width)return false;VGFX.play(el,type,{el:elm||'neutral',fixed:true,nolabel:true});return true};
  const un=(side,name)=>G.players[side]&&G.players[side].field.find(x=>x&&x.card.name===name),elOf=u=>(u&&u.card.element)||'neutral';
  if(e.t==='hit_detail'){const h=e.hit;
-  if(h){const au=fxUnitById(h.au),t=fxEl(h.tu);return P(t,e.v<=0?'shield':e.v>=30?'crit':'hit',e.v<=0?'holy':elOf(au))}
-  return P(document.querySelector('.lp[data-p="'+(1-e.p)+'"]'),e.v>=30?'crit':'hit',elOf(un(e.p,e.card)))}
+  if(h){const au=fxUnitById(h.au),t=fxEl(h.tu);return P(t,e.v<=0?'shield':e.v>=30?'heavy':'hit',e.v<=0?'holy':elOf(au))}
+  return P(document.querySelector('.lp[data-p="'+(1-e.p)+'"]'),e.v>=30?'heavy':'hit',elOf(un(e.p,e.card)))}
+ if(e.t==='attack'){const u=un(e.p,e.card),a=fxEl(u&&u.uid),tu=e.to?un(1-e.p,e.to):null,b=tu?fxEl(tu.uid):document.querySelector('.lp[data-p="'+(1-e.p)+'"]');if(!a||!b||!window.VGFX)return false;
+  a.classList.add('vg-atkmark');if(e.p===1)a.classList.add('foe');setTimeout(()=>{a.classList.remove('vg-atkmark','foe')},700);if(animLevel()==='full')VGFX.lunge(a,b);return true}
  if(e.t==='cast'){const d=DEFS.find(x=>x.name===e.card);return P(document.querySelector('.lp[data-p="'+e.p+'"]'),d&&d.type==='trap'?'trap':'magic',(d&&d.element)||'neutral')}
  if(e.t==='buff'){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'buff',elOf(u))}
  if(e.t==='heal'&&e.card){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'heal','nature')}

@@ -103,7 +103,7 @@ textarea.json{width:100%;min-height:320px;background:#07050a;color:#e8d9a8;borde
     <div class="side" id="sideB"></div>
    </div>
    <div class="f" style="justify-content:center;position:relative;z-index:3" id="batbtns">
-    <button class="vg-btn el sm" data-a="hit">โจมตี</button><button class="vg-btn ghost sm" data-a="crit">คริติคอล</button><button class="vg-btn ghost sm" data-a="shield">โล่</button><button class="vg-btn ghost sm" data-a="magic">เวท</button><button class="vg-btn ghost sm" data-a="heal">ฟื้นฟู</button><button class="vg-btn ghost sm" data-a="summon">อัญเชิญ</button><button class="vg-btn ghost sm" data-a="evolve">วิวัฒนาการ</button><button class="vg-btn ghost sm" data-a="buff">บัฟ</button><button class="vg-btn ghost sm" data-a="trap">กับดัก</button><button class="vg-btn ghost sm" data-a="die">ทำลาย</button><button class="vg-btn ghost sm" data-a="win">ชนะ</button><button class="vg-btn ghost sm" data-a="lose">แพ้</button><button class="vg-btn sm" data-a="reset">รีเซ็ต</button>
+    <button class="vg-btn el sm" data-a="hit">โจมตี</button><button class="vg-btn ghost sm" data-a="heavy">โดนหนัก</button><button class="vg-btn ghost sm" data-a="shield">โล่</button><button class="vg-btn ghost sm" data-a="magic">เวท</button><button class="vg-btn ghost sm" data-a="heal">ฟื้นฟู</button><button class="vg-btn ghost sm" data-a="summon">อัญเชิญ</button><button class="vg-btn ghost sm" data-a="evolve">วิวัฒนาการ</button><button class="vg-btn ghost sm" data-a="buff">บัฟ</button><button class="vg-btn ghost sm" data-a="trap">กับดัก</button><button class="vg-btn ghost sm" data-a="die">ทำลาย</button><button class="vg-btn ghost sm" data-a="win">ชนะ</button><button class="vg-btn ghost sm" data-a="lose">แพ้</button><button class="vg-btn sm" data-a="reset">รีเซ็ต</button>
    </div>
    <div class="log" id="batlog" role="log" aria-live="polite"></div>
   </div>
@@ -239,7 +239,7 @@ $('#batbtns').onclick=async e=>{
  busy=true;
  try{
  if(a==='hit'){const d=8+Math.floor(Math.random()*26);await VGFX.lunge(A,B);const p=VGFX.play(B,'hit',{el,dmg:d,screen:true});hpB=Math.max(0,hpB-d);$('#barB').style.setProperty('--v',hpB+'%');log(`โจมตี ${d} ดาเมจ (${el})`);await p;if(hpB<=0){alive=false;log('ทำลายแล้ว');await VGFX.dissolve(B)}}
- else if(a==='crit'){const d=30+Math.floor(Math.random()*20);await VGFX.lunge(A,B);const p=VGFX.play(B,'crit',{el,dmg:d,screen:true});hpB=Math.max(0,hpB-d);$('#barB').style.setProperty('--v',hpB+'%');log(`คริติคอล ${d}`);await p;if(hpB<=0){alive=false;await VGFX.dissolve(B)}}
+ else if(a==='heavy'){const d=30+Math.floor(Math.random()*20);await VGFX.lunge(A,B);const p=VGFX.play(B,'heavy',{el,dmg:d,screen:true});hpB=Math.max(0,hpB-d);$('#barB').style.setProperty('--v',hpB+'%');log(`คริติคอล ${d}`);await p;if(hpB<=0){alive=false;await VGFX.dissolve(B)}}
  else if(a==='shield'){log('โล่ป้องกัน');await VGFX.play(B,'shield',{el:'holy'})}
  else if(a==='magic'){log('ร่ายเวท');await VGFX.play(B,'magic',{el})}
  else if(a==='win'){VGFX.banner($('#battle'),'victory');log('ชนะ')}
