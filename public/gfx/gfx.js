@@ -97,8 +97,8 @@
   }
 
   /* ───── 3 · BATTLE FX ───── */
-  const FX_TYPES = ['hit', 'crit', 'shield', 'magic', 'heal', 'summon', 'evolve', 'buff', 'trap'];
-  const DUR = { crit: 900, shield: 1100, magic: 1200, hit: 700, heal: 1000, summon: 1100, evolve: 1600, buff: 1000, trap: 900 };
+  const FX_TYPES = ['hit', 'crit', 'shield', 'negate', 'magic', 'heal', 'summon', 'evolve', 'buff', 'trap'];
+  const DUR = { crit: 900, shield: 1100, negate: 900, magic: 1200, hit: 700, heal: 1000, summon: 1100, evolve: 1600, buff: 1000, trap: 900 };
   let fxCount = 0;
   /** play(target, type, {el, dmg, shake}) — returns a Promise that resolves when the effect is gone. */
   function play(target, type, opt) {
