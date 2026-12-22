@@ -1317,6 +1317,9 @@ function gfxRun(e){if(!gfxOn()||!window.VGFX)return false;
   return P(document.querySelector('.lp[data-p="'+(1-e.p)+'"]'),e.v>=30?'heavy':'hit',elOf(un(e.p,e.card)))}
  if(e.t==='attack'){const u=un(e.p,e.card),a=fxEl(u&&u.uid),tu=e.to?un(1-e.p,e.to):null,b=tu?fxEl(tu.uid):document.querySelector('.lp[data-p="'+(1-e.p)+'"]');if(!a||!b||!window.VGFX)return false;
   a.classList.add('vg-atkmark');if(e.p===1)a.classList.add('foe');setTimeout(()=>{a.classList.remove('vg-atkmark','foe')},700);if(animLevel()==='full')VGFX.lunge(a,b);return true}
+ if(e.t==='attack_cancelled'||e.t==='evolve_cancelled'){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'negate',elOf(u))}
+ if(e.t==='protect'){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'shield','holy')}
+ if(e.t==='trap_negated')return P(document.querySelector('.lp[data-p="'+e.p+'"]'),'negate','neutral')
  if(e.t==='cast'){const d=DEFS.find(x=>x.name===e.card);return P(document.querySelector('.lp[data-p="'+e.p+'"]'),d&&d.type==='trap'?'trap':'magic',(d&&d.element)||'neutral')}
  if(e.t==='buff'){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'buff',elOf(u))}
  if(e.t==='heal'&&e.card){const u=un(e.p,e.card);return P(fxEl(u&&u.uid),'heal','nature')}
@@ -1336,7 +1339,7 @@ function fxRun(e){
  else if(e.t==='summon'||e.t==='evolve'||e.t==='fuse'){const P=fxPt(fxUnit(e.p,e.t==='fuse'?e.card:e.card));if(P)fxBurst(P,'✦','#fff',true);const un=G.players[e.p]&&G.players[e.p].field.find(x=>x&&x.card.name===e.card);if(un&&(un.card.level||0)>=70)fxLevel(un.card.level,un.card.name,(FXE[un.card.element]||['','#ffe98a'])[1])}}
 function battleFx(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(FXK!==k){FXK=k;FXQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));return}
  const nw=evs.filter(e=>(e.id||0)>FXQ);FXQ=Math.max(FXQ,...evs.map(e=>e.id||0));if(!fxOn())return;
- nw.slice(-6).forEach(e=>ANQ.add({key:k+':'+(e.id||0),kind:'fx-'+e.t,ms:320,reducedMs:200,essential:['hit_detail','attack','cast','summon','evolve','fuse'].includes(e.t),run:()=>{try{fxRun(e)}catch(x){}},settle:()=>{}}))}
+ nw.slice(-6).forEach(e=>ANQ.add({key:k+':'+(e.id||0),kind:'fx-'+e.t,ms:320,reducedMs:200,essential:['hit_detail','attack','cast','summon','evolve','fuse','attack_cancelled','evolve_cancelled','trap_negated','protect'].includes(e.t),run:()=>{try{fxRun(e)}catch(x){}},settle:()=>{}}))}
 function floats(old){const n=take();const hv=((ON?G.events:E.viewEvents(G.events,0))||[]).some(e=>e.t==='hit_detail'&&e.id>HF&&e.hit);document.querySelectorAll('[data-uid]').forEach(el=>{const a=old[el.dataset.uid],b=n[el.dataset.uid];if(!a||!b)return;
  [[0,'❤'],[1,'⚔'],[2,'🛡']].forEach(([k,ic])=>{const d=b[k]-a[k];if(d&&!(hv&&k===0&&d<0))fl(el,(d>0?'+':'')+d+ic,d>0?'#7dffa0':'#ff8a80')})});
  [0,1].forEach(i=>{const d=n['lp'+i]-old['lp'+i];const el=document.querySelector('.lp[data-p="'+i+'"]');if(d&&el&&!(hv&&d<0))fl(el,d,'#ff8a80')});snap=n}

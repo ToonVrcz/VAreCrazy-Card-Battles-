@@ -333,3 +333,6 @@ html[data-gfx=off] .vg-card__sheen,html[data-gfx=off] .vg-env__fog,html[data-gfx
 .vg-atkmark{outline:3px solid #ffd54a;outline-offset:2px;border-radius:8px;box-shadow:0 0 16px #ffd54acc;z-index:5}
 .vg-atkmark.foe{outline-color:#ff4a4a;box-shadow:0 0 18px #ff4a4acc}
 @media (prefers-reduced-motion:reduce){.vg-lunge{animation:none}}
+/* negate: a cancelled attack / trap / evolution (red ring with a slash) */
+.vg-fx[data-fx=negate]::before{inset:6%;border-radius:50%;border:5px solid #ff6a6a;box-shadow:0 0 18px #ff4a4a,inset 0 0 14px #ff4a4a88;animation:vg-shield .9s ease-out}
+.vg-fx[data-fx=negate]::after{inset:6%;border-radius:0;background:linear-gradient(135deg,transparent 46%,#ff6a6a 47%,#ff6a6a 53%,transparent 54%);animation:vg-shield .9s ease-out}
