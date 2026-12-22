@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-22, SPL-018 card text DEPLOYED: web + migration 099, edge `api` v87 unchanged)
+Next new migration = 100. Merged `fix/spl018-text`: ส่งกำลังใจ (SPL-018) text now says one chosen other ally gets ATK 30 and DEF 14 until end of turn (display text only; engine unchanged). Rollback: down migration 099 + previous Vercel deployment.
+
 ## Status (2026-12-22, hand lift + attack-cancel + skill prompt + other-ally target + animation toggle DEPLOYED, web only)
 No migration, edge `api` v87 unchanged (next new migration = 099). Merged `feat/hand-card-lift`, `fix/attack-cancel-reselect`, `fix/other-ally-target`, `fix/anim-toggle-no-toast` (main c679db0).
 - Tapped hand card lifts + thin gold side glow (`.hsel`, `HSEL`; landscape uses `SELD`). Attack popup "ไม่ทำ" leaves attack mode and clears selection (re-pick any own unit). Skill-ready bar `#skp` (`skPrompt()` in the render hook): "ใช้สกิล" / "ไว้ก่อน" for own units with `u.pend`, once per unit; field menu entry stays.
