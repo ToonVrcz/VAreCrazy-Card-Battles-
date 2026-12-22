@@ -274,7 +274,7 @@
     "name": "ส่งกำลังใจ",
     "card_type": "spell",
     "linked_character": "FOLLOW-YOU-015",
-    "rules_text": "ต้องมี FOLLOW-YOU Lv.15 ในสนาม: ตัวละครฝ่ายเราตัวอื่น 1 ตัว ATK ขึ้นเป็นอย่างน้อย 30 จนจบเทิร์นนี้ และ ตัวละครฝ่ายเราตัวอื่น 1 ตัว DEF ขึ้นเป็นอย่างน้อย 14 จนจบเทิร์นนี้",
+    "rules_text": "ต้องมี FOLLOW-YOU Lv.15 ในสนาม: เลือกตัวละครฝ่ายเราตัวอื่น 1 ตัว ให้ ATK 30 และ DEF 14 จนจบเทิร์นนี้ (ถ้าค่าเดิมสูงกว่าอยู่แล้ว จะไม่ลดลง)",
     "shop_price_points": 300,
     "status": "draft",
     "image_path": "assets/cards/SPL-018.jpg",
