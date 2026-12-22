@@ -14,7 +14,7 @@ import { emit, type GameEvent } from './events';
 /** Data-driven Spell/Trap (Signature cards). Everything a card does is described here, never by card id. */
 export type TrapTrigger = 'enemy_attack' | 'self_attacked' | 'own_attack' | 'ally_grave' | 'self_destroyed' | 'kill_by_attack' | 'ally_battle_damage' | 'enemy_target' | 'effect_destroy' | 'enemy_trap';
 export type SupportWho = 'link' | 'ally' | 'other_ally' | 'enemy' | 'attacker' | 'victim';
-export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp' | 'revive' | 'bounce'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
+export interface SupportOp { op: 'buff' | 'heal' | 'damage' | 'draw' | 'search_evo_top3' | 'negate_target' | 'reduce_numeric' | 'redirect_attack' | 'survive_at_1' | 'reduce_battle_damage' | 'negate_trap' | 'wipe_trap' | 'board_element' | 'wipe_all' | 'wipe_enemy' | 'heal_lp' | 'damage_lp' | 'revive' | 'bounce' | 'equip'; who?: SupportWho; element?: string; def?: number; stat?: 'atk' | 'def' | 'hp'; amount?: number; until?: 'turn' | 'opp_turn' | 'battle' | 'next_attack'; to?: number }
 export interface SupportDef { kind: 'spell' | 'trap'; link: string; trigger?: TrapTrigger; source?: 'spell'; ops: SupportOp[] }
 export interface CardDef { support?: SupportDef; id: string; name: string; type: CardType; level: number | null; chain: string | null; hp: number | null; atk: number | null; def: number; element: string | null; effects?: Effect[]; chainName?: string | null }
 /** Themed Fusion cards (owner 2026-12-21): using the card with exactly its own pair of chains adds this on top of the pair bonus. */
@@ -40,8 +40,8 @@ export class EngineError extends Error {}
 /** Story link: while a unit of chain `a` and a unit of chain `b` are on the SAME side's field, every unit of chain `a` gets the modifiers (directional: one row = one side of the story). Never stacked per duplicate copy of `b`. */
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
-export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
-export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
+export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed' | 'equip'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
+export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number; equip?: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard' | 'revive'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
 export interface Game { manualSkill?: boolean; interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; synUsed?: Record<string, number>; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
@@ -150,7 +150,7 @@ function counterBonus(g: Game, owner: 0 | 1, card: CardDef) {
     else if (o.op === 'heal_lp') healLp(g, owner, o.amount ?? 0, card.name);
     else if (o.op === 'damage_lp') dealLp(g, other(owner), o.amount ?? 0, owner);
     else if (o.op === 'wipe_trap') {
-      const foe = g.players[other(owner)], i = foe.back.findIndex(x => !!x);
+      const foe = g.players[other(owner)], i = foe.back.findIndex(x => !!x && x.equip === undefined);
       if (i >= 0) { const w = foe.back[i]!; foe.back[i] = null; foe.grave.push(w.card); log(g, `${card.name}: ทำลายกับดัก ${w.card.name}`); emit(g, { t: 'trap_negated', p: other(owner), card: w.card.name }); }
     }
   }
@@ -248,8 +248,13 @@ function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attack
 /** A targeted effect of the opponent selects `tu` (owned by `side`): a face-down Signature trap may negate it or shave 5 off its number. */
 function targetTrap(g: Game, side: 0 | 1, tu: Unit, src: 'spell' | 'ability' = 'ability'): Fx { TSRC = src; try { return fire(g, side, 'enemy_target', tu) && FIRED ? runOps(g, side, FIRED, { unit: tu }) : {}; } finally { TSRC = 'ability'; } }
 const cut = (n: number, fx: Fx) => (n < 0 ? -Math.max(0, -n - (fx.reduce ?? 0)) : Math.max(0, n - (fx.reduce ?? 0)));
+/** An equip card follows its unit when the unit is replaced by an evolved/fused form; a second equip landing on the same unit goes to the graveyard (1 equip per unit). */
+function moveEquip(g: Game, pi: 0 | 1, from: number, to: number) {
+  const p = g.players[pi];
+  p.back.forEach((b, i) => { if (!b || b.equip === undefined || b.equip !== from) return; if (p.back.some(x => x?.equip === to)) { p.grave.push(b.card); p.back[i] = null; } else b.equip = to; });
+}
 /** A Signature Spell: needs its linked character on the caster's field, then runs its ops. */
-function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
+function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }): boolean {
   const sp = c.support!, me = g.players[pi], opp = other(pi), en = g.players[opp];
   const lu = sp.link ? linkUnit(g, pi, sp.link) ?? fail('ต้องมีตัวละครที่ผูกกับการ์ดใบนี้อยู่ในสนามของคุณ') : undefined as unknown as Unit;
   const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;
@@ -260,6 +265,16 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
     else { tu = me.field[t.slot!] ?? fail('ไม่มีตัวละครของคุณในช่องนั้น'); if (w === 'other_ally' && tu === lu) fail('ต้องเลือกตัวละครตัวอื่น'); if (w === 'ally' && sp.link && !chainsOf(tu).includes(sp.link)) fail('การ์ดนี้ใช้ได้กับตัวละครที่ผูกไว้เท่านั้น'); }
   }
   if (sp.link) { if (me.sigUsed) fail('ใช้การ์ด Signature ได้ 1 ใบต่อเทิร์น'); if (me.evolved) fail('เทิร์นที่อัญเชิญพิเศษ (อีโว/ฟิวชั่น) แล้ว ใช้ Signature ไม่ได้'); me.sigUsed = true; }
+  // Equip card (owner 2026-12-22): stays face-up in the back row, bound to the chosen unit; its numbers are applied by refreshAuras while that unit is on the field.
+  const equip = sp.ops.some(o => o.op === 'equip');
+  if (equip) {
+    if (!tu) fail('ต้องเลือกตัวละครที่จะติดการ์ด');
+    if (me.back.some(b => b?.equip === tu!.uid)) fail('ตัวละครนี้มีการ์ดติดตัวอยู่แล้ว');
+    const bi = me.back.findIndex(x => !x); if (bi < 0) fail('ช่องหลังเต็ม');
+    me.back[bi] = { card: c, setTurn: g.turn, equip: tu.uid };
+    emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'ability', p: pi, card: c.name, why: `ติดตัว ${tu.card.name}` }); log(g, `${c.name} ติดตัว ${tu.card.name}`);
+    return true;
+  }
   emit(g, { t: 'cast', p: pi, card: c.name });
   const fx: Fx = w === 'enemy' && tu ? targetTrap(g, opp, tu, 'spell') : {};
   for (const o of sp.ops) {
@@ -281,6 +296,7 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
       me.deck.push(...top);                                                 // the rest go to the bottom in their original order
     }
   }
+  return false;
 }
 /** Owner rule (2026-12-09): a Lv40/70/99 form always returns to its owner's Evolution deck instead of the graveyard or the hand. Legacy games without an Evolution deck keep the old behaviour. */
 const isForm = (c: CardDef) => c.type === 'character' && (c.level ?? 15) > 15;
@@ -394,6 +410,9 @@ export function refreshAuras(g: Game) {
       if (e.trigger !== 'passive') continue;
       for (const t of e.target === 'self' ? [src] : us) { const m = e.kind === 'atk' ? atk : e.kind === 'maxhp' ? hp : null; if (m) { m.set(t, (m.get(t) ?? 0) + e.amount); note(t, 'passive', src.card.name, e.kind === 'atk' ? 'atk' : 'hp', e.amount); } }
     }
+    // Equip cards: bound to a unit uid; when that unit is no longer on this side's field the card goes to the graveyard, otherwise its numbers apply (recomputed each time, never accumulates).
+    { const pl = g.players[pi]; pl.back.forEach((b, i) => { if (!b || b.equip === undefined) return; const eu = us.find(x => x.uid === b.equip); if (!eu) { pl.grave.push(b.card); pl.back[i] = null; log(g, `${b.card.name} ลงสุสาน (ตัวละครที่ติดไว้ออกจากสนาม)`); return; }
+      for (const o of b.card.support?.ops ?? []) if (o.op === 'equip' && o.stat && o.amount) { const m = o.stat === 'atk' ? atk : o.stat === 'hp' ? hp : def; m.set(eu, (m.get(eu) ?? 0) + o.amount); note(eu, 'equip', b.card.name, o.stat, o.amount); } }); }
     // Story: recomputed from the current field every time, so it starts/stops the moment a partner arrives/leaves and can never accumulate.
     const chains = (u: Unit) => [u.card.chain, ...(u.fused ?? []).map(c => c.chain)].filter((c): c is string => !!c);
     if (g.story?.length) for (const l of g.story) {
@@ -551,7 +570,7 @@ function step(g: Game, a: Action): Game {
       sendTo(evo); me.evolved = true; active(g, pi, 'evolve');
       if (fire(g, opp, 'on_evolve')) { (ex ?? me.hand).push(form); log(g, 'การวิวัฒนาการถูกยกเลิก'); emit(g, { t: 'evolve_cancelled', p: pi, card: u.card.name }); return g; }
       sac.forEach(s => { toGrave(g, pi, me.field[s]!); me.field[s] = null; });
-      const nu = mk(g, form, evolveHp(u.maxHp - (u.synHp ?? 0), u.hp, form.hp ?? 1)); nu.bonusAtk = u.bonusAtk - (u.tempAtk ?? 0); nu.bonusDef = u.bonusDef - (u.tempDef ?? 0); me.field[a.slot] = nu; toGrave(g, pi, u); log(g, `${u.card.name} วิวัฒนาการเป็น ${form.name}`); emit(g, { t: 'evolve', p: pi, card: u.card.name, to: form.name });
+      const nu = mk(g, form, evolveHp(u.maxHp - (u.synHp ?? 0), u.hp, form.hp ?? 1)); nu.bonusAtk = u.bonusAtk - (u.tempAtk ?? 0); nu.bonusDef = u.bonusDef - (u.tempDef ?? 0); me.field[a.slot] = nu; moveEquip(g, pi, u.uid, nu.uid); toGrave(g, pi, u); log(g, `${u.card.name} วิวัฒนาการเป็น ${form.name}`); emit(g, { t: 'evolve', p: pi, card: u.card.name, to: form.name });
       runEffects(g, pi, nu, 'on_evolve');
       return g;
     }
@@ -574,10 +593,10 @@ function step(g: Game, a: Action): Game {
       if (a.slot < 0 || a.slot >= RULES.fieldSlots || (me.field[a.slot] && !fieldIdx.includes(a.slot))) fail('ช่องไม่ว่าง');
       if (THEMED_FUSION[fc.id] && themedFusionBonus(fc, top, bot) && top.chain !== FUSION_TOP[fc.id]) [top, bot] = [bot, top];   // themed Fusion: the named character is always the top card, so the result has fixed stats whichever order the player picks
       const tb = themedFusionBonus(fc, top, bot), f = g.fusion, mix = (k: 'hp' | 'atk' | 'def') => Math.floor((top[k] ?? 0) * f.topPct / 100) + Math.floor((bot[k] ?? 0) * (tb ? THEMED_FUSION[fc.id].bottomPct : f.bottomPct) / 100) + b[k] + (tb?.[k] ?? 0);
-      handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
+      const oldUids = fieldIdx.map(i => me.field[i]!.uid); handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
       const u = mk(g, top, Math.max(1, mix('hp'))); u.maxHp = u.hp; u.atk = mix('atk'); u.def = mix('def'); u.fused = [top, bot];
       { const r = tb ? FUSION_RESULT[fc.id] : undefined; if (r) { u.card = { ...top, id: r.id, name: r.name, chainName: r.name, level: 15, hp: u.maxHp, atk: u.atk, def: u.def }; log(g, `${top.name} + ${bot.name} รวมร่างเป็น ${r.name}`); } }
-      me.field[a.slot] = u; me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
+      me.field[a.slot] = u; oldUids.forEach(o => moveEquip(g, pi, o, u.uid)); me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
       if (fire(g, opp, 'on_summon')) u.lockedUntil = g.turn + 3;
       runEffects(g, pi, u, 'on_summon');
       return g;
@@ -595,7 +614,7 @@ function step(g: Game, a: Action): Game {
     }
     case 'cast': {
       main(); const c = card(a.hand); if (c.type !== 'spell') fail('ต้องเป็นเวทมนตร์');
-      const t = a.target ?? {}; const need = (v: number | undefined) => v ?? fail('ต้องเลือกเป้าหมาย');
+      const t = a.target ?? {}; const need = (v: number | undefined) => v ?? fail('ต้องเลือกเป้าหมาย'); let kept = false;
       switch (c.id) {
         case 'SPL-001': { const x = need(t.slot); if (!targetable(g, theirs(x))) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); emit(g, { t: 'cast', p: pi, card: c.name }); const fx = targetTrap(g, opp, theirs(x), 'spell'); if (!fx.negate) damageUnit(g, opp, x, cut(20, fx), pi, false, c.name); break; }
         case 'SPL-002': { const u = mine(need(t.slot)), b = u.hp; u.hp = Math.min(u.maxHp, u.hp + 30); emit(g, { t: 'cast', p: pi, card: c.name }); if (u.hp > b) emit(g, { t: 'heal', p: pi, card: u.card.name, v: u.hp - b, src: c.name }); break; }
@@ -611,10 +630,10 @@ function step(g: Game, a: Action): Game {
         case 'SPL-007': { const x = need(t.slot), y = need(t.slot2); const mu = mine(x), eu = theirs(y); if (!targetable(g, eu)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); [me.field[x], en.field[y]] = [eu, mu]; eu.summonedTurn = g.turn; mu.summonedTurn = g.turn;  /* a swapped unit cannot attack this turn (balance D-2) */ emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'swap', p: pi, card: mu.card.name, to: eu.card.name }); log(g, `สลับ ${mu.card.name} ของผู้เล่น ${pi + 1} กับ ${eu.card.name} ของฝ่ายตรงข้าม`); break; }
         case 'SPL-008': en.noAttackUntil = g.turn + 2; emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'noattack', p: opp }); break;
         case 'SPL-009': { const x = theirs(need(t.slot)); if (!targetable(g, x)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); emit(g, { t: 'cast', p: pi, card: c.name }); if (!targetTrap(g, opp, x, 'spell').negate) { x.poison = RULES.poison.turns; emit(g, { t: 'poison', p: opp, card: x.card.name }); } break; }
-        case 'SPL-010': { const b = en.back[need(t.slot)] ?? fail('ไม่มีกับดักในช่องนั้น'); en.grave.push(b.card); en.back[t.slot!] = null; emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'trap_destroyed', p: opp, card: b.card.name }); break; }
-        default: if (c.support?.kind === 'spell') { castSupport(g, pi, c, t); break; } fail('ยังไม่รองรับเวทมนตร์ใบนี้');
+        case 'SPL-010': { const b = en.back[need(t.slot)]; if (!b || b.equip !== undefined) fail('ไม่มีกับดักในช่องนั้น'); en.grave.push(b.card); en.back[t.slot!] = null; emit(g, { t: 'cast', p: pi, card: c.name }); emit(g, { t: 'trap_destroyed', p: opp, card: b.card.name }); break; }
+        default: if (c.support?.kind === 'spell') { kept = castSupport(g, pi, c, t); break; } fail('ยังไม่รองรับเวทมนตร์ใบนี้');
       }
-      me.hand.splice(a.hand, 1); sendTo(c); active(g, pi, 'cast'); log(g, `ใช้ ${c.name}`); return g;
+      me.hand.splice(a.hand, 1); if (!kept) sendTo(c); active(g, pi, 'cast'); log(g, `ใช้ ${c.name}`); return g;
     }
     case 'attack': {
       if (g.phase !== 'battle') fail('โจมตีได้เฉพาะเฟสต่อสู้'); if (g.turn === 1) fail('ผู้เริ่มก่อนโจมตีไม่ได้ในเทิร์นแรก');
@@ -665,17 +684,17 @@ function legalActions0(g: Game): Action[] {
       if (c.type === 'fusion' && !me.evolved && !me.sigUsed && slot >= 0) { let best: Action | null = null, bs = -1; me.hand.forEach((x, i) => me.hand.forEach((y, j) => { if (i === j || i === h || j === h || !fusionBonus(g, x, y) || !themedPairOk(c, x, y)) return; const sc = (x.atk ?? 0) * 2 + (x.hp ?? 0) + (y.atk ?? 0) + (y.hp ?? 0) / 2; if (sc > bs) { bs = sc; best = { t: 'fuse', fusion: h, top: i, bottom: j, slot }; } })); if (best) out.push(best); }
       if (c.type === 'spell' && c.support) {
         const sp = c.support, lu = sp.link ? linkUnit(g, g.active, sp.link) : undefined; if (sp.link && (!lu || me.sigUsed || me.evolved)) return;
-        const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;
+        const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who, isEq = sp.ops.some(o => o.op === 'equip');
         if (!w) out.push({ t: 'cast', hand: h });
         else if (w === 'enemy') en.field.forEach((u, i) => { if (targetable(g, u)) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
-        else me.field.forEach((u, i) => { if (u && (w !== 'other_ally' || u !== lu) && (w !== 'ally' || !sp.link || chainsOf(u).includes(sp.link))) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
+        else me.field.forEach((u, i) => { if (u && (w !== 'other_ally' || u !== lu) && (w !== 'ally' || !sp.link || chainsOf(u).includes(sp.link)) && (!isEq || (me.back.some(x => !x) && !me.back.some(b => b?.equip === u.uid)))) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
         return;
       }
       if (c.type === 'spell') {
         const ms = me.field.map((u, i) => u ? i : -1).filter(i => i >= 0), es = en.field.map((u, i) => u ? i : -1).filter(i => i >= 0);
         if (['SPL-002', 'SPL-003', 'SPL-004'].includes(c.id)) ms.filter(s => !(['SPL-003', 'SPL-004'].includes(c.id) && me.field[s]?.splTurn?.[c.id] === g.turn)).forEach(s => out.push({ t: 'cast', hand: h, target: { slot: s } }));
         else if (['SPL-001', 'SPL-009'].includes(c.id)) es.filter(s => targetable(g, en.field[s])).forEach(s => out.push({ t: 'cast', hand: h, target: { slot: s } }));
-        else if (c.id === 'SPL-010') en.back.forEach((b, i) => b && out.push({ t: 'cast', hand: h, target: { slot: i } }));
+        else if (c.id === 'SPL-010') en.back.forEach((b, i) => b && b.equip === undefined && out.push({ t: 'cast', hand: h, target: { slot: i } }));
         else if (c.id === 'SPL-007') ms.forEach(x => es.filter(y => targetable(g, en.field[y])).forEach(y => out.push({ t: 'cast', hand: h, target: { slot: x, slot2: y } })));
         else out.push({ t: 'cast', hand: h });
       }
