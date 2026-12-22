@@ -1,192 +1,192 @@
 [
- {
-  "character_id": "SPL-001",
-  "name": "ลูกไฟเริ่มต้น",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-001.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสร้างความเสียหาย 20",
-  "flavor_text": "เล็กแต่ร้อน พอให้จำได้",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสร้างความเสียหาย 20 (คิดตัวคูณธาตุ)",
-    "action_text": "ดาเมจ 20",
-    "target_text": "ตัวละครคู่ต่อสู้ 1 ตัว",
-    "duration": "instant",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-002",
-  "name": "น้ำบำบัด",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-002.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วฟื้นฟู HP 30 (ไม่เกิน HP สูงสุด)",
-  "flavor_text": "หยดเดียว ก็พอให้ลุกขึ้นได้",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละครฝ่ายเรา 1 ตัว แล้วฟื้นฟู HP 30",
-    "action_text": "ฟื้น HP 30",
-    "target_text": "ตัวละครฝ่ายเรา 1 ตัว",
-    "duration": "instant",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-003",
-  "name": "โล่มนตร์",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-003.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม DEF 15 จนจบเทิร์น (ใช้ได้ 1 ครั้งต่อตัวต่อเทิร์น)",
-  "flavor_text": "บางเหมือนอากาศ แข็งเหมือนหิน",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม DEF 15 จนจบเทิร์น",
-    "action_text": "DEF +15",
-    "target_text": "ตัวละครฝ่ายเรา 1 ตัว",
-    "duration": "until_end_of_turn",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-004",
-  "name": "พลังผนึก",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-004.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 15 จนจบเทิร์น (ใช้ได้ 1 ครั้งต่อตัวต่อเทิร์น)",
-  "flavor_text": "ปลดผนึกแค่ชั่วครู่ ก็เกินพอ",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 15 จนจบเทิร์น",
-    "action_text": "ATK +15",
-    "target_text": "ตัวละครฝ่ายเรา 1 ตัว",
-    "duration": "until_end_of_turn",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-005",
-  "name": "จั่วปริศนา",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-005.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nจั่วการ์ด 2 ใบ",
-  "flavor_text": "ไพ่ใบถัดไป อาจเป็นทุกอย่าง",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "จั่วการ์ด 2 ใบ",
-    "action_text": "จั่ว 2 ใบ",
-    "target_text": "ผู้ใช้",
-    "duration": "instant",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-006",
-  "name": "เรียกคืนจากสุสาน",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-006.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละคร Lv.15 ในสุสานฝ่ายเรา 1 ใบ แล้วนำกลับขึ้นมือ (มือของคุณต้องมีช่องว่าง)",
-  "flavor_text": "ยังไม่จบ ถ้ายังมีคนจำได้",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละคร Lv.15 ในสุสานฝ่ายเรา 1 ใบ แล้วนำกลับขึ้นมือ",
-    "action_text": "ตัวละคร Lv.15 จากสุสานขึ้นมือ",
-    "target_text": "สุสานฝ่ายเรา",
-    "duration": "instant",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-007",
-  "name": "ลมพัดสลับ",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-007.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว และตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสลับตำแหน่งกัน (ตัวของฝ่ายเราไปอยู่ฝั่งฝ่ายตรงข้าม ตัวของฝ่ายตรงข้ามมาอยู่ฝั่งฝ่ายเรา)",
-  "flavor_text": "ลมเปลี่ยนทิศ แนวรบก็เปลี่ยนตาม",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละครฝ่ายเรา 1 ตัว และตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสลับตำแหน่งกัน",
-    "action_text": "สลับตำแหน่ง 2 ตัว",
-    "target_text": "ตัวละครฝ่ายเรา 2 ตัว",
-    "duration": "instant",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-008",
-  "name": "พายุหยุดนิ่ง",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-008.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nฝ่ายตรงข้ามไม่สามารถโจมตีได้ในเทิร์นถัดไปของฝ่ายตรงข้าม",
-  "flavor_text": "ตาพายุเงียบที่สุด",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "ฝ่ายตรงข้ามไม่สามารถโจมตีได้ในเทิร์นถัดไปของฝ่ายตรงข้าม",
-    "action_text": "โจมตีไม่ได้ 1 เทิร์น",
-    "target_text": "ตัวละครคู่ต่อสู้ 1 ตัว",
-    "duration": "n_turns",
-    "duration_turns": 1,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-009",
-  "name": "พิษร้ายค่อยๆกัด",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-009.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วทำให้ติดพิษ ได้รับความเสียหาย 5 เมื่อเริ่มเทิร์นของฝ่ายตรงข้าม เป็นเวลา 3 เทิร์น",
-  "flavor_text": "ไม่ต้องรีบ พิษมีเวลา",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกตัวละครฝ่ายตรงข้าม 1 ตัว ทำให้ติดพิษและได้รับความเสียหาย 5 เมื่อเริ่มเทิร์นของฝ่ายตรงข้าม เป็นเวลา 3 เทิร์น",
-    "action_text": "ดาเมจ 5 ต่อเทิร์น x3",
-    "target_text": "ตัวละครคู่ต่อสู้ 1 ตัว",
-    "duration": "n_turns",
-    "duration_turns": 3,
-    "use_limit": "none"
-   }
-  ]
- },
- {
-  "character_id": "SPL-010",
-  "name": "ปัดป้องมนตร์",
-  "card_type": "spell",
-  "image_path": "assets/cards/SPL-010.jpg",
-  "rules_text": "ใช้ในเฟสหลัก\nเลือกกับดักที่คว่ำอยู่ของฝ่ายตรงข้าม 1 ใบ แล้วทำลายและส่งลงสุสาน",
-  "flavor_text": "รู้ทัน คือเวทที่ดีที่สุด",
-  "effects": [
-   {
-    "trigger": "on_cast",
-    "description": "เลือกกับดักที่คว่ำอยู่ของฝ่ายตรงข้าม 1 ใบ แล้วทำลายและส่งลงสุสาน",
-    "action_text": "ทำลายกับดัก 1 ใบ",
-    "target_text": "กับดักหน้าคว่ำของคู่ต่อสู้",
-    "duration": "instant",
-    "duration_turns": null,
-    "use_limit": "none"
-   }
-  ]
- }
+  {
+    "character_id": "SPL-001",
+    "name": "ลูกไฟเริ่มต้น",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-001.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสร้างความเสียหาย 20",
+    "flavor_text": "เล็กแต่ร้อน พอให้จำได้",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสร้างความเสียหาย 20",
+        "action_text": "ดาเมจ 20",
+        "target_text": "ตัวละครคู่ต่อสู้ 1 ตัว",
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-002",
+    "name": "น้ำบำบัด",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-002.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วฟื้นฟู HP 30 (ไม่เกิน HP สูงสุด)",
+    "flavor_text": "หยดเดียว ก็พอให้ลุกขึ้นได้",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วฟื้นฟู HP 30 (ไม่เกิน HP สูงสุด)",
+        "action_text": "ฟื้น HP 30",
+        "target_text": "ตัวละครฝ่ายเรา 1 ตัว",
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-003",
+    "name": "โล่มนตร์",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-003.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม DEF 15 จนจบเทิร์นนี้ (ตัวละครแต่ละตัวรับเอฟเฟกต์นี้ได้ 1 ครั้งต่อเทิร์น)",
+    "flavor_text": "บางเหมือนอากาศ แข็งเหมือนหิน",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม DEF 15 จนจบเทิร์นนี้ (ตัวละครแต่ละตัวรับเอฟเฟกต์นี้ได้ 1 ครั้งต่อเทิร์น)",
+        "action_text": "DEF +15",
+        "target_text": "ตัวละครฝ่ายเรา 1 ตัว",
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-004",
+    "name": "พลังผนึก",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-004.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 15 จนจบเทิร์นนี้ (ตัวละครแต่ละตัวรับเอฟเฟกต์นี้ได้ 1 ครั้งต่อเทิร์น)",
+    "flavor_text": "ปลดผนึกแค่ชั่วครู่ ก็เกินพอ",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว แล้วเพิ่ม ATK 15 จนจบเทิร์นนี้ (ตัวละครแต่ละตัวรับเอฟเฟกต์นี้ได้ 1 ครั้งต่อเทิร์น)",
+        "action_text": "ATK +15",
+        "target_text": "ตัวละครฝ่ายเรา 1 ตัว",
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-005",
+    "name": "จั่วปริศนา",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-005.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nจั่ว 2 ใบ (หากมือเต็ม การ์ดที่จั่วจะถูกส่งลงสุสาน)",
+    "flavor_text": "ไพ่ใบถัดไป อาจเป็นทุกอย่าง",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nจั่ว 2 ใบ (หากมือเต็ม การ์ดที่จั่วจะถูกส่งลงสุสาน)",
+        "action_text": "จั่ว 2 ใบ",
+        "target_text": "ผู้ใช้",
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-006",
+    "name": "เรียกคืนจากสุสาน",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-006.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละคร Lv.15 จากสุสานฝ่ายเรา 1 ใบ แล้วนำขึ้นมือ (ต้องมีช่องว่างในมือ)",
+    "flavor_text": "ยังไม่จบ ถ้ายังมีคนจำได้",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละคร Lv.15 จากสุสานฝ่ายเรา 1 ใบ แล้วนำขึ้นมือ (ต้องมีช่องว่างในมือ)",
+        "action_text": "ตัวละคร Lv.15 จากสุสานขึ้นมือ",
+        "target_text": "สุสานฝ่ายเรา",
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-007",
+    "name": "ลมพัดสลับ",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-007.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัวและตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสลับฝ่าย/การควบคุมกัน; ตัวละครทั้งสองย้ายไปยังสนามของอีกฝ่ายและไม่สามารถโจมตีได้ในเทิร์นนี้",
+    "flavor_text": "ลมเปลี่ยนทิศ แนวรบก็เปลี่ยนตาม",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัวและตัวละครฝ่ายตรงข้าม 1 ตัว แล้วสลับฝ่าย/การควบคุมกัน; ตัวละครทั้งสองย้ายไปยังสนามของอีกฝ่ายและไม่สามารถโจมตีได้ในเทิร์นนี้",
+        "action_text": "สลับตำแหน่ง 2 ตัว",
+        "target_text": "ตัวละครฝ่ายเรา 2 ตัว",
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-008",
+    "name": "พายุหยุดนิ่ง",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-008.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nตัวละครฝ่ายตรงข้ามทุกตัวไม่สามารถประกาศโจมตีได้ในเทิร์นถัดไปของฝ่ายตรงข้าม",
+    "flavor_text": "ตาพายุเงียบที่สุด",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nตัวละครฝ่ายตรงข้ามทุกตัวไม่สามารถประกาศโจมตีได้ในเทิร์นถัดไปของฝ่ายตรงข้าม",
+        "action_text": "โจมตีไม่ได้ 1 เทิร์น",
+        "target_text": "ตัวละครคู่ต่อสู้ 1 ตัว",
+        "duration": "n_turns",
+        "duration_turns": 1,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-009",
+    "name": "พิษร้ายค่อยๆกัด",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-009.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วทำให้ติดพิษ; เมื่อเริ่มเทิร์นของฝ่ายตรงข้ามแต่ละครั้ง ตัวละครที่ถูกเลือกได้รับความเสียหาย 5 เป็นเวลา 3 เทิร์น",
+    "flavor_text": "ไม่ต้องรีบ พิษมีเวลา",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว แล้วทำให้ติดพิษ; เมื่อเริ่มเทิร์นของฝ่ายตรงข้ามแต่ละครั้ง ตัวละครที่ถูกเลือกได้รับความเสียหาย 5 เป็นเวลา 3 เทิร์น",
+        "action_text": "ดาเมจ 5 ต่อเทิร์น x3",
+        "target_text": "ตัวละครคู่ต่อสู้ 1 ตัว",
+        "duration": "n_turns",
+        "duration_turns": 3,
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "SPL-010",
+    "name": "ปัดป้องมนตร์",
+    "card_type": "spell",
+    "image_path": "assets/cards/SPL-010.jpg",
+    "rules_text": "ใช้ในเฟสหลัก\nเลือกกับดักคว่ำของฝ่ายตรงข้าม 1 ใบ แล้วทำลาย",
+    "flavor_text": "รู้ทัน คือเวทที่ดีที่สุด",
+    "effects": [
+      {
+        "trigger": "on_cast",
+        "description": "ใช้ในเฟสหลัก\nเลือกกับดักคว่ำของฝ่ายตรงข้าม 1 ใบ แล้วทำลาย",
+        "action_text": "ทำลายกับดัก 1 ใบ",
+        "target_text": "กับดักหน้าคว่ำของคู่ต่อสู้",
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ]
+  }
 ]
