@@ -1,6 +1,6 @@
 /** Allowed vocabulary for data-driven Signature Spell/Trap configs (cards.support). Shared by the server validator and the Admin editor.
  *  Everything listed here MUST be handled by the engine (tests/support-registry.test.ts checks parity against game.ts). */
-export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'negate_trap', 'wipe_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp', 'revive', 'bounce'] as const;
+export const SUPPORT_OPS = ['buff', 'heal', 'damage', 'draw', 'search_evo_top3', 'negate_target', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage', 'negate_trap', 'wipe_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp', 'revive', 'bounce', 'equip'] as const;
 /** Field-level ops: they are not tied to a character, so a card made only of these may have an empty link. */
 export const GLOBAL_OPS = ['negate_trap', 'board_element', 'wipe_all', 'wipe_enemy', 'heal_lp', 'damage_lp', 'revive'] as const;
 export const SUPPORT_ELEMENTS = ['fire', 'water', 'lightning', 'earth', 'nature', 'poison', 'alchemy', 'dark', 'holy', 'physical', 'neutral', 'wind'] as const;
@@ -9,12 +9,13 @@ export const SUPPORT_STAT = ['atk', 'def'] as const;
 export const SUPPORT_UNTIL = ['turn', 'opp_turn', 'battle', 'next_attack'] as const;
 export const SUPPORT_TRIGGERS = ['enemy_attack', 'self_attacked', 'own_attack', 'ally_grave', 'self_destroyed', 'kill_by_attack', 'ally_battle_damage', 'enemy_target', 'effect_destroy', 'enemy_trap'] as const;
 export const SUPPORT_KINDS = ['spell', 'trap'] as const;
+export const SUPPORT_STAT_EQ = ['atk', 'def', 'hp'] as const;
 /** Triggers whose event names one of our units, so a generic trap may use who:"link" for it. */
 export const GENERIC_UNIT_TRIGGERS = ['self_attacked', 'own_attack', 'self_destroyed', 'kill_by_attack', 'enemy_target'] as const;
 
 /** Thai labels for the Admin dropdowns. */
 export const SUPPORT_LABELS = {
-  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้', negate_trap: 'ยกเลิกกับดักของศัตรู', revive: 'เรียกตัวละคร Lv.15 จากสุสานขึ้นมือ', bounce: 'ส่งตัวละครศัตรูกลับมือ', wipe_trap: 'ทำลายกับดักที่คว่ำอยู่ของศัตรู 1 ใบ (ใบซ้ายสุด)' },
+  op: { board_element: 'เปลี่ยนธาตุกระดาน (+/− ATK, DEF)', wipe_all: 'ทำลายตัวละครทั้งกระดาน (ทั้งสองฝ่าย)', wipe_enemy: 'ทำลายตัวละครฝั่งศัตรู', heal_lp: 'ฟื้น LP ผู้ใช้', damage_lp: 'โจมตี LP ศัตรูโดยตรง', buff: 'เพิ่ม/ลด ATK-DEF', heal: 'ฟื้น HP', damage: 'สร้างความเสียหาย', draw: 'จั่วการ์ด', search_evo_top3: 'หา Evolution จากกอง 3 ใบบน', negate_target: 'ยกเลิกเอฟเฟกต์ที่เลือกเป้า', reduce_numeric: 'ลดตัวเลขของเอฟเฟกต์', redirect_attack: 'เปลี่ยนเป้าการโจมตี', survive_at_1: 'รอดที่ HP 1 (เอฟเฟกต์เท่านั้น)', reduce_battle_damage: 'ลดดาเมจการต่อสู้', negate_trap: 'ยกเลิกกับดักของศัตรู', revive: 'เรียกตัวละคร Lv.15 จากสุสานขึ้นมือ', bounce: 'ส่งตัวละครศัตรูกลับมือ', equip: 'ติดตัว: เพิ่ม ATK/DEF/HP สูงสุด จนกว่าตัวละครจะออกจากสนาม', wipe_trap: 'ทำลายกับดักที่คว่ำอยู่ของศัตรู 1 ใบ (ใบซ้ายสุด)' },
   who: { link: 'ตัวละครที่ผูก', ally: 'ตัวละครฝ่ายเรา (เลือก)', other_ally: 'ตัวละครฝ่ายเราตัวอื่น (เลือก)', enemy: 'ตัวละครศัตรู (เลือก)', attacker: 'ผู้โจมตี', victim: 'ผู้ถูกโจมตี' },
   stat: { atk: 'ATK', def: 'DEF' },
   element: { fire: 'ไฟ', water: 'น้ำ', lightning: 'สายฟ้า', earth: 'ดิน', nature: 'ธรรมชาติ', poison: 'พิษ', alchemy: 'เล่นแร่แปรธาตุ', dark: 'มืด', holy: 'แสง', physical: 'กายภาพ', neutral: 'กลาง', wind: 'ลม' },
@@ -43,6 +44,7 @@ export const OP_PARAMS: Record<string, { who?: boolean; stat?: boolean; amount?:
   damage_lp: { amount: 'req' },
   revive: { amount: 'opt' },
   bounce: { who: true },
+  equip: { who: true, stat: true, amount: 'req' },
 };
 
 const has = (a: readonly string[], v: unknown) => typeof v === 'string' && a.includes(v);
@@ -85,7 +87,8 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
       if (p.who) {
         if (o.who != null && o.who !== '') { if (!has(SUPPORT_WHO, o.who)) errors.push(`op #${n}: who ไม่ถูกต้อง`); else out.who = o.who; }
       }
-      if (p.stat) { if (!has(SUPPORT_STAT, o.stat)) errors.push(`op #${n}: ต้องเลือก ATK หรือ DEF`); else out.stat = o.stat; }
+      if (p.stat && o.op === 'equip') { if (!has(SUPPORT_STAT_EQ, o.stat)) errors.push(`op #${n}: ต้องเลือก ATK, DEF หรือ HP`); else out.stat = o.stat; }
+      else if (p.stat) { if (!has(SUPPORT_STAT, o.stat)) errors.push(`op #${n}: ต้องเลือก ATK หรือ DEF`); else out.stat = o.stat; }
       if (p.amount) {
         if (o.amount == null || o.amount === '') { if (p.amount === 'req' && !(p.to && o.to != null && o.to !== '')) errors.push(`op #${n}: ต้องมีจำนวน`); }
         else if (!Number.isInteger(o.amount) || o.amount < -999 || o.amount > 999) errors.push(`op #${n}: จำนวนต้องเป็นจำนวนเต็ม -999..999`);
@@ -104,6 +107,12 @@ export function validateSupport(input: unknown, opts: { cardType?: string; chain
     if (s.kind === 'trap' && (s.trigger === 'effect_destroy') !== sv) errors.push('trigger effect_destroy ต้องคู่กับ op survive_at_1 เท่านั้น');
     const nt = s.ops.some((o: any) => o?.op === 'negate_trap');
     if (s.kind === 'trap' && (s.trigger === 'enemy_trap') !== nt) errors.push('trigger enemy_trap ต้องคู่กับ op negate_trap เท่านั้น');
+    if (s.ops.some((o: any) => o?.op === 'equip')) {
+      if (s.kind !== 'spell') errors.push('การ์ดติดตัวต้องเป็นเวทมนตร์');
+      if (s.ops.length > 3 || s.ops.some((o: any) => o?.op !== 'equip')) errors.push('การ์ดติดตัวใช้ได้เฉพาะ op equip (ไม่เกิน 3 รายการ)');
+      else if (s.ops.some((o: any) => o?.who !== 'ally')) errors.push('การ์ดติดตัวต้องเลือกตัวละครฝ่ายเรา (who: ally)');
+      if (!s.link) errors.push('การ์ดติดตัวต้องผูกกับตัวละคร (link)');
+    }
     if (s.kind === 'spell' && s.ops.some((o: any) => ['attacker', 'victim'].includes(o?.who))) errors.push('เวทมนตร์ใช้ attacker/victim ไม่ได้');
     if (s.kind === 'spell' && s.ops.some((o: any) => ['negate_target', 'negate_trap', 'wipe_trap', 'reduce_numeric', 'redirect_attack', 'survive_at_1', 'reduce_battle_damage'].includes(o?.op))) errors.push('op ชุดป้องกันใช้ได้เฉพาะกับดัก');
   }

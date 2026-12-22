@@ -1487,5 +1487,132 @@
       "trigger": "ally_battle_damage"
     },
     "in_draw": true
+  },
+  {
+    "character_id": "SPL-088",
+    "name": "ปีกมิติ",
+    "card_type": "spell",
+    "linked_character": "COPTER-015",
+    "rules_text": "ติดตัว Copter ไว้จนกว่าจะออกจากสนาม: ATK +4 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-088.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "copter",
+      "ops": [
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "atk",
+          "amount": 4
+        }
+      ]
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "SPL-089",
+    "name": "ผนึกศักดิ์สิทธิ์ติดกาย",
+    "card_type": "spell",
+    "linked_character": "RELIC-KEEPER-015",
+    "rules_text": "ติดตัว Relic Keeper ไว้จนกว่าจะออกจากสนาม: DEF +3 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-089.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "relic-keeper",
+      "ops": [
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "def",
+          "amount": 3
+        }
+      ]
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "SPL-090",
+    "name": "มงกุฎราตรี",
+    "card_type": "spell",
+    "linked_character": "ALPHA-MOTHER-015",
+    "rules_text": "ติดตัว Alpha Mother ไว้จนกว่าจะออกจากสนาม: HP สูงสุด +15 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-090.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "alpha-mother",
+      "ops": [
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "hp",
+          "amount": 15
+        }
+      ]
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "SPL-091",
+    "name": "ปลอกคอป่า",
+    "card_type": "spell",
+    "linked_character": "WOLF-CUB-015",
+    "rules_text": "ติดตัว Wolf Cub ไว้จนกว่าจะออกจากสนาม: ATK +2 และ DEF +2 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-091.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "wolf-cub",
+      "ops": [
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "atk",
+          "amount": 2
+        },
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "def",
+          "amount": 2
+        }
+      ]
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "SPL-092",
+    "name": "เข็มทิศป่า",
+    "card_type": "spell",
+    "linked_character": "FOREST-SEEKER-015",
+    "rules_text": "ติดตัว Forest Seeker ไว้จนกว่าจะออกจากสนาม: ATK +2 และ HP สูงสุด +8 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-092.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "forest-seeker",
+      "ops": [
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "atk",
+          "amount": 2
+        },
+        {
+          "op": "equip",
+          "who": "ally",
+          "stat": "hp",
+          "amount": 8
+        }
+      ]
+    },
+    "in_draw": false
   }
 ]
