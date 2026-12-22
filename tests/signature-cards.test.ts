@@ -36,10 +36,11 @@ describe('signature spells', () => {
     const o = u.atk; const r = act(g, { t: 'cast', hand: 0 }) as Game; const nu = r.players[0].field[0]!;
     expect(nu.atk + nu.bonusAtk + (nu.auraAtk ?? 0) + (nu.timed?.reduce((a: number, x: any) => a + x.amount, 0) ?? 0)).toBeGreaterThanOrEqual(o + 10);
   });
-  it('heal spell caps at max HP and targets an ally', () => {
+  it('heal spell caps at max HP and works only on its linked character (owner 2026-12-22)', () => {
     const s = get('LALAPING-015'), { g, me } = setup('LALAPING-015'); me.hand = [card(s)];
-    put(g, 0, 0, def('LALAPING-015', 'lalaping')); const ally = put(g, 0, 1, def('A1', 'a1', 100)); ally.hp = 90;
-    const r = act(g, { t: 'cast', hand: 0, target: { slot: 1 } }) as Game; expect(r.players[0].field[1]!.hp).toBe(100);
+    const lead = put(g, 0, 0, def('LALAPING-015', 'lalaping', 100)); lead.hp = 90; put(g, 0, 1, def('A1', 'a1', 100)).hp = 50;
+    expect(() => act(g, { t: 'cast', hand: 0, target: { slot: 1 } })).toThrow(/ผูกไว้/);
+    const r = act(g, { t: 'cast', hand: 0, target: { slot: 0 } }) as Game; expect(r.players[0].field[0]!.hp).toBe(100); expect(r.players[0].field[1]!.hp).toBe(50);
   });
   it('damage spell hits an enemy for 10', () => {
     const s = get('PIKACHU-015'), { g, me } = setup('PIKACHU-015'); me.hand = [card(s)];
