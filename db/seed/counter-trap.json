@@ -1,21 +1,116 @@
 [
- {
-  "character_id": "TRP-036",
-  "name": "กับดักสวนกลับ",
-  "card_type": "trap",
-  "rules_text": "เมื่อฝ่ายตรงข้ามเปิดใช้กับดัก: ยกเลิกผลของกับดักนั้น (กับดักทั้งสองใบถูกส่งลงสุสาน)",
-  "shop_price_points": 300,
-  "status": "published",
-  "image_path": "assets/cards/TRP-036.jpg",
-  "support": {
-   "kind": "trap",
-   "link": "",
-   "ops": [
-    {
-     "op": "negate_trap"
+  {
+    "character_id": "TRP-036",
+    "name": "กับดักสวนกลับ",
+    "card_type": "trap",
+    "rules_text": "เมื่อฝ่ายตรงข้ามเปิดใช้กับดัก: ยกเลิกผลของกับดักที่ฝ่ายตรงข้ามเพิ่งเปิดใช้; กับดักทั้งสองใบถูกส่งลงสุสาน",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-036.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "negate_trap"
+        }
+      ],
+      "trigger": "enemy_trap"
     }
-   ],
-   "trigger": "enemy_trap"
+  },
+  {
+    "character_id": "TRP-057",
+    "name": "สวนกลับ: ขโมยจังหวะ",
+    "card_type": "trap",
+    "rules_text": "เมื่อฝ่ายตรงข้ามเปิดใช้กับดัก: ยกเลิกผลของกับดักที่ฝ่ายตรงข้ามเพิ่งเปิดใช้; กับดักทั้งสองใบถูกส่งลงสุสาน; จั่ว 1 ใบ (หากมือเต็ม การ์ดที่จั่วจะถูกส่งลงสุสาน)",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-036.jpg",
+    "support": {
+      "ops": [
+        {
+          "op": "negate_trap"
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "kind": "trap",
+      "link": "",
+      "trigger": "enemy_trap"
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "TRP-058",
+    "name": "สวนกลับ: โล่ฟื้นฟู",
+    "card_type": "trap",
+    "rules_text": "เมื่อฝ่ายตรงข้ามเปิดใช้กับดัก: ยกเลิกผลของกับดักที่ฝ่ายตรงข้ามเพิ่งเปิดใช้; กับดักทั้งสองใบถูกส่งลงสุสาน; ฟื้นฟู LP 15 ให้ฝ่ายเรา (ไม่เกิน LP เริ่มต้น)",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-036.jpg",
+    "support": {
+      "ops": [
+        {
+          "op": "negate_trap"
+        },
+        {
+          "op": "heal_lp",
+          "amount": 15
+        }
+      ],
+      "kind": "trap",
+      "link": "",
+      "trigger": "enemy_trap"
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "TRP-059",
+    "name": "สวนกลับ: ตอบแทน",
+    "card_type": "trap",
+    "rules_text": "เมื่อฝ่ายตรงข้ามเปิดใช้กับดัก: ยกเลิกผลของกับดักที่ฝ่ายตรงข้ามเพิ่งเปิดใช้; กับดักทั้งสองใบถูกส่งลงสุสาน; สร้างความเสียหาย 15 ต่อ LP ของฝ่ายตรงข้ามโดยตรง",
+    "shop_price_points": 400,
+    "status": "published",
+    "image_path": "assets/cards/TRP-036.jpg",
+    "support": {
+      "ops": [
+        {
+          "op": "negate_trap"
+        },
+        {
+          "op": "damage_lp",
+          "amount": 15
+        }
+      ],
+      "kind": "trap",
+      "link": "",
+      "trigger": "enemy_trap"
+    },
+    "in_draw": false
+  },
+  {
+    "character_id": "TRP-060",
+    "name": "สวนกลับ: ล้างบาง",
+    "card_type": "trap",
+    "rules_text": "เมื่อฝ่ายตรงข้ามเปิดใช้กับดัก: ยกเลิกผลของกับดักที่ฝ่ายตรงข้ามเพิ่งเปิดใช้; กับดักทั้งสองใบถูกส่งลงสุสาน; ทำลายกับดักคว่ำของฝ่ายตรงข้าม 1 ใบในช่องซ้ายสุด",
+    "shop_price_points": 500,
+    "status": "published",
+    "image_path": "assets/cards/TRP-036.jpg",
+    "support": {
+      "ops": [
+        {
+          "op": "negate_trap"
+        },
+        {
+          "op": "wipe_trap"
+        }
+      ],
+      "kind": "trap",
+      "link": "",
+      "trigger": "enemy_trap"
+    },
+    "in_draw": false
   }
- }
 ]
