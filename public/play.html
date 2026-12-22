@@ -1023,6 +1023,9 @@ body:not(.ingame) #md.on.pg.pg-col .pgbx>.box{zoom:1.6}
 /* PC layout (body.pc = big window + mouse). In-game: the hint no longer drops onto the enemy field; wider hint, steady 2-3 lines. */
 body.ingame.land.pc .hint{width:700px;font-size:21px;line-height:1.3;padding:6px 14px;max-height:104px;overflow:hidden}
 body.ingame.land.pc .bn{width:700px;left:566px}
+/* page frames: Point/Coin stacked so they never get clipped; the small side menu never shows a scrollbar */
+.cv .c-tr .ccur{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;font-size:25px;white-space:nowrap;min-width:0;flex:1}.cv .c-tr .ccur span{display:flex;align-items:center;gap:6px}.cv .c-tr .ccur .vi{width:28px;height:28px;margin:0}
+.cv .pgl::-webkit-scrollbar{display:none}.cv .pgl{scrollbar-width:none}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -1777,7 +1780,7 @@ col:{t:[313,96,410,74,'Collection - คลังการ์ด']},
 draw:{},
 shop:{},
 deck:{t:[282,90,450,70,'Deck Builder - จัดเด็คการ์ด']},
-hist:{t:[268,96,434,76,'History - ประวัติการต่อสู้'],s:[1072,122,284,62,'รายละเอียดการต่อสู้']},
+hist:{t:[268,96,434,76,'History - ประวัติการต่อสู้']},
 rank:{t:[345,101,440,69,'Ranking - จัดอันดับผู้เล่น']}};
 const pgText=k=>{const d=PGT[k];if(!d)return'';const box=(r,cls,a,b)=>`<div class="c-pt ${esc(cls)}" style="left:${+r[0]}px;top:${+r[1]}px;width:${+r[2]}px;height:${+r[3]}px"><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</div>`;
  return(d.t?box(d.t,'pt-t',d.t[4]):'')+(d.s?box(d.s,'pt-t pt-s',d.s[4]):'')+(d.c?box(d.c,'pt-c',d.c[4]):'')+(d.n?box(d.n,'pt-n',d.n[4],d.n[5]):'')+(d.b?box(d.b,'pt-b',d.b[4]):'')};
@@ -1811,11 +1814,11 @@ const BUB={profile:'“นี่คือโปรไฟล์ของคุณ
 const SIDEC={profile:'toon',hist:'ball',col:'nu',deck:'add',shop:'add',draw:'nu',rank:'nu'};const FULLC=['toon','ball','nu','add'];/* characters that have a full-body image (assets/lobby/char/full-*.webp) */
 function pgWrap(){if(pvOn()){pvWrap();return}const m=$('#md');if(!m||!lobbyWide()||document.body.classList.contains('ingame')||m.classList.contains('lbc')||m.children.length!==1)return;
  const b=m.firstElementChild;if(!b.classList||!b.classList.contains('box'))return;const h=b.querySelector('h3'),k=b.classList.contains('dbx')?['deck']:h&&PGK.find(x=>x[1].test(h.textContent));if(!k)return;const d=PGD[k[0]];
- const LI=d.i.filter(g=>!PGN.includes(g)),ACT=k[0]==='rank'?[['q','swords','จับคู่ด่วน'],['j','key','เข้าห้องด้วยรหัส'],['c','room','สร้างห้อง'],['r','globe','ห้องสาธารณะ']]:[],LH=LI.length+ACT.length?(LI.length+ACT.length)*55+16:0,LT=892-LH,BHR=k[0]==='rank'?108:0,SH=(LH?LT-8:892)-108-BHR;const SW=Math.min(346,+d.b[0]-14);
+ const LI=d.i.filter(g=>!PGN.includes(g)),ACT=k[0]==='rank'?[['q','swords','จับคู่ด่วน'],['j','key','เข้าห้องด้วยรหัส'],['c','room','สร้างห้อง'],['r','globe','ห้องสาธารณะ']]:[],LH=LI.length+ACT.length?(LI.length+ACT.length)*55+22:0,LT=892-LH,BHR=k[0]==='rank'?108:0,SH=(LH?LT-8:892)-108-BHR;const SW=Math.min(346,+d.b[0]-14);
  m.className='on lbc pg pg-'+k[0];m.dataset.pg=k[0];
  const cv=document.createElement('div');cv.className='cv pgart-'+k[0];
  cv.innerHTML=`<img class="pglogo" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle">${nvBar(+d.n[0],+d.n[6],d.t)}<div class="pgside pgtall${FULLC.includes(SIDEC[k[0]])?' pgfull':''}" style="left:8px;top:108px;width:${SW}px;height:${SH}px;--sb:url(/assets/lobby/char/${FULLC.includes(SIDEC[k[0]])?'full':'side'}-${SIDEC[k[0]]||'toon'}.webp)"><img src="/assets/lobby/char/${FULLC.includes(SIDEC[k[0]])?'full':'side'}-${SIDEC[k[0]]||'toon'}.webp" alt="" style="${FULLC.includes(SIDEC[k[0]])?'object-fit:cover;object-position:50% 6%':''}"></div>${pgText(k[0])}${BUB[k[0]]?(()=>{const BH=BUB[k[0]].length>45?132:100;return`<div class="c-pt pt-b" style="left:14px;top:${k[0]==='rank'?108+SH+8:108+SH-8-BH}px;width:${SW-12}px;height:${k[0]==='rank'?BHR:BH}px"><b>${esc(BUB[k[0]])}</b></div>`})():''}${PGN.map((g,i)=>`<button class="c-nv" data-go="${esc(g)}" style="left:${+d.n[i]-58}px" aria-label="${esc(NVL[g][1])}">${nvPlate(g,g===k[0])}</button>`).join('')}
- <section class="cp c-tr" style="left:${+d.t}px;width:calc(${1664-d.t}px + var(--lx,0px))" aria-label="ยอดคงเหลือ">${ME.ok?`<span><i class="vi vi-point"></i> ${esc(ME.points)}</span><span><i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span>`:'<span>ออฟไลน์</span>'}${sndBtns()}<button class="cg" id="pgh" aria-label="คู่มือ"><i class="vi vi-help"></i></button></section>
+ <section class="cp c-tr" style="left:${+d.t}px;width:calc(${1664-d.t}px + var(--lx,0px))" aria-label="ยอดคงเหลือ">${ME.ok?`<div class="ccur"><span><i class="vi vi-point"></i> ${esc(ME.points)}</span><span><i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span></div>`:'<span>ออฟไลน์</span>'}${sndBtns()}<button class="cg" id="pgh" aria-label="คู่มือ"><i class="vi vi-help"></i></button></section>
  ${LI.length+ACT.length?`<section class="cp pgl" style="left:${+d.l[0]}px;top:${LT}px;width:${+d.l[2]}px;height:${LH}px">${LI.map(g=>`<button data-go="${esc(g)}"><i class="vi vi-${esc(PGL[g][0])}"></i> ${esc(PGL[g][1])}</button>`).join('')}${ACT.map(a=>`<button data-act="${esc(a[0])}"><i class="vi vi-${esc(a[1])}"></i> ${esc(a[2])}</button>`).join('')}</section>`:''}
  ${k[0]==='col'?`<section class="cp" style="left:965px;top:110px;width:232px;height:56px;padding:6px 14px;font-size:22px;font-weight:600;text-align:center">อีโว ${esc(ownedForms())}/${esc(DEFS.filter(isForm).length)}</section>`:''}
  <div class="pgbx" style="left:${+d.b[0]}px;margin-left:calc(var(--lx,0px) * -1);top:${+d.b[1]}px;width:calc(${+d.b[2]}px + var(--lx,0px) * 2);height:${+d.b[3]}px"></div>`;
