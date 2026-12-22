@@ -577,6 +577,7 @@ body #md.on:has(.dtl){padding:50px 6px 6px!important}
 #lft[data-fx=sig].fxgo .lfk1[data-ci="0"]{animation:fxS .55s ease-in forwards}#lft[data-fx=sig].fxgo .sgl{animation-duration:.35s,.08s}@keyframes fxS{to{transform:translateX(105%) scale(.55);opacity:0}}
 #lft[data-fx=board].fxgo .lfk1,#lft[data-fx=summon].fxgo .lfk1,#lft[data-fx=set].fxgo .lfk1,#lft[data-fx=cast].fxgo .lfk1{animation:fxGen .8s ease-in forwards}@keyframes fxGen{40%{transform:scale(1.12);filter:brightness(1.6)}to{transform:scale(1.3) translateY(-8%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sgl,.fxbm i,.abfx{animation:none}}
+@media(orientation:landscape) and (max-height:560px){#lft .lfk:not(.multi){flex:0 0 auto;height:calc(96dvh - 36px);aspect-ratio:1023/1538}#lft .lfk:not(.multi) svg{height:100%;width:auto}#lft .lfc{align-items:stretch}#lft .lft{overflow:auto;align-self:center;max-height:calc(96dvh - 36px)}}
 @media(max-width:560px) and (orientation:portrait){#lft .lfc{flex-direction:column;align-items:stretch}#lft .lfk{flex:none;width:52%;margin:0 auto}}
 
 .resp .rsl{width:min(150px,38vw);margin:0 auto 6px;animation:lfu .45s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 0 14px #ffd54acc)}.resp .rsl svg{width:100%;height:auto;display:block}
