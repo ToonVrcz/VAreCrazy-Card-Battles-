@@ -1,0 +1,10 @@
+-- Themed Fusion cards locked to their own pair, bottom 50%, bonus HP+20/ATK+6/DEF+2 (owner 2026-12-22, engine THEMED_FUSION). Display text only.
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Follow You + Copter): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2' WHERE character_id='FUS-002';
+UPDATE card_effects SET description='ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-002');
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Wolf Cub + Moonfang): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2' WHERE character_id='FUS-003';
+UPDATE card_effects SET description='ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-003');
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Alpha Mother + Alpha Hound): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2' WHERE character_id='FUS-004';
+UPDATE card_effects SET description='ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-004');
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Forest Seeker + Relic Keeper): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2' WHERE character_id='FUS-005';
+UPDATE card_effects SET description='ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-005');
+UPDATE cards SET rules_text=replace(rules_text,'ใบล่าง 50%','ใบล่าง 30%') WHERE character_id='FUS-001';

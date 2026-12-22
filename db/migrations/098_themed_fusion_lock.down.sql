@@ -1,0 +1,10 @@
+-- Revert 098: themed Fusion text back to 097 wording.
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Follow You + Copter): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่) ใช้กับคู่ธีมของการ์ดนี้เท่านั้นจะได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE character_id='FUS-002';
+UPDATE card_effects SET description='ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ถ้าเป็นคู่ธีมของการ์ดนี้ได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-002');
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Wolf Cub + Moonfang): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่) ใช้กับคู่ธีมของการ์ดนี้เท่านั้นจะได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE character_id='FUS-003';
+UPDATE card_effects SET description='ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ถ้าเป็นคู่ธีมของการ์ดนี้ได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-003');
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Alpha Mother + Alpha Hound): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่) ใช้กับคู่ธีมของการ์ดนี้เท่านั้นจะได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE character_id='FUS-004';
+UPDATE card_effects SET description='ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ถ้าเป็นคู่ธีมของการ์ดนี้ได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-004');
+UPDATE cards SET rules_text='ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Forest Seeker + Relic Keeper): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 30% + โบนัสคู่) ใช้กับคู่ธีมของการ์ดนี้เท่านั้นจะได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE character_id='FUS-005';
+UPDATE card_effects SET description='ใช้ได้กับตัวละครทุกคู่ที่ติ๊กเป็นคู่ Fusion กัน ถ้าเป็นคู่ธีมของการ์ดนี้ได้โบนัสเพิ่ม HP +10 / ATK +3 / DEF +1' WHERE card_id=(SELECT id FROM cards WHERE character_id='FUS-005');
+UPDATE cards SET rules_text=replace(rules_text,'ใบล่าง 30%','ใบล่าง 50%') WHERE character_id='FUS-001';
