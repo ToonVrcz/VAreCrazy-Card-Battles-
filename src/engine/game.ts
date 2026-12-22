@@ -42,7 +42,7 @@ export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
 export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
 export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
-export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
+export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard' | 'revive'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
 export interface Game { manualSkill?: boolean; interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; synUsed?: Record<string, number>; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
 /** Per-player counters of server-validated, state-changing actions (data collection only; never sent to clients, see viewFor). Absent on games created before this existed. */
@@ -212,6 +212,15 @@ function returnToHand(g: Game, side: 0 | 1, slot: number) {
 /** Take up to n Lv.15 characters from `owner`'s graveyard (most recent first) back to the hand, as far as the hand has room. */
 function reviveFromGrave(g: Game, owner: 0 | 1, n: number, src: string) {
   const p = g.players[owner]; let got = 0;
+  if (n === 1 && g.interactive && p.hand.length < RULES.handMax) {   // owner 2026-12-22: the owner picks WHICH Lv.15 character comes back (a pending question); non-interactive games (sims, tests) keep the newest
+    const options = p.grave.map((c, i) => (c.type === 'character' && !isForm(c) ? i : -1)).filter(i => i >= 0);
+    if (options.length > 1) {
+      if (CTX.i >= CTX.answers.length) throw new NeedAnswer(owner, 'effect_target', options, { side: 'ally', kind: 'revive', amount: 0, text: 'เลือกตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ', source: src, choices: options.map(i => ({ slot: i, id: p.grave[i].id, name: p.grave[i].name, hp: p.grave[i].hp ?? 0, maxHp: p.grave[i].hp ?? 0, atk: p.grave[i].atk ?? 0 })) });
+      const ans = CTX.answers[CTX.i++];
+      if (ans !== -1 && !options.includes(ans)) fail('เลือกการ์ดไม่ถูกต้อง');
+      if (ans !== -1) { const c = p.grave.splice(ans, 1)[0]; p.hand.push(c); emit(g, { t: 'ability', p: owner, card: src, why: `เรียกกลับจากสุสาน ${c.name}` }); return; }
+    }
+  }
   for (let i = p.grave.length - 1; i >= 0 && got < n && p.hand.length < RULES.handMax; i--) { const c = p.grave[i]; if (c.type === 'character' && !isForm(c)) { p.grave.splice(i, 1); p.hand.push(c); got++; } }
   emit(g, got ? { t: 'ability', p: owner, card: src, why: `เรียกกลับจากสุสาน ${got} ใบ` } : { t: 'ability', p: owner, card: src, why: 'ไม่มีตัวละคร Lv.15 ในสุสาน หรือมือเต็ม' });
 }
