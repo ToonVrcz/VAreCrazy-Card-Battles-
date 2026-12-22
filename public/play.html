@@ -1266,7 +1266,26 @@ function vgPlace(){const a=document.getElementById('vgamb');if(!a)return;const b
 let VGSEEN=null;function vgEnter(){if(!gfxOn())return;const els=[...document.querySelectorAll('.pln .c[data-uid]')],ids=els.map(e=>e.getAttribute('data-uid'));
  if(!VGSEEN||!ids.length){VGSEEN=new Set(ids);return}
  els.forEach(e=>{const u=e.getAttribute('data-uid');if(!VGSEEN.has(u)){e.classList.add('vg-enter');e.addEventListener('animationend',()=>e.classList.remove('vg-enter'),{once:true})}});VGSEEN=new Set(ids)}
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
+
+/* Card motion (presentation only): draw flight deck->hand and summon slide hand->board. State is diffed between renders; ghosts are overlay clones, real cards are only hidden until the ghost lands (settle always restores). */
+let MOT=null;
+function motRect(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0&&r.height>0?r:null}
+function motSrc(side,kind){const o=side===0?(kind==='deck'?(motRect('[data-dk]')||motRect('#dkb')):(motRect('.hand')||motRect('#dkb'))):(motRect('.hcl')||motRect('.ho')||motRect('.bar.ho'));if(o)return o;return{left:innerWidth/2-20,top:side===0?innerHeight-60:4,width:40,height:20}}
+function motFly(el,from,face,key,essential){if(!el)return;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return;const prev=el.style.visibility;
+ let g=null,an=null;const ms=essential?380:300;
+ ANQ.add({key,kind:'card-move',ms:ms+40,reducedMs:140,essential:true,lane:'par',
+  run:()=>{el.style.visibility='hidden';g=document.createElement('div');g.setAttribute('aria-hidden','true');g.style.cssText='position:fixed;pointer-events:none;z-index:60;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px #000a,0 0 14px #ffd54a88;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;will-change:transform,opacity';const im=document.createElement('img');im.src=face||'/assets/card-back.jpg';im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';g.appendChild(im);document.body.appendChild(g);
+   const fx=from.left+from.width/2-(r.left+r.width/2),fy=from.top+from.height/2-(r.top+r.height/2),sc=Math.max(.25,Math.min(1.1,from.width/r.width));
+   if(g.animate){an=g.animate([{transform:'translate('+fx+'px,'+fy+'px) scale('+sc+') rotate(-6deg)',opacity:.2},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:animLevel()==='reduced'?140:ms,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})}},
+  settle:()=>{try{if(an)an.cancel()}catch(e){}if(g&&g.parentNode)g.parentNode.removeChild(g);g=null;el.style.visibility=prev}})}
+function cardMotion(){if(!G||animLevel()==='off')return;const k=(ON?ON.code:'bot')+':'+G.seed;
+ const st={k,hand:[G.players[0].hand.length,G.players[1].hand.length],uids:[0,1].map(i=>new Set(G.players[i].field.filter(Boolean).map(u=>u.uid))),turn:G.turn};
+ const old=MOT;MOT=st;if(!old||old.k!==k||st.turn<old.turn)return;
+ for(const side of [0,1]){const oU=old.uids[side],nU=st.uids[side],gone=[...oU].some(u=>!nU.has(u)),born=[...nU].filter(u=>!oU.has(u)),dh=st.hand[side]-old.hand[side];
+  if(born.length&&!gone){born.forEach((u,i)=>{const el=document.querySelector('.pln .c[data-uid="'+u+'"]');const un=G.players[side].field.find(x=>x&&x.uid===u);if(el)motFly(el,motSrc(side,'hand'),el.querySelector('img')?el.querySelector('img').src:null,'sum:'+st.k+':'+u,true)})}
+  else if(dh>0&&!born.length&&!gone&&side===0){const hs=[...document.querySelectorAll('.hand .c')].slice(-dh);hs.forEach((el,i)=>motFly(el,motSrc(0,'deck'),el.querySelector('img')?el.querySelector('img').src:null,'drw:'+st.k+':'+st.turn+':'+old.hand[0]+':'+i,false))}
+  else if(dh>0&&!born.length&&!gone&&side===1){const t=document.querySelector('.hcl')||document.querySelector('.ho');if(t){const r=t.getBoundingClientRect();if(r.width>0){const ghost={style:{},getBoundingClientRect:()=>({left:r.left+r.width/2-14,top:r.top+r.height/2-19,width:28,height:38})};motFly(ghost,{left:r.left+r.width/2-60,top:r.top-30,width:28,height:38},'/assets/card-back.jpg','drw1:'+st.k+':'+st.turn+':'+old.hand[1],false)}}}}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter();cardMotion()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
 /** Attributes the overlay CSS reads (level frame / rarity / element). Empty when new graphics are off. */
 const vgA=c=>{if(!gfxOn()||!c)return'';const lv=c.type==='character'&&[15,40,70,99].includes(+c.level)?+c.level:0,r=FEAT.rare.includes(c.id)?'rare':FEAT.board.includes(c.id)?'board':'';
  return(/^(spell|trap|evolution|fusion)$/.test(c.type)?` data-vgt="${esc(c.type)}"`:'')+(lv?` data-vglv="${lv}"`:'')+(r?` data-vgr="${esc(r)}"`:'')+(c.element&&!/^none$/.test(c.element)?` data-vgel="${esc(c.element)}"`:'')};
