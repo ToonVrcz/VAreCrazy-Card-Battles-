@@ -1268,6 +1268,16 @@ let VGSEEN=null;function vgEnter(){if(!gfxOn())return;const els=[...document.que
  els.forEach(e=>{const u=e.getAttribute('data-uid');if(!VGSEEN.has(u)){e.classList.add('vg-enter');e.addEventListener('animationend',()=>e.classList.remove('vg-enter'),{once:true})}});VGSEEN=new Set(ids)}
 
 /* Card motion (presentation only): draw flight deck->hand and summon slide hand->board. State is diffed between renders; ghosts are overlay clones, real cards are only hidden until the ghost lands (settle always restores). */
+/** Numbers count up/down (HP/ATK/DEF on units, LP) and the LP bars slide, full animation level only. Cosmetic: the DOM already holds the true values and the loop stops when the node is gone. */
+let NT=null;
+function numTween(){if(!G)return;const k=(ON?ON.code:'bot')+':'+G.seed,lv=animLevel(),v=new Map(),bars=new Map(),old=NT&&NT.k===k?NT:null;
+ const run=(node,from,to,pre,post)=>{if(!old||lv!=='full'||from==null||from===to||!node)return;const t0=performance.now();node.nodeValue=pre+from+post;
+  const step=t=>{if(!node.isConnected)return;const f=Math.min(1,(t-t0)/450);node.nodeValue=pre+Math.round(from+(to-from)*f)+post;if(f<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+ document.querySelectorAll('.pln .c[data-uid] .st').forEach(st=>{const uid=st.closest('[data-uid]').getAttribute('data-uid');[...st.children].forEach((b,j)=>{const nd=b.lastChild;if(!nd||nd.nodeType!==3)return;const val=parseInt(nd.nodeValue,10);if(isNaN(val))return;const key=uid+':'+j;v.set(key,val);run(nd,old&&old.v.get(key),val,'','')})});
+ [0,1].forEach(p=>document.querySelectorAll('.lp[data-p="'+p+'"]').forEach(el=>{const nd=[...el.childNodes].find(n=>n.nodeType===3&&/LP\s+\d+/.test(n.nodeValue));if(!nd)return;const m=/^([\s\S]*LP\s+)(\d+)([\s\S]*)$/.exec(nd.nodeValue);if(!m)return;v.set('lp'+p,+m[2]);run(nd,old&&old.v.get('lp'+p),+m[2],m[1],m[3])}));
+ document.querySelectorAll('.lpbar').forEach(bar=>{const p=bar.classList.contains('red')?1:0,i=bar.querySelector('i');if(!i)return;const w=parseFloat(i.style.width);if(isNaN(w))return;bars.set(p,w);const ow=old&&old.bars.get(p);
+  if(ow!=null&&ow!==w&&lv==='full'){i.style.width=ow+'%';void i.offsetWidth;i.style.transition='width .45s ease-out';i.style.width=w+'%'}});
+ NT={k,v,bars}}
 let MOT=null;
 function motRect(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0&&r.height>0?r:null}
 function motSrc(side,kind){const o=side===0?(kind==='deck'?(motRect('[data-dk]')||motRect('#dkb')):(motRect('.hand')||motRect('#dkb'))):(motRect('.hcl')||motRect('.ho')||motRect('.bar.ho'));if(o)return o;return{left:innerWidth/2-20,top:side===0?innerHeight-60:4,width:40,height:20}}
@@ -1285,7 +1295,7 @@ function cardMotion(){if(!G||animLevel()==='off')return;const k=(ON?ON.code:'bot
   if(born.length&&!gone){born.forEach((u,i)=>{const el=document.querySelector('.pln .c[data-uid="'+u+'"]');const un=G.players[side].field.find(x=>x&&x.uid===u);if(el)motFly(el,motSrc(side,'hand'),el.querySelector('img')?el.querySelector('img').src:null,'sum:'+st.k+':'+u,true)})}
   else if(dh>0&&!born.length&&!gone&&side===0){const hs=[...document.querySelectorAll('.hand .c')].slice(-dh);hs.forEach((el,i)=>motFly(el,motSrc(0,'deck'),el.querySelector('img')?el.querySelector('img').src:null,'drw:'+st.k+':'+st.turn+':'+old.hand[0]+':'+i,false))}
   else if(dh>0&&!born.length&&!gone&&side===1){const t=document.querySelector('.hcl')||document.querySelector('.ho');if(t){const r=t.getBoundingClientRect();if(r.width>0){const ghost={style:{},getBoundingClientRect:()=>({left:r.left+r.width/2-14,top:r.top+r.height/2-19,width:28,height:38})};motFly(ghost,{left:r.left+r.width/2-60,top:r.top-30,width:28,height:38},'/assets/card-back.jpg','drw1:'+st.k+':'+st.turn+':'+old.hand[1],false)}}}}}
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter();cardMotion()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter();cardMotion();numTween()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
 /** Attributes the overlay CSS reads (level frame / rarity / element). Empty when new graphics are off. */
 const vgA=c=>{if(!gfxOn()||!c)return'';const lv=c.type==='character'&&[15,40,70,99].includes(+c.level)?+c.level:0,r=FEAT.rare.includes(c.id)?'rare':FEAT.board.includes(c.id)?'board':'';
  return(/^(spell|trap|evolution|fusion)$/.test(c.type)?` data-vgt="${esc(c.type)}"`:'')+(lv?` data-vglv="${lv}"`:'')+(r?` data-vgr="${esc(r)}"`:'')+(c.element&&!/^none$/.test(c.element)?` data-vgel="${esc(c.element)}"`:'')};
@@ -1316,9 +1326,9 @@ function fxRun(e){
 function battleFx(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(FXK!==k){FXK=k;FXQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));return}
  const nw=evs.filter(e=>(e.id||0)>FXQ);FXQ=Math.max(FXQ,...evs.map(e=>e.id||0));if(!fxOn())return;
  nw.slice(-6).forEach(e=>ANQ.add({key:k+':'+(e.id||0),kind:'fx-'+e.t,ms:320,reducedMs:200,essential:['hit_detail','attack','cast','summon','evolve','fuse'].includes(e.t),run:()=>{try{fxRun(e)}catch(x){}},settle:()=>{}}))}
-function floats(old){const n=take();document.querySelectorAll('[data-uid]').forEach(el=>{const a=old[el.dataset.uid],b=n[el.dataset.uid];if(!a||!b)return;
- [[0,'❤'],[1,'⚔'],[2,'🛡']].forEach(([k,ic])=>{const d=b[k]-a[k];if(d)fl(el,(d>0?'+':'')+d+ic,d>0?'#7dffa0':'#ff8a80')})});
- [0,1].forEach(i=>{const d=n['lp'+i]-old['lp'+i];const el=document.querySelector('.lp[data-p="'+i+'"]');if(d&&el)fl(el,d,'#ff8a80')});snap=n}
+function floats(old){const n=take();const hv=((ON?G.events:E.viewEvents(G.events,0))||[]).some(e=>e.t==='hit_detail'&&e.id>HF&&e.hit);document.querySelectorAll('[data-uid]').forEach(el=>{const a=old[el.dataset.uid],b=n[el.dataset.uid];if(!a||!b)return;
+ [[0,'❤'],[1,'⚔'],[2,'🛡']].forEach(([k,ic])=>{const d=b[k]-a[k];if(d&&!(hv&&k===0&&d<0))fl(el,(d>0?'+':'')+d+ic,d>0?'#7dffa0':'#ff8a80')})});
+ [0,1].forEach(i=>{const d=n['lp'+i]-old['lp'+i];const el=document.querySelector('.lp[data-p="'+i+'"]');if(d&&el&&!(hv&&d<0))fl(el,d,'#ff8a80')});snap=n}
 function fl(el,t,c){const s=document.createElement('span');s.className='fl';s.textContent=t;s.style.color=c;s.style.top=(30+el.querySelectorAll('.fl').length*20)+'%';el.appendChild(s);setTimeout(()=>s.remove(),1200)}
 function cell(u,side,i,extra=''){if(!u)return`<div class="c ${esc(extra)}" data-z="f" data-s="${+side}" data-i="${+i}"></div>`;
  const isSel=sel===i&&side===0,done=u.attacked||u.summonedTurn===G.turn||G.turn===1||G.turn<G.players[side].noAttackUntil||G.turn<u.lockedUntil,lock=G.turn<u.lockedUntil;
