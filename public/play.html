@@ -506,7 +506,7 @@ body.ingame.land .hint button{font-size:22px!important;padding:4px 16px!importan
 body.ingame.land #lg{left:280px;top:300px;width:420px;height:240px;max-height:none;font-size:20px;z-index:9;background:#150826f5;border:2px solid #d8aa3f;border-radius:12px;padding:10px 14px;overflow:auto;color:#dccdf5}
 body.ingame.land .c.sel{outline:4px solid #ffe27a}
 @media(orientation:landscape) and (max-height:480px){#md{padding:4px}#md .box{max-width:min(720px,96vw);max-height:98dvh;padding:8px}#md .box>svg{float:left;width:min(30vw,48dvh*.68)!important;margin:0 10px 4px 0}#md .box .acts{clear:both}}
-@media(prefers-reduced-motion:reduce){body.ingame .hand .c{transition:none}}
+body.ingame .hand .c.hsel,body.ingame .hand .c.hsel:hover{transform:translateY(-12px);z-index:3;border-color:#ffe27a;box-shadow:-3px 0 5px -1px #ffd54acc,3px 0 5px -1px #ffd54acc,0 8px 14px #000c}body.ingame.land .hand .c.hsel,body.ingame.land .hand .c.hsel:hover{transform:translateY(-24px)}@media(prefers-reduced-motion:reduce){body.ingame .hand .c{transition:none}}
 
 .hf{position:fixed;z-index:18;transform:translate(-50%,0);text-align:center;font-weight:900;pointer-events:none;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px #000;animation:hfup 2.6s forwards}
 .hf b{display:block;font-size:24px;line-height:1.05}.hf i{display:block;font-style:normal;font-size:12px;line-height:1.25}.hf small{display:block;font-size:12px;font-weight:700;color:#e8d6ff}
@@ -1023,7 +1023,7 @@ const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
 Object.assign(BY,Object.fromEntries(Object.keys(E.FUSION_RESULT).filter(k=>BY[k]).map(k=>{const r=E.FUSION_RESULT[k];return[r.id,{...BY[k],id:r.id,name:r.name,chainName:r.name,type:'character',level:15,img:'/assets/cards/'+r.id+'.jpg'}]})));
 const SIGOF=new Map();DEFS.forEach(c=>{if(c.support&&c.support.link)SIGOF.set(String(c.support.link).toLowerCase(),c)});const sigFor=c=>c&&c.type==='character'&&c.level===15?SIGOF.get(String(c.chain||'').toLowerCase())||null:null,charOf=c=>c&&c.support?DEFS.find(x=>x.type==='character'&&x.level===15&&String(x.chain||'').toLowerCase()===String(c.support.link||'').toLowerCase())||null:null;
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let G,mode=null,busy=false,snap=null,showLog=false,sel=null;
+let G,mode=null,busy=false,snap=null,showLog=false,sel=null;let HSEL=-1;
 let PAIRS=VCZE.pairs.slice();if(!PAIRS.length&&/demo/.test(location.search)){const ch=[...new Set(DEFS.filter(d=>d.type==='character').map(d=>d.chain))];for(let i=0;i<ch.length;i++)for(let j=i+1;j<ch.length;j++)PAIRS.push({a:ch[i],b:ch[j],hp:20,atk:10,def:0})}
 const PH={main:'เฟสหลัก',battle:'เฟสต่อสู้'};
 const img=c=>esc(BY[c.id]?.img||'');
@@ -1449,7 +1449,7 @@ function render(){fit();if(mode&&mode.k==='attack'&&G&&atkWhy(G.players[0].field
  <div class="row b">${me.back.map((b,i)=>`<div class="c" data-z="b" data-s="0" data-i="${i}">${b?`<img src="${SP?'/assets/card-back.jpg':img(b.card)}" style="opacity:.8">${SP?'':infoBtn()}`:''}</div>`).join('')}</div>
  ${piles(me,en,SP)}</div></div>
  <div class="bar hm"><span class="lp" data-z="lp" data-s="0" data-p="0" style="position:relative">${avImg(seatAv(0))}${SP?'ฝั่งล่าง':'🧑 คุณ'} LP ${esc(me.lp)}</span><span><button id="dkb" style="padding:2px 8px;font-size:12px">🃏 เด็ค ${esc(me.deck.length)}</button> · <button data-g="0" style="padding:2px 8px;font-size:12px">⚰ สุสาน ${esc(me.grave.length)}</button>${me.extra&&!SP?` · <button id="exb" style="padding:2px 8px;font-size:12px">🧬 อีโว ${esc(me.extra.length)}</button>`:''}</span><div class="lo lpbar blue"><i style="width:${lpw(me.lp)}%"></i></div></div>
- ${hint}<div class="hand" style="--n:${Math.max(5,me.hand.length)}">${me.hand.map((c,i)=>`<div class="c ${T.h.includes(i)?'tg':''}${handDim(c)?' done'+(mode?'':' nt'):''}" data-z="h" data-s="0" data-i="${i}"${vgA(c)}><img src="${SP?'/assets/card-back.jpg':img(c)}">${SP?'':`${c.type==='character'?`<span class="lv">${esc(c.level||'')}</span>${elBadge(c.element)}`:''}${infoBtn()}${statStrip(c)}`}</div>`).join('')}</div>
+ ${hint}<div class="hand" style="--n:${Math.max(5,me.hand.length)}">${me.hand.map((c,i)=>`<div class="c ${T.h.includes(i)?'tg':''}${handDim(c)?' done'+(mode?'':' nt'):''}${(LANDING()?!!SELD&&SELD.z==='h'&&SELD.i===i:HSEL===i)?' hsel':''}" data-z="h" data-s="0" data-i="${i}"${vgA(c)}><img src="${SP?'/assets/card-back.jpg':img(c)}">${SP?'':`${c.type==='character'?`<span class="lv">${esc(c.level||'')}</span>${elBadge(c.element)}`:''}${infoBtn()}${statStrip(c)}`}</div>`).join('')}</div>
  <div class="bar nxb">${(()=>{const sb=sbState();return`<button id="nx" class="g" ${sb?'data-sb="1"':''} ${my&&!mode||sb?'':'disabled'} style="flex:1">${sb?'⚔ โจมตีผู้เล่นโดยตรง':G.phase==='main'?'ไปเฟสต่อสู้ ▶':'จบเทิร์น ⏭'}</button>`})()}</div>
  ${showLog?`<div id="lg">${NC.history(8).map(esc).join('<br>')||'ยังไม่มีเหตุการณ์'}</div>`:''}${landUI(me,SP)}`;
  ntSync();
@@ -2113,7 +2113,7 @@ function acts(d,z,i){const me=(z==='shop'||z==='col'||z==='p')?{hand:[],field:[]
 /* Thai word-aware wrapping (owner 2026-12-15): a zero-width break opportunity after each Thai word so lines wrap between whole words. */
 const THS=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'word'}):null;
 function thw(t){t=String(t==null?'':t);if(!THS||!/[\u0E00-\u0E7F]/.test(t))return t;let o='';for(const g of THS.segment(t)){o+=g.segment;if(g.isWordLike&&/[\u0E00-\u0E7F]$/.test(g.segment))o+='\u200B'}return o}
-function detail(c,z,i,full){if(c&&c.type==='hidden')return;const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
+function detail(c,z,i,full){if(c&&c.type==='hidden')return;if(z==='h'&&!full&&!LANDING()){HSEL=i;document.querySelectorAll('.hand .c').forEach(e=>e.classList.toggle('hsel',+e.dataset.i===i))}const d=BY[c.id]||c,fr=frameOf(d),card=view(c,{frame:fr});VCZ.ref.frame=fr;
  if(!full&&LANDING()&&(z==='h'||z==='f'||z==='x')){closeM();SELD={z,i,id:c.id};render();return}
  const b=acts(d,z,i);
  const u0=z==='f'||z==='x'?(G.players[z==='f'?0:1]).field[i]:null,chr=d.type==='character',sec=(k,ic,t,h)=>h?`<section class="dsc s-${esc(k)}"><h5>${esc(ic)} ${esc(t)}</h5>${h}</section>`:'',
@@ -2409,7 +2409,7 @@ function toggleEco(){const n=AQ.nextLevel(animLevel());try{localStorage.setItem(
 function scEls(){const m=$('#md');return[m,m.querySelector('.pgbx>.box')||m.querySelector('.box'),m.querySelector('main')]}
 function scGet(){return scEls().map(e=>e?e.scrollTop:0)}
 function scSet(t){if(!t)return;const set=()=>scEls().forEach((e,k)=>{if(e&&t[k])e.scrollTop=t[k]});set();requestAnimationFrame(set);setTimeout(set,150)}
-function closeM(){DST=[];$('#md').className='';$('#md').innerHTML=''}
+function closeM(){DST=[];HSEL=-1;document.querySelectorAll('.hand .c.hsel').forEach(e=>{if(!LANDING())e.classList.remove('hsel')});$('#md').className='';$('#md').innerHTML=''}
 function graveGrid(L,attr){return`<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${L.map(x=>`<div ${esc(attr)}="${+x.i}" style="width:30%;cursor:pointer"><img src="${img(x.c)}" style="width:100%;border-radius:6px"><div style="font-size:12px">${esc(x.c.name)}${x.c.level?'<br>Lv.'+esc(x.c.level):''}</div></div>`).join('')||'<p style="color:#bba">ยังไม่มีการ์ดในสุสาน</p>'}</div>`}
 function graveView(s){const L=G.players[s].grave.map((c,i)=>({c,i}));$('#md').className='on';
  $('#md').innerHTML=`<div class="box" style="max-width:480px;text-align:center"><h3 style="margin:2px 0">⚰ สุสาน${s?'ของศัตรู':'ของคุณ'} (${L.length})</h3><p style="font-size:12px;color:#bba;margin:2px 0">แตะการ์ดเพื่อดูรายละเอียด</p>${graveGrid(L,'data-gi')}<div class="acts"><button class="r" id="gx">ปิด</button></div></div>`;
