@@ -177,14 +177,13 @@
 .vg-fx[data-fx=trap]::before{inset:0;border-radius:0;background:linear-gradient(0deg,transparent 40%,var(--el) 50%,transparent 60%);animation:vg-trap .8s ease-out}
 .vg-fx[data-fx=trap]::after{inset:25%;border-radius:0;background:repeating-conic-gradient(var(--el-hi) 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:vg-burst .8s ease-out .1s}
 @keyframes vg-trap{0%{opacity:0;transform:scaleY(.1)}40%{opacity:1}100%{opacity:0;transform:scaleY(2)}}
-.vg-fx[data-fx=crit]::before{background:radial-gradient(closest-side,#fff 0,#fff6c0 18%,var(--el-hi) 34%,var(--el) 54%,transparent 72%);animation:vg-burst .9s ease-out}
-.vg-fx[data-fx=crit]::after{inset:-20%;border-radius:0;background:repeating-conic-gradient(from 0deg,#fff 0 3deg,transparent 3deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 62%);mask:radial-gradient(circle,#000 8%,transparent 62%);animation:vg-sig-spin .9s ease-out}
+.vg-fx[data-fx=heavy]::before{background:radial-gradient(closest-side,#fff 0,#fff6c0 18%,var(--el-hi) 34%,var(--el) 54%,transparent 72%);animation:vg-burst .9s ease-out}
+.vg-fx[data-fx=heavy]::after{inset:-20%;border-radius:0;background:repeating-conic-gradient(from 0deg,#fff 0 3deg,transparent 3deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 62%);mask:radial-gradient(circle,#000 8%,transparent 62%);animation:vg-sig-spin .9s ease-out}
 .vg-fx[data-fx=shield]::before{inset:2%;border-radius:50%;background:radial-gradient(closest-side,transparent 62%,color-mix(in srgb,var(--el-hi) 55%,transparent) 88%,var(--el-hi) 94%,transparent 96%),repeating-linear-gradient(60deg,#fff3 0 1px,transparent 1px 14px),repeating-linear-gradient(-60deg,#fff3 0 1px,transparent 1px 14px);animation:vg-shield 1.1s ease-out}
 .vg-fx[data-fx=shield]::after{inset:2%;border-radius:50%;background:conic-gradient(from 200deg,transparent,#fff8 8%,transparent 16%);animation:vg-shield 1.1s ease-out;mix-blend-mode:screen}
 @keyframes vg-shield{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1)}70%{opacity:.9}100%{opacity:0;transform:scale(1.05)}}
 .vg-fx[data-fx=magic]::before{inset:-6%;background:repeating-conic-gradient(var(--el) 0 4deg,transparent 4deg 18deg);-webkit-mask:radial-gradient(circle,transparent 18%,#000 20%,#000 40%,transparent 62%);mask:radial-gradient(circle,transparent 18%,#000 20%,#000 40%,transparent 62%);animation:vg-sig-spin 1.2s ease-out}
 .vg-fx[data-fx=magic]::after{inset:10%;background:radial-gradient(circle,transparent 46%,var(--el-hi) 48% 51%,transparent 53%),radial-gradient(closest-side,var(--el-glow),transparent 70%);animation:vg-rune 1.2s var(--vg-ease)}
-.vg-crit{position:absolute;left:50%;top:6%;z-index:31;translate:-50% 0;font:700 clamp(20px,11cqw,38px) var(--vg-font-d);letter-spacing:.12em;color:#fff3b0;-webkit-text-stroke:.05em #7a3d00;text-shadow:0 .08em 0 #7a3d00,0 0 .6em #ffb300;animation:vg-dmg 1.1s var(--vg-ease) forwards;white-space:nowrap}
 .vg-banner{position:absolute;inset:0;z-index:40;display:grid;place-items:center;border-radius:inherit;overflow:hidden;animation:vg-bn-in .5s var(--vg-ease) both}
 .vg-banner::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,var(--bn) 0 5deg,transparent 5deg 20deg);opacity:.28;animation:vg-ang 24s linear infinite;-webkit-mask:radial-gradient(circle,#000,transparent 65%);mask:radial-gradient(circle,#000,transparent 65%)}
 .vg-banner::after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,transparent 30%,#000a)}
@@ -329,3 +328,8 @@ html[data-gfx=off] .vg-card__sheen,html[data-gfx=off] .vg-env__fog,html[data-gfx
 .vg-fx,.vg-dmg{will-change:transform,opacity} /* only exist while an effect plays */
 @media (max-width:560px){.vg-slots{grid-template-columns:repeat(4,1fr)}.vg-panel{padding:14px}}
 @media (hover:none){.vg-card{--vg-fx-tilt:0}}
+
+/* attacker marker (shown on the unit that is attacking; red for the opponent) */
+.vg-atkmark{outline:3px solid #ffd54a;outline-offset:2px;border-radius:8px;box-shadow:0 0 16px #ffd54acc;z-index:5}
+.vg-atkmark.foe{outline-color:#ff4a4a;box-shadow:0 0 18px #ff4a4acc}
+@media (prefers-reduced-motion:reduce){.vg-lunge{animation:none}}

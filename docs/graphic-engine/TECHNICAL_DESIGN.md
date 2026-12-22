@@ -19,7 +19,7 @@ Scope guard: presentation layer only. No change to Game Engine, rules, card data
 Card frame image + `card-renderer.js` (stays the production renderer), element board art (kept as optional bottom layer), Cinzel/Kanit fonts, `--bel` element colours (same values reused as tokens), existing reduced-motion rules, the real-text overlay plates, all character/spell/trap art.
 
 ## 3. To build new
-Shared token layer; CSS-only card frame variants per level; element kit (colour trio + glyph + aura + signature FX); rarity layers; battle FX overlays (hit, crit, shield, magic, heal, summon, evolve, buff, trap, victory/defeat); UI kit (panels, 3D button, bars, tabs, slots, toggle, modal, toast, loader); environment layers; quality tiers; JSON config.
+Shared token layer; CSS-only card frame variants per level; element kit (colour trio + glyph + aura + signature FX); rarity layers; battle FX overlays (hit, heavy, shield, magic, heal, summon, evolve, buff, trap, victory/defeat); UI kit (panels, 3D button, bars, tabs, slots, toggle, modal, toast, loader); environment layers; quality tiers; JSON config.
 
 ## 4. Architecture (the 8 systems share one token set)
 ```
@@ -36,7 +36,7 @@ Proposed production split later: `gfx/tokens.css · card.css · element.css · r
 | 1 | Card | `.vg-card` (container query: everything in `cqw`, one size var `--cw`), parts `__body/__art/__name/__lv/__el/__info/__stats/__frame`; `data-lv` = 15/40/70/99 frame material; `data-kind` char/spell/trap |
 | 2 | Element | `[data-el=x]` sets `--el/--el-hi/--el-lo/--el-glow`; `.vg-gem` icon (CSS mask glyph), `.vg-aura`, `.vg-sig` signature FX per element (embers, ripples, bolt, debris, leaves, bubbles, rune ring, void, rays, streaks) |
 | 3 | Rarity | `data-rarity` common / board / rare / mythic: metal, sweep, pointer foil, rotating conic ring + sparkles. Selected: `.sel` (lift + corner brackets + glow) |
-| 4 | Battle | `VGFX.play(el,type,{el,dmg})` adds a self-removing `.vg-fx` overlay; types hit, crit, shield, magic, heal, summon, evolve, buff, trap; `VGFX.banner()` victory/defeat; lunge/dissolve helpers. Purely visual; numbers come from the caller |
+| 4 | Battle | `VGFX.play(el,type,{el,dmg})` adds a self-removing `.vg-fx` overlay; types hit, heavy, shield, magic, heal, summon, evolve, buff, trap; `VGFX.banner()` victory/defeat; lunge/dissolve helpers. Purely visual; numbers come from the caller |
 | 5 | UI | `.vg-panel` (+ `.parch`), `.vg-btn` (+ `.d3`, `.ghost`, `.el`), `.vg-bar`, `.vg-tabs`, `.vg-slots`, `.vg-toggle`, `.vg-modal`, `.vg-toast`, `.vg-loader`, `.vg-skel` |
 | 6 | Environment | `.vg-env[data-env]`: gradient → stone cracks → fog → particles → vignette; 7 themes; optional existing board JPG as base |
 | 7 | Performance | `html[data-gfx=high|mid|low|off]`; auto from cores/RAM/hover + 700 ms FPS probe; manual override; `prefers-reduced-motion`; IntersectionObserver pauses off-screen loops; `contain`; `will-change` only on live FX; ≤ 1 blend layer per card on mid |
