@@ -51,6 +51,12 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-22, press-to-use skills + themed Fusion fixed stats + lift picker fit DEPLOYED: web + edge `api` v86, no migration)
+Next new migration = 099. Edge `api` v86 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s72` (commit 164e071); rollback refs, do not delete: `s71` (v85), `s70`. Merged `feat/fusion-fixed-stats` + `fix/lift-pick-landscape-fit`.
+- Skills (owner 2026-12-22): summon/evolve abilities (`on_summon`/`on_evolve`) wait for the owner: engine option `manualSkill` (set by rooms.ts and play.html bot games/challenge; NOT tutorial, card-test, balance sim), `Unit.pend`, action `{t:'skill',slot}`, bot presses first (`skTry` stops loops), field unit menu "✨ ใช้สกิล", ✨ badge. Other triggers stay automatic. Rooms already running keep auto. Tests `tests/manual-skill.test.ts`.
+- Themed Fusion: named character is always the top card (`FUSION_TOP`), so result stats/element are fixed whatever order is picked.
+- Lifted card picker fits whole card in landscape phones. Rollback: previous Vercel deployment + edge s71.
+
 ## Status (2026-12-22, deck editor pack filter DEPLOYED, web only)
 No migration, edge `api` v85 unchanged (next new migration = 099). Merged `feat/deck-pack-filter`: deck editor has a "แพ็ก" row with "🐺 Follow You" chip (`COLPK`, `loadPk()` reads pack ids from `GET /api/play/draw` pool; `PKS` Set); searching "follow you" / "follow-you" lists the whole pack (`PKQ`). Only the follow-you pack exists. Rollback: previous Vercel deployment. Also 2026-12-22: owner granted 50,000 Coin to player "ตูน" (ledger `admin_grant`).
 
