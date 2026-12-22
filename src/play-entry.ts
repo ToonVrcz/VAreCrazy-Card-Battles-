@@ -22,6 +22,8 @@ import * as tournamentPairing from './engine/tournament-pairing';
 export { tournamentRules, tournamentTime, tournamentPairing };
 import * as nextAction from './engine/next-action';
 export { nextAction };
+import * as animQueue from './engine/anim-queue';
+export { animQueue };
 export const pairs: G.FusionPair[] = fusionPairs as any;
 export const story: G.StoryLink[] = storyLinks as any;
 export const engine = { ...G, botPick, viewEvents, formatEvent, createNotifier, squash };
