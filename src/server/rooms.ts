@@ -243,7 +243,7 @@ export class Rooms {
           sets.push({ main, extra: evoOk ? deckFromIds(sd.e!, byId) : auto(chains).map(c => ({ ...c })) });
         } else { const b = buildSet(pool, pairs, Math.random, auto); sets.push({ main: b.main, extra: evoOk ? deckFromIds(sd.e!, byId) : b.extra }); }
       }
-      return createGame([sets[0].main, sets[1].main], Date.now() % 1e9, first, { storyLinks: story, fusionPairs: pairs, interactive: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
+      return createGame([sets[0].main, sets[1].main], Date.now() % 1e9, first, { storyLinks: story, fusionPairs: pairs, interactive: true, manualSkill: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
   }
 
   /** Host starts the game. Checked on the server: both seats taken, guest ready, both still connected, both decks still valid. */

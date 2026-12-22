@@ -44,6 +44,7 @@ function botPickBase(g: Game): Action {
   const myUnits = me.field.map((u, i) => ({ u, i })).filter((x): x is { u: Unit; i: number } => !!x.u);
   const enUnits = en.field.map((u, i) => ({ u, i })).filter((x): x is { u: Unit; i: number } => !!x.u);
   if (g.phase === 'main') {
+    const sk = pick('skill')[0]; if (sk) return sk;   // use waiting character abilities first
     const ev = pick('evolve')[0]; if (ev) return ev;
     const fu = pick('fuse')[0]; if (fu) return fu;
     const su = pick<Extract<Action, { t: 'summon' }>>('summon').sort((a, b) => ((me.hand[b.hand].atk ?? 0) + synergyGain(g, me.field, me.hand[b.hand])) - ((me.hand[a.hand].atk ?? 0) + synergyGain(g, me.field, me.hand[a.hand])))[0]; if (su) return su;

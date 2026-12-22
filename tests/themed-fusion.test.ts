@@ -38,7 +38,22 @@ describe('themed fusion in a game', () => {
   it('themed fuse turns the unit into its result card (own id/name, same stats, originals return to grave on death); plain Fusion does not', () => {
     const t = mk('FUS-002'), p = mk('FUS-001');
     expect(t.card.id).toBe('FUSR-002'); expect(t.card.name).toBe('Follow You Sovereign'); expect(t.card.hp).toBe(t.maxHp); expect(t.card.atk).toBe(t.atk);
-    expect(t.fused?.map(x => x.id)).toEqual(['A', 'B']);
+    expect(t.fused?.map(x => x.id)).toEqual(['B', 'A']);   // the named character (Follow You) is always the top card
     expect(p.card.id).toBe('A');
   });
 });
+
+describe('themed fusion has fixed stats whatever the pick order', () => {
+  const ch = (id: string, chain: string, hp: number, atk: number) => ({ id, name: id, type: 'character', level: 15, chain, hp, atk, def: 8, element: 'fire', effects: [] } as any);
+  const run = (swap: boolean) => {
+    const filler = Array.from({ length: 30 }, (_, i) => ch('X' + i, 'x' + i, 80, 20));
+    const fus = { id: 'FUS-002', name: 'FUS-002', type: 'fusion', level: null, chain: null, hp: null, atk: null, def: 0, element: null } as any;
+    const cop = ch('COP', 'copter', 60, 30), fy = ch('FY', 'follow-you', 100, 10);
+    const g = createGame([[cop, fy, fus, ...filler], [...filler]], 1, 0, { fusionPairs: [{ a: 'copter', b: 'follow-you', hp: 25, atk: 10, def: 4 } as any] });
+    g.players[0].hand = swap ? [fy, cop, fus] : [cop, fy, fus];
+    const u = act(g, { t: 'fuse', fusion: 2, top: 0, bottom: 1, slot: 0 } as any).players[0].field[0]!;
+    return { hp: u.maxHp, atk: u.atk, def: u.def, name: u.card.name, el: u.card.element };
+  };
+  it('same HP/ATK/DEF and card for both orders', () => { expect(run(true)).toEqual(run(false)); });
+});
+
