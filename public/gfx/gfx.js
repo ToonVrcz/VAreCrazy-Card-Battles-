@@ -97,8 +97,8 @@
   }
 
   /* ───── 3 · BATTLE FX ───── */
-  const FX_TYPES = ['hit', 'crit', 'shield', 'magic', 'heal', 'summon', 'evolve', 'buff', 'trap'];
-  const DUR = { crit: 900, shield: 1100, magic: 1200, hit: 700, heal: 1000, summon: 1100, evolve: 1600, buff: 1000, trap: 900 };
+  const FX_TYPES = ['hit', 'heavy', 'shield', 'negate', 'magic', 'heal', 'summon', 'evolve', 'buff', 'trap'];
+  const DUR = { heavy: 900, shield: 1100, negate: 900, magic: 1200, hit: 700, heal: 1000, summon: 1100, evolve: 1600, buff: 1000, trap: 900 };
   let fxCount = 0;
   /** play(target, type, {el, dmg, shake}) — returns a Promise that resolves when the effect is gone. */
   function play(target, type, opt) {
@@ -118,11 +118,10 @@
     const t = target.getBoundingClientRect(), h = fixed ? { left: 0, top: 0 } : host.getBoundingClientRect();
     fx.style.cssText += `;inset:auto;left:${t.left - h.left - t.width * .18}px;top:${t.top - h.top - t.height * .18}px;width:${t.width * 1.36}px;height:${t.height * 1.36}px`;
     host.appendChild(fx); fxCount++;
-    if (type === 'hit' || type === 'crit') {
+    if (type === 'hit' || type === 'heavy') {
       target.classList.remove('vg-shake', 'vg-flashred'); void target.offsetWidth;
       target.classList.add('vg-shake', 'vg-flashred');
       if (opt.dmg != null) floatNum(target, '-' + opt.dmg, false);
-      if (type === 'crit' && !opt.nolabel) { const c = document.createElement('div'); c.className = 'vg-crit'; c.textContent = 'CRITICAL'; c.style.left = (t.left - h.left + t.width / 2) + 'px'; c.style.top = (t.top - h.top) + 'px'; c.style.containerType = 'inline-size'; host.appendChild(c); setTimeout(() => c.remove(), 1150); }
       if (opt.screen && tier !== 'low') { document.body.classList.remove('vg-screenshake'); void document.body.offsetWidth; document.body.classList.add('vg-screenshake'); }
     }
     if (type === 'heal' && opt.dmg != null) floatNum(target, '+' + opt.dmg, true);

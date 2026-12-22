@@ -1,4 +1,4 @@
-// Local-only: card motion (draw flight, summon slide). Counts ghost overlays; final DOM must be intact. In-memory DB.
+// Local-only: card motion (draw flight, summon slide, destroy to graveyard). Counts ghost overlays; final DOM must be intact. In-memory DB.
 const { chromium } = require('playwright'); const { spawn } = require('node:child_process');
 const PORT = process.env.PORT || 8832, BASE = `http://127.0.0.1:${PORT}`; const res = [];
 const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
@@ -22,6 +22,18 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       console.log(`${w} ${lv}: summon=${r} hand ${before} mid(ghosts,units,hidden)=${mid} end(ghosts,hidden)=${end}`);
       ok(`${w} ${lv}: no leftover ghost or hidden card after the move`, end[0] === 0 && end[1] === 0);
       if (r === 'ok') ok(`${w} ${lv}: ghost only when animations are on`, lv === 'off' ? mid[0] === 0 : mid[0] >= 1, 'ghosts=' + mid[0]);
+      // destroy: after the summon settled, move that unit to the graveyard in state and re-render
+      if (r === 'ok') {
+        await p.waitForTimeout(600);
+        const d = await p.evaluate(() => { const pl = G.players[0], i = pl.field.findIndex(Boolean); if (i < 0) return 'nounit'; const u = pl.field[i]; pl.field[i] = null; pl.grave.push(u.card); render(); return 'ok' });
+        await p.waitForTimeout(60);
+        const dm = await p.evaluate(() => document.querySelectorAll('body > div[aria-hidden="true"][style*="z-index: 60"]').length);
+        await p.waitForTimeout(1200);
+        const de = await p.evaluate(() => document.querySelectorAll('body > div[aria-hidden="true"][style*="z-index: 60"]').length);
+        console.log(`${w} ${lv}: destroy=${d} ghosts mid=${dm} end=${de}`);
+        ok(`${w} ${lv}: destroy ghost gone at end`, de === 0);
+        if (d === 'ok') ok(`${w} ${lv}: destroy ghost only when animations are on`, lv === 'off' ? dm === 0 : dm >= 1, 'ghosts=' + dm);
+      }
       await ctx.close();
     }
     ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
