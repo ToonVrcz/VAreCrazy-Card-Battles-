@@ -29,9 +29,9 @@ The old SPL-001 effect description claimed its 20 damage used the elemental mult
 
 - Only `cards.rules_text` and `card_effects.description` are updated.
 - HP, ATK, DEF, LP, support JSON, effect triggers, targets, costs, durations, Fusion percentages, schema, and game logic are unchanged.
-- Migration 099 stores exact old/new text pairs in `card_text_clarity_backup_099`; each update is guarded by the old text value.
+- Migration 101 stores exact old/new text pairs in `card_text_clarity_backup_101`; each update is guarded by the old text value.
 - Down migration restores only rows still containing the new text, so later CMS edits are not overwritten.
-- Migration 099 is in this branch and has **not** been applied to production.
+- Migration 101 is in this branch and has **not** been applied to production.
 
 ## Verification
 

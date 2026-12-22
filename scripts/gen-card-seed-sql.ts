@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 const dir=resolve(process.cwd(),"db/seed");
-const packs=[{json:"signature-cards.json",sql:"signature-cards.sql"},{json:"element-cards.json",sql:"element-cards.sql"},{json:"signature-cards-b.json",sql:"signature-cards-b.sql"},{json:"counter-trap.json",sql:"counter-trap.sql"},{json:"draw-cards.json",sql:"draw-cards.sql",inDraw:true}];
+const packs: { json: string; sql: string; inDraw?: boolean }[] = [{json:"signature-cards.json",sql:"signature-cards.sql"},{json:"element-cards.json",sql:"element-cards.sql"},{json:"signature-cards-b.json",sql:"signature-cards-b.sql"},{json:"counter-trap.json",sql:"counter-trap.sql"},{json:"draw-cards.json",sql:"draw-cards.sql",inDraw:true}];
 const q=(v:unknown)=>"E'"+String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"''").replace(/\r/g,"\\r").replace(/\n/g,"\\n")+"'";
 for(const pack of packs){
  const cards=JSON.parse(readFileSync(resolve(dir,pack.json),"utf8"));
