@@ -320,6 +320,7 @@ html[data-gfx=off] [class*=vg-],html[data-gfx=off] [class*=vg-] *,html[data-gfx=
 html[data-gfx=off]{--vg-fx-loop:0;--vg-fx-blend:0;--vg-fx-blur:0;--vg-fx-tilt:0}
 html[data-gfx=off] .vg-card__sheen,html[data-gfx=off] .vg-env__fog,html[data-gfx=off] .vg-env__parts{display:none}
 @media (prefers-reduced-motion:reduce){
+  .vg-fx,.vg-fx *,.vg-dmg,.vg-banner,.vg-banner *{animation-duration:.01ms!important;animation-iteration-count:1!important}
   .vg-card *,.vg-card,.vg-env *,.vg-bar>i::after,.vg-aura::before{animation-iteration-count:1!important}
   .vg-card{transform:none!important}.vg-env__parts{display:none}
 }
