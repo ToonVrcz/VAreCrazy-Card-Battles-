@@ -121,7 +121,7 @@ function draw(g: Game, pi: 0 | 1, loseIfEmpty = false) {
 const TRAP: Record<string, string> = { 'TRP-001': 'on_attack', 'TRP-002': 'on_attack', 'TRP-003': 'on_attack_direct', 'TRP-009': 'on_attack', 'TRP-004': 'on_summon', 'TRP-005': 'on_evolve', 'TRP-006': 'turn_end', 'TRP-007': 'turn_start', 'TRP-008': 'on_destroyed', 'TRP-010': 'to_graveyard' };
 class NeedAnswer extends Error { constructor(public responder: 0 | 1, public event: string, public options: number[], public info?: TargetInfo) { super('need answer'); } }
 let CTX: { answers: number[]; i: number } = { answers: [], i: 0 };
-const chainsOf = (u: Unit) => [u.card.chain, ...(u.fused ?? []).map(c => c.chain)].filter((c): c is string => !!c);
+export const chainsOf = (u: Unit) => [u.card.chain, ...(u.fused ?? []).map(c => c.chain)].filter((c): c is string => !!c);
 const linkUnit = (g: Game, owner: 0 | 1, link: string) => g.players[owner].field.find((u): u is Unit => !!u && chainsOf(u).includes(link));
 /** Whether a Signature trap's linked character condition holds for this event (ctx = the unit the event is about). */
 function supportLinkOk(g: Game, owner: 0 | 1, s: SupportDef, ev: string, ctx?: Unit): boolean {
@@ -248,7 +248,7 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }) {
   if (w) {
     if (t.slot === undefined) fail('ต้องเลือกเป้าหมาย');
     if (w === 'enemy') { tu = en.field[t.slot!] ?? fail('ไม่มีตัวละครในช่องนั้น'); if (!targetable(g, tu)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); }
-    else { tu = me.field[t.slot!] ?? fail('ไม่มีตัวละครของคุณในช่องนั้น'); if (w === 'other_ally' && tu === lu) fail('ต้องเลือกตัวละครตัวอื่น'); }
+    else { tu = me.field[t.slot!] ?? fail('ไม่มีตัวละครของคุณในช่องนั้น'); if (w === 'other_ally' && tu === lu) fail('ต้องเลือกตัวละครตัวอื่น'); if (w === 'ally' && sp.link && !chainsOf(tu).includes(sp.link)) fail('การ์ดนี้ใช้ได้กับตัวละครที่ผูกไว้เท่านั้น'); }
   }
   if (sp.link) { if (me.sigUsed) fail('ใช้การ์ด Signature ได้ 1 ใบต่อเทิร์น'); if (me.evolved) fail('เทิร์นที่อัญเชิญพิเศษ (อีโว/ฟิวชั่น) แล้ว ใช้ Signature ไม่ได้'); me.sigUsed = true; }
   emit(g, { t: 'cast', p: pi, card: c.name });
@@ -659,7 +659,7 @@ function legalActions0(g: Game): Action[] {
         const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who;
         if (!w) out.push({ t: 'cast', hand: h });
         else if (w === 'enemy') en.field.forEach((u, i) => { if (targetable(g, u)) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
-        else me.field.forEach((u, i) => { if (u && (w !== 'other_ally' || u !== lu)) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
+        else me.field.forEach((u, i) => { if (u && (w !== 'other_ally' || u !== lu) && (w !== 'ally' || !sp.link || chainsOf(u).includes(sp.link))) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
         return;
       }
       if (c.type === 'spell') {
