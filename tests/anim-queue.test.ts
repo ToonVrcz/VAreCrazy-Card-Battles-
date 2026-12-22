@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { createPerfGovernor } from '../src/engine/perf-governor';
 import { createAnimQueue, resolveLevel, nextLevel, type AnimLevel, type AnimJob, type Timer } from '../src/engine/anim-queue';
 
 // manual clock so the tests need no real waiting
@@ -129,5 +130,26 @@ describe('speed tiers, catch-up and tap-skip', () => {
     const { q, c } = setup('full', { maxWaiting: 40 }); let done = 0;
     for (let i = 0; i < 20; i++) q.add({ kind: 'x', tier: 'cinematic', ms: 2000, run: () => {}, settle: () => { done++; } });
     c.tick(4 * 2000 + 16 * 900 + 100); expect(done).toBe(20); // planned 40 s; the first and the last 3 start with under 3 waiting (2000), the other 16 are caught up to 900
+  });
+});
+
+describe('adaptive performance', () => {
+  it('on a low device standard/cinematic jobs are cut to 60 %, quick jobs are untouched', () => {
+    const { q, c } = setup('full', { perf: () => 'low' }); const log: string[] = [];
+    q.add(mk(log, 's', { tier: 'standard', ms: 500 })); c.tick(299); expect(log).not.toContain('settle:s'); c.tick(2); expect(log).toContain('settle:s');
+    q.add(mk(log, 'q', { tier: 'quick', ms: 300 })); c.tick(299); expect(log).not.toContain('settle:q'); c.tick(2); expect(log).toContain('settle:q');
+  });
+  it('governor steps down only after 3 slow samples in a row, one tier at a time, never up', () => {
+    const g = createPerfGovernor('high');
+    expect(g.feed(30)).toBe(null); expect(g.feed(30)).toBe(null); expect(g.feed(55)).toBe(null); // a good sample resets the run
+    expect(g.feed(30)).toBe(null); expect(g.feed(30)).toBe(null); expect(g.feed(30)).toBe('mid');
+    expect(g.feed(60)).toBe(null); expect(g.tier()).toBe('mid'); // fast again: stays on mid
+    g.feed(20); g.feed(20); expect(g.feed(20)).toBe('low');
+    for (let i = 0; i < 6; i++) expect(g.feed(5)).toBe(null); expect(g.tier()).toBe('low');
+  });
+  it('off and zero samples are ignored; reset starts again', () => {
+    const g = createPerfGovernor('off'); for (let i = 0; i < 5; i++) expect(g.feed(10)).toBe(null);
+    const h = createPerfGovernor('mid'); h.feed(0); h.feed(0); h.feed(0); expect(h.tier()).toBe('mid');
+    h.feed(10); h.feed(10); h.feed(10); expect(h.tier()).toBe('low'); h.reset('high'); expect(h.tier()).toBe('high');
   });
 });

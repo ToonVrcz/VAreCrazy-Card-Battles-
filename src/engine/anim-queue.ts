@@ -57,6 +57,8 @@ export interface AnimQueueOpts {
   seenCap?: number;
   /** Catch-up: when this many jobs are still waiting as a job starts, cinematic jobs are cut to the standard length and the others to half. Default 3 */
   catchUpAt?: number;
+  /** Device tier now (gfx.js: high/mid/low/off). On 'low' standard and cinematic jobs are shortened to 60 %. Default 'high' */
+  perf?: () => 'high' | 'mid' | 'low' | 'off';
 }
 
 const realTimer: Timer = { set: (fn, ms) => setTimeout(fn, ms), clear: h => clearTimeout(h as any) };
@@ -76,6 +78,7 @@ export function createAnimQueue(o: AnimQueueOpts) {
   const lenOf = (j: AnimJob, lvl: AnimLevel, lane: 'seq' | 'par') => {
     let ms = lvl === 'reduced' ? (j.reducedMs ?? Math.round(j.ms / 2)) : j.ms;
     ms = Math.min(j.tier ? TIER_CAP_MS[j.tier] : maxJob, ms);
+    if (j.tier && j.tier !== 'quick' && o.perf && o.perf() === 'low') ms = Math.round(ms * 0.6);
     if (lane === 'seq' && waiting.length >= catchUp) ms = j.tier === 'cinematic' ? Math.min(ms, TIER_CAP_MS.standard) : Math.round(ms / 2); // many waiting: catch up
     return Math.max(0, ms);
   };

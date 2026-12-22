@@ -1338,7 +1338,7 @@ function fxRun(e){
  else if(e.t==='buff'){const P=fxPt(fxUnit(e.p,e.card));if(P)fxBurst(P,e.v>0?'▲':'▼',e.v>0?'#7dffa0':'#ff8a80')}
  else if(e.t==='heal'&&e.card){const P=fxPt(fxUnit(e.p,e.card));if(P)fxBurst(P,'✚','#ffe08a')}
  else if(e.t==='summon'||e.t==='evolve'||e.t==='fuse'){const P=fxPt(fxUnit(e.p,e.t==='fuse'?e.card:e.card));if(P)fxBurst(P,'✦','#fff',true);const un=G.players[e.p]&&G.players[e.p].field.find(x=>x&&x.card.name===e.card);if(un&&(un.card.level||0)>=70)fxLevel(un.card.level,un.card.name,(FXE[un.card.element]||['','#ffe98a'])[1])}}
-function battleFx(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(FXK!==k){FXK=k;FXQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));return}
+function battleFx(){if(!G)return;const k=ON?ON.code:'bot',evs=((ON?G.events:E.viewEvents(G.events,0))||[]);if(FXK!==k){FXK=k;FXQ=Math.max(G.evSeq||0,...evs.map(e=>e.id||0));try{if(window.VGFX&&VGFX.quality.mode==='manual')VGFX.auto();xpReset()}catch(x){}try{prefetchBoard()}catch(x){}return}
  const nw=evs.filter(e=>(e.id||0)>FXQ);FXQ=Math.max(FXQ,...evs.map(e=>e.id||0));if(!fxOn())return;
  nw.slice(-6).forEach(e=>{const cin=e.t==='evolve'||e.t==='fuse',res=e.t==='win'||e.t==='game_over',tg=cin?'cinematic':['cast','summon','attack','hit_detail','attack_cancelled','evolve_cancelled','trap_negated','protect'].includes(e.t)?'standard':'quick';ANQ.add({key:k+':'+(e.id||0),kind:'fx-'+e.t,tier:tg,prio:res?PR.result:cin?PR.cinematic:tg==='standard'?PR.combat:PR.ambient+1,ms:cin?1500:tg==='standard'?500:320,reducedMs:200,essential:['hit_detail','attack','cast','summon','evolve','fuse','attack_cancelled','evolve_cancelled','trap_negated','protect'].includes(e.t),run:()=>{try{fxRun(e)}catch(x){}},settle:()=>{if(cin)fxLvClear()}})})}
 function floats(old){const n=take();const hv=((ON?G.events:E.viewEvents(G.events,0))||[]).some(e=>e.t==='hit_detail'&&e.id>HF&&e.hit);document.querySelectorAll('[data-uid]').forEach(el=>{const a=old[el.dataset.uid],b=n[el.dataset.uid];if(!a||!b)return;
@@ -1389,7 +1389,19 @@ addEventListener('resize',()=>{if(G){fit();render()}});
 const AQ=VCZE.animQueue,ANL={full:'เต็ม',reduced:'ลดลง',off:'ปิด'};
 function animLevel(){let a=null,e=null;try{a=localStorage.getItem('vcz_anim');e=localStorage.getItem('vcz_eco')}catch(x){}return AQ.resolveLevel(a,e,!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))}
 function applyAnim(){const l=animLevel(),b=document.body;b.classList.toggle('eco',l==='off');b.classList.toggle('anim-red',l==='reduced')}
-const ANQ=AQ.createAnimQueue({level:animLevel});applyAnim();const PR=AQ.PRIO;document.addEventListener('pointerdown',()=>{try{ANQ.skipCinematic()}catch(x){}},true);
+const ANQ=AQ.createAnimQueue({level:animLevel,perf:()=>{try{return window.VGFX?VGFX.quality.tier:'high'}catch(x){return 'high'}}});applyAnim();
+const PFD=new Set();
+function prefetchBoard(){const me=G&&G.players&&G.players[0];if(!me)return;const cnt=new Map();[].concat(me.deck||[],me.hand||[],(me.field||[]).filter(Boolean).map(u=>u.card)).forEach(c=>{if(c&&c.element)cnt.set(c.element,(cnt.get(c.element)||0)+1)});
+ const o={};cnt.forEach((v,k)=>{if(/^[a-z]+$/.test(k))Object.defineProperty(o,k,{value:v,enumerable:true})});const cn=navigator.connection||{};
+ const urls=VCZE.assetPlan.planBoardPrefetch(o,{land:document.body.classList.contains('land'),saveData:!!cn.saveData,effectiveType:cn.effectiveType||null});
+ const go=()=>urls.forEach(u=>{if(PFD.has(u))return;PFD.add(u);const im=new Image();im.decoding='async';im.src=u});(window.requestIdleCallback||(f=>setTimeout(f,1500)))(go)}
+const PR=AQ.PRIO;const XPV=VCZE.perfGovernor.createPerfGovernor('high');let XPT0=0,XPN=0,XPB=true;
+function xpTier(){try{return window.VGFX?VGFX.quality.tier:'high'}catch(x){return 'high'}}
+function xpReset(){XPV.reset(xpTier());XPN=0;XPT0=0;XPB=true}
+(function xpLoop(t){if(!XPT0){XPT0=t;XPN=0;XPB=true}XPN++;if(!ANQ.busy())XPB=false;
+ if(t-XPT0>=1000){const dt=t-XPT0;if(XPB&&dt<1600&&document.body.classList.contains('ingame')&&window.VGFX){const nt=XPV.feed(Math.round(XPN*1000/dt));if(nt){try{VGFX.manual(nt)}catch(x){}}}XPT0=t;XPN=0;XPB=true}
+ requestAnimationFrame(xpLoop)})(0);
+document.addEventListener('pointerdown',()=>{try{ANQ.skipCinematic()}catch(x){}},true);
 const lpw=v=>Math.max(0,Math.min(100,+v||0));
 function pileH(cls,pos,n,label,g,evo){return`<div class="lo pile ${esc(cls)}" style="${esc(pos)}" ${g===''?'':`data-g="${+g}"`}><span class="pbk${evo?' evo':''}"><b>${esc(n)}</b></span><em>${esc(label)}</em></div>`}
 function piles(me,en,SP){return pileH('','left:190px;top:34px',en.grave.length,'สุสาน',1)+pileH('','right:190px;top:34px',en.deck.length,'เด็ค · มือ '+en.hand.length,'')+(en.extra?pileH('','left:30px;top:244px',en.extra.length,'อีโว','',1):'')

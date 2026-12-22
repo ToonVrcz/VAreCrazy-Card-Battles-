@@ -32,3 +32,7 @@ export const defs = [...toon, ...support, ...traps, ...spells, ...signature, ...
   hp: c.hp ?? null, atk: c.atk ?? null, def: c.def ?? 0, element: c.element ?? null, support: c.support ?? undefined, img: '/' + c.image_path,
   text: c.rules_text ?? '', flavor: c.flavor_text ?? '', fx: (c.effects ?? []).map((e: any) => ({ t: e.description, ok: !!parseEffect(e) })),
   effects: (c.effects ?? []).map(parseEffect).filter(Boolean) }));
+import * as perfGovernor from './engine/perf-governor';
+export { perfGovernor };
+import * as assetPlan from './engine/asset-plan';
+export { assetPlan };
