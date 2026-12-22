@@ -251,7 +251,7 @@ const cut = (n: number, fx: Fx) => (n < 0 ? -Math.max(0, -n - (fx.reduce ?? 0)) 
 /** An equip card follows its unit when the unit is replaced by an evolved/fused form; a second equip landing on the same unit goes to the graveyard (1 equip per unit). */
 function moveEquip(g: Game, pi: 0 | 1, from: number, to: number) {
   const p = g.players[pi];
-  p.back.forEach((b, i) => { if (b?.equip !== from) return; if (p.back.some(x => x?.equip === to)) { p.grave.push(b.card); p.back[i] = null; } else b.equip = to; });
+  p.back.forEach((b, i) => { if (!b || b.equip === undefined || b.equip !== from) return; if (p.back.some(x => x?.equip === to)) { p.grave.push(b.card); p.back[i] = null; } else b.equip = to; });
 }
 /** A Signature Spell: needs its linked character on the caster's field, then runs its ops. */
 function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }): boolean {

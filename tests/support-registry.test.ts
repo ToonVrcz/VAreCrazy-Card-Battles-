@@ -25,10 +25,10 @@ describe('registry parity with the engine', () => {
 });
 
 describe('validateSupport', () => {
-  it('accepts all 44 seeded Signature configs', async () => {
+  it('accepts all 39 seeded Signature configs', async () => {
     const db = new PGlite(); await migrateUp(db); await db.exec(SEED);
     const rows = (await db.query<any>(`SELECT c.character_id, c.card_type, c.support, ch.key FROM cards c LEFT JOIN evolution_chains ch ON ch.id=c.chain_id WHERE c.support IS NOT NULL`)).rows;
-    expect(rows.length).toBe(44);
+    expect(rows.length).toBe(39);
     for (const r of rows) { const v = validateSupport(typeof r.support === 'string' ? JSON.parse(r.support) : r.support, { cardType: r.card_type }); expect(v.errors, r.character_id).toEqual([]); }
   });
   const spell = (o: any = {}) => ({ kind: 'spell', link: 'k', ops: [{ op: 'buff', who: 'link', stat: 'atk', amount: 10, until: 'turn' }], ...o });

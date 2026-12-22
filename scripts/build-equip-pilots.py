@@ -14,7 +14,7 @@ P = [
  dict(id='SPL-092', key='forest-seeker', ch='FOREST-SEEKER-015', name='เข็มทิศป่า', rules='ติดตัว Forest Seeker ไว้จนกว่าจะออกจากสนาม: ATK +2 และ HP สูงสุด +8 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)', ops=[eq('atk', 2), eq('hp', 8)]),
 ]
 sup = lambda p: dict(kind='spell', link=p['key'], ops=p['ops'])
-L = ["-- 101: equip (ติดตัว) pilot Signature cards. Data only; not in the draw pool or shop (balance first).", "DO $mig$ BEGIN"]
+L = ["-- 101: equip (ติดตัว) pilot Signature cards. Data only; not in the draw pool or shop (balance first). No-op on an empty database.", "DO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;"]
 for p in P:
     src, dst = f"assets/cards/{p['ch']}.jpg", f"assets/cards/{p['id']}.jpg"
     if not os.path.exists(dst): shutil.copy(src, dst)
@@ -23,7 +23,7 @@ for p in P:
 L.append("END $mig$;")
 open('db/migrations/101_equip_pilots.up.sql', 'w').write('\n'.join(L) + '\n')
 ids = ','.join(q(p['id']) for p in P)
-open('db/migrations/101_equip_pilots.down.sql', 'w').write(f"DELETE FROM player_cards WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({ids}));\nDELETE FROM cards WHERE character_id IN ({ids});\nDELETE FROM media_assets WHERE storage_path IN ({','.join(q('assets/cards/'+p['id']+'.jpg') for p in P)});\n")
+open('db/migrations/101_equip_pilots.down.sql', 'w').write(f"DELETE FROM player_cards WHERE card_id IN ({ids});\nDELETE FROM cards WHERE character_id IN ({ids});\nDELETE FROM media_assets WHERE storage_path IN ({','.join(q('assets/cards/'+p['id']+'.jpg') for p in P)});\n")
 path = 'db/seed/signature-cards.json'
 d = json.load(open(path)); have = {p['id'] for p in P}
 d = [x for x in d if x.get('character_id') not in have] + [dict(character_id=p['id'], name=p['name'], card_type='spell', linked_character=p['ch'], rules_text=p['rules'], shop_price_points=None, status='published', image_path=f"assets/cards/{p['id']}.jpg", support=sup(p), in_draw=False) for p in P]

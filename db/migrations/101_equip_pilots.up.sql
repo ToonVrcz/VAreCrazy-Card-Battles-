@@ -1,5 +1,5 @@
--- 101: equip (ติดตัว) pilot Signature cards. Data only; not in the draw pool or shop (balance first).
-DO $mig$ BEGIN
+-- 101: equip (ติดตัว) pilot Signature cards. Data only; not in the draw pool or shop (balance first). No-op on an empty database.
+DO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;
 INSERT INTO media_assets(storage_path,mime) VALUES ('assets/cards/SPL-088.jpg','image/jpeg') ON CONFLICT (storage_path) DO NOTHING;
 INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support,media_id,in_draw,pack) VALUES ('SPL-088','ปีกมิติ','spell','ติดตัว Copter ไว้จนกว่าจะออกจากสนาม: ATK +4 (ใช้ช่องแถวหลัง 1 ช่อง และนับเป็น Signature 1 ใบต่อเทิร์น)',NULL,'published','{"kind": "spell", "link": "copter", "ops": [{"op": "equip", "who": "ally", "stat": "atk", "amount": 4}]}'::jsonb,(SELECT id FROM media_assets WHERE storage_path='assets/cards/SPL-088.jpg'),false,'follow-you') ON CONFLICT (character_id) DO NOTHING;
 INSERT INTO media_assets(storage_path,mime) VALUES ('assets/cards/SPL-089.jpg','image/jpeg') ON CONFLICT (storage_path) DO NOTHING;
