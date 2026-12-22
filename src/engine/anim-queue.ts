@@ -15,12 +15,20 @@ export function resolveLevel(stored: string | null | undefined, legacyEco: strin
 
 export const nextLevel = (l: AnimLevel): AnimLevel => (l === 'full' ? 'reduced' : l === 'reduced' ? 'off' : 'full');
 
+/** Speed tiers (owner/Ball 2026-12-22): quick 0.1-0.4 s, standard 0.4-0.9 s, cinematic 1-2 s. Targets, tune after real-device tests. */
+export type AnimTier = 'quick' | 'standard' | 'cinematic';
+export const TIER_CAP_MS: Record<AnimTier, number> = { quick: 400, standard: 900, cinematic: 2000 };
+/** Priority classes, higher plays first among waiting jobs. An unset prio stays 5 (old behaviour). */
+export const PRIO = { result: 9, cinematic: 8, combat: 6, move: 4, ambient: 2 } as const;
+
 export interface AnimJob {
   /** Same key is played at most once (use the engine event id) */
   key?: string;
   kind: string;
   /** Higher plays earlier among waiting jobs. Default 5 */
   prio?: number;
+  /** Speed tier: caps the length (quick 400, standard 900, cinematic 2000 ms) and decides catch-up shortening. No tier = old cap (maxJobMs) */
+  tier?: AnimTier;
   /** Planned length in ms (capped by the queue) */
   ms: number;
   /** Plays in "reduced" mode (shortened to reducedMs). Others are skipped there. Default false */
@@ -47,6 +55,8 @@ export interface AnimQueueOpts {
   maxParallel?: number;
   /** How many keys are remembered for dedupe. Default 400 */
   seenCap?: number;
+  /** Catch-up: when this many jobs are still waiting as a job starts, cinematic jobs are cut to the standard length and the others to half. Default 3 */
+  catchUpAt?: number;
 }
 
 const realTimer: Timer = { set: (fn, ms) => setTimeout(fn, ms), clear: h => clearTimeout(h as any) };
@@ -55,7 +65,7 @@ interface Live { job: AnimJob; handle: unknown; done: boolean }
 
 export function createAnimQueue(o: AnimQueueOpts) {
   const timer = o.timer ?? realTimer;
-  const maxJob = o.maxJobMs ?? 1500, maxWait = o.maxWaiting ?? 12, maxPar = o.maxParallel ?? 6, seenCap = o.seenCap ?? 400;
+  const maxJob = o.maxJobMs ?? 1500, maxWait = o.maxWaiting ?? 12, maxPar = o.maxParallel ?? 6, seenCap = o.seenCap ?? 400, catchUp = o.catchUpAt ?? 3;
   const waiting: AnimJob[] = [];
   const par = new Set<Live>();
   let cur: Live | null = null;
@@ -63,7 +73,12 @@ export function createAnimQueue(o: AnimQueueOpts) {
   const stats = { played: 0, skipped: 0, dropped: 0 };
 
   const settleOnce = (j: AnimJob) => { try { j.settle(); } catch { /* an overlay problem must never break the game */ } };
-  const lenOf = (j: AnimJob, lvl: AnimLevel) => Math.max(0, Math.min(maxJob, lvl === 'reduced' ? (j.reducedMs ?? Math.round(j.ms / 2)) : j.ms));
+  const lenOf = (j: AnimJob, lvl: AnimLevel, lane: 'seq' | 'par') => {
+    let ms = lvl === 'reduced' ? (j.reducedMs ?? Math.round(j.ms / 2)) : j.ms;
+    ms = Math.min(j.tier ? TIER_CAP_MS[j.tier] : maxJob, ms);
+    if (lane === 'seq' && waiting.length >= catchUp) ms = j.tier === 'cinematic' ? Math.min(ms, TIER_CAP_MS.standard) : Math.round(ms / 2); // many waiting: catch up
+    return Math.max(0, ms);
+  };
 
   function finish(l: Live, count: boolean) {
     if (l.done) return; l.done = true; timer.clear(l.handle);
@@ -76,7 +91,7 @@ export function createAnimQueue(o: AnimQueueOpts) {
     const l: Live = { job: j, handle: null, done: false };
     if (lane === 'seq') cur = l; else par.add(l);
     try { j.run(); } catch { finish(l, false); return; }
-    l.handle = timer.set(() => finish(l, true), lenOf(j, lvl));
+    l.handle = timer.set(() => finish(l, true), lenOf(j, lvl, lane));
   }
 
   function pump() {
@@ -118,7 +133,10 @@ export function createAnimQueue(o: AnimQueueOpts) {
     for (const l of [...par]) finish(l, false);
   }
 
-  return { add, skip, stats, busy: () => !!cur || waiting.length > 0 || par.size > 0, waiting: () => waiting.length };
+  /** Tap shortcut: end only a running cinematic job (the overlay is removed by its settle). Returns true if one was running */
+  function skipCinematic(): boolean { if (cur && cur.job.tier === 'cinematic') { finish(cur, false); return true; } return false; }
+
+  return { add, skip, skipCinematic, stats, busy: () => !!cur || waiting.length > 0 || par.size > 0, waiting: () => waiting.length };
 }
 
 export type AnimQueue = ReturnType<typeof createAnimQueue>;

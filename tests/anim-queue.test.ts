@@ -93,3 +93,41 @@ describe('animation queue', () => {
     expect(log).toEqual(['settle:bad', 'run:ok', 'settle:ok']);
   });
 });
+
+describe('speed tiers, catch-up and tap-skip', () => {
+  it('a tier caps the length of a job (quick 400 / standard 900 / cinematic 2000)', () => {
+    const { q, c } = setup(); const log: string[] = [];
+    q.add(mk(log, 'a', { tier: 'quick', ms: 5000 })); c.tick(399); expect(log).toEqual(['run:a']); c.tick(2); expect(log).toContain('settle:a');
+    q.add(mk(log, 'b', { tier: 'cinematic', ms: 9000 })); c.tick(1999); expect(log).not.toContain('settle:b'); c.tick(2); expect(log).toContain('settle:b');
+  });
+  it('catch-up: with 3+ jobs waiting a cinematic job is cut to 900 ms and others to half', () => {
+    const { q, c } = setup(); const log: string[] = [];
+    q.add(mk(log, 'blk', { tier: 'quick', ms: 100 }));
+    q.add(mk(log, 'big', { tier: 'cinematic', ms: 2000 }));
+    for (const n of ['w1', 'w2', 'w3']) q.add(mk(log, n, { tier: 'standard', ms: 800 }));
+    c.tick(100); expect(log).toContain('run:big');
+    c.tick(899); expect(log).not.toContain('settle:big'); c.tick(2); expect(log).toContain('settle:big');
+    c.tick(790); expect(log).not.toContain('settle:w1'); c.tick(15); expect(log).toContain('settle:w1'); // only 2 still wait -> below the threshold, full 800
+  });
+  it('without a backlog a cinematic job keeps its full length', () => {
+    const { q, c } = setup(); const log: string[] = [];
+    q.add(mk(log, 'big', { tier: 'cinematic', ms: 1500 })); c.tick(1499); expect(log).not.toContain('settle:big'); c.tick(2); expect(log).toContain('settle:big');
+  });
+  it('skipCinematic ends only a running cinematic job and settles it', () => {
+    const { q } = setup(); const log: string[] = [];
+    q.add(mk(log, 'q1', { tier: 'quick', ms: 300 })); expect(q.skipCinematic()).toBe(false); expect(log).toEqual(['run:q1']);
+    q.skip(); const l2: string[] = [];
+    q.add(mk(l2, 'cin', { tier: 'cinematic', ms: 1500 })); expect(q.skipCinematic()).toBe(true); expect(l2).toEqual(['run:cin', 'settle:cin']);
+  });
+  it('burst of 20 mixed events: every job settles exactly once and the total stays bounded', () => {
+    const { q, c } = setup('full', { maxWaiting: 40 }); const settles = new Map<string, number>(); const tiers = ['quick', 'standard', 'cinematic'] as const;
+    for (let i = 0; i < 20; i++) q.add({ kind: 'x', tier: tiers[i % 3], ms: 2000, run: () => {}, settle: () => settles.set('j' + i, (settles.get('j' + i) || 0) + 1) });
+    c.tick(60000);
+    expect(settles.size).toBe(20); expect([...settles.values()].every(n => n === 1)).toBe(true); expect(q.busy()).toBe(false);
+  });
+  it('burst total time with catch-up is far below the sum of the planned lengths', () => {
+    const { q, c } = setup('full', { maxWaiting: 40 }); let done = 0;
+    for (let i = 0; i < 20; i++) q.add({ kind: 'x', tier: 'cinematic', ms: 2000, run: () => {}, settle: () => { done++; } });
+    c.tick(4 * 2000 + 16 * 900 + 100); expect(done).toBe(20); // planned 40 s; the first and the last 3 start with under 3 waiting (2000), the other 16 are caught up to 900
+  });
+});
