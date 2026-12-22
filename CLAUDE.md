@@ -51,6 +51,9 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-22, PC layout mode first pass DEPLOYED, web only)
+No migration, edge `api` v89 unchanged (next new migration = 102). Merged `feat/pc-layout`: `fit()` in play.html toggles `body.pc` (landscape + width>=1100 + height>=620 + `(pointer:fine)`); first rule set `body.ingame.land.pc` widens `.hint`/`.bn` to 700px (2 lines, no longer covers the enemy field). Phone/tablet unchanged. NOT done: bigger board/hand on PC, lobby + other pages (owner chose in-game first, then all pages). Rollback: previous Vercel deployment.
+
 ## Status (2026-12-22, room/quick/join deck-ids fix DEPLOYED, web only)
 No migration, edge `api` v89 unchanged (next new migration = 102). Merged `fix/room-deck-ids`: create room / quick match / join sent `[null x40]` (`myIds().map(c=>c.id)` on ids) since f3df6d4 (2026-12-21) -> "รูปแบบเด็คไม่ถูกต้อง". Now `deckIdsOrStarter()` in play.html; test `tests/play-deck-ids.test.ts`. Rollback: previous Vercel deployment `dpl_8dANNpBFACFaqgjarz3CtpgRxWuB`.
 
