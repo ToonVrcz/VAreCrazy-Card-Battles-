@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { createPerfGovernor } from '../src/engine/perf-governor';
 import { createAnimQueue, resolveLevel, nextLevel, type AnimLevel, type AnimJob, type Timer } from '../src/engine/anim-queue';
 
 // manual clock so the tests need no real waiting
@@ -91,5 +92,64 @@ describe('animation queue', () => {
     q.add({ kind: 'x', ms: 50, run: () => { throw new Error('dom'); }, settle: () => log.push('settle:bad') });
     q.add(mk(log, 'ok')); c.tick(100);
     expect(log).toEqual(['settle:bad', 'run:ok', 'settle:ok']);
+  });
+});
+
+describe('speed tiers, catch-up and tap-skip', () => {
+  it('a tier caps the length of a job (quick 400 / standard 900 / cinematic 2000)', () => {
+    const { q, c } = setup(); const log: string[] = [];
+    q.add(mk(log, 'a', { tier: 'quick', ms: 5000 })); c.tick(399); expect(log).toEqual(['run:a']); c.tick(2); expect(log).toContain('settle:a');
+    q.add(mk(log, 'b', { tier: 'cinematic', ms: 9000 })); c.tick(1999); expect(log).not.toContain('settle:b'); c.tick(2); expect(log).toContain('settle:b');
+  });
+  it('catch-up: with 3+ jobs waiting a cinematic job is cut to 900 ms and others to half', () => {
+    const { q, c } = setup(); const log: string[] = [];
+    q.add(mk(log, 'blk', { tier: 'quick', ms: 100 }));
+    q.add(mk(log, 'big', { tier: 'cinematic', ms: 2000 }));
+    for (const n of ['w1', 'w2', 'w3']) q.add(mk(log, n, { tier: 'standard', ms: 800 }));
+    c.tick(100); expect(log).toContain('run:big');
+    c.tick(899); expect(log).not.toContain('settle:big'); c.tick(2); expect(log).toContain('settle:big');
+    c.tick(790); expect(log).not.toContain('settle:w1'); c.tick(15); expect(log).toContain('settle:w1'); // only 2 still wait -> below the threshold, full 800
+  });
+  it('without a backlog a cinematic job keeps its full length', () => {
+    const { q, c } = setup(); const log: string[] = [];
+    q.add(mk(log, 'big', { tier: 'cinematic', ms: 1500 })); c.tick(1499); expect(log).not.toContain('settle:big'); c.tick(2); expect(log).toContain('settle:big');
+  });
+  it('skipCinematic ends only a running cinematic job and settles it', () => {
+    const { q } = setup(); const log: string[] = [];
+    q.add(mk(log, 'q1', { tier: 'quick', ms: 300 })); expect(q.skipCinematic()).toBe(false); expect(log).toEqual(['run:q1']);
+    q.skip(); const l2: string[] = [];
+    q.add(mk(l2, 'cin', { tier: 'cinematic', ms: 1500 })); expect(q.skipCinematic()).toBe(true); expect(l2).toEqual(['run:cin', 'settle:cin']);
+  });
+  it('burst of 20 mixed events: every job settles exactly once and the total stays bounded', () => {
+    const { q, c } = setup('full', { maxWaiting: 40 }); const settles = new Map<string, number>(); const tiers = ['quick', 'standard', 'cinematic'] as const;
+    for (let i = 0; i < 20; i++) q.add({ kind: 'x', tier: tiers[i % 3], ms: 2000, run: () => {}, settle: () => settles.set('j' + i, (settles.get('j' + i) || 0) + 1) });
+    c.tick(60000);
+    expect(settles.size).toBe(20); expect([...settles.values()].every(n => n === 1)).toBe(true); expect(q.busy()).toBe(false);
+  });
+  it('burst total time with catch-up is far below the sum of the planned lengths', () => {
+    const { q, c } = setup('full', { maxWaiting: 40 }); let done = 0;
+    for (let i = 0; i < 20; i++) q.add({ kind: 'x', tier: 'cinematic', ms: 2000, run: () => {}, settle: () => { done++; } });
+    c.tick(4 * 2000 + 16 * 900 + 100); expect(done).toBe(20); // planned 40 s; the first and the last 3 start with under 3 waiting (2000), the other 16 are caught up to 900
+  });
+});
+
+describe('adaptive performance', () => {
+  it('on a low device standard/cinematic jobs are cut to 60 %, quick jobs are untouched', () => {
+    const { q, c } = setup('full', { perf: () => 'low' }); const log: string[] = [];
+    q.add(mk(log, 's', { tier: 'standard', ms: 500 })); c.tick(299); expect(log).not.toContain('settle:s'); c.tick(2); expect(log).toContain('settle:s');
+    q.add(mk(log, 'q', { tier: 'quick', ms: 300 })); c.tick(299); expect(log).not.toContain('settle:q'); c.tick(2); expect(log).toContain('settle:q');
+  });
+  it('governor steps down only after 3 slow samples in a row, one tier at a time, never up', () => {
+    const g = createPerfGovernor('high');
+    expect(g.feed(30)).toBe(null); expect(g.feed(30)).toBe(null); expect(g.feed(55)).toBe(null); // a good sample resets the run
+    expect(g.feed(30)).toBe(null); expect(g.feed(30)).toBe(null); expect(g.feed(30)).toBe('mid');
+    expect(g.feed(60)).toBe(null); expect(g.tier()).toBe('mid'); // fast again: stays on mid
+    g.feed(20); g.feed(20); expect(g.feed(20)).toBe('low');
+    for (let i = 0; i < 6; i++) expect(g.feed(5)).toBe(null); expect(g.tier()).toBe('low');
+  });
+  it('off and zero samples are ignored; reset starts again', () => {
+    const g = createPerfGovernor('off'); for (let i = 0; i < 5; i++) expect(g.feed(10)).toBe(null);
+    const h = createPerfGovernor('mid'); h.feed(0); h.feed(0); h.feed(0); expect(h.tier()).toBe('mid');
+    h.feed(10); h.feed(10); h.feed(10); expect(h.tier()).toBe('low'); h.reset('high'); expect(h.tier()).toBe('high');
   });
 });
