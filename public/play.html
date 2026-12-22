@@ -507,6 +507,8 @@ body.ingame.land #lg{left:280px;top:300px;width:420px;height:240px;max-height:no
 body.ingame.land .c.sel{outline:4px solid #ffe27a}
 @media(orientation:landscape) and (max-height:480px){#md{padding:4px}#md .box{max-width:min(720px,96vw);max-height:98dvh;padding:8px}#md .box>svg{float:left;width:min(30vw,48dvh*.68)!important;margin:0 10px 4px 0}#md .box .acts{clear:both}}
 body.ingame .hand .c.hsel,body.ingame .hand .c.hsel:hover{transform:translateY(-12px);z-index:3;border-color:#ffe27a;box-shadow:-3px 0 5px -1px #ffd54acc,3px 0 5px -1px #ffd54acc,0 8px 14px #000c}body.ingame.land .hand .c.hsel,body.ingame.land .hand .c.hsel:hover{transform:translateY(-24px)}@media(prefers-reduced-motion:reduce){body.ingame .hand .c{transition:none}}
+#skp{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;background:#2a1244f5;border:2px solid #ffd54a;border-radius:12px;padding:8px 12px;color:#f3e2b0;font-size:14px;box-shadow:0 0 16px #000a,0 0 12px #ffd54a55}#skp button{min-height:40px;padding:4px 14px;border-radius:8px;border:1px solid #8f7ab8;background:#3a1a5a;color:#fff;font-weight:700}#skp button.g{background:linear-gradient(#2f9a3f,#1d6a2a);border-color:#f3cf6a}
+body.ingame.land #skp{top:calc(var(--oy,0px) + 700px*var(--k,1));left:calc(var(--ox,0px) + 22px*var(--k,1));transform:none;width:calc(436px*var(--k,1));box-sizing:border-box;font-size:max(12px,calc(20px*var(--k,1)))}
 
 .hf{position:fixed;z-index:18;transform:translate(-50%,0);text-align:center;font-weight:900;pointer-events:none;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px #000;animation:hfup 2.6s forwards}
 .hf b{display:block;font-size:24px;line-height:1.05}.hf i{display:block;font-style:normal;font-size:12px;line-height:1.25}.hf small{display:block;font-size:12px;font-weight:700;color:#e8d6ff}
@@ -1305,7 +1307,22 @@ function cardMotion(){if(!G||animLevel()==='off')return;const k=(ON?ON.code:'bot
   if(born.length&&!gone){born.forEach((u,i)=>{const el=document.querySelector('.pln .c[data-uid="'+u+'"]');const un=G.players[side].field.find(x=>x&&x.uid===u);if(el)motFly(el,motSrc(side,'hand'),el.querySelector('img')?el.querySelector('img').src:null,'sum:'+st.k+':'+u,true)})}
   else if(dh>0&&!born.length&&!gone&&side===0){const hs=[...document.querySelectorAll('.hand .c')].slice(-dh);hs.forEach((el,i)=>motFly(el,motSrc(0,'deck'),el.querySelector('img')?el.querySelector('img').src:null,'drw:'+st.k+':'+st.turn+':'+old.hand[0]+':'+i,false))}
   else if(dh>0&&!born.length&&!gone&&side===1){const t=document.querySelector('.hcl')||document.querySelector('.ho');if(t){const r=t.getBoundingClientRect();if(r.width>0){const ghost={style:{},getBoundingClientRect:()=>({left:r.left+r.width/2-14,top:r.top+r.height/2-19,width:28,height:38})};motFly(ghost,{left:r.left+r.width/2-60,top:r.top-30,width:28,height:38},'/assets/card-back.jpg','drw1:'+st.k+':'+st.turn+':'+old.hand[1],false)}}}}}
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter();cardMotion();numTween()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
+/** Skill-ready prompt: when one of my units has a summon/evolve skill waiting (u.pend), offer "use" or "later" once; the field menu still works after "later". */
+const SKP=new Set();
+function skPrompt(){const old=document.getElementById('skp');
+ if(!G||(ON&&ON.spec)||G.winner!==null||G.active!==0||G.phase!=='main'||busy||G.pending||mode||(typeof TUT!=='undefined'&&TUT.active&&TUT.active())){if(old)old.remove();return}
+ const me=G.players[0];let hit=-1,key='';
+ me.field.forEach((u,i)=>{if(hit<0&&u&&u.pend&&u.pend.length){const k=u.uid+':'+u.pend.map(x=>x.i).join(',');if(!SKP.has(k)){hit=i;key=k}}});
+ if(hit<0){if(old)old.remove();return}
+ if(old&&old.dataset.k===key)return;if(old)old.remove();
+ const u=me.field[hit],sk=((u.card.effects||[])[u.pend[0].i]||{}).text||'สกิลตัวละคร';
+ const d=document.createElement('div');d.id='skp';d.dataset.k=key;d.setAttribute('role','status');
+ const t=document.createElement('span');t.textContent='✨ '+dn(u.card)+' ใช้สกิลได้: '+sk;
+ const y=document.createElement('button');y.type='button';y.className='g';y.textContent='ใช้สกิล';
+ const l=document.createElement('button');l.type='button';l.textContent='ไว้ก่อน';
+ y.onclick=()=>{SKP.add(key);d.remove();go({t:'skill',slot:hit})};l.onclick=()=>{SKP.add(key);d.remove()};
+ d.append(t,y,l);document.body.appendChild(d)}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{vgPlace();vgEnter();cardMotion();numTween()}catch(e){}try{skPrompt()}catch(e){}return x};addEventListener('resize',()=>setTimeout(vgPlace,60))}
 /** Attributes the overlay CSS reads (level frame / rarity / element). Empty when new graphics are off. */
 const vgA=c=>{if(!gfxOn()||!c)return'';const lv=c.type==='character'&&[15,40,70,99].includes(+c.level)?+c.level:0,r=FEAT.rare.includes(c.id)?'rare':FEAT.board.includes(c.id)?'board':'';
  return(/^(spell|trap|evolution|fusion)$/.test(c.type)?` data-vgt="${esc(c.type)}"`:'')+(lv?` data-vglv="${lv}"`:'')+(r?` data-vgr="${esc(r)}"`:'')+(c.element&&!/^none$/.test(c.element)?` data-vgel="${esc(c.element)}"`:'')};
@@ -1547,7 +1564,7 @@ function atkPop(a){RTK++;const me=G.players[0],en=G.players[1],A=uInf(me.field[a
  document.getElementById('lft')?.remove();document.getElementById('bigpop')?.remove();const e=document.createElement('div');e.id='lft';e.className='vs';
  e.innerHTML=`<div class="lfc vsw"><h3>⚔ โจมตี? <small>ตัวเลขด้านล่างเป็นการคาดการณ์ (ยังไม่นับกับดักที่ศัตรูอาจเปิด)</small></h3><div class="vsr">${mine}<div class="vv">VS</div>${tgt}</div>
  <div class="vx">${R.L.map(x=>`<p>${esc(x)}</p>`).join('')}${fx.map(x=>`<p class="fxl">${esc(x)}</p>`).join('')}</div><div class="acts"><button id="lfn" class="r">✋ ไม่ทำ</button><button id="lfy" class="g">⚔ โจมตีเลย</button></div></div>`;
- document.body.appendChild(e);document.getElementById('lfn').onclick=()=>{e.remove();if(mode&&mode.k==='attack')mode.pv=null;render()};document.getElementById('lfy').onclick=()=>{e.remove();doAttack(a)}}
+ document.body.appendChild(e);document.getElementById('lfn').onclick=()=>{e.remove();if(mode&&mode.k==='attack')mode=null;SELD=null;render()};document.getElementById('lfy').onclick=()=>{e.remove();doAttack(a)}}
 function resPop(b){if(b.dir||b.tok!==RTK||document.getElementById('lft'))return;   // direct hit on the player: LP bar, floating number and the event notice already show it; no extra modal to tap
  const me=G.players[0],en=G.players[1],f=(pl,uid)=>{for(const u of pl.field)if(u&&u.uid===uid)return u;return null},
   fa=f(me,b.A.uid),ia=fa?uInf(fa):null,aa=ia?{hp:ia.hp,atk:ia.atk,def:ia.def,dead:false}:{hp:0,atk:0,def:0,dead:true};
