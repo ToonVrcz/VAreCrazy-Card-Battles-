@@ -35,4 +35,10 @@ describe('themed fusion in a game', () => {
     g.players[0].hand = [ch('A', 'copter'), ch('W', 'wolf-cub'), fus];
     expect(() => act(g, { t: 'fuse', fusion: 2, top: 0, bottom: 1, slot: 0 } as any)).toThrow(/คู่ตัวละครธีม/);
   });
+  it('themed fuse turns the unit into its result card (own id/name, same stats, originals return to grave on death); plain Fusion does not', () => {
+    const t = mk('FUS-002'), p = mk('FUS-001');
+    expect(t.card.id).toBe('FUSR-002'); expect(t.card.name).toBe('ผู้ข้ามมิติ'); expect(t.card.hp).toBe(t.maxHp); expect(t.card.atk).toBe(t.atk);
+    expect(t.fused?.map(x => x.id)).toEqual(['A', 'B']);
+    expect(p.card.id).toBe('A');
+  });
 });

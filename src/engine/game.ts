@@ -21,6 +21,8 @@ export interface CardDef { support?: SupportDef; id: string; name: string; type:
 export const THEMED_FUSION: Record<string, { pair: [string, string]; bonus: { hp: number; atk: number; def: number }; bottomPct: number }> = Object.fromEntries(([['FUS-002', 'copter', 'follow-you'], ['FUS-003', 'wolf-cub', 'moonfang'], ['FUS-004', 'alpha-mother', 'alpha-hound'], ['FUS-005', 'forest-seeker', 'relic-keeper']] as const).map(([id, a, b]) => [id, { pair: [a, b] as [string, string], bonus: { hp: 20, atk: 6, def: 2 }, bottomPct: 50 }]));
 /** A themed Fusion card (FUS-002..005) works ONLY with its own character pair (owner 2026-12-22). */
 export function themedPairOk(fc: CardDef, x: CardDef, y: CardDef) { const t = THEMED_FUSION[fc.id]; if (!t) return true; return themedFusionBonus(fc, x, y) !== null; }
+/** Result card of a themed Fusion (owner 2026-12-22): on a successful fuse the unit becomes this card. It is never in a deck; art = assets/cards/<id>.jpg (placeholder copy of the Fusion card art). */
+export const FUSION_RESULT: Record<string, { id: string; name: string }> = { 'FUS-002': { id: 'FUSR-002', name: 'ผู้ข้ามมิติ' }, 'FUS-003': { id: 'FUSR-003', name: 'สายเลือดป่า' }, 'FUS-004': { id: 'FUSR-004', name: 'ฝูงเงา' }, 'FUS-005': { id: 'FUSR-005', name: 'ผู้ถือพิธี' } };
 export function themedFusionBonus(fc: CardDef, x: CardDef, y: CardDef) { const t = THEMED_FUSION[fc.id]; if (!t || !x.chain || !y.chain) return null; const [p, q] = t.pair; return (x.chain === p && y.chain === q) || (x.chain === q && y.chain === p) ? t.bonus : null; }
 export const RULES = { lp: 100, handMax: 10, startHand: 5, fieldSlots: 7, backSlots: 5, sacrifice: { 40: 1, 70: 2, 99: 3 } as Record<number, number>, sacrificeSameLevel: false, directCap: 60, poison: { dmg: 5, turns: 3 } };
 /** Run `fn` with this game's rules snapshot active (RULES + element matrix are module state; the engine is synchronous so this is safe). */
@@ -559,6 +561,7 @@ function step(g: Game, a: Action): Game {
       const tb = themedFusionBonus(fc, top, bot), f = g.fusion, mix = (k: 'hp' | 'atk' | 'def') => Math.floor((top[k] ?? 0) * f.topPct / 100) + Math.floor((bot[k] ?? 0) * (tb ? THEMED_FUSION[fc.id].bottomPct : f.bottomPct) / 100) + b[k] + (tb?.[k] ?? 0);
       handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
       const u = mk(g, top, Math.max(1, mix('hp'))); u.maxHp = u.hp; u.atk = mix('atk'); u.def = mix('def'); u.fused = [top, bot];
+      { const r = tb ? FUSION_RESULT[fc.id] : undefined; if (r) { u.card = { ...top, id: r.id, name: r.name, chainName: r.name, level: 15, hp: u.maxHp, atk: u.atk, def: u.def }; log(g, `${top.name} + ${bot.name} รวมร่างเป็น ${r.name}`); } }
       me.field[a.slot] = u; me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
       if (fire(g, opp, 'on_summon')) u.lockedUntil = g.turn + 3;
       runEffects(g, pi, u, 'on_summon');

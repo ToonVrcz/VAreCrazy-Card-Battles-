@@ -988,6 +988,8 @@ body:not(.ingame) #md.on.pg.pg-col .pgbx>.box{zoom:1.6}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
+/* themed Fusion result cards (not real cards: only so art/name resolve for a fused unit) */
+Object.assign(BY,Object.fromEntries(Object.keys(E.FUSION_RESULT).filter(k=>BY[k]).map(k=>{const r=E.FUSION_RESULT[k];return[r.id,{...BY[k],id:r.id,name:r.name,chainName:r.name,type:'character',level:15,img:'/assets/cards/'+r.id+'.jpg'}]})));
 const SIGOF=new Map();DEFS.forEach(c=>{if(c.support&&c.support.link)SIGOF.set(String(c.support.link).toLowerCase(),c)});const sigFor=c=>c&&c.type==='character'&&c.level===15?SIGOF.get(String(c.chain||'').toLowerCase())||null:null,charOf=c=>c&&c.support?DEFS.find(x=>x.type==='character'&&x.level===15&&String(x.chain||'').toLowerCase()===String(c.support.link||'').toLowerCase())||null:null;
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let G,mode=null,busy=false,snap=null,showLog=false,sel=null;
