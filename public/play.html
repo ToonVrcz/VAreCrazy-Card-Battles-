@@ -1123,7 +1123,7 @@ const NC=(()=>{const MS={normal:800,important:1300,special:1800};let key=null,N=
   setTimeout(()=>{d.remove();cur=null;pump()},MS[it.level]*(q.length>1?.6:1))}
  return{
   reset(k,start){key=k;q=[];if(cur){cur.remove();cur=null}let v=null;if(start!==undefined)v=start;else try{const x=sessionStorage.getItem('vcz_ev_'+k);v=x===null?null:+x}catch(e){}N.reset(v)},
-  ingest(evs,latest){const shown=N.ingest(evs||[],latest);store();if(!shown.length)return;q=E.squash(q.concat(shown));pump()},
+  ingest(evs,latest){const shown=N.ingest(evs||[],latest).filter(x=>x.icon!=='\u23f3'&&x.icon!=='\u2694\ufe0f');store();if(!shown.length)return;q=E.squash(q.concat(shown));pump()},
   history(n){return N.history(n)},
   idle(max){return q.length||cur?new Promise(r=>{waiters.push(r);setTimeout(r,max)}):Promise.resolve()}}})();
 const ntSync=()=>{if(G&&!(ON&&ON.spec))NC.ingest(ON?G.events:E.viewEvents(G.events,0),G.evSeq||0)};
