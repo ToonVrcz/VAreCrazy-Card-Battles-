@@ -98,7 +98,7 @@ export class Tournaments {
     });
   }
 
-  /** Host starts a friendly room: it must be full and every seat checked in (ready). Draws round 1 exactly like the admin start. */
+  /** Host starts a friendly room: at least 4 players (owner 2026-12-23, it does not have to be full) and everybody inside checked in (ready). Draws the fixed bracket. */
   async hostStart(pkey: string, id: string): Promise<{ players: number; rounds: number }> {
     const pid = await this.eco.resolveRequired(pkey);
     return this.db.transaction(async (tx: Tx) => {
@@ -106,7 +106,7 @@ export class Tournaments {
       if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
       if (t.status !== 'checkin') throw new AppError(409, 'เริ่มแข่งไม่ได้ในตอนนี้');
       const c = (await tx.query<any>(`SELECT count(*)::int n, count(*) FILTER (WHERE status='checked_in')::int ready FROM tournament_entries WHERE tournament_id=$1 AND status<>'removed'`, [id])).rows[0];
-      if (c.n !== t.size || c.ready !== c.n) throw new AppError(409, `ต้องมีผู้เล่นครบ ${t.size} คนและทุกคนกดพร้อมก่อน (ตอนนี้ ${c.n}/${t.size} คน พร้อม ${c.ready})`);
+      if (c.n < 4 || c.ready !== c.n) throw new AppError(409, `ต้องมีผู้เล่นอย่างน้อย 4 คนและทุกคนกดพร้อมก่อน (ตอนนี้ ${c.n} คน พร้อม ${c.ready})`);
       const rounds = roundCount(c.n);
       await tx.query(`UPDATE tournament_entries SET status='active' WHERE tournament_id=$1 AND status='checked_in'`, [id]);
       await tx.query(`UPDATE tournaments SET status='running', rounds=$2, current_round=0, started_at=now() WHERE id=$1`, [id, rounds]);
@@ -228,7 +228,7 @@ export class Tournaments {
     return { now: Date.now(),
       tournament: { kind: (t.kind ?? 'official') as 'official' | 'friendly', season: (t.season ?? null) as string | null, isHost: !!pid && t.host_player_id === pid, hostName: (t.host_name ?? null) as string | null, id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
         settings: { prizes: cfg.prizes, prepSeconds: cfg.prepSeconds, betweenGameSeconds: cfg.betweenGameSeconds, turnSec: cfg.turnSec, cardRules: cfg.cardRules, rulesText: cfg.rulesText, plannedStart: cfg.plannedStart } },
-      players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid })),
+      players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid, host: e.player_id === t.host_player_id })),
       matches: matches.map(m => ({ id: m.id as string, round: m.round as number, slot: m.slot as number, bestOf: m.best_of as number, status: m.status as string, gameNo: m.game_no as number, wins: m.wins as number[],
         reason: (m.result_reason ?? null) as string | null, p0: (m.n0 ?? null) as string | null, p1: (m.n1 ?? null) as string | null, winner: m.winner_player_id ? (m.winner_player_id === m.p0 ? m.n0 : m.n1) as string : null,
         winSeat: (m.winner_player_id ? (m.winner_player_id === m.p0 ? 0 : 1) : null) as 0 | 1 | null, mine: !!pid && (m.p0 === pid || m.p1 === pid),

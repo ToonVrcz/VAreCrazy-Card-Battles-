@@ -104,3 +104,18 @@ describe('play.html tournament pages (Task 12)', () => {
     });
   });
 });
+
+describe('friendly room: two-sided bracket (owner 2026-12-23)', () => {
+  it('friendly rooms draw the two-sided tree, official events keep the round columns', () => {
+    expect(fn('bracketHtml')).toContain("t.kind==='friendly')return tnTree(d)");
+    expect(fn('tnTree')).toContain('tnCell(');
+    expect(fn('tnTree')).not.toContain('innerHTML');
+  });
+  it('the host can start with 4 or more ready players, the room does not have to be full', () => {
+    expect(fn('tourneyAction')).toContain('pl.length>=4&&rdy===pl.length');
+    expect(html).not.toContain('เจ้าของห้องกดเริ่มเมื่อห้องเต็ม');
+  });
+  it('uses the arena background', () => {
+    expect(html).toContain("url(/assets/tournament/arena-bg.webp)");
+  });
+});

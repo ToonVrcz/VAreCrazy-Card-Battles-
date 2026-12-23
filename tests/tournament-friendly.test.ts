@@ -23,12 +23,12 @@ describe('friendly tournament rooms (player-created, no prizes)', () => {
     await expect(w.tour.createFriendly(K(1), { name: 'B', size: 4 })).rejects.toMatchObject({ code: 409 });
     await w.tour.hostCancel(K(1), id);
   });
-  it('only the host starts, and only when the room is full and everybody pressed ready', async () => {
+  it('only the host starts, and only with 4 or more players who all pressed ready', async () => {
     const { id } = await w.tour.createFriendly(K(2), { name: 'เต็มก่อนเริ่ม', size: 4 });
     await w.tour.checkIn(K(2), id, w.deck, []);
     await expect(w.tour.hostStart(K(2), id)).rejects.toMatchObject({ code: 409 });          // 1/4
     for (const i of [3, 4, 5]) await w.tour.register(K(i), id);
-    await expect(w.tour.hostStart(K(2), id)).rejects.toMatchObject({ code: 409 });          // full but nobody else ready
+    await expect(w.tour.hostStart(K(2), id)).rejects.toMatchObject({ code: 409 });          // 4 inside but nobody else ready
     for (const i of [3, 4]) await w.tour.checkIn(K(i), id, w.deck, []);
     await expect(w.tour.hostStart(K(2), id)).rejects.toMatchObject({ code: 409 });          // 3/4 ready
     await w.tour.checkIn(K(5), id, w.deck, []);

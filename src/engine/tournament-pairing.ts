@@ -32,6 +32,18 @@ export function pairRound(players: string[], hadBye: ReadonlySet<string>, rnd: (
   return { pairs, bye };
 }
 
+/** Fixed bracket of friendly rooms (owner 2026-12-23): one random draw at the start, then winners follow the lines. Returns the first-round slots in bracket order, in the
+ *  standard seeding order of the next power of two, so the empty places (BYE) are spread out and never meet each other. */
+export function seedBracket(players: string[], rnd: (n: number) => number): [string, string | null][] {
+  const a = [...players];
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  let order = [1];
+  while (order.length < a.length) { const n = order.length * 2; order = order.flatMap(s => [s, n + 1 - s]); }
+  const out: [string, string | null][] = [];
+  for (let i = 0; i < order.length; i += 2) out.push([a[order[i] - 1], a[order[i + 1] - 1] ?? null]);
+  return out;
+}
+
 export interface RoundPlan { round: number; players: number; matches: number; byes: number; bestOf: 1 | 3 }
 
 /** Every round of a `size`-player event: who is left, how many matches, how many byes (the odd one out), and the format. */
@@ -41,6 +53,16 @@ export function planTournament(size: number): RoundPlan[] {
   for (let r = 1; r <= rounds; r++) {
     out.push({ round: r, players: left, matches: Math.floor(left / 2), byes: left % 2, bestOf: bestOfFor(r, rounds) });
     left = Math.ceil(left / 2);
+  }
+  return out;
+}
+
+/** The same overview for a fixed bracket: all BYEs are in round 1, later rounds are full. */
+export function planBracket(size: number): RoundPlan[] {
+  const rounds = roundCount(size), first = size - 2 ** (rounds - 1), out: RoundPlan[] = [];
+  for (let r = 1; r <= rounds; r++) {
+    const full = 2 ** (rounds - r);
+    out.push({ round: r, players: r === 1 ? size : full * 2, matches: r === 1 ? first : full, byes: r === 1 ? full * 2 - size : 0, bestOf: bestOfFor(r, rounds) });
   }
   return out;
 }
