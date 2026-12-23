@@ -30,7 +30,8 @@ async function playAll(id: string, rnd: (n: number) => number) {
   throw new Error('tournament did not finish');
 }
 
-async function checks(id: string, n: number, prized: boolean) {
+/** `fixed` = friendly room with a fixed bracket: every BYE is in round 1, one for each empty place of the power-of-two bracket. */
+async function checks(id: string, n: number, prized: boolean, fixed = false) {
   const [t] = await q(`SELECT * FROM tournaments WHERE id=$1`, [id]);
   expect(t.status).toBe('finished'); expect(t.champion_player_id).toBeTruthy();
   const ms = await q(`SELECT * FROM tournament_matches WHERE tournament_id=$1 ORDER BY round, slot`, [id]);
@@ -38,7 +39,7 @@ async function checks(id: string, n: number, prized: boolean) {
   for (const r of new Set(ms.map(m => m.round))) {
     const inRound = ms.filter(m => m.round === r), ps = inRound.flatMap(m => [m.p0, m.p1]).filter(Boolean);
     expect(new Set(ps).size).toBe(ps.length);                                              // nobody twice in a round
-    expect(inRound.filter(m => m.result_reason === 'bye').length).toBeLessThanOrEqual(1);   // at most one bye per round
+    expect(inRound.filter(m => m.result_reason === 'bye').length).toBeLessThanOrEqual(fixed ? (r === 1 ? 2 ** Math.ceil(Math.log2(n)) - n : 0) : 1);   // random draw: one per round at most
   }
   const byes = new Map<string, number>(); for (const m of ms.filter(m => m.result_reason === 'bye')) byes.set(m.winner_player_id, (byes.get(m.winner_player_id) ?? 0) + 1);
   expect(Math.max(0, ...byes.values())).toBeLessThanOrEqual(1);                              // nobody got a second bye
@@ -73,7 +74,7 @@ describe('full tournaments finish through the service layer', () => {
     for (const p of w.players.slice(1, 6)) { await w.tour.register(p.key, id); await w.tour.checkIn(p.key, id, w.deck, []); }
     expect(await w.tour.hostStart(w.players[0].key, id)).toMatchObject({ players: 6, rounds: 3 });
     await playAll(id, seeded(4242));
-    await checks(id, 6, false);
+    await checks(id, 6, false, true);
     expect(await q(`SELECT id, points, vrcoin FROM players ORDER BY id`)).toEqual(before);
   }, 240_000);
 });
