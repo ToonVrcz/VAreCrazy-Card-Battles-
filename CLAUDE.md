@@ -58,7 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-23, Tournament Arena UI on branch `feat/tournament-arena`: NOT deployed, waiting for Toon)
+## Status (2026-12-23, Tournament Arena UI + match page DEPLOYED, web only; tournament switch is ON)
+Rollback: previous Vercel deployment `dpl_3gHDuj2UmN9381J1L8fWz1h6vuFB`.
 Web only (no migration, no edge change). New `assets/tournament/arena.css` (bump `?v=` when replaced); room = header/info panel/roster/docked actions; bracket = round headers, match cards, LIVE/watch, zoom; champion panel. Checked by `scripts/tournament-arena-e2e.cjs` (sizes 4-32, desktop + phone). Needs server work (not built, owner to decide): lobby spectators + count, private room code, Host-only mode + remove player, player avatars in bracket. Same day: competitors are moved to a two-player match page once per game (`TNSEEN`), any pair in the bracket opens `tnMatch` (watch when playing), leaving a match returns to the tournament. Owner asked about card bans for friendly rooms: level limit exists, ban list is admin-only (needs edge change, waiting for his answer). Owner 2026-12-23: prize rule stays as is (Epic+, not Coin); prize lock still undecided. Tournament switch is ON in production.
 
 ## Status (2026-12-23, tournament card prizes DEPLOYED: web + edge `api` v93 + migration 104)
