@@ -27,6 +27,9 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
           const f = await p.evaluate(() => { const r = [...document.querySelectorAll('.ohand img')].map(e => e.getBoundingClientRect()), b = document.querySelector('.pers .pln').getBoundingClientRect(); return { l: Math.min(...r.map(x => x.left)), r: Math.max(...r.map(x => x.right)), bl: b.left, br: b.right, vw: innerWidth } });
           ok(`${name}: ${n} cards stay inside the board width`, f.l >= Math.max(0, f.bl) - 1 && f.r <= Math.min(f.vw, f.br) + 1, JSON.stringify(f)); }
         await p.screenshot({ path: `/tmp/oh10-${name}.png` });
+        // a draw must fly into the new back, then leave it visible
+        await p.waitForTimeout(900); const d = await p.evaluate(async () => { const h = G.players[1].hand; G.players[1].hand = h.slice(0, 4); render(); await new Promise(r => setTimeout(r, 900)); G.players[1].hand = h.slice(0, 5); render(); const last = () => document.querySelector('.ohand img:last-child'); await new Promise(r => setTimeout(r, 60)); const mid = last().style.visibility; await new Promise(r => setTimeout(r, 900)); return { mid, end: last().style.visibility } });
+        ok(name + ': draw flies into the new back', d.mid === 'hidden' && d.end !== 'hidden', JSON.stringify(d));
       }
       await ctx.close();
     }

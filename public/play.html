@@ -1328,7 +1328,7 @@ function numTween(){if(!G)return;const k=(ON?ON.code:'bot')+':'+G.seed,lv=animLe
  NT={k,v,bars}}
 let MOT=null;
 function motRect(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0&&r.height>0?r:null}
-function motSrc(side,kind){const o=side===0?(kind==='deck'?(motRect('[data-dk]')||motRect('#dkb')):(motRect('.hand')||motRect('#dkb'))):(motRect('.hcl')||motRect('.ho')||motRect('.bar.ho'));if(o)return o;return{left:innerWidth/2-20,top:side===0?innerHeight-60:4,width:40,height:20}}
+function motSrc(side,kind){const o=side===0?(kind==='deck'?(motRect('[data-dk]')||motRect('#dkb')):(motRect('.hand')||motRect('#dkb'))):(motRect('.ohand img:last-child')||motRect('.hcl')||motRect('.ho')||motRect('.bar.ho'));if(o)return o;return{left:innerWidth/2-20,top:side===0?innerHeight-60:4,width:40,height:20}}
 function motFly(el,from,face,key,essential){if(!el)return;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return;const prev=el.style.visibility;
  let g=null,an=null;const ms=essential?380:300;
  ANQ.add({key,kind:'card-move',tier:'quick',prio:PR.move,ms:ms+40,reducedMs:140,essential:true,lane:'par',
@@ -1351,7 +1351,7 @@ function cardMotion(){if(!G||animLevel()==='off')return;const k=(ON?ON.code:'bot
   if(gone&&!born.length&&dh<=0&&st.grave[side]>old.grave[side]){[...oU].filter(u=>!nU.has(u)).forEach(u=>{const m=old.rc.get(String(u));if(m)motGone(side,m.r,m.src,'des:'+st.k+':'+u)});continue}
   if(born.length&&!gone){born.forEach((u,i)=>{const el=document.querySelector('.pln .c[data-uid="'+u+'"]');const un=G.players[side].field.find(x=>x&&x.uid===u);if(el)motFly(el,motSrc(side,'hand'),el.querySelector('img')?el.querySelector('img').src:null,'sum:'+st.k+':'+u,true)})}
   else if(dh>0&&!born.length&&!gone&&side===0){const hs=[...document.querySelectorAll('.hand .c')].slice(-dh);hs.forEach((el,i)=>motFly(el,motSrc(0,'deck'),el.querySelector('img')?el.querySelector('img').src:null,'drw:'+st.k+':'+st.turn+':'+old.hand[0]+':'+i,false))}
-  else if(dh>0&&!born.length&&!gone&&side===1){const t=document.querySelector('.hcl')||document.querySelector('.ho');if(t){const r=t.getBoundingClientRect();if(r.width>0){const ghost={style:{},getBoundingClientRect:()=>({left:r.left+r.width/2-14,top:r.top+r.height/2-19,width:28,height:38})};motFly(ghost,{left:r.left+r.width/2-60,top:r.top-30,width:28,height:38},'/assets/card-back.jpg','drw1:'+st.k+':'+st.turn+':'+old.hand[1],false)}}}}}
+  else if(dh>0&&!born.length&&!gone&&side===1){const nb=motRect('.ohand img:last-child')&&document.querySelector('.ohand img:last-child'),t=document.querySelector('.hcl')||document.querySelector('.ho');if(nb)motFly(nb,motRect('[data-od]')||motRect('.bar.ho')||nb.getBoundingClientRect(),'/assets/card-back.jpg','drw1:'+st.k+':'+st.turn+':'+old.hand[1],false);else if(t){const r=t.getBoundingClientRect();if(r.width>0){const ghost={style:{},getBoundingClientRect:()=>({left:r.left+r.width/2-14,top:r.top+r.height/2-19,width:28,height:38})};motFly(ghost,{left:r.left+r.width/2-60,top:r.top-30,width:28,height:38},'/assets/card-back.jpg','drw1:'+st.k+':'+st.turn+':'+old.hand[1],false)}}}}}
 /** Skill-ready prompt: when one of my units has a summon/evolve skill waiting (u.pend), offer "use" or "later" once; the field menu still works after "later". */
 const SKP=new Set();
 function skPrompt(){const old=document.getElementById('skp');
@@ -1466,7 +1466,7 @@ function xpReset(){XPV.reset(xpTier());XPN=0;XPT0=0;XPB=true}
 document.addEventListener('pointerdown',()=>{try{ANQ.skipCinematic()}catch(x){}},true);
 const lpw=v=>Math.max(0,Math.min(100,+v||0));
 function pileH(cls,pos,n,label,g,evo){return`<div class="lo pile ${esc(cls)}" style="${esc(pos)}" ${g===''?'':`data-g="${+g}"`}><span class="pbk${evo?' evo':''}"><b>${esc(n)}</b></span><em>${esc(label)}</em></div>`}
-function piles(me,en,SP){return pileH('','left:190px;top:34px',en.grave.length,'สุสาน',1)+pileH('','right:190px;top:34px',en.deck.length,'เด็ค · มือ '+en.hand.length,'')+(en.extra?pileH('','left:30px;top:244px',en.extra.length,'อีโว','',1):'')
+function piles(me,en,SP){return pileH('','left:190px;top:34px',en.grave.length,'สุสาน',1)+pileH('','right:190px;top:34px',en.deck.length,'เด็ค · มือ '+en.hand.length,'').replace('class="lo pile','data-od="1" class="lo pile')+(en.extra?pileH('','left:30px;top:244px',en.extra.length,'อีโว','',1):'')
   +(me.extra&&!SP?pileH('exp','right:30px;top:548px',me.extra.length,'อีโว','',1):'')+pileH('','left:190px;top:784px',me.grave.length,'สุสาน',0)+pileH('','right:190px;top:784px',me.deck.length,'เด็ค','').replace('class="lo pile','data-dk="1" class="lo pile')}
 function selCard(){if(!SELD)return null;const s=SELD.z==='x'?1:0;let c=null,u=null;if(SELD.z==='h')c=G.players[0].hand[SELD.i];else{u=G.players[s].field[SELD.i];c=u&&u.card}
  if(!c||c.id!==SELD.id){SELD=null;return null}return{c,u}}
