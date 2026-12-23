@@ -51,15 +51,19 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
-## Player card prizes in friendly tournament rooms (2026-12-23: BUILT on `feat/tournament-card-prizes`, NOT deployed)
-Deploy = migration 104 + edge + web. Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPrizeBox`; tests `tests/tournament-card-prizes.test.ts`, `scripts/tournament-prizes-e2e.cjs`. The host may change or take back the prize until the room starts. Rules (owner: "เอาตามแนะนำ"; not gambling: no entry fee):
+## Player card prizes in friendly tournament rooms (2026-12-23: DEPLOYED)
+Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPrizeBox`; tests `tests/tournament-card-prizes.test.ts`, `scripts/tournament-prizes-e2e.cjs`. The host may change or take back the prize until the room starts. Rules (owner: "เอาตามแนะนำ"; not gambling: no entry fee):
 - Host puts up own cards as the prize: Epic or higher, and only copies NOT obtained with Coin (ledger records the source). Escrowed from the host's collection; returned if the room is cancelled.
 - Needs at least 4 real players; no bots in a prize room.
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-23, tournament card prizes DEPLOYED: web + edge `api` v93 + migration 104)
+Next new migration = 105. Edge `api` v93 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s79` (commit 4454cab); rollback refs, do not delete: `s78` (v92), `s77`. Merged `feat/tournament-card-prizes`. Full suite passed (4 shards). Rules in the card-prize section above. Host can change/take back the prize until start (owner not yet asked to lock it). Tournament switch still OFF.
+- Rollback: cancel or finish prize rooms first, then edge s78 + previous Vercel deployment, then down migration 104 (returns held copies).
+
 ## Status (2026-12-23, tournament bots DEPLOYED: web + edge `api` v92 + migration 103)
-Next new migration = 104. Edge `api` v92 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s78` (commit 516555b); rollback refs, do not delete: `s77` (v91), `s76`. Merged `feat/tournament-bots`. Full suite passed (4 shards, 1131 pass, 1 skipped).
+Edge `api` v92 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s78` (commit 516555b); rollback refs, do not delete: `s77` (v91), `s76`. Merged `feat/tournament-bots`. Full suite passed (4 shards, 1131 pass, 1 skipped).
 - Friendly rooms only: host adds bots (easy/normal/hard/random), fills empty places, removes them. Bots are `players.is_bot` rows created on first use (hidden from admin player list), use story library decks, may play any card; bot-vs-bot is decided at once (weights 1/2/3).
 - Rollback: edge s77 + previous Vercel deployment, then down migration 103.
 - NEXT: player card prizes (section above), owner approved.
