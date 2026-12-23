@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
 import { validateRuleValue } from '../src/engine/config';
-import { Economy, LOGIN_REWARDS, PITY_AT, DRAW_RATES, DRAW_TIERS, weightedTier } from '../src/server/economy';
+import { Economy, LOGIN_REWARDS, PITY_AT, RARE_PITY_AT, DRAW_RATES, DRAW_TIERS, weightedTier } from '../src/server/economy';
 
 const setup = async () => {
   const db = new PGlite(); await migrateUp(db);
@@ -48,8 +48,8 @@ const addTier = async (db: PGlite) => {
     ('SPL-SIG1','ซิกเนเจอร์','spell','x',300,'published','{"kind":"spell","link":"CHAR-15","ops":[{"op":"buff","who":"link","stat":"atk","amount":5,"until":"turn"}]}'::jsonb,false,'common')`);
 };
 describe('draw power tiers + epic pity', () => {
-  it('5 tiers, rates sum to 100 and the per-card chance falls as the tier rises; pity threshold is 30; rates are not exposed by the API', async () => {
-    expect(DRAW_RATES).toEqual({ common: 58, uncommon: 24, rare: 12, epic: 4.5, legendary: 1.5 }); expect(PITY_AT).toBe(30);
+  it('5 tiers, rates sum to 100 and the per-card chance falls as the tier rises; pity threshold is 25; rates are not exposed by the API', async () => {
+    expect(DRAW_RATES).toEqual({ common: 58, uncommon: 24, rare: 12, epic: 4.5, legendary: 1.5 }); expect(PITY_AT).toBe(25); expect(RARE_PITY_AT).toBe(10);
     expect(Object.values(DRAW_RATES).reduce((a, b) => a + b, 0)).toBe(100);
     const { eco, key, db } = await setup(); await addTier(db);
     expect(JSON.stringify(await eco.drawInfo(key))).not.toContain('rates');
@@ -68,10 +68,17 @@ describe('draw power tiers + epic pity', () => {
     expect(info.pool.map((c: any) => c.tier).reduce((a: any, t: string) => (a[t] = (a[t] || 0) + 1, a), {})).toEqual({ common: 40, rare: 1, epic: 1 });
     expect(info.pool.some((c: any) => c.id === 'SPL-SIG1')).toBe(false);
   });
-  it('at 29 draws without an epic+ card the next draw is epic or legendary and the counter resets', async () => {
+  it('at 24 draws without an epic+ card the next draw is epic or legendary and the counter resets', async () => {
     const { eco, key, db } = await setup(); await addTier(db);
-    await db.exec(`UPDATE players SET draw_pity=29, points=100000`);
+    await db.exec(`UPDATE players SET draw_pity=24, points=100000`);
     const r = await eco.draw(key, 1); expect(['epic', 'legendary']).toContain(r.cards[0].tier); expect(r.pity).toBe(0);
+  });
+  it('at 9 draws below rare the next is rare or better; no 10 draws in a row stay below rare', async () => {
+    const { eco, key, db } = await setup(); await addTier(db);
+    await db.exec(`UPDATE players SET draw_rare_pity=9, points=100000`);
+    const r = await eco.draw(key, 1); expect(['rare', 'epic', 'legendary']).toContain(r.cards[0].tier); expect(r.rarePity).toBe(0);
+    let run = 0, max = 0; for (let i = 0; i < 12; i++) for (const c of (await eco.draw(key, 10)).cards as any[]) { run = c.tier === 'common' || c.tier === 'uncommon' ? run + 1 : 0; max = Math.max(max, run); }
+    expect(max).toBeLessThanOrEqual(9); expect((await eco.drawInfo(key)).rarePityAt).toBe(10);
   });
   it('a rare card does not reset the pity counter; 120 draws give all 3 copies of the epic card; max 3 copies per card', async () => {
     const { eco, key, db } = await setup(); await addTier(db);
