@@ -2503,6 +2503,11 @@ function toggleBgm(){bgmOn=!bgmOn;try{localStorage.setItem('vcz_bgm',bgmOn?'1':'
 document.getElementById('bgb').onclick=toggleBgm;bgmSync();
 ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,function f(){bgmPlay();if(!BGM.paused)['pointerdown','keydown','touchend'].forEach(e2=>removeEventListener(e2,f))},{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)BGM.pause();else bgmPlay()});
+/* Online games (every mode): leaving the app while the result screen is up counts as pressing its exit button, so coming back does not land on a stale result (owner 2026-12-23).
+   A result that was never on screen is still shown; a rematch the player asked for keeps the screen. */
+const overExit=()=>ON&&!ON.campaign&&G&&G.winner!==null&&!(ON.rm&&ON.rm.you)?document.getElementById('again'):null;
+let GOSEEN=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){GOSEEN=!!overExit();return}const b=GOSEEN&&overExit();GOSEEN=false;if(b)b.click()});
 document.getElementById('fsb').onclick=()=>toggleFs();
 function toggleFs(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=el.requestFullscreen||el.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
  if(on)window.__fsOff=1;
