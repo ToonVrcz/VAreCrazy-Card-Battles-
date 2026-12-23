@@ -142,3 +142,39 @@ describe('friendly room: card prizes (owner 2026-12-23)', () => {
     expect(fn('tnSlots')).toContain('!(d.cardPrizes||[]).length');
   });
 });
+
+describe('tournament arena (owner 2026-12-23)', () => {
+  const css = readFileSync(new URL('../assets/tournament/arena.css', import.meta.url), 'utf8');
+  it('the room and bracket parts are built from data with safe DOM calls', () => {
+    for (const n of ['tnSlots', 'tnBanner', 'tnInfo', 'tnCell', 'tnTree', 'tnChampion', 'bracketHtml']) {
+      expect(fn(n), n).not.toBe('');
+      expect(fn(n), n).not.toContain('innerHTML');
+    }
+  });
+  it('the styles are a separate file and no mockup picture is used as the screen', () => {
+    expect(html).toContain('/assets/tournament/arena.css');
+    for (const cls of ['.ta-slot', '.ta-m', '.ta-champ', '.ta-win', '.ta-zoom']) expect(css, cls).toContain(cls);
+    expect(css).not.toMatch(/url\(/);
+  });
+  it('a finished room shows the champion with a way back', () => {
+    expect(fn('tnChampion')).toContain('tourneyList()');
+    expect(fn('tourneyView')).toContain('tnChampion(d)');
+  });
+});
+
+describe('match page (owner 2026-12-23)', () => {
+  it('competitors are moved to their two-player page once per game', () => {
+    expect(fn('tourneyView')).toContain('TNSEEN');
+    expect(fn('tourneyPrep')).toContain('tnVs(');
+  });
+  it('anyone can open a pair from the bracket, and watch it while it is being played', () => {
+    expect(fn('tnCell')).toContain('tnMatch(');
+    expect(fn('tnMatch')).toContain('tnVs(');
+    expect(fn('tnMatch')).toContain('spectateRoom(');
+    expect(fn('tnMatch')).not.toContain('innerHTML');
+  });
+  it('leaving a tournament match comes back to the tournament', () => {
+    expect(fn('spectateRoom')).toContain('tn:');
+    expect(fn('leaveRoom')).toContain('tourneyView(');
+  });
+});

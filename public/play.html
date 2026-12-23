@@ -839,14 +839,11 @@ body.tnmine [data-tourney]{box-shadow:0 0 0 2px #ffd978;animation:tnpulse 1.4s i
 #tnv .tn-note{font-size:12px;color:#bba8d4;margin:6px 0}
 /* ---- Tournament hub (reference look: purple night, gold title, 4 streamers) ---- */
 #tnv{background:linear-gradient(rgba(14,6,34,.62),rgba(10,4,24,.84)),url(/assets/tournament/arena-bg.webp) center/cover no-repeat,#0c0519}
-#tnv .tn-zm{display:flex;gap:6px;justify-content:flex-end;margin:0 0 6px}#tnv .tn-zm button{min-height:36px;min-width:40px;border-radius:9px;border:1.5px solid #6b4aa0;background:#1b0b2edd;color:#fff;font:inherit;font-size:13px;padding:0 10px}
 #tnv .tbk{overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
 #tnv .tbk-in{display:flex;gap:18px;width:max-content;margin:0 auto;align-items:stretch}
 #tnv .tbk-c{width:136px;display:flex;flex-direction:column;gap:6px}#tnv .tbk-c.mid{width:160px}
 #tnv .tbk-b{flex:1;display:flex;flex-direction:column}
 #tnv .tbk-s{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;padding:5px 0;min-height:102px}
-#tnv .tbk .tn-m{background:#14082aee;font-size:12.5px}#tnv .tbk .tn-p span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#tnv .tbk .tn-m.tbd{opacity:.7}
 #tnv .tbk-c.l .tbk-s.up::after,#tnv .tbk-c.l .tbk-s.dn::after,#tnv .tbk-c.r .tbk-s.up::after,#tnv .tbk-c.r .tbk-s.dn::after{content:'';position:absolute;width:9px;height:50%;border:0 solid #e8b95a}
 #tnv .tbk-s.up::after{top:50%;border-top-width:2px!important}#tnv .tbk-s.dn::after{bottom:50%;border-bottom-width:2px!important}
 #tnv .tbk-c.l .tbk-s.up::after,#tnv .tbk-c.l .tbk-s.dn::after{left:100%;border-right-width:2px!important}
@@ -855,60 +852,6 @@ body.tnmine [data-tourney]{box-shadow:0 0 0 2px #ffd978;animation:tnpulse 1.4s i
 #tnv .tbk-c.l .tbk-s.one::after{left:100%}#tnv .tbk-c.r .tbk-s.one::after{right:100%}
 #tnv .tbk-c.l .tbk-s.in::before,#tnv .tbk-c.r .tbk-s.in::before{content:'';position:absolute;top:50%;width:9px;border-top:2px solid #e8b95a}
 #tnv .tbk-c.l .tbk-s.in::before{right:100%}#tnv .tbk-c.r .tbk-s.in::before{left:100%}
-#tnv .tbk-champ{text-align:center;background:linear-gradient(#4a2a78ee,#1b0b2eee);border:2px solid #ffd978;border-radius:12px;padding:8px 6px;margin-bottom:8px;box-shadow:0 0 18px #ffd97855}
-#tnv .tbk-champ i{display:block;font-style:normal;font-size:26px}#tnv .tbk-champ b{display:block;color:#ffd978;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tnv .tn-hub{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-#tnv .tn-hero{position:relative;flex:0 0 auto;height:132px;overflow:hidden;border-bottom:2px solid #d8aa3f66;background:radial-gradient(60% 90% at 78% 8%,#7a3fd3aa,#0000 70%),radial-gradient(40% 50% at 86% 24%,#e8d6ffcc 0 9%,#0000 10%),linear-gradient(#25104a,#120726)}
-#tnv .tn-faces{position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;height:100%;pointer-events:none}
-#tnv .tn-faces img{height:78%;margin-left:-14px;filter:drop-shadow(0 4px 8px #000a)}#tnv .tn-faces img:first-child{margin-left:2px;height:66%}#tnv .tn-faces img:nth-child(2){height:100%;z-index:2}
-#tnv .tn-ht{position:absolute;right:8px;top:6px;left:46%;text-align:center}
-#tnv .tn-crown{font-size:22px;line-height:1;filter:drop-shadow(0 0 8px #ffc94d)}
-#tnv .tn-title{font-weight:800;font-size:25px;line-height:1.05;font-style:italic;background:linear-gradient(#fff3c4,#ffc94d 55%,#c58a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2a00)}
-#tnv .tn-sub{font-size:10px;color:#e6d8ff;margin-top:2px}
-#tnv .tn-hacts{flex:0 0 auto;display:flex;gap:8px;padding:8px 10px;background:#12091f}
-#tnv .tn-btn{flex:1;min-height:44px;border-radius:12px;border:2px solid #d8aa3f;background:linear-gradient(#6a2fc4,#3b157a);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:inset 0 0 12px #b98cff55,0 0 10px #8a4cff55}
-#tnv .tn-btn.gold{background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500}
-#tnv .tn-btn.ghost{background:#1b0b2e;color:#ffd978}
-#tnv .tn-nav{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#12091f;border-bottom:1px solid #3a2358}
-#tnv .tn-nav button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid #3a2358;background:#1b0b2e;color:#d9cbe8;font:inherit;font-size:13px}
-#tnv .tn-nav button.on{border-color:#ffd978;color:#ffd978;background:linear-gradient(#3b1a6e,#241238);font-weight:700}
-#tnv .tn-main{flex:1 1 auto;min-height:0;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch;display:grid;gap:10px;grid-template-columns:1fr;align-content:start}
-#tnv .tn-pn{border:1.5px solid #d8aa3f88;border-radius:12px;padding:8px 10px;background:linear-gradient(#21103f,#150a2b);box-shadow:inset 0 0 18px #6a2fc433}
-#tnv .tn-pn h3{margin:0 0 6px;font-size:14px;color:#ffd978;text-align:center}
-#tnv .tn-pn .rw{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px solid #ffffff12}#tnv .tn-pn .rw:last-child{border:0}
-#tnv .tn-pn .rw b{color:#ffd978}
-#tnv .tn-seas{text-align:center}
-#tnv .tn-seas .bd{display:inline-block;padding:2px 18px;background:linear-gradient(#5a2aa8,#3b157a);border:1.5px solid #d8aa3f;border-radius:6px;color:#ffd978;font-weight:800;font-size:15px}
-#tnv .tn-seas .st{margin-top:6px;display:inline-block;padding:3px 14px;border-radius:99px;border:1.5px solid #58d68d;color:#8be9b0;font-size:13px;background:#0e2a1a}
-#tnv .tn-seas .st.live{border-color:#ff6b6b;color:#ff9b9b;background:#2a0e12}#tnv .tn-seas .st.off{border-color:#7a6a99;color:#bba8d4;background:#1b0b2e}
-#tnv .tn-brk{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0}
-#tnv .tn-bc{display:flex;flex-direction:column;justify-content:space-around;gap:6px;align-self:stretch}
-#tnv .tn-bc i{display:block;width:44px;height:20px;border-radius:4px;background:#4a2a8a;border:1px solid #b98cff}
-#tnv .tn-bx{font-size:30px;filter:drop-shadow(0 0 8px #ffc94d)}
-#tnv .tn-champs{display:flex;justify-content:space-around;gap:6px}
-#tnv .tn-ch{text-align:center;font-size:12px;min-width:0;flex:1}
-#tnv .tn-ch .av{width:52px;height:52px;border-radius:50%;margin:0 auto 3px;border:2.5px solid #d8aa3f;background:#2a1448 center/cover;display:flex;align-items:center;justify-content:center;font-size:20px;color:#7a6a99;overflow:hidden;box-shadow:0 0 10px #d8aa3f66}
-#tnv .tn-ch .av img{width:100%;height:100%;object-fit:cover}
-#tnv .tn-ch.em .av{border-color:#5a4a7a;box-shadow:none}
-#tnv .tn-ch span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tnv .tn-cta{border-radius:12px;padding:12px;text-align:center;background:linear-gradient(120deg,#4a1d9a,#7a3fd3 50%,#3b157a);border:1.5px solid #d8aa3f;color:#fff;font-weight:700}
-#tnv .tn-cta small{display:block;color:#ffd978;font-size:15px;margin-top:2px}
-#tnv .tn-room{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:linear-gradient(#241238,#170a2b);border:1.5px solid #3a2358;border-radius:12px;padding:8px 10px;color:#fff;font:inherit}
-#tnv .tn-room img{width:46px;height:46px;object-fit:contain;flex:0 0 auto}
-#tnv .tn-room .m{flex:1;min-width:0}#tnv .tn-room .m b{display:block;color:#ffd978;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tnv .tn-room .go{flex:0 0 auto;padding:6px 12px;border-radius:9px;background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500;font-weight:700;font-size:13px}
-#tnv .tn-hall{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-#tnv .hl-s,.hl-s{border:1.5px solid #d8aa3f88;border-radius:12px;padding:8px;background:linear-gradient(#21103f,#150a2b)}
-.hl-s h4{margin:0 0 2px;font-size:14px;color:#ffd978;text-align:center}.hl-s small{display:block;text-align:center;color:#bba8d4;font-size:11px;margin-bottom:6px}
-.hl-pd{display:flex;justify-content:space-around;align-items:flex-end;gap:4px}
-.hl-p{text-align:center;font-size:12px;flex:1;min-width:0}.hl-p span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hl-p .a{width:46px;height:46px;border-radius:50%;margin:0 auto 2px;border:2.5px solid #c9c9d6;background:#2a1448;overflow:hidden}.hl-p .a img{width:100%;height:100%;object-fit:cover}
-.hl-p.p1 .a{width:58px;height:58px;border-color:#ffd978;box-shadow:0 0 12px #ffc94daa}.hl-p.p3 .a{border-color:#c98a4a}
-.tn-enter{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;width:100%;min-height:78px;margin:2px 0 8px;padding:6px 78px;line-height:1.25;border-radius:14px;border:2px solid #ffe08a;background:linear-gradient(#6a2fc4,#3b157a 60%,#2a0e5e);color:#ffe9a8;font:inherit;font-weight:800;font-size:17px;overflow:hidden;box-shadow:0 0 16px #8a4cffaa,inset 0 0 14px #c9a2ff55}
-.tn-enter small{display:block;font-weight:400;font-size:11px;color:#e6d8ff}
-.tn-enter .ef{position:absolute;bottom:0;display:flex;height:100%;align-items:flex-end;pointer-events:none}.tn-enter .ef.l{left:2px}.tn-enter .ef.r{right:2px}
-.tn-enter .ef img{height:86%;margin:0 -8px;filter:drop-shadow(0 2px 4px #000a)}
-.tn-halltt{text-align:center;color:#ffd978;font-weight:700;font-size:14px;margin:6px 0}
 #tnv .tn-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 #tnv .tn-slot{border:1.5px dashed #4a3470;border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;background:#150a2b;min-height:84px}
 #tnv .tn-pz{margin-bottom:10px}#tnv .tn-pzl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}#tnv .tn-pzc{min-height:40px;display:inline-flex;align-items:center;padding:4px 12px;border-radius:12px;background:#1b0b2e;border:1.5px solid #b26bff;color:#f1e6ff;font:inherit;font-size:13px}#tnv .tn-pzc.legendary{border-color:#ffcb45;color:#ffe7a8}#tnv .tn-pzc.on{background:#4a2a10;box-shadow:0 0 0 2px #ffd978 inset}#tnv button.tn-pzc{cursor:pointer}
@@ -1071,7 +1014,8 @@ body.ingame.land.pc .bn{left:22px;top:12px;width:240px;height:82px;padding:4px 8
 body.ingame.land.pc .hint{left:22px;top:106px;width:240px;height:182px;max-height:182px;flex-direction:column;gap:6px;padding:6px 10px;font-size:17px;line-height:1.35;text-align:center;overflow:auto}
 body.ingame.land.pc #app,body.ingame.land.phl.pc #app{background:url(/assets/lobby/ui/logo-landscape.webp) 1336px 52px/250px 113px no-repeat,url(/assets/lobby/char/vrcz-table.webp) 491px -8px/690px 345px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
 body.ingame.land.pc #bde{left:auto;right:22px;top:8px;transform:none}
-</style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
+</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=1">
+</head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
 /* themed Fusion result cards (not real cards: only so art/name resolve for a fused unit) */
@@ -1767,7 +1711,7 @@ async function pollNow(){if(!ON)return;try{const r=await OA('/'+ON.code+'?since=
  if(!ON.started){ON.started=true;closeM();history.replaceState(null,'','/play')}
  if(NC.k!==ON.code){NC.k=ON.code;NC.reset(ON.code)}G=r.game;if(!snap)snap=take();render();tickTm();if(G.winner!==null){clearRoom();if(ON.spec)clearInterval(poll);else{ON.finAt=ON.finAt||Date.now();if(Date.now()-ON.finAt>600000)clearInterval(poll)}}}catch(e){}}
 function startPoll(){if(ON&&!ON.spec)trkStart('online',false);clearInterval(poll);pollNow();poll=setInterval(pollNow,1500)}
-function leaveRoom(){try{ANQ.skip()}catch(e){}clearInterval(poll);clearRoom();if(ON)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{});ON=null;G=null;snap=null;lobby()}
+function leaveRoom(){try{ANQ.skip()}catch(e){}clearInterval(poll);clearRoom();if(ON)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{});const back=ON&&ON.tn;ON=null;G=null;snap=null;lobby();if(back)tourneyView(back)}
 function roomGuide(){const R=ON.room,host=ON.seat===0&&!ON.spec,g=R.players[1],ok=g&&R.ready[1]&&g.here;
  if(ON.spec)return'คุณเป็นผู้ชม: ดูได้อย่างเดียว ไม่เห็นการ์ดบนมือของผู้เล่น เกมจะเริ่มเมื่อเจ้าของห้องกดเริ่ม';
  if(host)return!g?'ขั้นตอน: 1) ส่งรหัสหรือลิงก์ให้เพื่อน 2) รอเพื่อนเข้าห้อง 3) เมื่อเพื่อนกด "พร้อม" คุณกด "เริ่มเกม"':!g.here?'ผู้เล่นอีกคนหลุดการเชื่อมต่อ รอสักครู่หรือเชิญออกได้':!R.ready[1]?'รอผู้เล่นอีกคนกด "พร้อม" แล้วคุณจึงเริ่มเกมได้':'ทุกอย่างพร้อมแล้ว กด "เริ่มเกม" ได้เลย';
@@ -1806,7 +1750,7 @@ async function roomList(msg=''){$('#md').className='on';$('#md').innerHTML='<div
  <div class="acts"><button id="rrf">🔄 รีเฟรช</button></div></div>`;
  $('#sbk').onclick=()=>lobby();$('#rrf').onclick=()=>roomList();
  document.querySelectorAll('[data-jn]').forEach(el=>el.onclick=()=>joinRoom(el.dataset.jn));document.querySelectorAll('[data-wt]').forEach(el=>el.onclick=()=>spectateRoom(el.dataset.wt))}
-async function spectateRoom(code){try{const r=await OA('/'+code+'/spectate',{method:'POST'});ON={code:r.code,token:r.token,seat:0,spec:true};saveRoom();closeM();startPoll()}catch(e){roomList(e.message)}}
+async function spectateRoom(code,tid){try{const r=await OA('/'+code+'/spectate',{method:'POST'});ON={code:r.code,token:r.token,seat:0,spec:true,tn:tid||undefined};saveRoom();closeM();startPoll()}catch(e){if(tid){toast(e.message);tourneyView(tid)}else roomList(e.message)}}
 const GK='vcz_guide',guideSeen=()=>{try{return localStorage.getItem(GK)==='1'}catch(e){return true}},guideDone=()=>{try{localStorage.setItem(GK,'1')}catch(e){}};
 const NAVS=[['home','home','หน้าหลัก'],['deck','deck','เด็ค'],['col','col','คลังการ์ด'],['shop','shop','ร้านค้า'],['more','⋯','เพิ่มเติม']];
 const NAV=on=>`<div class="nav">${NAVS.map(n=>`<button data-nav="${n[0]}" class="${n[0]===on?'on':''}">${n[1]==="⋯"?"⋯":`<i class="vi vi-${esc(n[1])}"></i>`}<br>${n[2]}</button>`).join('')}</div>`;
@@ -2951,7 +2895,7 @@ const TNTIER={epic:'Epic',legendary:'Legendary'};let TNPZ=null;
 function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&&t.status==='checkin';
  if(t.kind!=='friendly'||(!list.length&&!host))return null;
  const box=tnE('div','tn-pz'),open=host&&TNPZ&&TNPZ.id===t.id,chip=(name,tier,extra,tag)=>{const c=tnE(tag||'span','tn-pzc '+tier,name+' · '+(TNTIER[tier]||tier)+(extra||''));return c};
- box.append(tnE('div','tn-sec','🎁 การ์ดรางวัลของแชมป์'));
+ box.append(tnE('div','tn-sec','🎁 การ์ดรางวัลของแชมป์'),tnE('div','tn-note',host?'ใส่การ์ดของคุณเป็นรางวัลได้ (ไม่บังคับ): แชมป์ได้การ์ดไป · ยกเลิกห้องหรือคุณชนะเอง การ์ดกลับคืน':'ชนะเลิศแล้วได้การ์ดเหล่านี้'));
  const row=tnE('div','tn-pzl');for(const p of list)row.append(chip(p.name,p.tier,p.status==='awarded'?' · มอบให้แชมป์แล้ว':p.status==='returned'?' · คืนเจ้าของแล้ว':''));
  box.append(list.length?row:tnE('div','tn-note','ยังไม่มีรางวัล'));
  if(!host)return box;
@@ -2975,13 +2919,27 @@ function tnBotBar(d){const t=d.tournament,bar=tnE('div','tn-bots'),sel=tnE('sele
  const full=d.players.filter(p=>p.status!=='removed').length>=t.size;
  const mk=(label,body)=>{const b=tnE('button','tn-go sec',label);b.disabled=full;b.onclick=async()=>{b.disabled=true;try{await tnPost(t.id,'bot-add',body())}catch(e){toast(e.message)}tourneyView(t.id)};return b};
  bar.append(sel,mk('+ เพิ่มบอท',()=>({level:TNBL})),mk('🤖 เติมที่ว่างด้วยบอท',()=>({level:TNBL,fill:true})));return bar}
-function tnSlots(d){const t=d.tournament,box=tnE('div'),pl=d.players.filter(p=>p.status!=='removed'),rdy=pl.filter(p=>p.status==='checked_in').length;
- box.append(tnE('div','tn-sec','ห้องรอ · อยู่ในห้อง '+pl.length+'/'+t.size+' · พร้อม '+rdy));if(t.isHost&&t.status==='checkin'&&t.kind==='friendly'&&!(d.cardPrizes||[]).length)box.append(tnBotBar(d));const g=tnE('div','tn-slots');
- for(let i=0;i<t.size;i++){const p=pl[i],s=tnE('div','tn-slot'+(p?(p.status==='checked_in'?' rdy':' in'):' em')+(p&&p.me?' me':'')),av=tnE('div','tn-sa'+(p?' c'+(i%4):''),p?([...p.name][0]||'?'):'?');
-  s.append(av,tnE('span','',p?(p.host&&t.kind==='friendly'?'👑 ':'')+p.name:'ว่าง'),tnE('span',p?(p.status==='checked_in'?'ok':'wt'):'wt',p?(p.bot?'บอท · '+TNBOT[p.bot]:p.status==='checked_in'?'✓ พร้อมแล้ว':'รอกดพร้อม…'):'รอผู้เล่น…'));
-  if(p&&p.bot&&t.isHost&&t.status==='checkin'){const x=tnE('button','tn-sx','✕');x.setAttribute('aria-label','ลบ '+p.name);x.onclick=async()=>{x.disabled=true;try{await tnPost(t.id,'bot-remove',{name:p.name})}catch(e){toast(e.message)}tourneyView(t.id)};s.append(x)}
+function tnAv(name,i,cls){return tnE('div','ta-av c'+(i%4)+(cls?' '+cls:''),name?([...name.replace(/^🤖\s*/,'')][0]||'?'):'?')}
+function tnSlots(d){const t=d.tournament,box=tnE('section','ta-roster'),pl=d.players.filter(p=>p.status!=='removed'),rdy=pl.filter(p=>p.status==='checked_in').length;
+ const hd=tnE('div','ta-rh');hd.append(tnE('h3','','👥 ผู้เล่น ('+pl.length+'/'+t.size+')'),tnE('span','ta-pill',t.status==='registration'?'⏳ เปิดรับสมัคร':pl.length<4?'⏳ รอผู้เล่น':'พร้อม '+rdy+'/'+pl.length));box.append(hd);
+ if(t.isHost&&t.status==='checkin'&&t.kind==='friendly'&&!(d.cardPrizes||[]).length)box.append(tnBotBar(d));const g=tnE('div','ta-slots');
+ for(let i=0;i<t.size;i++){const p=pl[i],s=tnE('div','ta-slot'+(p?(p.status==='checked_in'?' rdy':' in'):' em')+(p&&p.me?' me':'')+(p&&p.host&&t.kind==='friendly'?' host':''));
+  s.append(tnE('span','ta-no',String(i+1).padStart(2,'0')),tnAv(p&&p.name,i));const tx=tnE('div','ta-tx');tx.append(tnE('b','',p?p.name:'ว่าง'));
+  if(p&&p.host&&t.kind==='friendly')tx.append(tnE('span','ta-host','👑 HOST'));
+  tx.append(tnE('span','ta-st'+(p&&p.status==='checked_in'?' ok':''),p?(p.bot?'🤖 บอท · '+TNBOT[p.bot]:p.status==='checked_in'?'✓ พร้อม':'◷ รอกดพร้อม'):'รอผู้เล่น…'));s.append(tx);
+  if(p&&p.bot&&t.isHost&&t.status==='checkin'){const x=tnE('button','ta-x','✕');x.setAttribute('aria-label','ลบ '+p.name);x.onclick=async()=>{x.disabled=true;try{await tnPost(t.id,'bot-remove',{name:p.name})}catch(e){toast(e.message)}tourneyView(t.id)};s.append(x)}
   g.append(s)}
  box.append(g);return box}
+function tnBanner(t){const b=tnE('div','ta-banner'),f=(a)=>{const w=tnE('div','ta-faces');for(const u of a){const im=tnE('img');im.src=u;im.alt='';im.draggable=false;im.onerror=()=>im.remove();w.append(im)}return w};
+ const c=tnE('div','ta-title');c.append(tnE('h1','','TOURNAMENT ARENA'),tnE('p','',t.kind==='friendly'?'FRIENDLY TOURNAMENT':(t.season||'OFFICIAL TOURNAMENT')));b.append(f(TNCH.slice(0,2)),c,f(TNCH.slice(2)));return b}
+function tnInfo(d){const t=d.tournament,st=t.settings,cr=st.cardRules||{},fr=t.kind==='friendly',a=tnE('aside','ta-info');
+ a.append(tnE('span','ta-badge',fr?'🎮 ห้องกระชับมิตร':'🎪 กิจกรรมแอดมิน'),tnE('h2','',t.name));
+ if(fr){const h=tnE('div','ta-owner');h.append(tnAv(t.hostName,0,'sm'),tnE('span','','เจ้าของห้อง : '+(t.hostName||'—')));a.append(h)}
+ const dl=tnE('dl'),row=(k,v)=>dl.append(tnE('dt','',k),tnE('dd','',v));
+ row('👥 รับได้',t.size+' คน');row('🃏 เลเวลการ์ดสูงสุด','Lv.'+cr.maxLevel);row('🧰 จัดเด็ค',Math.round(st.prepSeconds/6)/10+' นาที');row('⏱ เวลาต่อเทิร์น',(st.turnSec||90)+' วิ');row('⚔ รูปแบบ','แพ้คัดออก');row('🏁 จำนวนเกม','Bo3 สองรอบท้าย');
+ if(!fr){row('🥇 รางวัลที่ 1',tnPrize(st.prizes.first));row('🥈 รางวัลที่ 2',tnPrize(st.prizes.second))}a.append(dl);
+ const P=VCZE.tournamentPairing,n=d.players.filter(p=>p.status!=='removed').length,plan=fr?P.planBracket(Math.min(t.size,Math.max(4,n))):P.planTournament(t.size),fm=tnE('div','ta-fmt');
+ for(const q of plan)fm.append(tnE('span','',q.players+' คน'),tnE('i','','→'));fm.append(tnE('span','win','🏆 แชมป์'));a.append(tnE('div','ta-lbl','รูปแบบการแข่ง'),fm);return a}
 const TNGAME=8;
 function tnPlanBox(size,prep,between,fixed){
  const P=VCZE.tournamentPairing,plan=fixed?P.planBracket(size):P.planTournament(size),e=P.estimateTime(size,prep,between,TNGAME),box=tnE('div','tn-plan');
@@ -2990,50 +2948,76 @@ function tnPlanBox(size,prep,between,fixed){
  box.append(tb,tnE('div','tn-note','🎮 ผู้เล่นแต่ละคนเล่น 1–'+e.maxMatches+' แมตช์ (ตกรอบแรก = 1 แมตช์ · ถึงรอบชิง = '+e.maxMatches+' แมตช์ · ได้ BYE จะเล่นน้อยลง 1 แมตช์)'),
   tnE('div','tn-note','⏱ เวลาโดยประมาณ: ตกรอบแรกราว '+Math.round(e.firstOutMin)+' นาที · ทั้งรายการ '+Math.round(e.totalMin[0])+'–'+Math.round(e.totalMin[1])+' นาที (เวลาจัดเด็ค '+Math.round(prep/6)/10+' นาที/แมตช์ + สมมติเกมละ ~'+TNGAME+' นาที) แต่ละคนใช้เวลาไม่เท่ากัน — คนที่แข่งจบแล้วเข้าไปดูเพื่อนที่ยังแข่งได้'));
  return box}
-function tnProw(nm,sc,cls){const p=tnE('div','tn-p'+(cls?' '+cls:''));p.append(tnE('span','',nm),tnE('span','',sc));return p}
-function tnCell(m){const c=tnE('div','tn-m'+(m.mine?' mine':''));
- const row=(nm,seat)=>{const w=m.winSeat===seat,l=m.winSeat!==null&&!w;return tnProw(nm===null?(m.status==='done'||m.reason==='bye'?'BYE':'รอผล'):nm,m.bestOf===3||m.status!=='prep'?String(m.wins[seat]):'',w?'w':l?'l':'')};
+function tnChampion(d){const t=d.tournament;if(t.status!=='finished'||!t.champion)return null;
+ const fin=d.matches.filter(m=>m.p0&&m.p1).sort((a,b)=>b.round-a.round)[0],second=fin?(fin.p0===t.champion?fin.p1:fin.p0):null,box=tnE('section','ta-win'),back=tnE('button','tn-go','‹ กลับหน้าทัวร์นาเมนต์');back.onclick=()=>tourneyList();
+ box.append(tnE('i','','🏆'),tnAv(t.champion,3),tnE('h2','',t.champion),tnE('span','ta-ribbon','CHAMPION'));if(second)box.append(tnE('div','second','🥈 รองแชมป์: '+second));box.append(back);return box}
+/* Two-player header: who meets whom. win = winning seat or null, scores only for a best-of-3 or a finished game. */
+function tnVs(a,b,sc,win){const box=tnE('div','ta-vs'),side=(nm,i)=>{const w=tnE('div','ta-side s'+i+(win===i?' w':win===1-i?' l':''));w.append(tnAv(nm,i?1:0),tnE('b','',nm||'รอผู้ชนะ'));return w};
+ box.append(side(a,0),tnE('div','ta-vsm',sc||'VS'),side(b,1));return box}
+/* One pair of the bracket, for competitors who are done, waiting players and spectators alike. */
+async function tnMatch(id,mid){TNID=id;
+ let d;try{d=await API('/tournaments/'+encodeURIComponent(id))}catch(e){if(TNID===id)tourneyList(e.message);return}
+ if(TNID!==id)return;const m=d.matches.find(x=>x.id===mid);if(!m){tourneyView(id);return}
+ if(m.mine&&m.status==='prep'&&d.myMatch&&d.myMatch.status==='prep'){tourneyPrep(d);return}
+ const t=d.tournament,r=tnRoot(tnRoundName(m.round,t.rounds||m.round)+(m.bestOf===3?' · Bo3':' · Bo1'),()=>tourneyView(id)),bd=tnE('div','tn-b ta match');TNID=id;r.append(bd);
+ const played=m.status!=='prep'&&m.reason!=='bye';
+ bd.append(tnVs(m.p0,m.p1,played&&m.wins[0]+m.wins[1]>0?m.wins[0]+' - '+m.wins[1]:'',m.winSeat));
+ const st=m.status==='playing'?'🔴 กำลังแข่ง'+(m.bestOf===3?' · เกมที่ '+m.gameNo:''):m.status==='prep'?'⏳ ผู้เล่นกำลังจัดเด็ค — เริ่มแข่งแล้วปุ่มดูจะขึ้นเอง':m.winner?'🏆 '+m.winner+' ชนะ'+(m.reason==='walkover'?' (ชนะปริยาย)':m.reason==='dq'?' (อีกฝ่ายถูกตัดสิทธิ์)':''):'จบแล้ว';
+ bd.append(tnE('div','ta-state',st));
+ const act=tnE('div','ta-btns');
+ if(m.status==='playing'&&m.roomCode&&!m.mine){const w=tnE('button','tn-go main','👁 ดูแมตช์นี้');w.onclick=()=>{tnClose();spectateRoom(m.roomCode,id)};act.append(w)}
+ const back=tnE('button','tn-go sec','‹ กลับไปดูตาราง');back.onclick=()=>tourneyView(id);act.append(back);bd.append(act);
+ const lv=tnLive(d);if(lv&&m.status!=='playing')bd.append(lv);
+ if(m.status!=='done'&&t.status==='running')TNT=setInterval(()=>{if(document.querySelector('#tnv .tn-b.match')&&TNID===id)tnMatch(id,mid);else{clearInterval(TNT);TNT=null}},3000)}
+function tnProw(nm,sc,cls,i){const p=tnE('div','ta-p'+(cls?' '+cls:''));p.append(tnAv(cls==='tbd'?'':nm,i||0,'xs'),tnE('span','nm',nm),tnE('span','sc',sc));return p}
+function tnCell(m){const c=tnE('div','tn-m ta-m'+(m.mine?' mine':'')+(m.status==='playing'?' live':''));
+ if(m.status==='playing')c.append(tnE('span','ta-live','● LIVE'));
+ const row=(nm,seat)=>{const w=m.winSeat===seat,l=m.winSeat!==null&&!w,none=nm===null;return tnProw(none?(m.status==='done'||m.reason==='bye'?'BYE':'รอผล'):nm,!none&&m.reason!=='bye'&&(m.bestOf===3||m.status!=='prep')?String(m.wins[seat]):'',none?'tbd':w?'w':l?'l':'',seat*2+m.slot)};
  c.append(row(m.p0,0),row(m.p1,1));
- const st=m.status==='playing'?'🔴 กำลังแข่ง'+(m.bestOf===3?' · เกมที่ '+m.gameNo:''):m.status==='prep'?'⏳ เตรียมเด็ค':m.reason==='walkover'?'ชนะปริยาย':m.reason==='dq'?'ถูกตัดสิทธิ์':m.reason==='bye'?'ผ่านรอบอัตโนมัติ':'';
- if(st)c.append(tnE('div','tn-hint',st));
- if(m.status==='playing'&&m.roomCode){const w=tnE('button','tn-w','👁 ดูแมตช์นี้');w.onclick=()=>{tnClose();spectateRoom(m.roomCode)};c.append(w)}
+ const st=m.status==='playing'?(m.bestOf===3?'เกมที่ '+m.gameNo:''):m.status==='prep'?'⏳ เตรียมเด็ค':m.reason==='walkover'?'ชนะปริยาย':m.reason==='dq'?'ถูกตัดสิทธิ์':m.reason==='bye'?'ผ่านรอบอัตโนมัติ':'';
+ if(st)c.append(tnE('div','ta-mst',st));
+ if(m.status==='playing'&&m.roomCode){const w=tnE('button','ta-watch','▶ ดูแมตช์');w.onclick=e=>{e.stopPropagation();const id=TNID;tnClose();spectateRoom(m.roomCode,id)};c.append(w)}
+ if(m.p0!==null&&m.p1!==null&&m.id){c.classList.add('tap');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','ดูคู่ '+m.p0+' กับ '+m.p1);c.onclick=()=>tnMatch(TNID,m.id);c.onkeydown=e=>{if(e.key==='Enter')c.click()}}
  return c}
+function tnTbd(w){const c=tnE('div','tn-m ta-m tbd');c.append(tnProw(w,'','tbd'),tnProw(w,'','tbd'));return c}
+function tnRoundHead(r,rounds){const h=tnE('div','ta-rd'+(r===rounds?' final':''));h.append(tnE('b','',tnRoundName(r,rounds)),tnE('small','',rounds-r<2?'Bo3':'Bo1'));return h}
 function tnLive(d){const live=d.matches.filter(m=>m.status==='playing'&&m.roomCode);if(!live.length)return null;
  const box=tnE('div','tn-live');box.append(tnE('div','tn-sec','🔴 แมตช์ที่กำลังแข่งอยู่ — กดเข้าไปดูได้'));
  for(const m of live){const b=tnE('button','tn-lv');b.append(tnE('span','',(m.p0||'?')+'  vs  '+(m.p1||'?')),tnE('small','',tnRoundName(m.round,d.tournament.rounds||m.round)+(m.bestOf===3?' · เกมที่ '+m.gameNo+' ('+m.wins[0]+'-'+m.wins[1]+')':'')),tnE('span','go','👁 ดู'));
-  b.onclick=()=>{tnClose();spectateRoom(m.roomCode)};box.append(b)}
+  b.onclick=()=>{const id=d.tournament.id;tnClose();spectateRoom(m.roomCode,id)};box.append(b)}
  return box}
+/* Zoom bar shared by both bracket shapes. TNZ: null = readable default, 'fit' = whole width, number = chosen zoom. */
+function tnZoomBar(d,sc,row,natural){
+ const fit=()=>Math.min(1.3,Math.max(240,innerWidth-24)/natural),zoom=()=>TNZ===null?Math.max(.85,fit()):TNZ==='fit'?Math.max(.35,fit()):TNZ;
+ const bar=tnE('div','ta-zoom'),pct=tnE('span','ta-pct'),apply=()=>{row.style.zoom=zoom();pct.textContent=Math.round(zoom()*100)+'%'},set=v=>{TNZ=v;apply()};
+ const btn=(l,f,a)=>{const b=tnE('button','',l);b.onclick=f;if(a)b.setAttribute('aria-label',a);bar.append(b)};
+ if(d.matches.some(m=>m.mine))btn('📍 คู่ของฉัน',()=>{const a=[...row.querySelectorAll('.tn-m.mine')].sort((x,y)=>y.dataset.r-x.dataset.r)[0];if(a)a.scrollIntoView({block:'center',inline:'center'})});
+ btn('−',()=>set(Math.max(.35,zoom()-.15)),'ซูมออก');bar.append(pct);btn('+',()=>set(Math.min(1.8,zoom()+.15)),'ซูมเข้า');btn('⛶ พอดีจอ',()=>set('fit'));apply();return bar}
 /* Friendly rooms: one fixed bracket, both halves running into the champion in the middle (owner 2026-12-23). */
 let TNZ=null;
 function tnTree(d){
  const t=d.tournament,box=tnE('div'),n=Math.min(t.size,Math.max(4,d.players.filter(p=>p.status!=='removed').length)),rounds=t.rounds||VCZE.tournamentPairing.roundCount(n),by=new Map();
  for(const m of d.matches)by.set(m.round+':'+m.slot,m);
- const cell=(r,i)=>{const m=by.get(r+':'+i);if(m){const c=tnCell(m);c.dataset.r=r;return c}
-  const c=tnE('div','tn-m tbd'),w=d.matches.length?'รอผู้ชนะ':'รอสุ่มคู่';c.append(tnProw(w,''),tnProw(w,''));return c};
- const col=(r,side)=>{const half=2**(rounds-r-1),c=tnE('div','tbk-c '+side),b=tnE('div','tbk-b');c.append(tnE('div','tn-wch',tnRoundName(r,rounds)),b);
+ const cell=(r,i)=>{const m=by.get(r+':'+i),c=m?tnCell(m):tnTbd(d.matches.length?'รอผู้ชนะ':'รอสุ่มคู่');c.dataset.r=r;return c};
+ const col=(r,side)=>{const half=2**(rounds-r-1),c=tnE('div','tbk-c '+side),b=tnE('div','tbk-b');c.append(tnRoundHead(r,rounds),b);
   for(let k=0;k<half;k++){const s=tnE('div','tbk-s '+(half===1?'one':k%2?'dn':'up')+(r>1?' in':''));s.append(cell(r,side==='l'?k:half+k));b.append(s)}return c};
- const row=tnE('div','tbk-in'),mid=tnE('div','tbk-c mid'),mb=tnE('div','tbk-b'),fin=tnE('div','tbk-s'),ch=tnE('div','tbk-champ');
- ch.append(tnE('i','','👑'),tnE('b','',t.champion||'รอแชมป์'),tnE('span','tn-hint',t.champion?'แชมป์':'ผู้ชนะรอบชิง'));
- fin.append(ch,cell(rounds,0));mb.append(fin);mid.append(tnE('div','tn-wch',tnRoundName(rounds,rounds)),mb);
+ const row=tnE('div','tbk-in'),mid=tnE('div','tbk-c mid'),mb=tnE('div','tbk-b'),fin=tnE('div','tbk-s'),ch=tnE('div','ta-champ'+(t.champion?' won':''));
+ ch.append(tnE('i','','🏆'),tnE('b','',t.champion||'รอแชมป์'),tnE('span','ta-ribbon','CHAMPION'));
+ fin.append(ch,cell(rounds,0));mb.append(fin);mid.append(tnRoundHead(rounds,rounds),mb);
  for(let r=1;r<rounds;r++)row.append(col(r,'l'));row.append(mid);for(let r=rounds-1;r>=1;r--)row.append(col(r,'r'));
- const sc=tnE('div','tbk'),natural=(rounds-1)*2*154+160,avail=Math.max(240,innerWidth-24),fit=Math.min(1.3,avail/natural);
- const zoom=()=>TNZ===null?Math.max(.75,fit):TNZ==='fit'?Math.max(.35,fit):TNZ,set=v=>{TNZ=v;row.style.zoom=zoom()};
- row.style.zoom=zoom();sc.append(row);
- const bar=tnE('div','tn-zm'),btn=(l,f)=>{const b=tnE('button','',l);b.onclick=f;bar.append(b)};
- if(d.matches.some(m=>m.mine))btn('📍 คู่ของฉัน',()=>{const a=[...row.querySelectorAll('.tn-m.mine')].sort((x,y)=>y.dataset.r-x.dataset.r)[0];if(a)a.scrollIntoView({block:'center',inline:'center'})});
- btn('−',()=>set(Math.max(.35,zoom()-.15)));btn('พอดีจอ',()=>set('fit'));btn('+',()=>set(Math.min(1.8,zoom()+.15)));
- box.append(bar,sc);return box}
+ const sc=tnE('div','tbk');sc.append(row);
+ box.append(tnZoomBar(d,sc,row,(rounds-1)*2*178+200),sc);return box}
 function bracketHtml(d){
  const t=d.tournament;if(t.kind==='friendly')return tnTree(d);
  const box=tnE('div'),plan=VCZE.tournamentPairing.planTournament(t.size),rounds=plan.length,by=new Map();
  for(const m of d.matches){if(!by.has(m.round))by.set(m.round,[]);by.get(m.round).push(m)}
- const wc=tnE('div','tn-wc');
- for(const q of plan){const col=tnE('div','tn-wcc');col.append(tnE('div','tn-wch',tnRoundName(q.round,rounds)+' · '+(q.bestOf===3?'Bo3':'Bo1')));
+ const wc=tnE('div','ta-cols');
+ for(const q of plan){const col=tnE('div','ta-col');col.append(tnRoundHead(q.round,rounds));
   const ms=by.get(q.round);
-  if(ms)for(const m of ms)col.append(tnCell(m));
-  else for(let i=0;i<q.matches;i++){const c=tnE('div','tn-m tbd'),w=q.round===1?'รอสุ่มคู่':'รอผู้ชนะ';c.append(tnProw(w,''),tnProw(w,''));col.append(c)}
+  if(ms)for(const m of ms){const c=tnCell(m);c.dataset.r=q.round;col.append(c)}
+  else for(let i=0;i<q.matches;i++)col.append(tnTbd(q.round===1?'รอสุ่มคู่':'รอผู้ชนะ'));
   wc.append(col)}
- box.append(wc);
+ const sc=tnE('div','tbk');sc.append(wc);box.append(tnZoomBar(d,sc,wc,rounds*178),sc);
  if(t.status==='running'&&!by.has(rounds))box.append(tnE('div','tn-note','รอบถัดไปสุ่มเมื่อรอบนี้จบ — ช่องที่ว่างคือรอบที่ยังไม่จับคู่'));
  return box}
 function tourneyAction(d){
@@ -3048,7 +3032,7 @@ function tourneyAction(d){
   const fr=t.kind==='friendly',host=fr&&t.isHost,pl=d.players.filter(q=>q.status!=='removed'),rdy=pl.filter(q=>q.status==='checked_in').length,full=fr&&pl.length>=4&&rdy===pl.length;
   let armed=false;
   const leave=()=>mk('ออกจากห้อง',()=>tnPost(id,'withdraw'),true);
-  const cancel=()=>{const b=tnE('button','tn-go sec','🗑 ยกเลิกห้อง');b.onclick=async()=>{if(!armed){armed=true;b.textContent='แตะอีกครั้งเพื่อยืนยันยกเลิก';return}b.disabled=true;try{await tnPost(id,'host-cancel');tourneyList('ยกเลิกห้องแล้ว',"friendly")}catch(e){toast(e.message);b.disabled=false}};return b};
+  const cancel=()=>{const b=tnE('button','tn-go sec dng','✕ ยกเลิกห้อง');b.onclick=async()=>{if(!armed){armed=true;b.textContent='แตะอีกครั้งเพื่อยืนยันยกเลิก';return}b.disabled=true;try{await tnPost(id,'host-cancel');tourneyList('ยกเลิกห้องแล้ว',"friendly")}catch(e){toast(e.message);b.disabled=false}};return b};
   const chg=()=>mk('🔄 เปลี่ยนเด็คที่เช็คอิน',async()=>{const b=deckBody();await tnPost(id,'deck',b);tnRemember(id,b)},true);
   if(!me)return{btn:mk(fr?'🚪 เข้าห้อง':'📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:fr?'เข้าห้องแล้วกด “พร้อม” พร้อมเด็คของคุณ':'ยังสมัครได้ แล้วเช็คอินต่อ'};
   if(me==='registered')return{btn:mk(fr?'✅ พร้อม (ใช้เด็คนี้)':'✅ เช็คอินด้วยเด็คนี้',async()=>{const b=deckBody();await tnPost(id,'checkin',b);tnRemember(id,b)}),hint:'เด็ค: '+(dk?dk.name:'เด็คมือใหม่ (สำเร็จรูป)')+(fr?' · ต้องกดพร้อมก่อนเจ้าของห้องจะเริ่มได้':' · ต้องเช็คอินก่อนเริ่ม ไม่งั้นจะถูกตัดออก'),extra:fr?[host?cancel():leave()]:[]};
@@ -3062,27 +3046,35 @@ function tourneyAction(d){
   if(me==='eliminated'||me==='dq')return{btn:null,hint:me==='dq'?'คุณถูกตัดสิทธิ์':'คุณตกรอบแล้ว กดดูแมตช์ที่กำลังแข่งอยู่ได้ด้านล่าง'};
   return{btn:null,hint:'ทัวร์นาเมนต์กำลังแข่ง — ดูแมตช์ได้ด้านล่าง'}}
  return{btn:null,hint:''}}
+const TNSEEN=new Set();
 async function tourneyView(id){
  TNID=id;const keep=document.querySelector('#tnv .tn-b');const sc=keep?keep.scrollTop:0,sx=(document.querySelector('#tnv .tbk')||{}).scrollLeft||0;
  let d;try{d=await API('/tournaments/'+encodeURIComponent(id))}catch(e){if(TNID===id)tourneyList(e.message);return}
  if(TNID!==id||!document.body)return;
+ const mm=d.myMatch;if(mm&&mm.status==='prep'&&d.tournament.status==='running'){const k=mm.matchId+':'+mm.gameNo;if(!TNSEEN.has(k)){TNSEEN.add(k);tnTrack(d);tourneyPrep(d);return}}
  const t=d.tournament,st=t.settings,cr=st.cardRules||{},r=tnRoot(t.name,()=>tourneyList()),a=tourneyAction(d);TNID=id;tnTrack(d);
- const top=tnE('div','tn-top');if(a.btn)top.append(a.btn);if(a.extra&&a.extra.length){const er=tnE('div','tn-row');for(const x of a.extra)er.append(x);top.append(er)}if(a.hint)top.append(tnE('div','tn-hint',a.hint));
- const sum=tnE('div','tn-sum'),n=d.players.filter(p=>p.status!=='removed').length;
- sum.append(tnE('span','','สถานะ: '+(TNS[t.status]||t.status)),tnE('span','','ผู้เล่น '+n+'/'+t.size));if(t.rounds&&t.status==='running')sum.append(tnE('span','','รอบ '+t.round+'/'+t.rounds));
- sum.append(tnE('span','',t.kind==='friendly'?'🤝 กระชับมิตร · เจ้าของ '+(t.hostName||'—')+((d.cardPrizes||[]).length?' · 🎁 การ์ดรางวัล '+d.cardPrizes.length+' ใบ':' · ไม่มีรางวัล'):'🥇 '+tnPrize(st.prizes.first)+' · 🥈 '+tnPrize(st.prizes.second)));top.append(sum);r.append(top);
- const bd=tnE('div','tn-b');r.append(bd);const pz=tnPrizeBox(d);if(pz)bd.append(pz);
- if(t.status==='registration'||t.status==='checkin')bd.append(tnSlots(d));
- if(t.status==='registration'||t.status==='checkin')bd.append(t.kind==='friendly'?tnPlanBox(Math.min(t.size,Math.max(4,n)),st.prepSeconds,st.betweenGameSeconds,true):tnPlanBox(t.size,st.prepSeconds,st.betweenGameSeconds));
- bd.append(tnE('div','tn-sec','ข้อจำกัดการ์ด'));
+ const n=d.players.filter(p=>p.status!=='removed').length,lobby=t.status==='registration'||t.status==='checkin';
+ const act=tnE('div','ta-actions'+(lobby?' dock':'')),er=tnE('div','ta-btns');if(a.btn){a.btn.classList.add('main');er.append(a.btn)}for(const x of a.extra||[])er.append(x);if(er.childNodes.length)act.append(er);if(a.hint)act.append(tnE('div','tn-hint',a.hint));
+ const bd=tnE('div','tn-b ta'+(lobby?' lobby':' play'));r.append(bd);const pz=tnPrizeBox(d);
  const banned=(cr.banned||[]).map(x=>BY[x]?BY[x].name:null).filter(Boolean);
- bd.append(tnE('div','tn-note','การ์ดเลเวลสูงสุด '+cr.maxLevel+' · การ์ด Evolution สูงสุด '+cr.maxEvoCards+' ใบ'+(banned.length?' · ห้ามใช้: '+banned.join(', '):'')));
- bd.append(tnE('div','tn-note','เวลาจัดเด็คก่อนแมตช์ '+st.prepSeconds+' วิ'+(st.betweenGameSeconds>0?' · ระหว่างเกม Bo3 '+st.betweenGameSeconds+' วิ':' · ระหว่างเกม Bo3 เปลี่ยนเด็คไม่ได้')+' · ไม่พร้อมเมื่อหมดเวลา = แพ้'));
- if(t.kind!=='friendly')bd.append(tnE('div','tn-note','รางวัล: 🥉 '+tnPrize(st.prizes.semi)+' · เข้าร่วม '+tnPrize(st.prizes.participation)));
- if(st.rulesText)bd.append(tnE('div','tn-note',st.rulesText));
- bd.append(tnE('div','tn-sec','ผู้เล่น'));const pl=tnE('div','tn-pl');
- for(const p of d.players)pl.append(tnE('span',(p.me?'me':'')+(p.status==='eliminated'||p.status==='dq'?' out':''),(p.place===1?'🥇 ':p.place===2?'🥈 ':p.place===3?'🥉 ':'')+p.name));
- bd.append(pl);const lv=tnLive(d);if(lv)bd.append(lv);bd.append(tnE('div','tn-sec','ตารางจับคู่'),bracketHtml(d));
+ const rules=tnE('div');rules.append(tnE('div','tn-sec','ข้อจำกัดการ์ด'),
+  tnE('div','tn-note','การ์ดเลเวลสูงสุด '+cr.maxLevel+' · การ์ด Evolution สูงสุด '+cr.maxEvoCards+' ใบ'+(banned.length?' · ห้ามใช้: '+banned.join(', '):'')),
+  tnE('div','tn-note','เวลาจัดเด็คก่อนแมตช์ '+st.prepSeconds+' วิ'+(st.betweenGameSeconds>0?' · ระหว่างเกม Bo3 '+st.betweenGameSeconds+' วิ':' · ระหว่างเกม Bo3 เปลี่ยนเด็คไม่ได้')+' · ไม่พร้อมเมื่อหมดเวลา = แพ้'));
+ if(t.kind!=='friendly')rules.append(tnE('div','tn-note','รางวัล: 🥉 '+tnPrize(st.prizes.semi)+' · เข้าร่วม '+tnPrize(st.prizes.participation)));
+ if(st.rulesText)rules.append(tnE('div','tn-note',st.rulesText));
+ if(lobby){
+  const g=tnE('div','ta-lobby'),main=tnE('div','ta-main');main.append(tnSlots(d));if(pz)main.append(pz);
+  main.append(t.kind==='friendly'?tnPlanBox(Math.min(t.size,Math.max(4,n)),st.prepSeconds,st.betweenGameSeconds,true):tnPlanBox(t.size,st.prepSeconds,st.betweenGameSeconds),rules);
+  g.append(tnInfo(d),main);bd.append(tnBanner(t),g,act);
+ }else{
+  const top=tnE('div','ta-bar'),left=d.players.filter(p=>p.status==='active').length;
+  top.append(tnE('span','ta-badge',t.kind==='friendly'?'🎮 กระชับมิตร':'🎪 กิจกรรมแอดมิน'),tnE('b','',t.name),tnE('span','','👥 '+n+' คน'));
+  if(t.status==='running'){top.append(tnE('span','','เหลือ '+left),tnE('span','hl','🏆 '+tnRoundName(t.round,t.rounds||t.round)));if(d.matches.some(m=>m.status==='playing'))top.append(tnE('span','ta-live','● LIVE'))}
+  else top.append(tnE('span','hl',TNS[t.status]||t.status));
+  bd.append(top);const win=tnChampion(d);if(win)bd.append(win);else if(act.childNodes.length)bd.append(act);bd.append(bracketHtml(d));const lv=tnLive(d);if(lv)bd.append(lv);if(pz)bd.append(pz);
+  bd.append(tnE('div','tn-sec','ผู้เล่น'));const pl=tnE('div','tn-pl');
+  for(const p of d.players)pl.append(tnE('span',(p.me?'me':'')+(p.status==='eliminated'||p.status==='dq'?' out':''),(p.place===1?'🥇 ':p.place===2?'🥈 ':p.place===3?'🥉 ':'')+p.name));
+  bd.append(pl,rules)}
  bd.scrollTop=sc;const bk=bd.querySelector('.tbk');if(bk)bk.scrollLeft=sx;
  if(t.status==='registration'||t.status==='checkin'||t.status==='running')TNT=setInterval(()=>{if(document.getElementById('tnv')&&TNID===id)tourneyView(id);else{clearInterval(TNT);TNT=null}},3000)}
 /* ---- preparation window: countdown, deck choice with the card limits, Ready, sticky bar, warnings (Task 13) ---- */
@@ -3146,7 +3138,7 @@ async function tourneyPrep(arg){
  const canEdit=!(m0.gameNo>1&&st.betweenGameSeconds===0),r=tnRoot('🃏 เตรียมแข่ง · รอบ '+m0.round,()=>tourneyView(id));
  const top=tnE('div','tn-top prep'),cd=tnE('div','tn-cd'),info=tnE('div','tn-hint','คู่แข่ง: '+m0.opponent+(m0.bestOf===3?' · Bo3 เกมที่ '+m0.gameNo+' · ชนะ '+m0.wins[m0.youSeat]+'–'+m0.wins[1-m0.youSeat]:' · Bo1')),chips=tnE('div','tn-hint');
  const row=tnE('div','tn-row'),tnReadyBtn=tnE('button','tn-go','✅ พร้อม (Ready)'),tnEditBtn=tnE('button','tn-go sec','🃏 แก้ไขเด็ค');
- row.append(tnReadyBtn);if(canEdit)row.append(tnEditBtn);top.append(cd,info,chips,row);r.id='tnv';r.append(top);
+ row.append(tnReadyBtn);if(canEdit)row.append(tnEditBtn);const me=(d.players.find(p=>p.me)||{}).name||'คุณ';top.append(tnVs(me,m0.opponent,m0.wins[0]+m0.wins[1]>0?m0.wins[m0.youSeat]+' - '+m0.wins[1-m0.youSeat]:'',null),cd,info,chips,row);r.id='tnv';r.append(top);
  const bd=tnE('div','tn-b'),msg=tnE('div','tn-note');msg.style.color='#ff9b9b';msg.style.display='none';bd.append(msg);r.append(bd);
  const mark=tnE('div');mark.id='tnprep';mark.style.display='none';r.append(mark);
  TNUI={id,cr,canEdit,cd,chips,msg,ready:tnReadyBtn,pick:[]};tnDeckPick(bd,cr,canEdit,id);
