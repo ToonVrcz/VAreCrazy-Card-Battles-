@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { AppError } from './service.ts';
 import { pairRound, roundCount, seedBracket } from '../engine/tournament-pairing.ts';
 import { payPrizes } from './tournament-prizes.ts';
+import { settleEscrow } from './tournament-escrow.ts';
 import type { TournamentRow, MatchRow } from './tournament-types.ts';
 
 export type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
@@ -90,6 +91,7 @@ export async function finishTournament(tx: Tx, tid: string): Promise<void> {
   if (champ) await tx.query(`UPDATE tournament_entries SET status='winner', final_place=1 WHERE tournament_id=$1 AND player_id=$2`, [tid, champ]);
   await tx.query(`UPDATE tournaments SET status='finished', finished_at=now(), champion_player_id=$2 WHERE id=$1`, [tid, champ]);
   await payPrizes(tx, tid);
+  await settleEscrow(tx, tid);
 }
 
 /** Records the result of a match: marks it done, eliminates the loser, and when it was the last open match of the current round draws the next one (or finishes).

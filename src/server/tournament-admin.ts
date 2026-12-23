@@ -1,3 +1,4 @@
+import { settleEscrow } from './tournament-escrow.ts';
 import { AppError, can, type CardService, type User } from './service.ts';
 import { TOURNAMENT_SIZES, roundCount } from '../engine/tournament-pairing.ts';
 import { drawRound, completeMatch } from './tournament-flow.ts';
@@ -186,6 +187,7 @@ export class TournamentAdmin {
       const live = (await tx.query(`SELECT * FROM tournament_matches WHERE tournament_id=$1 AND status='playing' FOR UPDATE`, [id])).rows as MatchRow[];
       for (const m of live) await this.closeRoom(tx, m, 0);   // no result exists: seat 0 is only the one the room shows as having left
       await tx.query(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE id=$1`, [id]);
+      await settleEscrow(tx, id);
     });
     await this.audit(u, 'cancel', id);
     return { ok: true };

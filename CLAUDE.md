@@ -51,8 +51,8 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
-## Owner approved, NOT built (2026-12-23): player card prizes in friendly tournament rooms
-Start only after the bot branch is deployed. Rules (owner: "เอาตามแนะนำ"; not gambling: no entry fee):
+## Player card prizes in friendly tournament rooms (2026-12-23: BUILT on `feat/tournament-card-prizes`, NOT deployed)
+Deploy = migration 104 + edge + web. Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPrizeBox`; tests `tests/tournament-card-prizes.test.ts`, `scripts/tournament-prizes-e2e.cjs`. The host may change or take back the prize until the room starts. Rules (owner: "เอาตามแนะนำ"; not gambling: no entry fee):
 - Host puts up own cards as the prize: Epic or higher, and only copies NOT obtained with Coin (ledger records the source). Escrowed from the host's collection; returned if the room is cancelled.
 - Needs at least 4 real players; no bots in a prize room.
 - A card won as a prize cannot be put up as a prize again.

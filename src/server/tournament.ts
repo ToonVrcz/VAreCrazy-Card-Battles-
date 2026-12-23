@@ -3,12 +3,13 @@ import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { validateTournamentDeck } from '../engine/tournament-rules.ts';
 import { GRACE_MS } from '../engine/tournament-time.ts';
-import { buildSet } from '../engine/deck-view.ts';
+import { buildSet, validateFreeCopies } from '../engine/deck-view.ts';
 import { completeMatch, drawRound, botLevels, secureRnd, type BotLevelName } from './tournament-flow.ts';
 import { TOURNAMENT_SIZES, roundCount } from '../engine/tournament-pairing.ts';
 const FRIENDLY_TTL_H = 6;
 import { normalizeConfig } from './tournament-types.ts';
 import { applyGameResult } from './tournament-settle.ts';
+import { MAX_PRIZE_CARDS, eligibleCards, replacePrizes, settleEscrow, type PrizeCard } from './tournament-escrow.ts';
 import type { TConfig, TournamentRow, EntryRow, EntryStatus, TStatus, MatchRow } from './tournament-types.ts';
 
 type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
@@ -54,7 +55,10 @@ export class Tournaments {
 
   /** Friendly rooms nobody started within FRIENDLY_TTL_H hours are cancelled, so abandoned rooms cannot fill the open-room cap. */
   private async expireFriendly(): Promise<void> {
-    await this.db.query(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE kind='friendly' AND status='checkin' AND created_at < now() - make_interval(hours => $1)`, [FRIENDLY_TTL_H]);
+    await this.db.transaction(async (tx: Tx) => {
+      const gone = (await tx.query<any>(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE kind='friendly' AND status='checkin' AND created_at < now() - make_interval(hours => $1) RETURNING id`, [FRIENDLY_TTL_H])).rows;
+      for (const t of gone) await settleEscrow(tx, t.id);
+    });
   }
 
   async list(pkey?: string) {
@@ -95,6 +99,7 @@ export class Tournaments {
       if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
       if (t.status !== 'checkin') throw new AppError(409, 'ยกเลิกไม่ได้แล้ว (เริ่มแข่งไปแล้ว)');
       await tx.query(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE id=$1`, [id]);
+      await settleEscrow(tx, id);
       return { ok: true as const };
     });
   }
@@ -105,6 +110,42 @@ export class Tournaments {
     if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
     if (t.status !== 'checkin') throw new AppError(409, 'เริ่มแข่งไปแล้ว แก้รายชื่อไม่ได้');
     return t;
+  }
+
+  /** What the host may put up as the champion's prize. */
+  async prizeCards(pkey: string, id: string): Promise<{ max: number; cards: PrizeCard[] }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    return this.db.transaction(async (tx: Tx) => {
+      await this.hostRoom(tx, pid, id);
+      const mine = (await tx.query<any>(`SELECT card_id id, count(*)::int n FROM tournament_escrow WHERE tournament_id=$1 AND status='held' GROUP BY 1`, [id])).rows;
+      const cards = await eligibleCards(tx, pid);
+      // copies already put up in this room are still selectable: saving replaces the whole prize
+      for (const h of mine) {
+        const c = cards.find(x => x.id === h.id);
+        if (c) c.count += h.n;
+        else { const r = (await tx.query<any>(`SELECT name, draw_tier tier FROM cards WHERE character_id=$1`, [h.id])).rows[0]; cards.push({ id: h.id, name: r.name, tier: r.tier, count: h.n }); }
+      }
+      return { max: MAX_PRIZE_CARDS, cards };
+    });
+  }
+
+  /** Host sets the whole card prize (an empty list takes it back). Only while the room waits, only in a room without bots. */
+  async setPrizes(pkey: string, id: string, cards: unknown): Promise<{ ok: true }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    if (!Array.isArray(cards) || cards.some(c => typeof c !== 'string')) throw new AppError(400, 'รายการการ์ดไม่ถูกต้อง');
+    if (cards.length > MAX_PRIZE_CARDS) throw new AppError(422, `ใส่รางวัลได้ไม่เกิน ${MAX_PRIZE_CARDS} ใบ`);
+    const world = await this.rooms.loadPool(), byId = new Map(world.pool.map(c => [c.id, c]));
+    return this.db.transaction(async (tx: Tx) => {
+      const t = await this.hostRoom(tx, pid, id);
+      if (cards.length && (await botLevels(tx, id)).size) throw new AppError(409, 'ห้องที่มีบอทตั้งรางวัลไม่ได้ ลบบอทออกก่อน');
+      await replacePrizes(tx, id, pid, cards as string[]);
+      // the deck the host already checked in with must still be playable without the cards put up
+      const e = (await tx.query<EntryRow>(`SELECT deck, evo FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2`, [id, pid])).rows[0];
+      const inv = await this.eco.inventory(pid, tx), short = (d: string[]) => d.some(id => byId.get(id)?.support && d.filter(x => x === id).length > (inv.get(id) ?? 0));
+      if (cards.length && e?.deck && (validateFreeCopies(e.deck, byId, inv) || short(e.deck) || validateTournamentDeck(e.deck, e.evo ?? [], byId, inv, t.config.cardRules)))
+        throw new AppError(409, 'การ์ดรางวัลอยู่ในเด็คที่คุณใช้แข่ง เปลี่ยนเด็คก่อน');
+      return { ok: true as const };
+    });
   }
 
   /** A deck for a bot from the story enemy library (its level first), filtered by the room's card limits. */
@@ -134,6 +175,7 @@ export class Tournaments {
     const decks = (await this.db.query<any>(`SELECT level, deck, evo FROM story_enemy_decks ORDER BY key`)).rows;
     return this.db.transaction(async (tx: Tx) => {
       const t = await this.hostRoom(tx, pid, id);
+      if ((await tx.query(`SELECT 1 FROM tournament_escrow WHERE tournament_id=$1 AND status='held' LIMIT 1`, [id])).rows.length) throw new AppError(409, 'ห้องที่มีรางวัลเพิ่มบอทไม่ได้');
       const n = (await tx.query<any>(`SELECT count(*)::int c FROM tournament_entries WHERE tournament_id=$1 AND status<>'removed'`, [id])).rows[0].c;
       const free = t.size - n;
       if (free <= 0) throw new AppError(409, 'ห้องเต็มแล้ว');
@@ -290,7 +332,8 @@ export class Tournaments {
     const mine = pid ? entries.find(e => e.player_id === pid) : undefined;
     let myMatch: Awaited<ReturnType<Tournaments['myMatch']>> | null = null;
     if (mine && pkey && t.status === 'running') { try { myMatch = await this.myMatch(pkey, id); } catch (e) { if (!(e instanceof AppError && e.code === 404)) throw e; } }
-    return { now: Date.now(),
+    const cardPrizes = (await this.db.query<any>(`SELECT x.card_id id, c.name, c.draw_tier tier, x.status FROM tournament_escrow x JOIN cards c ON c.character_id=x.card_id WHERE x.tournament_id=$1 ORDER BY x.id`, [id])).rows as { id: string; name: string; tier: string; status: 'held' | 'awarded' | 'returned' }[];
+    return { now: Date.now(), cardPrizes,
       tournament: { kind: (t.kind ?? 'official') as 'official' | 'friendly', season: (t.season ?? null) as string | null, isHost: !!pid && t.host_player_id === pid, hostName: (t.host_name ?? null) as string | null, id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
         settings: { prizes: cfg.prizes, prepSeconds: cfg.prepSeconds, betweenGameSeconds: cfg.betweenGameSeconds, turnSec: cfg.turnSec, cardRules: cfg.cardRules, rulesText: cfg.rulesText, plannedStart: cfg.plannedStart } },
       players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid, host: e.player_id === t.host_player_id, bot: (e.bot_level ?? null) as BotLevelName | null })),

@@ -14,6 +14,9 @@ const admin = (await svc.login('e2e@local', 'e2e-password-123')).user;
 for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, JSON.parse(readFileSync(`db/seed/${f}`, 'utf8')));
 if (process.env.E2E_SIGNATURE) { await db.exec(readFileSync('db/seed/signature-cards.sql', 'utf8')); await db.exec(readFileSync('db/seed/element-cards.sql', 'utf8')); await db.exec(readFileSync('db/seed/signature-cards-b.sql', 'utf8')); await db.exec(readFileSync('db/seed/counter-trap.sql', 'utf8')); await db.exec(readFileSync('db/seed/draw-cards.sql', 'utf8')); await db.exec(readFileSync('db/migrations/066_draw_power_tiers.up.sql', 'utf8')); }   // opt-in: the 39 Signature draft cards
 if (process.env.E2E_SIGNATURE_PUBLISHED) await db.exec("UPDATE cards SET status='published' WHERE support IS NOT NULL");   // opt-in: shop test needs them published
+if (process.env.E2E_EPIC) await db.exec(`UPDATE cards SET draw_tier='epic' WHERE character_id IN (SELECT character_id FROM cards WHERE card_type='spell' AND support IS NULL ORDER BY character_id LIMIT 3);
+  CREATE FUNCTION e2e_epic() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN INSERT INTO player_cards(player_id,card_id,qty) SELECT NEW.id, character_id, 2 FROM cards WHERE draw_tier='epic'; RETURN NEW; END $f$;
+  CREATE TRIGGER e2e_epic AFTER INSERT ON players FOR EACH ROW WHEN (NOT NEW.is_bot) EXECUTE FUNCTION e2e_epic();`);   // opt-in: every new profile owns Epic cards (card-prize test)
 const handler = makeHandler(svc), port = Number(process.env.PORT ?? 8791);
 createServer((req, res) => { req.url = req.url!.replace(/^\/play(?=[?#]|$)/, '/play.html'); return handler(req, res); })
   .listen(port, '127.0.0.1', () => console.log(`READY ${port}`));

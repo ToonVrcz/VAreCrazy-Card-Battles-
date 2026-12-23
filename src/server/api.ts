@@ -74,13 +74,14 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
         if (a[1] && a[2] === 'rare-draw' && m === 'POST') return send(res, 200, await camp.claimRareDraw(pkey, a[1], url.searchParams.get('level')));
         if (a[1] && a[2] === 'duel' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await camp.startDuel(pkey, a[1], String(b.duel ?? ''), b.deck, b.evo, b.level)); }
       }
-      if ((a = path.match(/^\/api\/play\/tournaments(?:\/([^/]+)(?:\/(register|withdraw|checkin|deck|ready|my-match|host-start|host-cancel|bot-add|bot-remove))?)?$/))) {   // Tournaments: list, one tournament, register / check in / deck / ready, my match (games are played through /api/play/rooms/<code>)
+      if ((a = path.match(/^\/api\/play\/tournaments(?:\/([^/]+)(?:\/(register|withdraw|checkin|deck|ready|my-match|host-start|host-cancel|bot-add|bot-remove|prize-cards|prizes))?)?$/))) {   // Tournaments: list, one tournament, register / check in / deck / ready, my match (games are played through /api/play/rooms/<code>)
         if (!(await new Features(svc).on('tournament')) && req.headers['x-tournament-preview'] !== '1') return send(res, 404, { error: 'ทัวร์นาเมนต์ยังไม่เปิด' });   // owner switch (Admin); the header lets the owner preview while it is OFF
         const tn = new Tournaments(svc);
         if (a[1] === 'hall' && !a[2] && m === 'GET') return send(res, 200, await tn.hall());   // Ranking hall of fame (places 1-3 of each season)
         if (a[1] === 'friendly' && !a[2] && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await tn.createFriendly(pkey ?? '', b)); }   // a player opens a friendly room
         if (!a[1] && m === 'GET') return send(res, 200, await tn.list(pkey));
         if (a[1] && !a[2] && m === 'GET') return send(res, 200, await tn.get(pkey, a[1]));
+        if (a[1] && a[2] === 'prize-cards' && m === 'GET') return send(res, 200, await tn.prizeCards(pkey ?? '', a[1]));
         if (a[1] && a[2] === 'my-match' && m === 'GET') return send(res, 200, { ...(await tn.myMatch(pkey ?? '', a[1])), now: Date.now() });   // now: lets the client correct its clock for the countdown
         if (a[1] && m === 'POST') {
           if (a[2] === 'register') return send(res, 200, await tn.register(pkey ?? '', a[1]));
@@ -89,6 +90,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
           if (a[2] === 'host-start') return send(res, 200, await tn.hostStart(pkey ?? '', a[1]));
           if (a[2] === 'bot-add') return send(res, 200, await tn.addBot(pkey ?? '', a[1], JSON.parse((await body(req)).toString() || '{}')));
           if (a[2] === 'bot-remove') return send(res, 200, await tn.removeBot(pkey ?? '', a[1], JSON.parse((await body(req)).toString() || '{}').name));
+          if (a[2] === 'prizes') return send(res, 200, await tn.setPrizes(pkey ?? '', a[1], JSON.parse((await body(req)).toString() || '{}').cards));
           if (a[2] === 'host-cancel') return send(res, 200, await tn.hostCancel(pkey ?? '', a[1]));
           if (a[2] === 'checkin' || a[2] === 'deck') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, a[2] === 'checkin' ? await tn.checkIn(pkey ?? '', a[1], b.deck, b.evo) : await tn.setDeck(pkey ?? '', a[1], b.deck, b.evo)); }
         }
