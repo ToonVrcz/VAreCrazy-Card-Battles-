@@ -15,18 +15,18 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.evaluate(() => { document.querySelectorAll('.bpx').forEach(b => b.click()) });
       const look = () => p.evaluate(() => { const a = [...document.querySelectorAll('.ohand img')], v = a.filter(e => e.getBoundingClientRect().width > 0), R = s => document.querySelector(s).getBoundingClientRect();
         const rs = v.map(e => e.getBoundingClientRect()), top = Math.min(...rs.map(r => r.top)), bot = Math.max(...rs.map(r => r.bottom)), slot = R('.pers .row.b .c'), bar = R(document.body.classList.contains('land') ? '.hint, .bn' : '.bar.ho'), h = document.querySelector('.hint');
-        return { n: G.players[1].hand.length, all: a.length, vis: v.length, w: rs[0] && Math.round(rs[0].width), slot: Math.round(slot.width), top: Math.round(top), bot: Math.round(bot), slotTop: Math.round(slot.top), barBot: Math.round(document.body.classList.contains('land') ? Math.max(R('.bn').bottom, h ? h.getBoundingClientRect().bottom : 0) : bar.bottom) } });
+        return { n: G.players[1].hand.length, all: a.length, vis: v.length, w: rs[0] && Math.round(v[0].offsetWidth * document.querySelector('.pers').getBoundingClientRect().width / document.querySelector('.pers').offsetWidth), slot: Math.round(slot.width), top: Math.round(top), bot: Math.round(bot), slotTop: Math.round(slot.top), barBot: Math.round(document.body.classList.contains('land') ? Math.max(R('.bn').bottom, h ? h.getBoundingClientRect().bottom : 0) : bar.bottom) } });
       let o = await look();
       if (!shown) ok(name + ': hidden', o.vis === 0, JSON.stringify(o));
       else {
         ok(name + ': one back per enemy card', o.all === o.n && o.vis === o.n, JSON.stringify(o));
         ok(name + ': about slot size', o.w >= o.slot * .75 && o.w <= o.slot * 1.15);
-        ok(name + ': behind the board, clear of the bars', o.bot <= o.slotTop + 2 && o.top >= o.barBot - 4);
+        ok(name + ': behind the board, clear of the bars', o.bot <= o.slotTop + 2 && o.bot >= o.slotTop - 40 && o.top >= o.barBot - 4);
         await p.screenshot({ path: `/tmp/oh-${name}.png` });
         for (const n of [1, 5, 10]) { await p.evaluate(n => { const h = G.players[1].hand, c = h[0] || G.players[1].deck[0]; G.players[1].hand = Array(n).fill(c); render() }, n); await p.waitForTimeout(150); o = await look(); ok(`${name}: follows count ${n}`, o.vis === n, String(o.vis));
           const f = await p.evaluate(() => { const r = [...document.querySelectorAll('.ohand img')].map(e => e.getBoundingClientRect()), b = document.querySelector('.pers .pln').getBoundingClientRect(); return { l: Math.min(...r.map(x => x.left)), r: Math.max(...r.map(x => x.right)), bl: b.left, br: b.right, vw: innerWidth } });
           ok(`${name}: ${n} cards stay inside the board width`, f.l >= Math.max(0, f.bl) - 1 && f.r <= Math.min(f.vw, f.br) + 1, JSON.stringify(f)); }
-        await p.screenshot({ path: `/tmp/oh10-${name}.png` });
+        await p.waitForTimeout(900); await p.screenshot({ path: `/tmp/oh10-${name}.png` });
         // a draw must fly into the new back, then leave it visible
         await p.waitForTimeout(900); const d = await p.evaluate(async () => { const h = G.players[1].hand; G.players[1].hand = h.slice(0, 4); render(); await new Promise(r => setTimeout(r, 900)); G.players[1].hand = h.slice(0, 5); render(); const last = () => document.querySelector('.ohand img:last-child'); await new Promise(r => setTimeout(r, 60)); const mid = last().style.visibility; await new Promise(r => setTimeout(r, 900)); return { mid, end: last().style.visibility } });
         ok(name + ': draw flies into the new back', d.mid === 'hidden' && d.end !== 'hidden', JSON.stringify(d));
