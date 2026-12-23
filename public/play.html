@@ -1053,13 +1053,13 @@ let ME={inv:{},points:0,vrcoin:0,matches:0,matchesToVrcoin:10,ok:false},PK=null;
 try{PK=localStorage.getItem(PKK)}catch(e){}
 var STP=false;try{STP=localStorage.getItem('vcz_story_on')==='1'||/[?&]story=1\b/.test(location.search)}catch(e){}
 var TPV=false;try{if(/[?&]tournament=1\b/.test(location.search))localStorage.setItem('vcz_tourney_on','1');TPV=localStorage.getItem('vcz_tourney_on')==='1'}catch(e){}
-const PGC={};const pgcClear=()=>{for(const k in PGC)delete PGC[k]};
+const PGC=new Map();const pgcClear=()=>PGC.clear();
 const API=(p,o={},h={})=>(o.method&&o.method!=='GET'&&p!=='/track'&&pgcClear(),fetch('/api/play'+p,{...o,headers:{'content-type':'application/json',...(PK?{'x-player-key':PK}:{}),...(STP?{'x-story-preview':'1'}:{}),...(TPV?{'x-tournament-preview':'1'}:{}),...h}}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j}));
 // shop/ranking/history/profile: show the last data at once, refresh quietly, redraw only if something changed
-function swr(key,load,render,fail,wait){const c=PGC[key];let el,sig;const sg=d=>JSON.stringify([d,ME.ok,ME.points,ME.vrcoin,ME.name,ME.avatar,ME.inv,ME.matches]);
+function swr(key,load,render,fail,wait){const c=PGC.get(key);let el,sig;const sg=d=>JSON.stringify([d,ME.ok,ME.points,ME.vrcoin,ME.name,ME.avatar,ME.inv,ME.matches]);
  const draw=d=>{sig=sg(d);render(d);el=$('#md').firstElementChild};
- if(c)draw(c);else{$('#md').innerHTML=wait||'<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';el=$('#md').firstElementChild}
- return load().then(d=>{PGC[key]=d;if(!el.isConnected||!$('#md').classList.contains('on'))return;const a=document.activeElement;
+ if(c)draw(c);else{$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';el=$('#md').firstElementChild;if(wait)el.lastChild.textContent=' '+wait}
+ return load().then(d=>{PGC.set(key,d);if(!el.isConnected||!$('#md').classList.contains('on'))return;const a=document.activeElement;
   if(c&&(sg(d)===sig||(a&&a.tagName==='INPUT'&&el.contains(a))))return;draw(d)},e=>{if(!c&&el.isConnected)fail(e)})}
 /* card art that fails to load (slow/dropped mobile connection) is retried instead of staying blank */
 document.addEventListener('error',e=>{const t=e.target;if(!t)return;const svg=t.tagName==='image';if(t.tagName!=='IMG'&&!svg)return;if(t.classList.contains('avs')||t.classList.contains('avp'))return;const at=svg?'href':'src',u=t.getAttribute(at)||'';if(!/^\/(assets|media)\//.test(u))return;const n=+(t.dataset.rt||0);if(n>=3)return;t.dataset.rt=String(n+1);const b=u.replace(/[?&]r=\d+$/,'');setTimeout(()=>{if(!t.isConnected)return;const nu=b+(b.indexOf('?')<0?'?':'&')+'r='+Date.now();if(svg)t.setAttribute('href',nu);else t.src=nu},500*(n+1))},true);
@@ -1978,7 +1978,7 @@ function rcvInit(){const w=$('#rcv');if(!w)return;const t=document.createElement
   if(!await uiAsk('เปลี่ยนไปใช้บัญชีตามรหัสนี้? บัญชีปัจจุบันจะหลุดจากเครื่องนี้ (เก็บรหัสกู้คืนของบัญชีปัจจุบันไว้ก่อนถ้ายังต้องการ)'))return;
   go.disabled=true;try{const m=await fetch('/api/play/me',{headers:{'x-player-key':k}});if(!m.ok)throw new Error('ไม่พบบัญชีตามรหัสนี้');PK=k;try{localStorage.setItem(PKK,k)}catch(e){}ME.ok=false;pgcClear();await refreshMe();toast('กู้คืนบัญชีแล้ว ✅');profile()}catch(e){toast(e.message);go.disabled=false}};
  t.append(hd,n,row,out,hd2,inp,go);w.appendChild(t)}
-async function loadAvatars(){const g=$('#avg');if(!g)return;try{const l=PGC.avatars||(PGC.avatars=await API('/avatars')),cur=ME.avatar&&ME.avatar.id;
+async function loadAvatars(){const g=$('#avg');if(!g)return;try{let l=PGC.get('avatars');if(!l){l=await API('/avatars');PGC.set('avatars',l)}const cur=ME.avatar&&ME.avatar.id;
  g.innerHTML=l.items.filter(a=>avOk(a.path)!==DEF_AV).map(a=>`<img data-av="${esc(a.id)}" class="${a.id===cur?'on':''}" src="${esc(a.path)}" alt="${esc(a.label)}" title="${esc(a.label)}" loading="lazy">`).join('')+`<button data-av="" style="grid-column:1/-1;font-size:12px;padding:3px">ใช้รูปเริ่มต้น</button>`;
  g.querySelectorAll('[data-av]').forEach(e=>e.onclick=async()=>{try{await API('/profile/avatar',{method:'PUT',body:JSON.stringify({avatarId:e.dataset.av||null})});await refreshMe();profile('เปลี่ยนรูปแล้ว ✅')}catch(x){profile('⚠ '+x.message)}})}catch(e){g.innerHTML='<small style="color:#f99">โหลดรูปไม่ได้</small>'}}
 function matchHistory(){$('#md').className='on';
@@ -2357,7 +2357,7 @@ function shTile(i,cap,lv){cap=i.cap||cap;const d=BY[i.id]||{},co=lv==='sig'?char
  const st=i.type==='character'?`<div class="shs"><span class="h">♥ ${esc(d.hp??'-')}</span><span class="a">⚔ ${esc(d.atk??'-')}</span><span class="f">◈ ${esc(d.def??0)}</span></div>${d.chainName&&d.chainName!==dn(d)?`<small class="shm">${esc(d.chainName)}</small>`:''}`:`<small class="shm">${esc(d.type==='trap'?'กับดัก':d.type==='evolution'?'การ์ดอีโว':d.type==='fusion'?'การ์ดฟิวชั่น':'เวทมนตร์')}${d.text?' · '+esc(thw(d.text)):''}</small>`;
  return`<div class="shc"><div class="shw"><img class="shi" src="${esc(d.img||'')}" data-pv="${esc(i.id)}" alt="">${infoBtn()}<span class="shb ${full?'full':''}">${esc(i.owned)}/${esc(cap)}</span></div><b class="shn">${esc(dn(d.id?d:i))}</b>${co?`<small class="shm" style="color:#ffe9a0">✨ คู่กับ ${esc(dn(co))}</small>`:''}${st}${i.price?`<button data-b="${esc(i.id)}" class="shbuy ${why?'':'g'}" ${why?'disabled':''}>${why?esc(why):esc(i.price.amount)+(i.price.currency==='points'?' Ⓟ':' 🪙')}</button>`:`<button class="shbuy" disabled>ยังไม่เปิดขาย</button>`}</div>`}
 function shop(lv=40,msg=''){track('feature_opened',{feature:'shop'});$('#md').className='on';const packs=SHCAT==='packs';
- return swr(packs?'shopP':'shop',async()=>{await refreshMe();const sh=await API('/shop');let dp=null;if(packs){try{dp=await API('/draw')}catch(e){}}return{sh,dp}},({sh,dp})=>shopDraw(lv,msg,sh,dp),e=>lobby('เปิดร้านค้าไม่ได้: '+e.message),'<div class="box" style="text-align:center">กำลังโหลดร้านค้า…</div>')}
+ return swr(packs?'shopP':'shop',async()=>{await refreshMe();const sh=await API('/shop');let dp=null;if(packs){try{dp=await API('/draw')}catch(e){}}return{sh,dp}},({sh,dp})=>shopDraw(lv,msg,sh,dp),e=>lobby('เปิดร้านค้าไม่ได้: '+e.message),'กำลังโหลดร้านค้า…')}
 function shopDraw(lv,msg,sh,dp){
  const items=sh.items.filter(i=>KL[lv]?KIND(BY[i.id])===lv:i.level===lv).filter(i=>!COLEL||(BY[i.id]||{}).element===COLEL),cap=sh.maxCopies;
  const cat=SHCAT,TABS=[['cards','🃏','การ์ด'],['packs','🎲','สุ่ม/แพ็ก'],['soon','🎁','เร็วๆ นี้']];
