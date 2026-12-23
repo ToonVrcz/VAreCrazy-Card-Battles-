@@ -42,7 +42,9 @@ const VCZ = (() => {
     const col = k => (base[k] == null || card[k] === base[k]) ? '#3b2410' : card[k] > base[k] ? '#0a7a2a' : '#b3201a';
     const nm = String(card.chain_name || card.name).toUpperCase(), cls = String(card.name).toUpperCase(), thaiNm = THAI.test(nm), thaiCls = THAI.test(cls);
     const nfs = fit(nm, thaiNm ? 92 : 80, 40, 560);
-    const noStats = card.hp == null && card.atk == null;   // spell/trap frames: one big parchment panel, label sits in its middle
+    // Spell/trap frames have one big parchment panel, the label sits in its middle. The standard frame has two stat plates there, so a card
+    // without numbers drawn on it (its own frame missing or not loaded yet) keeps the label in the parchment strip like a character.
+    const noStats = card.hp == null && card.atk == null && !/frame\/frame\.webp/.test(String(card.frame || ref.frame));
     const cfs = noStats ? fit(cls, thaiCls ? 70 : 60, 36, 640) : fit(cls, thaiCls ? 50 : 44, 30, 560);
     const lv = String(card.level), lfs = lv.length > 2 ? 46 : 56;
     const FAMS = { F: F, N: FN, K: FK };   // font attribute sets by key (so no raw attribute string is passed around)

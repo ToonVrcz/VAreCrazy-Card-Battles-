@@ -513,7 +513,7 @@ export class Rooms {
   async act(code: string, token: string, action: Action) {
     code = code.toUpperCase();
     if (!action || typeof action !== 'object' || typeof (action as any).t !== 'string') throw new AppError(400, 'รูปแบบการกระทำไม่ถูกต้อง');
-    return this.db.transaction(async (tx: Tx) => {
+    const done = await this.db.transaction(async (tx: Tx) => {
       const row = (await tx.query(`SELECT status, tokens, state, version, meta, profiles FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
       if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
       const seat = this.seatOf(row.tokens, token), now = Date.now();
@@ -531,6 +531,9 @@ export class Rooms {
       await save(g.winner !== null ? 'finished' : 'playing');
       return { ok: true, version };
     });
+    // The answer carries the new table, so the player does not need a second request to see what the action did (owner 2026-12-24).
+    // Read after the commit; if that fails the action still stands and the next poll shows it.
+    try { return { ...done, view: await this.view(code, token) }; } catch { return done; }
   }
 
   /** Leaving a running game = resigning. Waiting room: the host closes it. Lobby: the guest steps out (room goes back to waiting), the host closes it. Spectator: just leaves. */

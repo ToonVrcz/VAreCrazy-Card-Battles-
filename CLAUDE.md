@@ -58,6 +58,10 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, match jump-out / card names / action lag DEPLOYED: web + edge `api` v95, no migration)
+Next new migration = 105. Edge `api` v95 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s81` (commit c1aa53c); rollback refs, do not delete: `s80` (v94), `s79`. Web rollback: previous production deployment (before merge of `fix/match-jumps-home`).
+(1) Nothing but the match can be on screen while an online match runs (`pageShown`/`PAGEMARK` observer; add new menu pages' marks there, test `scripts/match-guard-e2e.cjs`); start screen's tap handler leak fixed. (2) Card names: themed Fusion result keeps HP/ATK (`defOf`); a card without numbers on the standard frame keeps its label off the stat plates; `scripts/card-names-e2e.cjs` checks all 240. (3) Lag: `rooms.act` returns `view`, client applies it (`applyRoom`), `ON.busy` + `#busy` sign; test `scripts/act-delay-e2e.cjs`.
+
 ## Status (2026-12-23, result screen on return + picture ban picker DEPLOYED, web only)
 Edge `api` v94 unchanged, next new migration = 105. Web rollback: previous production deployment (commit 6150212).
 (1) A seen online result screen closes when the player returns to the app (`overExit`, test `scripts/gameover-return-e2e.cjs`). (2) Friendly-room ban picker is a page of card pictures (`tnBanPage`).
