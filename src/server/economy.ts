@@ -20,7 +20,9 @@ export const MISSIONS = [
 /** 7-day login bonus (owner 2026-12-09): one claim per Asia/Bangkok day; missing a day restarts at day 1; after day 7 the cycle restarts. */
 export const LOGIN_REWARDS = [20, 20, 30, 30, 40, 40, 100] as const;
 /** Draw pity (owner 2026-12-10): after PITY_AT-1 draws in a row without an epic or legendary card, the next draw is guaranteed epic or legendary. */
-export const PITY_AT = 30;
+export const PITY_AT = 25;   // owner 2026-12-23: was 30
+/** Owner 2026-12-23: after RARE_PITY_AT-1 draws in a row below rare, the next draw is rare or better. */
+export const RARE_PITY_AT = 10;
 /** Draw tiers by power, weakest first (owner 2026-12-10). Higher tier = rarer. Percent per draw lives in game_rules.draw_rates (editable in Admin); DRAW_RATES is the default and must sum to 100. Rates are NOT shown to players. */
 export const DRAW_TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary'] as const;
 export type DrawTier = typeof DRAW_TIERS[number];
@@ -282,9 +284,9 @@ export class Economy {
   async drawInfo(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
-    const pity = id ? ((await this.db.query(`SELECT draw_pity FROM players WHERE id=$1`, [id])).rows[0]?.draw_pity ?? 0) : 0;
+    const pr = id ? (await this.db.query(`SELECT draw_pity, draw_rare_pity FROM players WHERE id=$1`, [id])).rows[0] : null, pity = pr?.draw_pity ?? 0, rarePity = pr?.draw_rare_pity ?? 0;
     const freeAvailable = id ? (await this.db.query(`SELECT free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS ok FROM players WHERE id=$1`, [id])).rows[0]?.ok === true : false;
-    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, pack: c.pack ?? null, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })), packs: Object.entries(PACKS_SRV).map(([id, v]) => ({ id, coin: v.coin, count: v.count, points: v.points })) };
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, rarePity, rarePityAt: RARE_PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, pack: c.pack ?? null, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })), packs: Object.entries(PACKS_SRV).map(([id, v]) => ({ id, coin: v.coin, count: v.count, points: v.points })) };
   }
   /** times = 1 or 10. A card the player already holds at its cap is not added again: its Point refund (DUP_REFUND) is paid instead. */
   async draw(key: string | undefined, times: unknown, free?: unknown, pack?: unknown, pay?: unknown) {
@@ -301,7 +303,7 @@ export class Economy {
       if (pdef && !byPoint && p.vrcoin < pdef.coin) throw new AppError(402, `Coin ไม่พอ (ต้องการ ${pdef.coin} มี ${p.vrcoin})`);
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
       const pool: { id: string; name: string; type: string; tier: string; pack?: string }[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((c: any) => !pk || c.pack === pk);
-      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
+      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, rarePity: number = p.draw_rare_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
       for (let i = 0; i < n; i++) {
         const ok = pool;
         if (!ok.length) throw new AppError(409, 'ยังไม่มีการ์ดในพูลสุ่ม');
@@ -311,8 +313,9 @@ export class Economy {
         const rareUp = ok.filter(c => c.tier === 'rare' || c.tier === 'epic' || c.tier === 'legendary');
         if (pdef && !byPoint && i === n - 1 && !got.some(g => ['rare', 'epic', 'legendary'].includes(g.tier)) && rareUp.length) from = rareUp;   // one rare-or-better per pack
         else if (forced && !pdef) from = epicUp.filter(c => c.tier === pick(['epic', 'legendary']));
+        else if (!pdef && rarePity >= RARE_PITY_AT - 1 && rareUp.length) { const want = pick(['rare', 'epic', 'legendary']); from = rareUp.filter(c => c.tier === want); }
         else { const want = pick(DRAW_TIERS), t = ok.filter(c => c.tier === want); if (t.length) from = t; }
-        const c = from[randomInt(from.length)]; if (!pdef) pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1;
+        const c = from[randomInt(from.length)]; if (!pdef) { pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1; rarePity = c.tier === 'common' || c.tier === 'uncommon' ? rarePity + 1 : 0; }
         const have = inv.get(c.id) ?? 0;
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,$4,$2,0,$3)`, [pid, -price, c.id, pdef ? 'pack_card' : useFree ? 'draw_free' : 'draw']);
         if (have >= copyCap(c.type, (c as any).free)) {   // already at the cap: no card, Point back instead
@@ -326,8 +329,8 @@ export class Economy {
         got.push({ ...c, owned });
       }
       if (pdef && !byPoint) await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'pack',0,$2,$3)`, [pid, -pdef.coin, pk]);
-      const spent = price * got.length; await tx.query(`UPDATE players SET vrcoin=vrcoin-${coinCost}, points=points-$2+$4, draw_pity=$3${useFree ? `, free_draw_day=(now() AT TIME ZONE 'Asia/Bangkok')::date` : ''} WHERE id=$1`, [pid, spent, pity, refunded]);
-      return { ok: true, cards: got, spent, refunded, points: p.points - spent + refunded, pity, pityAt: PITY_AT, ...(pdef ? { pack: pk, coinSpent: coinCost, vrcoin: p.vrcoin - coinCost } : {}) };
+      const spent = price * got.length; await tx.query(`UPDATE players SET vrcoin=vrcoin-${coinCost}, points=points-$2+$4, draw_pity=$3, draw_rare_pity=$5${useFree ? `, free_draw_day=(now() AT TIME ZONE 'Asia/Bangkok')::date` : ''} WHERE id=$1`, [pid, spent, pity, refunded, rarePity]);
+      return { ok: true, cards: got, spent, refunded, points: p.points - spent + refunded, pity, pityAt: PITY_AT, rarePity, rarePityAt: RARE_PITY_AT, ...(pdef ? { pack: pk, coinSpent: coinCost, vrcoin: p.vrcoin - coinCost } : {}) };
     });
   }
 
