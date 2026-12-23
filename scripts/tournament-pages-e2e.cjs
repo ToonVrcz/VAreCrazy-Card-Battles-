@@ -1,0 +1,33 @@
+// Local only: the ranking page (tournament entrance) and every tab of the tournament hub on phone portrait and landscape. Usage: PORT=8818 node scripts/tournament-pages-e2e.cjs <dir>
+const { spawn } = require('node:child_process');
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const PORT = process.env.PORT || 8818, BASE = `http://127.0.0.1:${PORT}`, OUT = process.argv[2] || '/tmp';
+(async () => {
+  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT }, detached: true });
+  const stop = () => { try { process.kill(-srv.pid); } catch {} };
+  try {
+    await new Promise((ok, no) => { srv.stdout.on('data', d => String(d).includes('READY') && ok()); srv.on('exit', () => no(new Error('server exited'))); setTimeout(() => no(new Error('server timeout')), 90000); });
+    const browser = await chromium.launch(), errors = [], bad = [];
+    for (const [vp, size] of [['port', { width: 390, height: 844 }], ['land', { width: 844, height: 390 }], ['desk', { width: 1440, height: 900 }]]) {
+      const ctx = await browser.newContext({ viewport: size, hasTouch: vp !== 'desk' }), page = await ctx.newPage();
+      page.on('pageerror', e => errors.push(e.message));
+      await page.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); localStorage.setItem('vcz_guide', '1'); } catch {} });
+      await page.goto(`${BASE}/play?tournament=1`);
+      await page.waitForFunction(() => typeof ME !== 'undefined' && ME.ok, null, { timeout: 30000 });
+      // any picture far taller than its box means a style went missing
+      const check = async name => {
+        await page.waitForTimeout(900);
+        const big = await page.evaluate(() => [...document.querySelectorAll('.tn-enter img, #tnv .tn-hero img, #tnv .tn-room img, #tnv .tn-ch img')].filter(i => i.getBoundingClientRect().height > 140).length);
+        if (big) bad.push(name + ': ' + big);
+        await page.screenshot({ path: `${OUT}/${name}.png` });
+      };
+      await page.evaluate(() => ranking()); await page.waitForSelector('.tn-enter'); await check(`rank-${vp}`);
+      await page.evaluate(() => API('/tournaments/friendly', { method: 'POST', body: JSON.stringify({ name: 'ห้องทดสอบ', size: 8 }) }));
+      for (const tab of ['home', 'friendly', 'events', 'hall', 'rules']) { await page.evaluate(t => tourneyList(null, t), tab); await page.waitForSelector('#tnv .tn-main > :not(.tn-note:only-child)'); await check(`hub-${tab}-${vp}`); }
+      await page.evaluate(() => tourneyCreate()); await check(`create-${vp}`);
+      await ctx.close();
+    }
+    console.log(JSON.stringify({ tooBig: bad, errors }));
+    await browser.close();
+  } finally { stop(); }
+})().catch(e => { console.error(e.message); process.exit(1); });

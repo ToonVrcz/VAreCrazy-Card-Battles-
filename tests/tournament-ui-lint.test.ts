@@ -178,3 +178,10 @@ describe('match page (owner 2026-12-23)', () => {
     expect(fn('leaveRoom')).toContain('tourneyView(');
   });
 });
+
+describe('hub and entrance styles (lost once on 2026-12-23)', () => {
+  it('keeps the styles of the entrance button, the hub and the season hall', () => {
+    for (const sel of ['.tn-enter{', '.tn-enter .ef{', '.tn-enter .ef img{', '#tnv .tn-hub{', '#tnv .tn-hero{', '#tnv .tn-nav{', '#tnv .tn-main{', '#tnv .tn-pn{', '#tnv .tn-room{', '#tnv .tn-hall{', '.hl-pd{', '.tn-halltt{'])
+      expect(html, sel).toContain('\n' + sel);
+  });
+});
