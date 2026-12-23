@@ -51,6 +51,13 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Owner approved, NOT built (2026-12-23): player card prizes in friendly tournament rooms
+Start only after the bot branch is deployed. Rules (owner: "เอาตามแนะนำ"; not gambling: no entry fee):
+- Host puts up own cards as the prize: Epic or higher, and only copies NOT obtained with Coin (ledger records the source). Escrowed from the host's collection; returned if the room is cancelled.
+- Needs at least 4 real players; no bots in a prize room.
+- A card won as a prize cannot be put up as a prize again.
+- Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
+
 ## Status (2026-12-23, tournament bracket + starter-deck fix DEPLOYED: web + edge `api` v91, no migration)
 Next new migration = 103. Edge `api` v91 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s77` (commit 55e5314); rollback refs, do not delete: `s76` (v90), `s75`. Tournament switch is still OFF (`/play?tournament=1` to preview).
 - Friendly rooms: one random draw at start then a fixed two-sided bracket (`seedBracket`/`planBracket`, `drawFixed`); host starts with any count >=4 (all ready), empty places = BYE in round 1. Official events keep random-per-round. Arena background `assets/tournament/arena-bg.webp`.
