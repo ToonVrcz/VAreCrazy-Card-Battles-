@@ -3,7 +3,8 @@ import { Economy } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import { validateTournamentDeck } from '../engine/tournament-rules.ts';
 import { GRACE_MS } from '../engine/tournament-time.ts';
-import { completeMatch, drawRound } from './tournament-flow.ts';
+import { buildSet } from '../engine/deck-view.ts';
+import { completeMatch, drawRound, botLevels, secureRnd, type BotLevelName } from './tournament-flow.ts';
 import { TOURNAMENT_SIZES, roundCount } from '../engine/tournament-pairing.ts';
 const FRIENDLY_TTL_H = 6;
 import { normalizeConfig } from './tournament-types.ts';
@@ -94,6 +95,64 @@ export class Tournaments {
       if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
       if (t.status !== 'checkin') throw new AppError(409, 'ยกเลิกไม่ได้แล้ว (เริ่มแข่งไปแล้ว)');
       await tx.query(`UPDATE tournaments SET status='cancelled', finished_at=now() WHERE id=$1`, [id]);
+      return { ok: true as const };
+    });
+  }
+
+  /** The caller's friendly room while it is still open for players (403 for anyone but the host). */
+  private async hostRoom(tx: Tx, pid: string, id: string): Promise<TournamentRow> {
+    const t = await this.lock(tx, id);
+    if (t.kind !== 'friendly' || t.host_player_id !== pid) throw new AppError(403, 'เฉพาะเจ้าของห้องเท่านั้น');
+    if (t.status !== 'checkin') throw new AppError(409, 'เริ่มแข่งไปแล้ว แก้รายชื่อไม่ได้');
+    return t;
+  }
+
+  /** A deck for a bot from the story enemy library (its level first), filtered by the room's card limits. */
+  private async botDeck(level: BotLevelName, cfg: TConfig, world: Awaited<ReturnType<Rooms['loadPool']>>, decks: { level: string; deck: string[]; evo: string[] | null }[]): Promise<{ deck: string[]; evo: string[] }> {
+    const byId = new Map(world.pool.map(c => [c.id, c]));
+    const pool = [...decks.filter(d => d.level === level), ...decks.filter(d => d.level !== level)];
+    const from = secureRnd(Math.max(1, decks.filter(d => d.level === level).length));
+    for (let i = 0; i < pool.length; i++) {
+      const d = pool[(from + i) % pool.length];
+      const evo = (d.evo ?? []).filter(x => byId.has(x) && !cfg.cardRules.banned.includes(x) && (byId.get(x)!.level ?? 0) <= cfg.cardRules.maxLevel).slice(0, cfg.cardRules.maxEvoCards);
+      const owned = new Map(evo.map(x => [x, 3]));
+      if (!validateTournamentDeck(d.deck, evo, byId, owned, cfg.cardRules)) return { deck: d.deck, evo };
+    }
+    for (let i = 0; i < 5; i++) {   // no library deck fits the room's limits: a random deck from the pool
+      const deck = buildSet(world.pool, world.pairs, Math.random, () => []).main.map(c => c.id);
+      if (!validateTournamentDeck(deck, [], byId, new Map(), cfg.cardRules)) return { deck, evo: [] };
+    }
+    throw new AppError(409, 'ยังไม่มีเด็คบอทที่ใช้ได้กับกติกาของห้องนี้');
+  }
+
+  /** Host adds one bot, or with `fill` as many as there are free places. 'random' draws a level for each bot. */
+  async addBot(pkey: string, id: string, b: { level?: unknown; fill?: unknown }): Promise<{ added: number }> {
+    const pid = await this.eco.resolveRequired(pkey), want = String(b.level ?? 'random');
+    const LEVELS: BotLevelName[] = ['easy', 'normal', 'hard'];
+    if (want !== 'random' && !LEVELS.includes(want as BotLevelName)) throw new AppError(422, 'ระดับบอทต้องเป็น ง่าย กลาง ยาก หรือสุ่ม');
+    const world = await this.rooms.loadPool();
+    const decks = (await this.db.query<any>(`SELECT level, deck, evo FROM story_enemy_decks ORDER BY key`)).rows;
+    return this.db.transaction(async (tx: Tx) => {
+      const t = await this.hostRoom(tx, pid, id);
+      const n = (await tx.query<any>(`SELECT count(*)::int c FROM tournament_entries WHERE tournament_id=$1 AND status<>'removed'`, [id])).rows[0].c;
+      const free = t.size - n;
+      if (free <= 0) throw new AppError(409, 'ห้องเต็มแล้ว');
+      await tx.query(`INSERT INTO players(key_hash, name, is_bot, created_at) SELECT 'bot:' || n, '🤖 บอท ' || n, true, '2000-01-01' FROM generate_series(1, 31) n ON CONFLICT (key_hash) DO NOTHING`);
+      const ids = (await tx.query<any>(`SELECT id FROM players p WHERE is_bot AND NOT EXISTS(SELECT 1 FROM tournament_entries e WHERE e.tournament_id=$1 AND e.player_id=p.id) ORDER BY length(name), name LIMIT $2`, [id, b.fill === true ? free : 1])).rows;
+      for (const bot of ids) {
+        const level = want === 'random' ? LEVELS[secureRnd(3)] : want as BotLevelName, d = await this.botDeck(level, t.config, world, decks);
+        await tx.query(`INSERT INTO tournament_entries(tournament_id, player_id, status, checked_in_at, deck, evo, bot_level) VALUES ($1,$2,'checked_in',now(),$3::jsonb,$4::jsonb,$5)`, [id, bot.id, JSON.stringify(d.deck), JSON.stringify(d.evo), level]);
+      }
+      return { added: ids.length };
+    });
+  }
+
+  async removeBot(pkey: string, id: string, name: unknown): Promise<{ ok: true }> {
+    const pid = await this.eco.resolveRequired(pkey);
+    return this.db.transaction(async (tx: Tx) => {
+      await this.hostRoom(tx, pid, id);
+      const r = await tx.query(`DELETE FROM tournament_entries e USING players p WHERE p.id=e.player_id AND p.is_bot AND p.name=$2 AND e.tournament_id=$1 RETURNING 1`, [id, String(name ?? '')]);
+      if (!r.rows.length) throw new AppError(404, 'ไม่พบบอทตัวนี้ในห้อง');
       return { ok: true as const };
     });
   }
@@ -189,6 +248,12 @@ export class Tournaments {
     });
   }
 
+  private async botSeat(tx: Tx, tid: string, m: MatchRow): Promise<{ seat: 0 | 1; level: BotLevelName } | undefined> {
+    const bots = await botLevels(tx, tid);
+    for (const seat of [0, 1] as const) { const level = bots.get((seat === 0 ? m.p0 : m.p1)!); if (level) return { seat, level }; }
+    return undefined;
+  }
+
   /** Starts the current game of a match whose seats are both ready: game 1 creates the room, later games rebuild the same room (the previous loser moves first). Decks are read from the entries now,
    *  so a change made in the preparation window is what gets played. Runs inside the caller's transaction on a locked match row; `world` was loaded beforehand. */
   /** Starts the next game of a match. Returns false when it did not start: a seat whose saved deck is no longer legal (card removed from the pool, level above the tournament limit) loses that game by walkover; both illegal → Ready is cleared and the deadline decides. */
@@ -205,8 +270,8 @@ export class Tournaments {
       return false;
     }
     let code = m.room_code;
-    if (!code) code = await this.rooms.createTournamentRoom(tx, { tid: t.id, matchId: m.id, players: [m.p0!, m.p1!], decks, turnMs: t.config.turnSec ? t.config.turnSec * 1000 : null, gameNo: m.game_no, name: `${t.name} R${m.round}`, world: w });
-    else { const last = m.games[m.games.length - 1]; await this.rooms.startTournamentGame(tx, code, { first: (last ? 1 - last.winnerSeat : 0) as 0 | 1, gameNo: m.game_no, decks, world: w }); }
+    if (!code) code = await this.rooms.createTournamentRoom(tx, { tid: t.id, matchId: m.id, players: [m.p0!, m.p1!], decks, turnMs: t.config.turnSec ? t.config.turnSec * 1000 : null, gameNo: m.game_no, name: `${t.name} R${m.round}`, world: w, bot: await this.botSeat(tx, t.id, m) });
+    else { const last = m.games[m.games.length - 1]; await this.rooms.startTournamentGame(tx, code, { first: (last ? 1 - last.winnerSeat : 0) as 0 | 1, gameNo: m.game_no, decks, world: w, bot: await this.botSeat(tx, t.id, m) }); }
     await tx.query(`UPDATE tournament_matches SET status='playing', room_code=$2, ready='{t,t}' WHERE id=$1`, [m.id, code]);
     return true;
   }
@@ -219,7 +284,7 @@ export class Tournaments {
     const t = UUID.test(id) ? (await this.db.query<any>(`SELECT t.*, (SELECT name FROM players WHERE id=t.champion_player_id) champion, (SELECT name FROM players WHERE id=t.host_player_id) host_name FROM tournaments t WHERE t.id=$1 AND t.status<>'draft'`, [id])).rows[0] : undefined;
     if (!t) throw new AppError(404, 'ไม่พบทัวร์นาเมนต์');
     const cfg = t.config as TConfig;
-    const entries = (await this.db.query<any>(`SELECT e.player_id, e.status, e.final_place, p.name FROM tournament_entries e JOIN players p ON p.id=e.player_id WHERE e.tournament_id=$1 AND e.status<>'removed' ORDER BY e.registered_at, e.player_id`, [id])).rows;
+    const entries = (await this.db.query<any>(`SELECT e.player_id, e.status, e.final_place, e.bot_level, p.name FROM tournament_entries e JOIN players p ON p.id=e.player_id WHERE e.tournament_id=$1 AND e.status<>'removed' ORDER BY e.registered_at, e.player_id`, [id])).rows;
     const matches = (await this.db.query<any>(`SELECT m.id, m.round, m.slot, m.best_of, m.status, m.game_no, m.wins, m.result_reason, m.winner_player_id, m.p0, m.p1, m.room_code, a.name n0, b.name n1
       FROM tournament_matches m LEFT JOIN players a ON a.id=m.p0 LEFT JOIN players b ON b.id=m.p1 WHERE m.tournament_id=$1 ORDER BY m.round, m.slot`, [id])).rows;
     const mine = pid ? entries.find(e => e.player_id === pid) : undefined;
@@ -228,7 +293,7 @@ export class Tournaments {
     return { now: Date.now(),
       tournament: { kind: (t.kind ?? 'official') as 'official' | 'friendly', season: (t.season ?? null) as string | null, isHost: !!pid && t.host_player_id === pid, hostName: (t.host_name ?? null) as string | null, id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
         settings: { prizes: cfg.prizes, prepSeconds: cfg.prepSeconds, betweenGameSeconds: cfg.betweenGameSeconds, turnSec: cfg.turnSec, cardRules: cfg.cardRules, rulesText: cfg.rulesText, plannedStart: cfg.plannedStart } },
-      players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid, host: e.player_id === t.host_player_id })),
+      players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid, host: e.player_id === t.host_player_id, bot: (e.bot_level ?? null) as BotLevelName | null })),
       matches: matches.map(m => ({ id: m.id as string, round: m.round as number, slot: m.slot as number, bestOf: m.best_of as number, status: m.status as string, gameNo: m.game_no as number, wins: m.wins as number[],
         reason: (m.result_reason ?? null) as string | null, p0: (m.n0 ?? null) as string | null, p1: (m.n1 ?? null) as string | null, winner: m.winner_player_id ? (m.winner_player_id === m.p0 ? m.n0 : m.n1) as string : null,
         winSeat: (m.winner_player_id ? (m.winner_player_id === m.p0 ? 0 : 1) : null) as 0 | 1 | null, mine: !!pid && (m.p0 === pid || m.p1 === pid),

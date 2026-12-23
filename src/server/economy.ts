@@ -116,6 +116,9 @@ export class Economy {
   private async need(key: string | undefined | null) { const id = await this.resolve(key); if (!id) throw new AppError(401, 'ต้องมีโปรไฟล์ผู้เล่นก่อน'); return id; }
 
   async inventory(playerId: string, db: Db = this.db): Promise<Map<string, number>> {
+    // Bot accounts may play any card (their decks are chosen by the server).
+    if ((await db.query(`SELECT 1 FROM players WHERE id=$1 AND is_bot`, [playerId])).rows[0])
+      return new Map((await db.query(`SELECT character_id id FROM cards`)).rows.map((r: any) => [r.id as string, ECONOMY.maxCopies]));
     // Beta tester (joined through the beta link while the switch is ON): every published card, max copies. Switching the beta off restores the real inventory.
     if ((await db.query(`SELECT 1 FROM players p JOIN beta_access b ON b.id=1 WHERE p.id=$1 AND p.beta AND b.enabled`, [playerId])).rows[0])
       return new Map((await db.query(`SELECT character_id id FROM cards WHERE status='published'`)).rows.map((r: any) => [r.id as string, ECONOMY.maxCopies]));
@@ -464,7 +467,7 @@ export class Economy {
   }
 
   // ---- admin ----
-  async adminPlayers() { return (await this.db.query(`SELECT id, name, points, vrcoin, pvp_matches, created_at, (SELECT coalesce(sum(qty),0)::int FROM player_cards c WHERE c.player_id=p.id) cards FROM players p ORDER BY created_at DESC LIMIT 200`)).rows; }
+  async adminPlayers() { return (await this.db.query(`SELECT id, name, points, vrcoin, pvp_matches, created_at, (SELECT coalesce(sum(qty),0)::int FROM player_cards c WHERE c.player_id=p.id) cards FROM players p WHERE NOT is_bot ORDER BY created_at DESC LIMIT 200`)).rows; }
   async adminGrant(playerId: string, points: number, vrcoin: number, note: string) {
     if (!Number.isInteger(points) || !Number.isInteger(vrcoin) || Math.abs(points) > 1e6 || Math.abs(vrcoin) > 1e6) throw new AppError(400, 'จำนวนไม่ถูกต้อง');
     return this.db.transaction(async (tx: Db) => {

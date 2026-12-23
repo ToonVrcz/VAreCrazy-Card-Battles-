@@ -911,6 +911,8 @@ body.tnmine [data-tourney]{box-shadow:0 0 0 2px #ffd978;animation:tnpulse 1.4s i
 .tn-halltt{text-align:center;color:#ffd978;font-weight:700;font-size:14px;margin:6px 0}
 #tnv .tn-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 #tnv .tn-slot{border:1.5px dashed #4a3470;border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;background:#150a2b;min-height:84px}
+#tnv .tn-bots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}#tnv .tn-bots .tn-go{flex:1;width:auto;min-width:130px;font-size:14px}#tnv .tn-bots select{min-height:44px;border-radius:12px;background:#1b0b2e;color:#ffd978;border:1.5px solid #d8aa3f;padding:0 10px;font:inherit}
+#tnv .tn-slot{position:relative}#tnv .tn-sx{position:absolute;top:0;right:0;width:32px;height:32px;border:0;background:transparent;color:#ff9d9d;font-size:15px}
 #tnv .tn-slot.in{border-style:solid;border-color:#6a4aa0;background:#1f1038}#tnv .tn-slot.rdy{border:1.5px solid #58d68d;background:#10281c}#tnv .tn-slot.me{box-shadow:0 0 0 2px #ffd978}
 #tnv .tn-sa{width:40px;height:40px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;background:#3a2a5a}
 #tnv .tn-sa.c0{background:linear-gradient(#ff5470,#a8102c)}#tnv .tn-sa.c1{background:linear-gradient(#8a93ff,#3a3f9a)}#tnv .tn-sa.c2{background:linear-gradient(#b072ff,#5a21a8)}#tnv .tn-sa.c3{background:linear-gradient(#ffc94d,#b5780a);color:#2a1500}
@@ -2943,10 +2945,19 @@ async function tourneyList(msg,tab){
  }else if(TNTAB==='hall'){const w=tnE('div','wide');tnHallBox(w,h);main.append(w)}
  else{const p=tnPanel('📜 กติกาการแข่งขัน');p.classList.add('wide');
   for(const [a,b] of [['การสมัคร','เข้าห้อง/สมัคร แล้วกด “พร้อม” พร้อมเด็คที่ผ่านกติกา'],['การเริ่ม','ห้องกระชับมิตร: มีตั้งแต่ 4 คนและทุกคนพร้อม เจ้าของห้องกดเริ่มได้'],['การจับคู่','ห้องกระชับมิตร: สุ่มครั้งเดียวแล้วเดินตามสาย · กิจกรรมแอดมิน: สุ่มทีละรอบ · ได้ BYE คือผ่านรอบอัตโนมัติ'],['รูปแบบแมตช์','2 รอบสุดท้ายเป็น Bo3 ที่เหลือ Bo1'],['เวลาจัดเด็ค','มีเวลาก่อนทุกแมตช์ ไม่พร้อมเมื่อหมดเวลา = แพ้'],['รางวัล','กิจกรรมแอดมินเท่านั้น (ห้องกระชับมิตรไม่มีรางวัล)']])tnRow(p,a,b);main.append(p)}}
+const TNBOT={easy:'ง่าย',normal:'กลาง',hard:'ยาก'};let TNBL='random';
+function tnBotBar(d){const t=d.tournament,bar=tnE('div','tn-bots'),sel=tnE('select');
+ for(const [v,l] of [['random','สุ่มระดับ'],['easy','ง่าย'],['normal','กลาง'],['hard','ยาก']]){const o=tnE('option','',l);o.value=v;sel.append(o)}
+ sel.value=TNBL;sel.setAttribute('aria-label','ระดับบอท');sel.onchange=()=>{TNBL=sel.value};
+ const full=d.players.filter(p=>p.status!=='removed').length>=t.size;
+ const mk=(label,body)=>{const b=tnE('button','tn-go sec',label);b.disabled=full;b.onclick=async()=>{b.disabled=true;try{await tnPost(t.id,'bot-add',body())}catch(e){toast(e.message)}tourneyView(t.id)};return b};
+ bar.append(sel,mk('+ เพิ่มบอท',()=>({level:TNBL})),mk('🤖 เติมที่ว่างด้วยบอท',()=>({level:TNBL,fill:true})));return bar}
 function tnSlots(d){const t=d.tournament,box=tnE('div'),pl=d.players.filter(p=>p.status!=='removed'),rdy=pl.filter(p=>p.status==='checked_in').length;
- box.append(tnE('div','tn-sec','ห้องรอ · อยู่ในห้อง '+pl.length+'/'+t.size+' · พร้อม '+rdy));const g=tnE('div','tn-slots');
+ box.append(tnE('div','tn-sec','ห้องรอ · อยู่ในห้อง '+pl.length+'/'+t.size+' · พร้อม '+rdy));if(t.isHost&&t.status==='checkin'&&t.kind==='friendly')box.append(tnBotBar(d));const g=tnE('div','tn-slots');
  for(let i=0;i<t.size;i++){const p=pl[i],s=tnE('div','tn-slot'+(p?(p.status==='checked_in'?' rdy':' in'):' em')+(p&&p.me?' me':'')),av=tnE('div','tn-sa'+(p?' c'+(i%4):''),p?([...p.name][0]||'?'):'?');
-  s.append(av,tnE('span','',p?(p.host&&t.kind==='friendly'?'👑 ':'')+p.name:'ว่าง'),tnE('span',p?(p.status==='checked_in'?'ok':'wt'):'wt',p?(p.status==='checked_in'?'✓ พร้อมแล้ว':'รอกดพร้อม…'):'รอผู้เล่น…'));g.append(s)}
+  s.append(av,tnE('span','',p?(p.host&&t.kind==='friendly'?'👑 ':'')+p.name:'ว่าง'),tnE('span',p?(p.status==='checked_in'?'ok':'wt'):'wt',p?(p.bot?'บอท · '+TNBOT[p.bot]:p.status==='checked_in'?'✓ พร้อมแล้ว':'รอกดพร้อม…'):'รอผู้เล่น…'));
+  if(p&&p.bot&&t.isHost&&t.status==='checkin'){const x=tnE('button','tn-sx','✕');x.setAttribute('aria-label','ลบ '+p.name);x.onclick=async()=>{x.disabled=true;try{await tnPost(t.id,'bot-remove',{name:p.name})}catch(e){toast(e.message)}tourneyView(t.id)};s.append(x)}
+  g.append(s)}
  box.append(g);return box}
 const TNGAME=8;
 function tnPlanBox(size,prep,between,fixed){

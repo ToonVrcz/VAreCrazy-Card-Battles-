@@ -8,7 +8,7 @@ import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateFree
 import { Economy, ECONOMY } from './economy.ts';
 import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
 import { AppError, type CardService } from './service.ts';
-import { advanceBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
+import { advanceBot, openBot, hasBot, botSeat, type RoomBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
 import { settleCampaign } from './campaign-settle.ts';
 import { settleTournament } from './tournament-settle.ts';
 import type { DuelDef } from '../engine/story-types.ts';
@@ -132,11 +132,12 @@ export class Rooms {
   /** Tournament game: a public room that starts straight in `playing` with both seats filled from the saved tournament decks (nothing is auto-filled; an empty Evolution deck stays empty).
    *  Runs inside the caller's transaction, so the card pool (`world`) must be loaded by the caller beforehand. `first` fixes who moves first (default random). Returns the room code. */
   async createTournamentRoom(tx: Tx, o: { tid: string; matchId: string; players: [string, string]; decks: [SeatDeck, SeatDeck]; turnMs: number | null; gameNo: number; name?: string; first?: 0 | 1;
-    world: { pool: CardDef[]; pairs: FusionPair[]; story: StoryLink[] } }): Promise<string> {
+    world: { pool: CardDef[]; pairs: FusionPair[]; story: StoryLink[] }; bot?: RoomBot }): Promise<string> {
     const { pool, pairs, story } = o.world, byId = new Map(pool.map(c => [c.id, c])), now = Date.now();
     const row = { profiles: o.players, decks: o.decks, tournament: true };
-    const g = await this.buildGame(tx, row, pool, pairs, story, byId, o.first);
-    const meta = { ...newMeta(now, o.turnMs ?? undefined), matchId: randomUUID(), startedAt: now, kicked: [], tournament: { tid: o.tid, matchId: o.matchId, gameNo: o.gameNo } } as any;
+    let g = await this.buildGame(tx, row, pool, pairs, story, byId, o.first);
+    const meta = { ...newMeta(now, o.turnMs ?? undefined), matchId: randomUUID(), startedAt: now, kicked: [], tournament: { tid: o.tid, matchId: o.matchId, gameNo: o.gameNo }, ...(o.bot ? { bot: o.bot } : {}) } as any;
+    if (o.bot) g = openBot(g, meta, now);
     const tokens = [newToken(), newToken()];
     for (let i = 0; i < 8; i++) {
       const code = newCode();
@@ -149,14 +150,15 @@ export class Rooms {
 
   /** Next game of a tournament Bo3, in the same (finished) room: new game from the match's saved decks, same tokens and profiles, `first` moves first.
    *  Runs inside the caller's transaction; the card pool (`world`) was loaded by the caller. Only a finished room can be restarted, so no game of it can be settling at the same time. */
-  async startTournamentGame(tx: Tx, code: string, o: { first: 0 | 1; gameNo: number; decks: [SeatDeck, SeatDeck]; world: { pool: CardDef[]; pairs: FusionPair[]; story: StoryLink[] } }): Promise<void> {
+  async startTournamentGame(tx: Tx, code: string, o: { first: 0 | 1; gameNo: number; decks: [SeatDeck, SeatDeck]; world: { pool: CardDef[]; pairs: FusionPair[]; story: StoryLink[] }; bot?: RoomBot }): Promise<void> {
     const row = (await tx.query<any>(`SELECT status, profiles, meta, turn_ms, version FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
     if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
     const old = (row.meta ?? {}) as any;
     if (row.status !== 'finished' || !old.tournament) throw new AppError(409, 'เริ่มเกมถัดไปไม่ได้ เกมก่อนหน้ายังไม่จบ');
     const { pool, pairs, story } = o.world, byId = new Map(pool.map(c => [c.id, c])), now = Date.now();
-    const g = await this.buildGame(tx, { profiles: row.profiles, decks: o.decks, tournament: true }, pool, pairs, story, byId, o.first);
-    const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: old.kicked ?? [], tournament: { ...old.tournament, gameNo: o.gameNo } } as any;
+    let g = await this.buildGame(tx, { profiles: row.profiles, decks: o.decks, tournament: true }, pool, pairs, story, byId, o.first);
+    const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: old.kicked ?? [], tournament: { ...old.tournament, gameNo: o.gameNo }, ...(o.bot ? { bot: o.bot } : {}) } as any;
+    if (o.bot) g = openBot(g, meta, now);
     await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, decks=$4::jsonb, version=$5, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta), JSON.stringify(o.decks), row.version + 1]);
   }
 
@@ -436,9 +438,9 @@ export class Rooms {
       const row = (await tx.query(`SELECT status, tokens, state, version, meta, profiles FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
       if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
       if (row.status !== 'playing') return row;
-      const meta = row.meta as CampaignRoomMeta; if (meta.campaign) meta.seen[BOT_SEAT] = now;   // the bot seat is never "absent"
+      const meta = row.meta as CampaignRoomMeta; if (hasBot(meta)) meta.seen[botSeat(meta)] = now;   // the bot seat is never "absent"
       const r = tickRoom(row.state as Game, meta, seat, now);
-      if (meta.campaign) r.game = advanceBot(r.game, meta, now);
+      if (hasBot(meta)) r.game = advanceBot(r.game, meta, now);
       await this.settle(tx, code, row.profiles, r.game, meta);
       const status = r.game.winner !== null ? 'finished' : 'playing', version = row.version + (r.changed ? 1 : 0);
       await tx.query(`UPDATE play_rooms SET state=$2::jsonb, meta=$3::jsonb, status=$4, version=$5${r.changed ? ', updated_at=now()' : ''} WHERE code=$1`, [code, JSON.stringify(r.game), JSON.stringify(meta), status, version]);
@@ -516,16 +518,16 @@ export class Rooms {
       if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
       const seat = this.seatOf(row.tokens, token), now = Date.now();
       if (row.status !== 'playing') throw new AppError(409, row.status === 'waiting' ? 'ยังรอผู้เล่นอีกคน' : 'เกมจบแล้ว');
-      const meta = row.meta as CampaignRoomMeta; if (meta.campaign) meta.seen[BOT_SEAT] = now;
+      const meta = row.meta as CampaignRoomMeta; if (hasBot(meta)) meta.seen[botSeat(meta)] = now;
       const t = tickRoom(row.state as Game, meta, seat, now);   // a late move runs overdue timeouts first
       let g = t.game, version = row.version + (t.changed ? 1 : 0);
-      if (meta.campaign) g = advanceBot(g, meta, now);          // story duel: the bot answers a timeout-ended turn before the human's move is checked
+      if (hasBot(meta)) g = advanceBot(g, meta, now);          // story duel: the bot answers a timeout-ended turn before the human's move is checked
       const save = async (status: string) => { await this.settle(tx, code, row.profiles, g, meta); await tx.query(`UPDATE play_rooms SET state=$2::jsonb, meta=$3::jsonb, status=$4, version=$5, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta), status, version]); };
       if (g.winner !== null) { await save('finished'); throw new AppError(409, 'เกมจบแล้ว'); }
       if ((g.pending ? g.pending.responder : g.active) !== seat) { if (t.changed) await save('playing'); throw new AppError(409, 'ยังไม่ถึงตาของคุณ'); }
       try { g = act(g, action); } catch (e) { if (e instanceof EngineError) { if (t.changed) await save('playing'); throw new AppError(400, e.message); } throw e; }
       meta.misses[seat] = 0; meta.deadline = g.winner !== null ? null : now + turnLen(meta); version += 1;
-      if (meta.campaign) g = advanceBot(g, meta, now);          // the bot plays its whole turn inside the human's request
+      if (hasBot(meta)) g = advanceBot(g, meta, now);          // the bot plays its whole turn inside the human's request
       await save(g.winner !== null ? 'finished' : 'playing');
       return { ok: true, version };
     });

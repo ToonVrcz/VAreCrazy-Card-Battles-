@@ -1,6 +1,6 @@
 import type { Game } from '../engine/game.ts';
 import type { RoomMeta } from '../engine/turn-timer.ts';
-import { completeMatch, type Tx } from './tournament-flow.ts';
+import { completeMatch, botLevels, type Tx } from './tournament-flow.ts';
 import type { MatchRow, TConfig } from './tournament-types.ts';
 
 export type GameReason = 'played' | 'forfeit' | 'timeout' | 'absent' | 'walkover';
@@ -18,8 +18,9 @@ export async function applyGameResult(tx: Tx, m: MatchRow, winnerSeat: 0 | 1, re
     return true;
   }
   const cfg = (await tx.query<{ config: TConfig }>(`SELECT config FROM tournaments WHERE id=$1`, [m.tournament_id])).rows[0].config, secs = cfg.betweenGameSeconds;
+  const bots = await botLevels(tx, m.tournament_id), ready = [m.p0, m.p1].map(p => secs === 0 || bots.has(p!) ? 't' : 'f');
   await tx.query(`UPDATE tournament_matches SET wins=$2::int[], games=$3::jsonb, game_no=game_no+1, status='prep', ready=$4::boolean[], prep_deadline=now() + make_interval(secs => $5) WHERE id=$1`,
-    [m.id, `{${wins.join(',')}}`, JSON.stringify(games), secs === 0 ? '{t,t}' : '{f,f}', secs]);
+    [m.id, `{${wins.join(',')}}`, JSON.stringify(games), `{${ready.join(',')}}`, secs]);
   return false;
 }
 

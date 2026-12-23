@@ -119,3 +119,13 @@ describe('friendly room: two-sided bracket (owner 2026-12-23)', () => {
     expect(html).toContain("url(/assets/tournament/arena-bg.webp)");
   });
 });
+
+describe('friendly room: bots (owner 2026-12-23)', () => {
+  it('the host can add a bot with a level, fill the room and remove a bot', () => {
+    expect(fn('tnBotBar')).toContain("'bot-add'");
+    expect(fn('tnBotBar')).toContain('fill:true');
+    for (const v of ['random', 'easy', 'normal', 'hard']) expect(fn('tnBotBar')).toContain(`'${v}'`);
+    expect(fn('tnSlots')).toContain("'bot-remove'");
+    expect(fn('tnSlots')).not.toContain('innerHTML');
+  });
+});

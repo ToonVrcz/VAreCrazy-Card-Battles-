@@ -10,6 +10,28 @@ export const secureRnd = (n: number) => randomInt(n);
 /** Best of 3 when two rounds or fewer remain (semi-final and final), else a single game. Uses the players left, so dropouts cannot leave a final at best of 1. */
 export const bestOfLeft = (activePlayers: number): 1 | 3 => (roundCount(activePlayers) <= 2 ? 3 : 1);
 
+export type BotLevelName = 'easy' | 'normal' | 'hard';
+const BOT_WEIGHT: Record<BotLevelName, number> = { easy: 1, normal: 2, hard: 3 };
+/** A match between two bots is not played: seat 0 wins with a chance in proportion to the levels. */
+export const botWinsSeat0 = (a: BotLevelName, b: BotLevelName, rnd: (n: number) => number = secureRnd) => rnd(BOT_WEIGHT[a] + BOT_WEIGHT[b]) < BOT_WEIGHT[a];
+
+/** Bot level of each bot entry of this tournament, by player id. */
+export async function botLevels(tx: Tx, tid: string): Promise<Map<string, BotLevelName>> {
+  return new Map((await tx.query<any>(`SELECT player_id, bot_level FROM tournament_entries WHERE tournament_id=$1 AND bot_level IS NOT NULL`, [tid])).rows.map(r => [r.player_id as string, r.bot_level as BotLevelName]));
+}
+
+/** Decides every waiting bot-only match of the round. completeMatch draws the next round after the last one, which comes back here. */
+async function settleBotMatches(tx: Tx, tid: string, round: number, rnd: (n: number) => number): Promise<void> {
+  const bots = await botLevels(tx, tid);
+  if (!bots.size) return;
+  const ms = (await tx.query<any>(`SELECT id, p0, p1, best_of FROM tournament_matches WHERE tournament_id=$1 AND round=$2 AND status='prep' ORDER BY slot`, [tid, round])).rows.filter(m => bots.has(m.p0) && bots.has(m.p1));
+  for (const m of ms) {
+    const seat = botWinsSeat0(bots.get(m.p0)!, bots.get(m.p1)!, rnd) ? 0 : 1, need = Math.ceil(m.best_of / 2);
+    await tx.query(`UPDATE tournament_matches SET wins=$2::int[] WHERE id=$1`, [m.id, seat === 0 ? `{${need},0}` : `{0,${need}}`]);
+    await completeMatch(tx, m.id, seat === 0 ? m.p0 : m.p1, 'played');
+  }
+}
+
 /** Inserts one match of a round; with only one player it is a BYE (already done, that player won). */
 async function addMatch(tx: Tx, t: TournamentRow, round: number, slot: number, bo: 1 | 3, p0: string, p1: string | null): Promise<void> {
   if (p1) { await tx.query(`INSERT INTO tournament_matches(tournament_id, round, slot, best_of, p0, p1, prep_deadline) VALUES ($1,$2,$3,$4,$5,$6, now() + make_interval(secs => $7))`, [t.id, round, slot, bo, p0, p1, t.config.prepSeconds]); return; }
@@ -43,7 +65,14 @@ export async function drawRound(tx: Tx, tid: string, rnd: (n: number) => number 
     await drawFixed(tx, t, round, bo, act.map(a => a.player_id as string), rnd);
     // a round made of BYEs only (players removed) has nothing that would ever complete it
     const open = (await tx.query<any>(`SELECT count(*)::int c FROM tournament_matches WHERE tournament_id=$1 AND round=$2 AND status<>'done'`, [tid, round])).rows[0].c;
-    return open === 0 ? drawRound(tx, tid, rnd) : { finished: false };
+    if (open === 0) return drawRound(tx, tid, rnd);
+    // a bot is always ready, so only the human has to press Ready
+    await tx.query(`UPDATE tournament_matches m SET ready = ARRAY[
+        EXISTS(SELECT 1 FROM tournament_entries e WHERE e.tournament_id=m.tournament_id AND e.player_id=m.p0 AND e.bot_level IS NOT NULL),
+        EXISTS(SELECT 1 FROM tournament_entries e WHERE e.tournament_id=m.tournament_id AND e.player_id=m.p1 AND e.bot_level IS NOT NULL)]
+      WHERE m.tournament_id=$1 AND m.round=$2 AND m.status='prep'`, [tid, round]);
+    await settleBotMatches(tx, tid, round, rnd);
+    return { finished: false };
   }
   const { pairs, bye } = pairRound(act.map(a => a.player_id as string), new Set(act.filter(a => a.had_bye).map(a => a.player_id as string)), rnd);
   for (let i = 0; i < pairs.length; i++) await addMatch(tx, t, round, i, bo, pairs[i][0], pairs[i][1]);
