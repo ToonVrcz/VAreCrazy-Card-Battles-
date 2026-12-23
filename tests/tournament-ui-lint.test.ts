@@ -154,7 +154,7 @@ describe('tournament arena (owner 2026-12-23)', () => {
   it('the styles are a separate file and no mockup picture is used as the screen', () => {
     expect(html).toContain('/assets/tournament/arena.css');
     for (const cls of ['.ta-slot', '.ta-m', '.ta-champ', '.ta-win', '.ta-zoom']) expect(css, cls).toContain(cls);
-    expect(css).not.toMatch(/url\(/);
+    expect([...css.matchAll(/url\(([^)]*)\)/g)].map(m => m[1]).every(u => /\/banner-[ab]\.webp$/.test(u))).toBe(true);   // only the owner's banner art
   });
   it('a finished room shows the champion with a way back', () => {
     expect(fn('tnChampion')).toContain('tourneyList()');
@@ -181,7 +181,15 @@ describe('match page (owner 2026-12-23)', () => {
 
 describe('hub and entrance styles (lost once on 2026-12-23)', () => {
   it('keeps the styles of the entrance button, the hub and the season hall', () => {
-    for (const sel of ['.tn-enter{', '.tn-enter .ef{', '.tn-enter .ef img{', '#tnv .tn-hub{', '#tnv .tn-hero{', '#tnv .tn-nav{', '#tnv .tn-main{', '#tnv .tn-pn{', '#tnv .tn-room{', '#tnv .tn-hall{', '.hl-pd{', '.tn-halltt{'])
+    for (const sel of ['.tn-enter{', '.tn-enter .tx{', '#tnv .tn-hub{', '#tnv .tn-hero{', '#tnv .tn-nav{', '#tnv .tn-main{', '#tnv .tn-pn{', '#tnv .tn-room{', '#tnv .tn-hall{', '.hl-pd{', '.tn-halltt{'])
       expect(html, sel).toContain('\n' + sel);
+  });
+});
+
+describe("owner's banner art (2026-12-23)", () => {
+  const css = readFileSync(new URL('../assets/tournament/arena.css', import.meta.url), 'utf8');
+  it('entrance, hub and room use the two pictures, the taller one on portrait phones', () => {
+    for (const src of [html, css]) for (const f of ['banner-a.webp', 'banner-b.webp']) expect(src, f).toContain('/assets/tournament/' + f);
+    for (const f of ['banner-a.webp', 'banner-b.webp']) expect(readFileSync(new URL('../assets/tournament/' + f, import.meta.url)).length).toBeLessThan(200_000);
   });
 });

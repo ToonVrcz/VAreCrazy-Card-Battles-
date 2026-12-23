@@ -2,13 +2,11 @@
 #tnv{--ta-gold:#ffd978;--ta-gold-2:#d8aa3f;--ta-violet:#9b5cff;--ta-blue:#4f8dff;--ta-line:#e8b95a;--ta-ok:#7dffa0;--ta-live:#ff4d5e;--ta-muted:#cdbfe6;
  --ta-panel:linear-gradient(160deg,#24104aee,#12082aee);--ta-edge:1.5px solid #6b46b8;--ta-glow:0 0 18px #7a3fd355;--ta-gap:8px;--ta-card-w:160px}
 
-/* banner */
-#tnv .ta-banner{display:flex;align-items:flex-end;justify-content:center;gap:var(--ta-gap);height:110px;overflow:hidden;border-bottom:2px solid #d8aa3f88;margin:0 0 var(--ta-gap)}
-#tnv .ta-faces{display:flex;align-items:flex-end;height:100%;pointer-events:none}
-#tnv .ta-faces img{height:100%;width:auto;margin:0 -10px;filter:drop-shadow(0 0 10px #7a3fd3aa)}
-#tnv .ta-title{align-self:center;text-align:center;padding:0 14px}
-#tnv .ta-title h1{margin:0;font-family:inherit;font-style:italic;font-weight:800;font-size:clamp(22px,4vw,36px);line-height:1.1;background:linear-gradient(#fff3c4,#ffc94d 55%,#c58a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #000)}
-#tnv .ta-title p{margin:3px 0 0;font-size:12px;font-weight:700;color:var(--ta-gold)}
+/* banner: owner's art (2026-12-23), real text laid over its clear centre */
+#tnv .ta-banner{display:flex;align-items:center;justify-content:center;width:100%;max-width:1280px;margin:0 auto var(--ta-gap);aspect-ratio:1600/192;border:1.5px solid #d8aa3f88;border-radius:12px;overflow:hidden;background:#1c0b45 url(/assets/tournament/banner-b.webp) center/cover no-repeat}
+#tnv .ta-title{width:46%;text-align:center;text-shadow:0 2px 6px #000}
+#tnv .ta-title h1{margin:0;font-family:inherit;font-style:italic;font-weight:800;font-size:clamp(17px,3vw,36px);line-height:1.1;color:#ffd978}
+#tnv .ta-title p{margin:2px 0 0;font-size:12px;font-weight:700;color:#fff}
 
 /* lobby layout */
 #tnv .ta-lobby{display:grid;grid-template-columns:1fr;gap:var(--ta-gap);align-items:start;width:100%;max-width:1280px;margin:0 auto}
@@ -93,10 +91,11 @@
 @media (min-width:700px){#tnv .ta-lobby{grid-template-columns:250px 1fr}}
 @media (min-width:1100px){#tnv .ta-slots{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 /* portrait phones */
-@media (max-width:520px){#tnv .ta-banner{height:80px}#tnv .ta-faces img:nth-child(2){display:none}#tnv .ta-faces:last-child img:first-child{display:none}#tnv .ta-faces:last-child img:nth-child(2){display:block}#tnv .ta-slots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+@media (max-width:520px){#tnv .ta-slots{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+@media (orientation:portrait) and (max-width:700px){#tnv .ta-banner{aspect-ratio:1200/325;background-image:url(/assets/tournament/banner-a.webp)}#tnv .ta-title{width:42%}}
 /* landscape phones */
 @media (orientation:landscape) and (max-height:480px){
- #tnv .ta-banner{display:none}
+ #tnv .ta-banner{max-width:520px;flex:0 0 auto}#tnv .ta-title p{display:none}
  #tnv .ta-bar{padding:4px 10px}#tnv .ta-zoom{margin:4px 0}#tnv .ta-actions{margin:4px 0}#tnv .ta-actions.dock{margin:4px -10px -10px;padding:4px 10px}#tnv .ta-btns+.tn-hint{line-height:1.2}
  #tnv .ta-lobby{grid-template-columns:220px 1fr}#tnv .ta-slot{min-height:62px;padding:14px 6px 6px}#tnv .ta-av{width:36px;height:36px;font-size:16px}#tnv .ta-av.sm{width:28px;height:28px}#tnv .ta-av.xs{width:22px;height:22px;font-size:12px}
  #tnv .ta-actions.dock .tn-hint{font-size:12px}#tnv .ta-btns .tn-go{min-height:40px}#tnv .ta-btns .tn-go.main{font-size:16px}
