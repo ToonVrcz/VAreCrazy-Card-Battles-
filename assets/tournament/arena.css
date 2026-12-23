@@ -126,3 +126,12 @@
 @media (orientation:landscape) and (max-height:480px){
  #tnv .ta-side{flex-direction:row;padding:4px 8px}#tnv .ta-side .ta-av{width:34px;height:34px;font-size:16px}#tnv .ta-side b{font-size:14px}#tnv .ta-vsm{font-size:20px}#tnv .ta-state{margin:6px 0}
 }
+
+/* room card limits (create form) and prize lock */
+#tnv .ta-presets{display:flex;gap:var(--ta-gap);flex-wrap:wrap}
+#tnv .ta-presets button,#tnv .ta-chips button{min-height:44px;border-radius:12px;border:var(--ta-edge);background:#1b0b2e;color:#fff;font:inherit;font-size:14px;padding:0 14px}
+#tnv .ta-presets button{flex:1 1 100px}
+#tnv .ta-presets button.on{border-color:var(--ta-gold);color:var(--ta-gold);background:#3b1a6e;font-weight:700}
+#tnv .ta-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#tnv .ta-chips:empty{margin:0}
+#tnv .ta-chips button.on{border-color:var(--ta-live);background:#4a0f22}
+#tnv .ta-lock{color:var(--ta-gold)}

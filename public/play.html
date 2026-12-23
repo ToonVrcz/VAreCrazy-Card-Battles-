@@ -1067,7 +1067,7 @@ body.ingame.land.pc .bn{left:22px;top:12px;width:240px;height:82px;padding:4px 8
 body.ingame.land.pc .hint{left:22px;top:106px;width:240px;height:182px;max-height:182px;flex-direction:column;gap:6px;padding:6px 10px;font-size:17px;line-height:1.35;text-align:center;overflow:auto}
 body.ingame.land.pc #app,body.ingame.land.phl.pc #app{background:url(/assets/lobby/ui/logo-landscape.webp) 1336px 52px/250px 113px no-repeat,url(/assets/lobby/char/vrcz-table.webp) 491px -8px/690px 345px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
 body.ingame.land.pc #bde{left:auto;right:22px;top:8px;transform:none}
-</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=1">
+</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=2">
 </head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -2893,12 +2893,26 @@ function tourneyCreate(){
  const nm=tnE('input');nm.maxLength=40;nm.placeholder='ชื่อห้อง เช่น ศึกเพื่อนสนิท';const sz=tnE('select'),lv=tnE('select');
  for(const n of [4,6,8,10,12,16,18,24,32]){const o=tnE('option','',n+' คน');o.value=n;sz.append(o)}sz.value='8';
  for(const n of [15,40,70,99]){const o=tnE('option','','การ์ดเลเวลสูงสุด '+n);o.value=n;lv.append(o)}lv.value='40';
+ const ev=tnE('select');for(const [n,l] of [[0,'ไม่ใช้วิวัฒนาการ'],[3,'ไม่เกิน 3 ใบ'],[6,'ไม่เกิน 6 ใบ'],[9,'ไม่เกิน 9 ใบ'],[15,'ไม่เกิน 15 ใบ (เต็ม)']]){const o=tnE('option','',l);o.value=n;ev.append(o)}ev.value='15';
+ const banned=[],bans=tnBanPick(banned),pre=tnE('div','ta-presets');
+ for(const [l,a,b] of [['⚖ เท่าเทียม',15,0],['⭐ มาตรฐาน',40,15],['🔥 เปิดหมด',99,15]]){const x=tnE('button','',l);x.type='button';x.onclick=()=>{lv.value=a;ev.value=b;mark()};x.dataset.p=a+'-'+b;pre.append(x)}
+ const mark=()=>{for(const x of pre.children)x.classList.toggle('on',x.dataset.p===lv.value+'-'+ev.value)};lv.onchange=mark;ev.onchange=mark;mark();
  const pp=tnE('select');for(const [n,l] of [[120,'2 นาที'],[180,'3 นาที'],[300,'5 นาที (แนะนำ)'],[600,'10 นาที']]){const o=tnE('option','',l);o.value=n;pp.append(o)}pp.value='300';
  const pbox=tnE('div'),upd=()=>{pbox.textContent='';pbox.append(tnPlanBox(+sz.value,+pp.value,60,true))};sz.onchange=upd;pp.onchange=upd;upd();
  const go=tnE('button','tn-go','🚪 สร้างห้อง');go.style.marginTop='14px';
- go.onclick=async()=>{go.disabled=true;try{const j=await API('/tournaments/friendly',{method:'POST',body:JSON.stringify({name:nm.value,size:+sz.value,maxLevel:+lv.value,prepSeconds:+pp.value})});tourneyView(j.id);return}catch(e){toast(e.message)}go.disabled=false};
- bd.append(tnE('label','','ชื่อห้อง'),nm,tnE('label','','จำนวนผู้เล่นสูงสุด'),sz,tnE('label','','กติกาเลเวลการ์ด'),lv,tnE('label','','เวลาจัดเด็คก่อนแต่ละแมตช์'),pp,go,pbox,
+ go.onclick=async()=>{go.disabled=true;try{const j=await API('/tournaments/friendly',{method:'POST',body:JSON.stringify({name:nm.value,size:+sz.value,maxLevel:+lv.value,maxEvoCards:+ev.value,banned,prepSeconds:+pp.value})});tourneyView(j.id);return}catch(e){toast(e.message)}go.disabled=false};
+ bd.append(tnE('label','','ชื่อห้อง'),nm,tnE('label','','จำนวนผู้เล่นสูงสุด'),sz,tnE('label','','กติกาการ์ด (แตะเพื่อเลือกเร็ว)'),pre,tnE('label','','เลเวลการ์ดสูงสุด'),lv,tnE('label','','การ์ดวิวัฒนาการ'),ev,tnE('label','','แบนการ์ด (ไม่บังคับ)'),bans,tnE('label','','เวลาจัดเด็คก่อนแต่ละแมตช์'),pp,go,pbox,
   tnE('div','tn-note','ห้องแข่งกระชับมิตร: ไม่มีรางวัล · มีตั้งแต่ 4 คนและทุกคนกดพร้อม เจ้าของห้องก็กดเริ่มได้ (ที่ว่างเป็น BYE) · สุ่มครั้งเดียวแล้วเดินตามสาย · ใช้ Bo3 รอบท้าย/เวลาจัดเด็คเหมือนรายการจริง'))}
+/* Ban picker: search by card name, tap to add, tap a chip to remove. `list` is edited in place (card ids, at most 30). */
+function tnBanName(id){const c=BY[id];return c?(dn(c)+(c.level?' Lv.'+c.level:'')):id}
+function tnBanPick(list){const box=tnE('div','ta-ban'),chips=tnE('div','ta-chips'),q=tnE('input'),res=tnE('div','ta-chips');q.placeholder='พิมพ์ชื่อการ์ด เช่น TAN';q.setAttribute('aria-label','ค้นหาการ์ดที่จะแบน');
+ const chip=(text,cls,fn)=>{const b=tnE('button',cls,text);b.type='button';b.onclick=fn;return b};
+ const draw=()=>{chips.textContent='';for(const id of list)chips.append(chip('🚫 '+tnBanName(id)+' ✕','on',()=>{list.splice(list.indexOf(id),1);draw()}));
+  res.textContent='';const k=q.value.trim().toLowerCase();if(!k)return;
+  const hit=DEFS.filter(c=>!list.includes(c.id)&&(dn(c)+' '+c.name).toLowerCase().includes(k)).slice(0,12);
+  if(!hit.length)res.append(tnE('div','tn-note','ไม่พบการ์ดชื่อนี้'));
+  for(const c of hit)res.append(chip('+ '+tnBanName(c.id),'',()=>{if(list.length>=30){toast('แบนได้ไม่เกิน 30 ใบ');return}list.push(c.id);q.value='';draw()}))};
+ q.oninput=draw;box.append(chips,q,res);return box}
 let TNTAB='home';
 async function tourneyList(msg,tab){
  if(tab)TNTAB=tab;
@@ -2942,16 +2956,18 @@ async function tourneyList(msg,tab){
   for(const t of of)w.append(tnRoomCard(t));main.append(w);
  }else if(TNTAB==='hall'){const w=tnE('div','wide');tnHallBox(w,h);main.append(w)}
  else{const p=tnPanel('📜 กติกาการแข่งขัน');p.classList.add('wide');
-  for(const [a,b] of [['การสมัคร','เข้าห้อง/สมัคร แล้วกด “พร้อม” พร้อมเด็คที่ผ่านกติกา'],['การเริ่ม','ห้องกระชับมิตร: มีตั้งแต่ 4 คนและทุกคนพร้อม เจ้าของห้องกดเริ่มได้'],['การจับคู่','ห้องกระชับมิตร: สุ่มครั้งเดียวแล้วเดินตามสาย · กิจกรรมแอดมิน: สุ่มทีละรอบ · ได้ BYE คือผ่านรอบอัตโนมัติ'],['รูปแบบแมตช์','2 รอบสุดท้ายเป็น Bo3 ที่เหลือ Bo1'],['เวลาจัดเด็ค','มีเวลาก่อนทุกแมตช์ ไม่พร้อมเมื่อหมดเวลา = แพ้'],['รางวัล','กิจกรรมแอดมินมี Point/Coin · ห้องกระชับมิตร เจ้าของใส่การ์ด Epic ขึ้นไปของตัวเองเป็นรางวัลแชมป์ได้ (สูงสุด 3 ใบ ไม่มีค่าเข้า ห้ามมีบอท)']])tnRow(p,a,b);main.append(p)}}
+  for(const [a,b] of [['การสมัคร','เข้าห้อง/สมัคร แล้วกด “พร้อม” พร้อมเด็คที่ผ่านกติกา'],['การเริ่ม','ห้องกระชับมิตร: มีตั้งแต่ 4 คนและทุกคนพร้อม เจ้าของห้องกดเริ่มได้'],['การจับคู่','ห้องกระชับมิตร: สุ่มครั้งเดียวแล้วเดินตามสาย · กิจกรรมแอดมิน: สุ่มทีละรอบ · ได้ BYE คือผ่านรอบอัตโนมัติ'],['รูปแบบแมตช์','2 รอบสุดท้ายเป็น Bo3 ที่เหลือ Bo1'],['เวลาจัดเด็ค','มีเวลาก่อนทุกแมตช์ ไม่พร้อมเมื่อหมดเวลา = แพ้'],['รางวัล','กิจกรรมแอดมินมี Point/Coin · ห้องกระชับมิตร เจ้าของใส่การ์ด Epic ขึ้นไปของตัวเองเป็นรางวัลแชมป์ได้ (สูงสุด 3 ใบ ไม่มีค่าเข้า ห้ามมีบอท) รางวัลล็อกเมื่อมีผู้เล่นอื่นเข้าห้อง']])tnRow(p,a,b);main.append(p)}}
 /* Card prizes of a friendly room (owner 2026-12-23): the host picks own Epic+ cards, everybody sees them. The picker state survives the 3 s refresh. */
 const TNTIER={epic:'Epic',legendary:'Legendary'};let TNPZ=null;
-function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&&t.status==='checkin';
+function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&&t.status==='checkin',locked=!!d.prizeLocked,others=d.players.some(p=>!p.me&&!p.bot&&p.status!=='removed');
  if(t.kind!=='friendly'||(!list.length&&!host))return null;
- const box=tnE('div','tn-pz'),open=host&&TNPZ&&TNPZ.id===t.id,chip=(name,tier,extra,tag)=>{const c=tnE(tag||'span','tn-pzc '+tier,name+' · '+(TNTIER[tier]||tier)+(extra||''));return c};
+ const box=tnE('div','tn-pz'),open=host&&!locked&&TNPZ&&TNPZ.id===t.id,chip=(name,tier,extra,tag)=>{const c=tnE(tag||'span','tn-pzc '+tier,name+' · '+(TNTIER[tier]||tier)+(extra||''));return c};
  box.append(tnE('div','tn-sec','🎁 การ์ดรางวัลของแชมป์'),tnE('div','tn-note',host?'ใส่การ์ดของคุณเป็นรางวัลได้ (ไม่บังคับ): แชมป์ได้การ์ดไป · ยกเลิกห้องหรือคุณชนะเอง การ์ดกลับคืน':'ชนะเลิศแล้วได้การ์ดเหล่านี้'));
  const row=tnE('div','tn-pzl');for(const p of list)row.append(chip(p.name,p.tier,p.status==='awarded'?' · มอบให้แชมป์แล้ว':p.status==='returned'?' · คืนเจ้าของแล้ว':''));
  box.append(list.length?row:tnE('div','tn-note','ยังไม่มีรางวัล'));
- if(!host)return box;
+ if(locked&&t.status==='checkin')box.append(tnE('div','tn-note ta-lock','🔒 รางวัลล็อกแล้ว เพราะมีผู้เล่นคนอื่นอยู่ในห้อง'+(host?' (ยกเลิกทั้งห้องถึงจะได้การ์ดคืน)':'')));
+ if(!host||locked)return box;
+ box.append(tnE('div','tn-note ta-lock',others?'⚠ มีผู้เล่นอยู่ในห้องแล้ว: บันทึกรางวัลแล้วจะแก้หรือดึงคืนไม่ได้':'รางวัลจะล็อกเมื่อมีผู้เล่นคนอื่นเข้าห้อง'));
  if(!open){const b=tnE('button','tn-go sec',list.length?'✏️ แก้การ์ดรางวัล':'🎁 ตั้งการ์ดรางวัล');
   if(d.players.some(p=>p.bot)){b.disabled=true;box.append(b,tnE('div','tn-note','ห้องที่มีบอทตั้งรางวัลไม่ได้'));return box}
   b.onclick=async()=>{b.disabled=true;try{const r=await API('/tournaments/'+encodeURIComponent(t.id)+'/prize-cards');TNPZ={id:t.id,max:r.max,cards:r.cards,sel:list.map(p=>p.id)}}catch(e){toast(e.message)}tourneyView(t.id)};
@@ -2962,7 +2978,8 @@ function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&
  for(const c of TNPZ.cards){const n=TNPZ.sel.filter(x=>x===c.id).length,b=chip(c.name,c.tier,' · เลือก '+n+'/'+c.count,'button');if(n)b.classList.add('on');b.setAttribute('aria-pressed',n?'true':'false');
   b.onclick=()=>{if(n<c.count&&TNPZ.sel.length<TNPZ.max)TNPZ.sel.push(c.id);else TNPZ.sel=TNPZ.sel.filter(x=>x!==c.id);tourneyView(t.id)};pick.append(b)}
  const save=tnE('button','tn-go','บันทึกรางวัล ('+TNPZ.sel.length+' ใบ)');
- save.onclick=async()=>{save.disabled=true;try{await tnPost(t.id,'prizes',{cards:TNPZ.sel});TNPZ=null;await refreshMe();toast('บันทึกการ์ดรางวัลแล้ว')}catch(e){toast(e.message)}tourneyView(t.id)};
+ if(TNPZ.armed&&others)save.textContent='แตะอีกครั้งเพื่อยืนยัน (ล็อกทันที)';
+ save.onclick=async()=>{if(others&&TNPZ.sel.length&&!TNPZ.armed){TNPZ.armed=true;save.textContent='แตะอีกครั้งเพื่อยืนยัน (ล็อกทันที)';return}save.disabled=true;try{await tnPost(t.id,'prizes',{cards:TNPZ.sel});TNPZ=null;await refreshMe();toast('บันทึกการ์ดรางวัลแล้ว')}catch(e){toast(e.message)}tourneyView(t.id)};
  const no=tnE('button','tn-go sec','ปิด');no.onclick=()=>{TNPZ=null;tourneyView(t.id)};
  const act=tnE('div','tn-row');act.append(save,no);box.append(pick,act);return box}
 const TNBOT={easy:'ง่าย',normal:'กลาง',hard:'ยาก'};let TNBL='random';
@@ -2989,7 +3006,7 @@ function tnInfo(d){const t=d.tournament,st=t.settings,cr=st.cardRules||{},fr=t.k
  a.append(tnE('span','ta-badge',fr?'🎮 ห้องกระชับมิตร':'🎪 กิจกรรมแอดมิน'),tnE('h2','',t.name));
  if(fr){const h=tnE('div','ta-owner');h.append(tnAv(t.hostName,0,'sm'),tnE('span','','เจ้าของห้อง : '+(t.hostName||'—')));a.append(h)}
  const dl=tnE('dl'),row=(k,v)=>dl.append(tnE('dt','',k),tnE('dd','',v));
- row('👥 รับได้',t.size+' คน');row('🃏 เลเวลการ์ดสูงสุด','Lv.'+cr.maxLevel);row('🧰 จัดเด็ค',Math.round(st.prepSeconds/6)/10+' นาที');row('⏱ เวลาต่อเทิร์น',(st.turnSec||90)+' วิ');row('⚔ รูปแบบ','แพ้คัดออก');row('🏁 จำนวนเกม','Bo3 สองรอบท้าย');
+ row('👥 รับได้',t.size+' คน');row('🃏 เลเวลการ์ดสูงสุด','Lv.'+cr.maxLevel);row('✨ วิวัฒนาการ',cr.maxEvoCards?'ไม่เกิน '+cr.maxEvoCards+' ใบ':'ไม่ใช้');if((cr.banned||[]).length)row('🚫 แบน',cr.banned.length+' ใบ');row('🧰 จัดเด็ค',Math.round(st.prepSeconds/6)/10+' นาที');row('⏱ เวลาต่อเทิร์น',(st.turnSec||90)+' วิ');row('⚔ รูปแบบ','แพ้คัดออก');row('🏁 จำนวนเกม','Bo3 สองรอบท้าย');
  if(!fr){row('🥇 รางวัลที่ 1',tnPrize(st.prizes.first));row('🥈 รางวัลที่ 2',tnPrize(st.prizes.second))}a.append(dl);
  const P=VCZE.tournamentPairing,n=d.players.filter(p=>p.status!=='removed').length,plan=fr?P.planBracket(Math.min(t.size,Math.max(4,n))):P.planTournament(t.size),fm=tnE('div','ta-fmt');
  for(const q of plan)fm.append(tnE('span','',q.players+' คน'),tnE('i','','→'));fm.append(tnE('span','win','🏆 แชมป์'));a.append(tnE('div','ta-lbl','รูปแบบการแข่ง'),fm);return a}
@@ -3076,7 +3093,7 @@ function bracketHtml(d){
 function tourneyAction(d){
  const t=d.tournament,me=d.mine&&d.mine.status,mm=d.myMatch,id=t.id,run=(fn)=>async ev=>{const b=ev.currentTarget;b.disabled=true;try{await fn()}catch(e){toast(e.message)}b.disabled=false;tourneyView(id)};
  const mk=(label,fn,sec,nav)=>{const b=tnE('button','tn-go'+(sec?' sec':''),label);b.onclick=nav?()=>{fn()}:run(fn);return b};
- const dk=activeDeck(),deckBody=()=>({deck:deckIdsOrStarter(),evo:myEvoIds()||[]});
+ const dk=activeDeck(),deckBody=()=>({deck:deckIdsOrStarter(),evo:t.settings.cardRules.maxEvoCards===0?[]:myEvoIds()||[]});
  if(t.status==='finished'||t.status==='cancelled')return{btn:null,hint:t.status==='cancelled'?'ทัวร์นาเมนต์นี้ถูกยกเลิก':t.champion?'🏆 แชมป์: '+t.champion:'จบแล้ว'};
  if(t.status==='registration'){
   if(!me)return{btn:mk('📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:'สมัครแล้วรอผู้จัดเปิดเช็คอิน'};
@@ -3109,7 +3126,7 @@ async function tourneyView(id){
  const n=d.players.filter(p=>p.status!=='removed').length,lobby=t.status==='registration'||t.status==='checkin';
  const act=tnE('div','ta-actions'+(lobby?' dock':'')),er=tnE('div','ta-btns');if(a.btn){a.btn.classList.add('main');er.append(a.btn)}for(const x of a.extra||[])er.append(x);if(er.childNodes.length)act.append(er);if(a.hint)act.append(tnE('div','tn-hint',a.hint));
  const bd=tnE('div','tn-b ta'+(lobby?' lobby':' play'));r.append(bd);const pz=tnPrizeBox(d);
- const banned=(cr.banned||[]).map(x=>BY[x]?BY[x].name:null).filter(Boolean);
+ const banned=(cr.banned||[]).map(tnBanName);
  const rules=tnE('div');rules.append(tnE('div','tn-sec','ข้อจำกัดการ์ด'),
   tnE('div','tn-note','การ์ดเลเวลสูงสุด '+cr.maxLevel+' · การ์ด Evolution สูงสุด '+cr.maxEvoCards+' ใบ'+(banned.length?' · ห้ามใช้: '+banned.join(', '):'')),
   tnE('div','tn-note','เวลาจัดเด็คก่อนแมตช์ '+st.prepSeconds+' วิ'+(st.betweenGameSeconds>0?' · ระหว่างเกม Bo3 '+st.betweenGameSeconds+' วิ':' · ระหว่างเกม Bo3 เปลี่ยนเด็คไม่ได้')+' · ไม่พร้อมเมื่อหมดเวลา = แพ้'));
@@ -3177,7 +3194,7 @@ function tnPrepUpdate(){const u=TNUI,m=TNM;if(!u||!m||!document.getElementById('
  const locked=m.youReady&&(same||!u.canEdit);u.ready.disabled=locked||!!bad||m.status!=='prep';
  u.ready.textContent=m.youReady?(locked?'✅ พร้อมแล้ว — รอคู่แข่ง':'✅ ยืนยันเด็คใหม่ + Ready'):'✅ พร้อม (Ready)';
  u.pick.forEach(x=>x.el.classList.toggle('sel',!!sel&&sel.id===x.id))}
-function tnDeckPick(box,cr,canEdit,id){const list=tnCands(),sv=tnSaved(id),act=activeDeck();TNUI.pick=[];
+function tnDeckPick(box,cr,canEdit,id){const list=tnCands().map(c=>cr.maxEvoCards===0?{...c,evo:[]}:c),sv=tnSaved(id),act=activeDeck();TNUI.pick=[];
  if(!canEdit){box.append(tnE('div','tn-note','ระหว่างเกม Bo3 ทัวร์นาเมนต์นี้เปลี่ยนเด็คไม่ได้ — กด Ready ได้เลย'));return}
  let first=list.find(c=>sv&&JSON.stringify(c.cards)===JSON.stringify(sv.deck)&&JSON.stringify(c.evo)===JSON.stringify(sv.evo))||(act&&list.find(c=>c.id===act.id))||list[list.length-1];
  if(!TNSEL||!list.find(c=>c.id===TNSEL.id))TNSEL=first;
