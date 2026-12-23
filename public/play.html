@@ -1067,7 +1067,7 @@ body.ingame.land.pc .bn{left:22px;top:12px;width:240px;height:82px;padding:4px 8
 body.ingame.land.pc .hint{left:22px;top:106px;width:240px;height:182px;max-height:182px;flex-direction:column;gap:6px;padding:6px 10px;font-size:17px;line-height:1.35;text-align:center;overflow:auto}
 body.ingame.land.pc #app,body.ingame.land.phl.pc #app{background:url(/assets/lobby/ui/logo-landscape.webp) 1336px 52px/250px 113px no-repeat,url(/assets/lobby/char/vrcz-table.webp) 491px -8px/690px 345px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
 body.ingame.land.pc #bde{left:auto;right:22px;top:8px;transform:none}
-</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=3">
+</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=4">
 </head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -2907,16 +2907,25 @@ function tourneyCreate(){
  go.onclick=async()=>{go.disabled=true;try{const j=await API('/tournaments/friendly',{method:'POST',body:JSON.stringify({name:nm.value,size:+sz.value,maxLevel:+lv.value,maxEvoCards:+ev.value,banned,prepSeconds:+pp.value})});tourneyView(j.id);return}catch(e){toast(e.message)}go.disabled=false};
  bd.append(tnE('label','','ชื่อห้อง'),nm,tnE('label','','จำนวนผู้เล่นสูงสุด'),sz,tnE('label','','กติกาการ์ด (แตะเพื่อเลือกเร็ว)'),pre,tnE('label','','เลเวลการ์ดสูงสุด'),lv,tnE('label','','การ์ดวิวัฒนาการ'),ev,tnE('label','','แบนการ์ด (ไม่บังคับ)'),bans,tnE('label','','เวลาจัดเด็คก่อนแต่ละแมตช์'),pp,go,pbox,
   tnE('div','tn-note','ห้องแข่งกระชับมิตร: ไม่มีรางวัล · มีตั้งแต่ 4 คนและทุกคนกดพร้อม เจ้าของห้องก็กดเริ่มได้ (ที่ว่างเป็น BYE) · สุ่มครั้งเดียวแล้วเดินตามสาย · ใช้ Bo3 รอบท้าย/เวลาจัดเด็คเหมือนรายการจริง'))}
-/* Ban picker: search by card name, tap to add, tap a chip to remove. `list` is edited in place (card ids, at most 30). */
+/* Ban picker: a full page of card pictures. Tap a card to ban it, tap again to free it. `list` is edited in place (card ids, at most 30). */
 function tnBanName(id){const c=BY[id];return c?(dn(c)+(c.level?' Lv.'+c.level:'')):id}
-function tnBanPick(list){const box=tnE('div','ta-ban'),chips=tnE('div','ta-chips'),q=tnE('input'),res=tnE('div','ta-chips');q.placeholder='พิมพ์ชื่อการ์ด เช่น TAN';q.setAttribute('aria-label','ค้นหาการ์ดที่จะแบน');
- const chip=(text,cls,fn)=>{const b=tnE('button',cls,text);b.type='button';b.onclick=fn;return b};
- const draw=()=>{chips.textContent='';for(const id of list)chips.append(chip('🚫 '+tnBanName(id)+' ✕','on',()=>{list.splice(list.indexOf(id),1);draw()}));
-  res.textContent='';const k=q.value.trim().toLowerCase();if(!k)return;
-  const hit=DEFS.filter(c=>!list.includes(c.id)&&(dn(c)+' '+c.name).toLowerCase().includes(k)).slice(0,12);
-  if(!hit.length)res.append(tnE('div','tn-note','ไม่พบการ์ดชื่อนี้'));
-  for(const c of hit)res.append(chip('+ '+tnBanName(c.id),'',()=>{if(list.length>=30){toast('แบนได้ไม่เกิน 30 ใบ');return}list.push(c.id);q.value='';draw()}))};
- q.oninput=draw;box.append(chips,q,res);return box}
+const TNBT=[['all','ทั้งหมด',()=>true],['character','ตัวละคร',c=>c.type==='character'],['spell','เวท',c=>c.type==='spell'],['trap','กับดัก',c=>c.type==='trap'],['evo','วิวัฒนาการ/Fusion',c=>c.type==='evolution'||c.type==='fusion'],['on','ที่แบนไว้',null]];
+function tnBanPage(list,done){const host=document.getElementById('tnv'),pg=tnE('div','ta-pick'),hd=tnE('div','ta-pick-h'),q=tnE('input'),tabs=tnE('div','ta-chips'),grid=tnE('div','ta-grid'),ft=tnE('div','ta-pick-f');
+ let tab='character';q.placeholder='ค้นหาชื่อการ์ด';q.setAttribute('aria-label','ค้นหาชื่อการ์ด');
+ const n=tnE('b'),ok=tnE('button','tn-go','✔ เสร็จแล้ว'),no=tnE('button','tn-go sec','ล้างทั้งหมด'),count=()=>{n.textContent='แบนแล้ว '+list.length+'/30 ใบ'};
+ const tile=c=>{const t=tnE('button','ta-card'),im=tnE('img'),on=()=>{const x=list.includes(c.id);t.classList.toggle('on',x);t.setAttribute('aria-pressed',x?'true':'false')};t.type='button';im.loading='lazy';im.alt='';im.src=c.img||'';im.onerror=()=>im.remove();
+  t.append(im,tnE('span','',dn(c)),tnE('small','',c.level?'Lv.'+c.level:(c.type==='spell'?'เวท':c.type==='trap'?'กับดัก':c.type==='fusion'?'Fusion':'วิวัฒนาการ')));t.dataset.id=c.id;on();
+  t.onclick=()=>{const i=list.indexOf(c.id);if(i>=0)list.splice(i,1);else if(list.length>=30){toast('แบนได้ไม่เกิน 30 ใบ');return}else list.push(c.id);on();count()};return t};
+ const draw=()=>{const k=q.value.trim().toLowerCase(),f=TNBT.find(x=>x[0]===tab)[2]||(c=>list.includes(c.id));grid.textContent='';
+  const hit=DEFS.filter(c=>f(c)&&(!k||(dn(c)+' '+c.name).toLowerCase().includes(k))).sort((x,y)=>dn(x).localeCompare(dn(y),'th')||(x.level||0)-(y.level||0));
+  for(const c of hit)grid.append(tile(c));if(!hit.length)grid.append(tnE('div','tn-note',tab==='on'?'ยังไม่ได้แบนการ์ดใบไหน':'ไม่พบการ์ดชื่อนี้'));
+  for(const x of tabs.children)x.classList.toggle('on',x.dataset.k===tab)};
+ for(const [k,l] of TNBT){const x=tnE('button','',l);x.type='button';x.dataset.k=k;x.onclick=()=>{tab=k;draw();grid.scrollTop=0};tabs.append(x)}
+ q.oninput=draw;no.onclick=()=>{list.length=0;count();draw()};ok.onclick=()=>{pg.remove();done()};
+ hd.append(tnE('h3','','🚫 เลือกการ์ดที่จะแบน'),q,tabs);ft.append(n,no,ok);pg.append(hd,grid,ft);host.append(pg);count();draw()}
+function tnBanPick(list){const box=tnE('div','ta-ban'),open=tnE('button','tn-go sec'),chips=tnE('div','ta-chips');open.type='button';
+ const draw=()=>{open.textContent='🃏 เลือกการ์ดที่จะแบน'+(list.length?' ('+list.length+' ใบ)':'');chips.textContent='';for(const id of list){const b=tnE('button','on','🚫 '+tnBanName(id)+' ✕');b.type='button';b.onclick=()=>{list.splice(list.indexOf(id),1);draw()};chips.append(b)}};
+ open.onclick=()=>tnBanPage(list,draw);draw();box.append(open,chips);return box}
 let TNTAB='home';
 async function tourneyList(msg,tab){
  if(tab)TNTAB=tab;
