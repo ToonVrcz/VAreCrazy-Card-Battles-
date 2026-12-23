@@ -1764,7 +1764,12 @@ async function pollNow(){if(!ON)return;try{const r=await OA('/'+ON.code+'?since=
  if(r.unchanged||!r.game)return;
  if(G&&G.winner!==null&&r.game.winner===null){closeM();SW=false;SQK='';ON.finAt=0;NC.reset(ON.code);snap=null}
  if(!ON.started){ON.started=true;closeM();history.replaceState(null,'','/play')}
- if(NC.k!==ON.code){NC.k=ON.code;NC.reset(ON.code)}G=r.game;if(!snap)snap=take();render();tickTm();if(G.winner!==null){clearRoom();if(ON.spec)clearInterval(poll);else{ON.finAt=ON.finAt||Date.now();if(Date.now()-ON.finAt>600000)clearInterval(poll)}}}catch(e){}}
+ if(NC.k!==ON.code){NC.k=ON.code;NC.reset(ON.code)}G=r.game;ON.live=G.winner===null;if(!snap)snap=take();render();tickTm();if(G.winner!==null){clearRoom();if(ON.spec)clearInterval(poll);else{ON.finAt=ON.finAt||Date.now();if(Date.now()-ON.finAt>600000)clearInterval(poll)}}}catch(e){}}
+/* While an online match is running nothing but the match may be on screen: a late network answer, a stray handler or any other
+   path that draws a menu page over it is closed again at once (owner 2026-12-24). The match's own popups carry none of these marks. */
+const PAGEMARK='.nav,.lbx,.mmb,#sbk,#shph,#fltb,#dsv,#dnw,#dcl,#cms,#chx,#drb,#lsx';
+const pageShown=m=>/\b(lbc|lbv|pvl|pvf|pg|splash|gdv|drstage)\b/.test(m.className)||!!m.querySelector(PAGEMARK);
+new MutationObserver(()=>{const m=$('#md');if(!(ON&&ON.live&&G&&G.winner===null)||!pageShown(m))return;m.onclick=null;closeM();render()}).observe(document.getElementById('md'),{childList:true,attributes:true,attributeFilter:['class']});
 function startPoll(){if(ON&&!ON.spec)trkStart('online',false);clearInterval(poll);pollNow();poll=setInterval(pollNow,1500)}
 function leaveRoom(){try{ANQ.skip()}catch(e){}clearInterval(poll);clearRoom();if(ON)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{});const back=ON&&ON.tn;ON=null;G=null;snap=null;lobby();if(back)tourneyView(back)}
 function roomGuide(){const R=ON.room,host=ON.seat===0&&!ON.spec,g=R.players[1],ok=g&&R.ready[1]&&g.here;
