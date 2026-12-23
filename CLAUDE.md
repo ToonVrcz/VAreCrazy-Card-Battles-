@@ -51,6 +51,11 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-23, draw pity + PC popups DEPLOYED: web + edge `api` v90 + migration 102)
+Next new migration = 103. Edge `api` v90 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s76` (commit acadf00); rollback refs, do not delete: `s75` (v89), `s74`. Merged `feat/gacha-pity` + `fix/pc-popups`. Full suite passed (4 shards, 1107 pass, 1 skipped).
+- Owner 2026-12-23 (players said free draws felt too stingy; small economy impact wanted): epic+ pity 30 -> 25 (`PITY_AT`), new rare-or-better guarantee every 10 draws (`RARE_PITY_AT`, `players.draw_rare_pity`). Price and Point income unchanged; pack draws use neither counter.
+- PC: beginner tip docks on the left status box; confirm popups (`#ask`, `#eli`) larger on `body.pc`. Rollback: down migration 102 (after edge s75) + previous Vercel deployment.
+
 ## Status (2026-12-23, PC battle characters DEPLOYED, web only)
 No migration, edge `api` v89 unchanged (next new migration = 102). Merged `feat/pc-characters`: `assets/lobby/char/vrcz-table.webp` (BALL/TOON/NU/ADD, owner's art) sits behind the board on `body.ingame.land.pc` as an `#app` background layer; logo moved to the top right. Phones unchanged. Targeted tests only (xss lint, vercel routes, asset plan: 134 pass). Rollback: deployment `dpl_3ASSXLYywN3C22UyXeo6B3P92XGa`. Open: confirm popup small on PC; beginner tip covers the characters.
 
