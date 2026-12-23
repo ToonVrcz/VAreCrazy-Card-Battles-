@@ -5,6 +5,12 @@
 **Repository:** `ToonVrcz/VAreCrazy-Card-Battles-`  
 **Status:** Design handoff for review/implementation. This document does not authorize deployment.
 
+## 0. Owner decisions 2026-12-23 (these override anything below that conflicts)
+
+- Friendly rooms: **one random draw at the start, then a fixed bracket**. Winners follow the connector lines. This replaces "random re-pairing each round" in sections 6, 7, 12 and 13 for friendly rooms only. Official Admin events keep the random-per-round draw.
+- Friendly rooms: the Host may start with **any number of players from 4 up to the room capacity**. Empty places of the power-of-two bracket are BYEs, all in round 1. Nobody is removed for an unsupported count, so the overflow handling in section 5 is not needed.
+- Built first (branch `feat/tournament-bracket`): the two items above, the two-sided bracket and the arena background. Still to build: private room code, Host-only mode and player removal, lobby spectators, champion presentation.
+
 ## 1. Purpose
 
 Redesign the player-created Friendly Tournament flow into a real tournament room:
