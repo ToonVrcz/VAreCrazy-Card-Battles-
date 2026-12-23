@@ -1039,7 +1039,11 @@ body.ingame.pc .ohand,body.ingame:not(.land) .ohand{display:block;position:absol
 body.ingame:not(.land) .pers{position:relative}
 .ohand img{position:absolute;bottom:0;left:calc(var(--w) / -2);width:var(--w);aspect-ratio:5/7;object-fit:cover;border:2px solid #c99a2e;border-radius:7px;box-shadow:-3px 4px 10px #000b;transform-origin:50% -200%;transform:rotate(var(--r))}
 body.ingame:not(.land) .pers{margin-top:clamp(44px,9vh,78px)}
-body.ingame.land.pc .bn{top:4px}body.ingame.land.pc .hint{top:62px}
+/* PC: turn and status boxes stack above TURN PHASE at its width; the logo takes the free top centre, above the opponent's fan */
+body.ingame.land.pc .bn{left:22px;top:12px;width:240px;height:82px;padding:4px 8px;font-size:22px;line-height:1.3;white-space:normal;text-align:center;text-wrap:balance}
+body.ingame.land.pc .hint{left:22px;top:106px;width:240px;height:182px;max-height:182px;flex-direction:column;gap:6px;padding:6px 10px;font-size:17px;line-height:1.35;text-align:center;overflow:auto}
+body.ingame.land.pc #app,body.ingame.land.phl.pc #app{background:url(/assets/lobby/ui/logo-landscape.webp) 711px 4px/250px 113px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
+body.ingame.land.pc #bde{left:auto;right:22px;top:8px;transform:none}
 </style></head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));

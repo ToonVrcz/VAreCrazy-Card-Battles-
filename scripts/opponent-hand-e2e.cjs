@@ -14,8 +14,8 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.evaluate(() => { closeM(); start() }); await p.waitForTimeout(6000);
       await p.evaluate(() => { document.querySelectorAll('.bpx').forEach(b => b.click()) });
       const look = () => p.evaluate(() => { const a = [...document.querySelectorAll('.ohand img')], v = a.filter(e => e.getBoundingClientRect().width > 0), R = s => document.querySelector(s).getBoundingClientRect();
-        const rs = v.map(e => e.getBoundingClientRect()), top = Math.min(...rs.map(r => r.top)), bot = Math.max(...rs.map(r => r.bottom)), slot = R('.pers .row.b .c'), bar = R(document.body.classList.contains('land') ? '.hint, .bn' : '.bar.ho'), h = document.querySelector('.hint');
-        return { n: G.players[1].hand.length, all: a.length, vis: v.length, w: rs[0] && Math.round(v[0].offsetWidth * document.querySelector('.pers').getBoundingClientRect().width / document.querySelector('.pers').offsetWidth), slot: Math.round(slot.width), top: Math.round(top), bot: Math.round(bot), slotTop: Math.round(slot.top), barBot: Math.round(document.body.classList.contains('land') ? Math.max(R('.bn').bottom, h ? h.getBoundingClientRect().bottom : 0) : bar.bottom) } });
+        const rs = v.map(e => e.getBoundingClientRect()), top = Math.min(...rs.map(r => r.top)), bot = Math.max(...rs.map(r => r.bottom)), slot = R('.pers .row.b .c'), bar = R('.bar.ho'), h = document.querySelector('.hint');
+        return { n: G.players[1].hand.length, all: a.length, vis: v.length, w: rs[0] && Math.round(v[0].offsetWidth * document.querySelector('.pers').getBoundingClientRect().width / document.querySelector('.pers').offsetWidth), slot: Math.round(slot.width), top: Math.round(top), bot: Math.round(bot), slotTop: Math.round(slot.top), barBot: Math.round(document.body.classList.contains('pc') ? (() => { const a = document.querySelector('#app').getBoundingClientRect(); return a.top + 117 * a.width / document.querySelector('#app').offsetWidth })() : bar.bottom) } });
       let o = await look();
       if (!shown) ok(name + ': hidden', o.vis === 0, JSON.stringify(o));
       else {
@@ -23,6 +23,8 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
         ok(name + ': about slot size', o.w >= o.slot * .75 && o.w <= o.slot * 1.15);
         ok(name + ': behind the board, clear of the bars', o.bot <= o.slotTop + 2 && o.bot >= o.slotTop - 40 && o.top >= o.barBot - 4);
         await p.screenshot({ path: `/tmp/oh-${name}.png` });
+        if (name === 'pc' || name === 'mac') { const L = await p.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), w: Math.round(b.width) } }; return { bn: r('.bn'), hint: r('.hint'), phs: r('#phs') } });
+          ok(name + ': turn and status stacked above TURN PHASE, same width', L.bn.b <= L.hint.t + 1 && L.hint.b <= L.phs.t && Math.abs(L.bn.w - L.phs.w) <= 2 && Math.abs(L.hint.w - L.phs.w) <= 2 && Math.abs(L.bn.l - L.phs.l) <= 2, JSON.stringify(L)); }
         for (const n of [1, 5, 10]) { await p.evaluate(n => { const h = G.players[1].hand, c = h[0] || G.players[1].deck[0]; G.players[1].hand = Array(n).fill(c); render() }, n); await p.waitForTimeout(150); o = await look(); ok(`${name}: follows count ${n}`, o.vis === n, String(o.vis));
           const f = await p.evaluate(() => { const r = [...document.querySelectorAll('.ohand img')].map(e => e.getBoundingClientRect()), b = document.querySelector('.pers .pln').getBoundingClientRect(); return { l: Math.min(...r.map(x => x.left)), r: Math.max(...r.map(x => x.right)), bl: b.left, br: b.right, vw: innerWidth } });
           ok(`${name}: ${n} cards stay inside the board width`, f.l >= Math.max(0, f.bl) - 1 && f.r <= Math.min(f.vw, f.br) + 1, JSON.stringify(f)); }
