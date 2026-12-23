@@ -58,7 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Branch `fix/gameover-return` (2026-12-23, NOT deployed, web only)
+## Status (2026-12-23, result screen on return + picture ban picker DEPLOYED, web only)
+Edge `api` v94 unchanged, next new migration = 105. Web rollback: previous production deployment (commit 6150212).
 (1) A seen online result screen closes when the player returns to the app (`overExit`, test `scripts/gameover-return-e2e.cjs`). (2) Friendly-room ban picker is a page of card pictures (`tnBanPage`).
 
 ## Status (2026-12-23, CSS hotfix + banners + room card limits + prize lock DEPLOYED: web + edge `api` v94, no migration)
