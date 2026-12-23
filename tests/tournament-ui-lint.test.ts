@@ -193,3 +193,11 @@ describe("owner's banner art (2026-12-23)", () => {
     for (const f of ['banner-a.webp', 'banner-b.webp']) expect(readFileSync(new URL('../assets/tournament/' + f, import.meta.url)).length).toBeLessThan(200_000);
   });
 });
+
+describe('ban picker (owner 2026-12-23: cards to choose from, not only a search box)', () => {
+  it('shows card pictures and toggles them, with safe DOM calls', () => {
+    expect(fn('tnBanPage')).toContain('for(const c of hit)grid.append(tile(c))');
+    expect(fn('tnBanPage')).not.toContain('innerHTML');
+    expect(fn('tnBanPick')).toContain('tnBanPage(');
+  });
+});

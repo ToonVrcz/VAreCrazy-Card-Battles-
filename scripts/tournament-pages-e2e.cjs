@@ -29,9 +29,13 @@ const PORT = process.env.PORT || 8818, BASE = `http://127.0.0.1:${PORT}`, OUT = 
       await page.evaluate(async () => { for (const t of (await API('/tournaments')).tournaments) if (t.isHost) await API('/tournaments/' + t.id + '/host-cancel', { method: 'POST', body: '{}' }).catch(() => {}); });
       // card limits: the quick preset, a ban found by card name, and the room that shows them
       await page.getByRole('button', { name: '⚖ เท่าเทียม' }).click();
-      const word = await page.evaluate(() => dn(DEFS.find(c => c.type === 'character' && c.level === 15)));
-      await page.getByPlaceholder('พิมพ์ชื่อการ์ด เช่น TAN').fill(word);
-      await page.locator('#tnv .ta-ban .ta-chips button').first().click();
+      const card = await page.evaluate(() => { const c = DEFS.find(c => c.type === 'character' && c.level === 15); return { id: c.id, name: dn(c) }; });
+      await page.getByRole('button', { name: /เลือกการ์ดที่จะแบน/ }).click();
+      await page.locator('#tnv .ta-card').first().waitFor(); await check(`banpage-${vp}`);
+      await page.getByRole('button', { name: 'ตัวละคร', exact: true }).click();
+      await page.getByPlaceholder('ค้นหาชื่อการ์ด').fill(card.name);
+      await page.locator(`#tnv .ta-card[data-id="${card.id}"]`).click(); await check(`banpicked-${vp}`);
+      await page.getByRole('button', { name: '✔ เสร็จแล้ว' }).click();
       await page.locator('#tnv .ta-presets').scrollIntoViewIfNeeded(); await check(`limits-${vp}`);
       await page.locator('#tnv .tn-form input').first().fill('ห้องมีกติกา');
       await page.getByRole('button', { name: '🚪 สร้างห้อง' }).click(); await page.waitForSelector('#tnv .ta-info'); await check(`room-${vp}`);
