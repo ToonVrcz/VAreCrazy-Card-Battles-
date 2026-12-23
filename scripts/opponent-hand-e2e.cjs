@@ -1,0 +1,34 @@
+// Local-only: opponent hand shows one card back per card on PC and portrait, none on a landscape phone. In-memory DB.
+const { chromium } = require('playwright'); const { spawn } = require('node:child_process');
+const PORT = process.env.PORT || 8898, BASE = `http://127.0.0.1:${PORT}`; const res = [];
+const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
+(async () => {
+  const srv = spawn('node', ['--import', 'tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise((r, j) => { srv.stdout.on('data', d => /READY/.test(String(d)) && r()); setTimeout(() => j(new Error('timeout')), 100000); });
+  const br = await chromium.launch(), errs = [];
+  try {
+    for (const [name, vp, pt, shown] of [['pc', { width: 1920, height: 1080 }, 0, true], ['mac', { width: 1536, height: 774 }, 0, true], ['portrait', { width: 390, height: 844 }, 1, true], ['small', { width: 360, height: 640 }, 1, true], ['phone-land', { width: 844, height: 390 }, 0, false]]) {
+      const ctx = await br.newContext({ viewport: vp }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
+      await p.addInitScript(p0 => { try { localStorage.setItem('vcz_guide', '1'); localStorage.setItem('vcz_tut', '1'); if (p0) localStorage.setItem('vcz_portrait', '1') } catch (e) {} }, pt);
+      await p.goto(BASE + '/play'); await p.waitForFunction(() => typeof start === 'function' && DEFS.length > 0 && ME.ok, null, { timeout: 30000 }); await p.waitForTimeout(800);
+      await p.evaluate(() => { closeM(); start() }); await p.waitForTimeout(6000);
+      await p.evaluate(() => { document.querySelectorAll('.bpx').forEach(b => b.click()) });
+      const look = () => p.evaluate(() => { const a = [...document.querySelectorAll('.ohand img')], v = a.filter(e => e.getBoundingClientRect().width > 0), R = s => document.querySelector(s).getBoundingClientRect();
+        const rs = v.map(e => e.getBoundingClientRect()), top = Math.min(...rs.map(r => r.top)), bot = Math.max(...rs.map(r => r.bottom)), slot = R('.pers .row.b .c'), bar = R(document.body.classList.contains('land') ? '.hint, .bn' : '.bar.ho'), h = document.querySelector('.hint');
+        return { n: G.players[1].hand.length, all: a.length, vis: v.length, w: rs[0] && Math.round(rs[0].width), slot: Math.round(slot.width), top: Math.round(top), bot: Math.round(bot), slotTop: Math.round(slot.top), barBot: Math.round(document.body.classList.contains('land') ? Math.max(R('.bn').bottom, h ? h.getBoundingClientRect().bottom : 0) : bar.bottom) } });
+      let o = await look();
+      if (!shown) ok(name + ': hidden', o.vis === 0, JSON.stringify(o));
+      else {
+        ok(name + ': one back per enemy card', o.all === o.n && o.vis === o.n, JSON.stringify(o));
+        ok(name + ': about slot size', o.w >= o.slot * .75 && o.w <= o.slot * 1.15);
+        ok(name + ': behind the board, clear of the bars', o.bot <= o.slotTop + 2 && o.top >= o.barBot - 4);
+        await p.screenshot({ path: `/tmp/oh-${name}.png` });
+        for (const n of [1, 5]) { await p.evaluate(n => { const h = G.players[1].hand, c = h[0] || G.players[1].deck[0]; G.players[1].hand = Array(n).fill(c); render() }, n); await p.waitForTimeout(150); o = await look(); ok(`${name}: follows count ${n}`, o.vis === n, String(o.vis)); }
+        await p.screenshot({ path: `/tmp/oh5-${name}.png` });
+      }
+      await ctx.close();
+    }
+    ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
+  } finally { await br.close(); srv.kill(); }
+  process.exit(res.every(Boolean) ? 0 : 1);
+})().catch(e => { console.error(e); process.exit(2); });
