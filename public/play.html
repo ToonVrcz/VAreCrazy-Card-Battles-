@@ -852,6 +852,59 @@ body.tnmine [data-tourney]{box-shadow:0 0 0 2px #ffd978;animation:tnpulse 1.4s i
 #tnv .tbk-c.l .tbk-s.one::after{left:100%}#tnv .tbk-c.r .tbk-s.one::after{right:100%}
 #tnv .tbk-c.l .tbk-s.in::before,#tnv .tbk-c.r .tbk-s.in::before{content:'';position:absolute;top:50%;width:9px;border-top:2px solid #e8b95a}
 #tnv .tbk-c.l .tbk-s.in::before{right:100%}#tnv .tbk-c.r .tbk-s.in::before{left:100%}
+#tnv .tn-hub{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#tnv .tn-hero{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1600/192;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:2px solid #d8aa3f66;background:#1c0b45 url(/assets/tournament/banner-b.webp) center/cover no-repeat}
+#tnv .tn-ht{width:46%;text-align:center;text-shadow:0 2px 4px #000}#tnv .tn-ht .tn-title{text-shadow:none;filter:drop-shadow(0 2px 3px #000)}
+#tnv .tn-crown{font-size:22px;line-height:1;filter:drop-shadow(0 0 8px #ffc94d)}
+#tnv .tn-title{font-weight:800;font-size:25px;line-height:1.05;font-style:italic;background:linear-gradient(#fff3c4,#ffc94d 55%,#c58a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a2a00)}
+#tnv .tn-sub{font-size:10px;color:#e6d8ff;margin-top:2px}
+#tnv .tn-hacts{flex:0 0 auto;display:flex;gap:8px;padding:8px 10px;background:#12091f}
+#tnv .tn-btn{flex:1;min-height:44px;border-radius:12px;border:2px solid #d8aa3f;background:linear-gradient(#6a2fc4,#3b157a);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:inset 0 0 12px #b98cff55,0 0 10px #8a4cff55}
+#tnv .tn-btn.gold{background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500}
+#tnv .tn-btn.ghost{background:#1b0b2e;color:#ffd978}
+#tnv .tn-nav{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#12091f;border-bottom:1px solid #3a2358}
+#tnv .tn-nav button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:99px;border:1.5px solid #3a2358;background:#1b0b2e;color:#d9cbe8;font:inherit;font-size:13px}
+#tnv .tn-nav button.on{border-color:#ffd978;color:#ffd978;background:linear-gradient(#3b1a6e,#241238);font-weight:700}
+#tnv .tn-main{flex:1 1 auto;min-height:0;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch;display:grid;gap:10px;grid-template-columns:1fr;align-content:start}
+#tnv .tn-pn{border:1.5px solid #d8aa3f88;border-radius:12px;padding:8px 10px;background:linear-gradient(#21103f,#150a2b);box-shadow:inset 0 0 18px #6a2fc433}
+#tnv .tn-pn h3{margin:0 0 6px;font-size:14px;color:#ffd978;text-align:center}
+#tnv .tn-pn .rw{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px solid #ffffff12}#tnv .tn-pn .rw:last-child{border:0}
+#tnv .tn-pn .rw b{color:#ffd978}
+#tnv .tn-seas{text-align:center}
+#tnv .tn-seas .bd{display:inline-block;padding:2px 18px;background:linear-gradient(#5a2aa8,#3b157a);border:1.5px solid #d8aa3f;border-radius:6px;color:#ffd978;font-weight:800;font-size:15px}
+#tnv .tn-seas .st{margin-top:6px;display:inline-block;padding:3px 14px;border-radius:99px;border:1.5px solid #58d68d;color:#8be9b0;font-size:13px;background:#0e2a1a}
+#tnv .tn-seas .st.live{border-color:#ff6b6b;color:#ff9b9b;background:#2a0e12}#tnv .tn-seas .st.off{border-color:#7a6a99;color:#bba8d4;background:#1b0b2e}
+#tnv .tn-brk{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0}
+#tnv .tn-bc{display:flex;flex-direction:column;justify-content:space-around;gap:6px;align-self:stretch}
+#tnv .tn-bc i{display:block;width:44px;height:20px;border-radius:4px;background:#4a2a8a;border:1px solid #b98cff}
+#tnv .tn-bx{font-size:30px;filter:drop-shadow(0 0 8px #ffc94d)}
+#tnv .tn-champs{display:flex;justify-content:space-around;gap:6px}
+#tnv .tn-ch{text-align:center;font-size:12px;min-width:0;flex:1}
+#tnv .tn-ch .av{width:52px;height:52px;border-radius:50%;margin:0 auto 3px;border:2.5px solid #d8aa3f;background:#2a1448 center/cover;display:flex;align-items:center;justify-content:center;font-size:20px;color:#7a6a99;overflow:hidden;box-shadow:0 0 10px #d8aa3f66}
+#tnv .tn-ch .av img{width:100%;height:100%;object-fit:cover}
+#tnv .tn-ch.em .av{border-color:#5a4a7a;box-shadow:none}
+#tnv .tn-ch span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tnv .tn-cta{border-radius:12px;padding:12px;text-align:center;background:linear-gradient(120deg,#4a1d9a,#7a3fd3 50%,#3b157a);border:1.5px solid #d8aa3f;color:#fff;font-weight:700}
+#tnv .tn-cta small{display:block;color:#ffd978;font-size:15px;margin-top:2px}
+#tnv .tn-room{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:linear-gradient(#241238,#170a2b);border:1.5px solid #3a2358;border-radius:12px;padding:8px 10px;color:#fff;font:inherit}
+#tnv .tn-room img{width:46px;height:46px;object-fit:contain;flex:0 0 auto}
+#tnv .tn-room .m{flex:1;min-width:0}#tnv .tn-room .m b{display:block;color:#ffd978;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tnv .tn-room .go{flex:0 0 auto;padding:6px 12px;border-radius:9px;background:linear-gradient(#ffd978,#d8aa3f);color:#2a1500;font-weight:700;font-size:13px}
+#tnv .tn-hall{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+#tnv .hl-s,.hl-s{border:1.5px solid #d8aa3f88;border-radius:12px;padding:8px;background:linear-gradient(#21103f,#150a2b)}
+.hl-s h4{margin:0 0 2px;font-size:14px;color:#ffd978;text-align:center}.hl-s small{display:block;text-align:center;color:#bba8d4;font-size:11px;margin-bottom:6px}
+.hl-pd{display:flex;justify-content:space-around;align-items:flex-end;gap:4px}
+.hl-p{text-align:center;font-size:12px;flex:1;min-width:0}.hl-p span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl-p .a{width:46px;height:46px;border-radius:50%;margin:0 auto 2px;border:2.5px solid #c9c9d6;background:#2a1448;overflow:hidden}.hl-p .a img{width:100%;height:100%;object-fit:cover}
+.hl-p.p1 .a{width:58px;height:58px;border-color:#ffd978;box-shadow:0 0 12px #ffc94daa}.hl-p.p3 .a{border-color:#c98a4a}
+.tn-enter{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:auto;aspect-ratio:1600/192;min-height:44px;margin:2px 0 8px;padding:0;border:2px solid #d8aa3f;border-radius:14px;background:#1c0b45 url(/assets/tournament/banner-b.webp) center/cover no-repeat!important;color:#fff;font:inherit;font-weight:800;font-size:clamp(13px,1.8vw,22px);cursor:pointer;overflow:hidden;text-shadow:0 2px 4px #000,0 0 10px #000}
+.tn-enter .tx{max-width:46%;line-height:1.2}
+.tn-enter small{display:block;font-weight:400;font-size:12px;color:#e6d8ff}
+@media (orientation:portrait) and (max-width:700px){
+ .tn-enter{aspect-ratio:1200/325;background-image:url(/assets/tournament/banner-a.webp)!important}.tn-enter small{display:none}
+ #tnv .tn-hero{aspect-ratio:1200/325;background-image:url(/assets/tournament/banner-a.webp)}#tnv .tn-sub{display:none}#tnv .tn-title{font-size:20px}#tnv .tn-ht{width:42%}
+}
+.tn-halltt{text-align:center;color:#ffd978;font-weight:700;font-size:14px;margin:6px 0}
 #tnv .tn-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 #tnv .tn-slot{border:1.5px dashed #4a3470;border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;background:#150a2b;min-height:84px}
 #tnv .tn-pz{margin-bottom:10px}#tnv .tn-pzl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}#tnv .tn-pzc{min-height:40px;display:inline-flex;align-items:center;padding:4px 12px;border-radius:12px;background:#1b0b2e;border:1.5px solid #b26bff;color:#f1e6ff;font:inherit;font-size:13px}#tnv .tn-pzc.legendary{border-color:#ffcb45;color:#ffe7a8}#tnv .tn-pzc.on{background:#4a2a10;box-shadow:0 0 0 2px #ffd978 inset}#tnv button.tn-pzc{cursor:pointer}
@@ -864,10 +917,10 @@ body.tnmine [data-tourney]{box-shadow:0 0 0 2px #ffd978;animation:tnpulse 1.4s i
 #tnv .tn-form label{display:block;font-size:13px;color:#ffd978;margin:10px 0 4px}#tnv .tn-form input,#tnv .tn-form select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid #3a2358;background:#1b0b2e;color:#fff;font:inherit;padding:0 10px}
 @media (orientation:landscape) and (max-height:480px){
  #tnv .tn-hub{display:grid;grid-template-columns:138px 1fr;grid-template-rows:auto auto 1fr}
- #tnv .tn-hero{grid-column:2;height:92px}#tnv .tn-row .tn-go{min-width:0}#tnv .tn-hacts{grid-column:2;padding:5px 10px}#tnv .tn-btn{min-height:38px;font-size:14px}
+ #tnv .tn-hero{grid-column:2}#tnv .tn-row .tn-go{min-width:0}#tnv .tn-hacts{grid-column:2;padding:5px 10px}#tnv .tn-btn{min-height:38px;font-size:14px}
  #tnv .tn-nav{grid-column:1;grid-row:1/4;flex-direction:column;overflow-y:auto;border:0;border-right:1px solid #3a2358;padding:8px}#tnv .tn-nav button{border-radius:10px;text-align:left;width:100%}
  #tnv .tn-main{grid-column:2;grid-template-columns:repeat(2,1fr)}#tnv .tn-main>.wide{grid-column:1/-1}
- #tnv .tn-title{font-size:24px}#tnv .tn-ht{left:40%}#tnv .tn-slots{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+ #tnv .tn-title{font-size:22px}#tnv .tn-slots{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
  .tn-enter{min-height:54px}
 }
 @media (orientation:portrait){#tnv .tn-main>.wide{grid-column:auto}}
@@ -1014,7 +1067,7 @@ body.ingame.land.pc .bn{left:22px;top:12px;width:240px;height:82px;padding:4px 8
 body.ingame.land.pc .hint{left:22px;top:106px;width:240px;height:182px;max-height:182px;flex-direction:column;gap:6px;padding:6px 10px;font-size:17px;line-height:1.35;text-align:center;overflow:auto}
 body.ingame.land.pc #app,body.ingame.land.phl.pc #app{background:url(/assets/lobby/ui/logo-landscape.webp) 1336px 52px/250px 113px no-repeat,url(/assets/lobby/char/vrcz-table.webp) 491px -8px/690px 345px no-repeat,var(--room) 0 var(--cr,0px)/1672px 941px no-repeat,#12061f}
 body.ingame.land.pc #bde{left:auto;right:22px;top:8px;transform:none}
-</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=1">
+</style><link rel="stylesheet" href="/assets/tournament/arena.css?v=3">
 </head><body><div id="app"></div><div id="md"></div><button id="bgb" aria-label="เปิด/ปิดเพลง"><i class="vi vi-mus"></i></button><button id="sxb" aria-label="เสียงเอฟเฟค"><i class="vi vi-sfx"></i></button><button id="fsb" aria-label="เต็มจอ"><i class="vi vi-fs"></i></button>
 <script>
 const E=VCZE.engine,DEFS=VCZE.defs,BY=Object.fromEntries(DEFS.map(d=>[d.id,d]));
@@ -1789,7 +1842,7 @@ function ranking(){$('#md').className='on';
  return swr('rank',async()=>{await refreshMe();const r=await API('/ranking?limit=50');return{r,se:ME.ok?await API('/season').catch(()=>null):null}},({r,se})=>{rankDraw(r,se)},e=>{$('#md').innerHTML=`<div class="box">${subHead('🏆 อันดับ')}<p class="erb" role="alert">⚠ โหลดไม่ได้: ${esc(e.message)}</p><div class="acts"><button class="rty">🔄 ลองอีกครั้ง</button></div>${NAV('more')}</div>`;wireNav();{const rb=$('#md .rty');if(rb)rb.onclick=()=>ranking()}$('#sbk').onclick=more})}
 function rankDraw(r,se){
  const row=(x,me)=>`<div class="tile" style="margin:5px 0;display:flex;align-items:center;gap:8px;${me?'border-color:#ffd54a;':''}"><b style="min-width:34px;text-align:center;font-size:16px">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:'#'+esc(x.rank)}</b><img class="avp" style="width:34px;height:34px;border-radius:50%;object-fit:cover" src="${esc(avOk(x.avatar))}" alt=""><span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px">${esc(x.name)}</b><small style="color:#cbbfd6;font-size:13px">${esc(tierOf(+x.wins).ico)} Lv.${+x.level} · เล่น ${+x.matches} · ชนะ ${+x.winRate}%</small></span><b style="color:#7dffa0;white-space:nowrap;font-size:16px">${+x.wins} ชนะ</b></div>`;
- $('#md').innerHTML=`<div class="box">${subHead('🏆 อันดับ')}<button class="tn-enter" data-tourney><span class="ef l"><img src="/assets/lobby/char/tn-ball.webp" alt=""><img src="/assets/lobby/char/tn-toon.webp" alt=""></span><span>🏆 เข้าร่วมแข่งขัน Tournament<small>สร้างห้อง · ชิงรางวัล · หอเกียรติยศแต่ละ Season</small></span><span class="ef r"><img src="/assets/lobby/char/tn-nu.webp" alt=""><img src="/assets/lobby/char/tn-add.webp" alt=""></span></button><div id="tnhall" data-tourney></div><p style="text-align:center;font-size:12px;color:#bba;margin:2px 0 6px">จัดอันดับจากจำนวนชนะ PvP (นับเฉพาะแมตช์ที่ได้รางวัลปกติ — แมตช์สั้นเกินไปหรือเล่นซ้ำคู่เดิมเกินโควตาไม่นับ)</p>
+ $('#md').innerHTML=`<div class="box">${subHead('🏆 อันดับ')}<button class="tn-enter" data-tourney><span class="tx">🏆 เข้าร่วมแข่งขัน Tournament<small>สร้างห้อง · ชิงรางวัล · หอเกียรติยศแต่ละ Season</small></span></button><div id="tnhall" data-tourney></div><p style="text-align:center;font-size:12px;color:#bba;margin:2px 0 6px">จัดอันดับจากจำนวนชนะ PvP (นับเฉพาะแมตช์ที่ได้รางวัลปกติ — แมตช์สั้นเกินไปหรือเล่นซ้ำคู่เดิมเกินโควตาไม่นับ)</p>
  ${se?seasonBar(se):ME.ok?tierBar(r.me?r.me.wins:0):''}${r.me?`<div style="margin-bottom:6px"><small style="color:#ffd54a">อันดับของคุณ</small>${row(r.me,true)}</div>`:ME.ok?'<p style="text-align:center;font-size:12px;color:#bba">คุณยังไม่มีอันดับ — เล่น PvP ให้จบแมตช์เพื่อเข้าอันดับ</p>':''}
  ${r.items.length?r.items.map(x=>row(x,false)).join(''):'<p style="text-align:center;color:#bba">ยังไม่มีผู้เล่นในอันดับ</p>'}${NAV('more')}</div>`;wireNav();$('#sbk').onclick=more;{const sc=$('#ssc');if(sc)sc.onclick=async()=>{sc.disabled=true;try{const x=await API('/season/claim',{method:'POST'});toast('ได้รับ +'+x.points+' Point (ขั้น'+x.tier+')'+(x.card?' + การ์ด '+(BY[x.card.id]?dn(BY[x.card.id]):x.card.name)+(x.card.dup?' (ซ้ำ คืน '+(+x.card.refund)+' Point)':''):''));ranking()}catch(e){toast(e.message);ranking()}}}if(document.body.classList.contains('tourneyon'))tnHallLoad($('#tnhall'))}
 async function eventsPage(){$('#md').className='on';$('#md').innerHTML='<div class="box ldg" role="status" aria-live="polite" style="text-align:center"><i class="spn"></i> กำลังโหลด…</div>';
@@ -2816,7 +2869,6 @@ function tnRoot(title,back){clearInterval(TNT);TNT=null;clearInterval(TNP);TNP=n
 function tnRoundName(rd,rounds){const left=rounds-rd;return left===0?'รอบชิงชนะเลิศ':left===1?'รอบรองชนะเลิศ':'รอบที่ '+rd}
 function tnPrize(p){return p.points||p.coin?[p.points?p.points+' Point':'',p.coin?p.coin+' Coin':''].filter(Boolean).join(' + '):'—'}
 const TNCH=['ball','toon','nu','add'].map(n=>'/assets/lobby/char/tn-'+n+'.webp');
-function tnFaces(cls){const w=tnE('div',cls);for(const u of TNCH){const im=tnE('img');im.src=u;im.alt='';im.draggable=false;im.onerror=()=>im.remove();w.append(im)}return w}
 function tnHallBox(box,j,lim){box.textContent='';const ss=lim?j.seasons.slice(0,lim):j.seasons;
  if(!ss.length){box.append(tnE('div','tn-note','ยังไม่มี Season ที่จบ — แชมป์คนแรกคือคุณได้'));return}
  const g=tnE('div','tn-hall');
@@ -2840,17 +2892,31 @@ function tourneyCreate(){
  const nm=tnE('input');nm.maxLength=40;nm.placeholder='ชื่อห้อง เช่น ศึกเพื่อนสนิท';const sz=tnE('select'),lv=tnE('select');
  for(const n of [4,6,8,10,12,16,18,24,32]){const o=tnE('option','',n+' คน');o.value=n;sz.append(o)}sz.value='8';
  for(const n of [15,40,70,99]){const o=tnE('option','','การ์ดเลเวลสูงสุด '+n);o.value=n;lv.append(o)}lv.value='40';
+ const ev=tnE('select');for(const [n,l] of [[0,'ไม่ใช้วิวัฒนาการ'],[3,'ไม่เกิน 3 ใบ'],[6,'ไม่เกิน 6 ใบ'],[9,'ไม่เกิน 9 ใบ'],[15,'ไม่เกิน 15 ใบ (เต็ม)']]){const o=tnE('option','',l);o.value=n;ev.append(o)}ev.value='15';
+ const banned=[],bans=tnBanPick(banned),pre=tnE('div','ta-presets');
+ for(const [l,a,b] of [['⚖ เท่าเทียม',15,0],['⭐ มาตรฐาน',40,15],['🔥 เปิดหมด',99,15]]){const x=tnE('button','',l);x.type='button';x.onclick=()=>{lv.value=a;ev.value=b;mark()};x.dataset.p=a+'-'+b;pre.append(x)}
+ const mark=()=>{for(const x of pre.children)x.classList.toggle('on',x.dataset.p===lv.value+'-'+ev.value)};lv.onchange=mark;ev.onchange=mark;mark();
  const pp=tnE('select');for(const [n,l] of [[120,'2 นาที'],[180,'3 นาที'],[300,'5 นาที (แนะนำ)'],[600,'10 นาที']]){const o=tnE('option','',l);o.value=n;pp.append(o)}pp.value='300';
  const pbox=tnE('div'),upd=()=>{pbox.textContent='';pbox.append(tnPlanBox(+sz.value,+pp.value,60,true))};sz.onchange=upd;pp.onchange=upd;upd();
  const go=tnE('button','tn-go','🚪 สร้างห้อง');go.style.marginTop='14px';
- go.onclick=async()=>{go.disabled=true;try{const j=await API('/tournaments/friendly',{method:'POST',body:JSON.stringify({name:nm.value,size:+sz.value,maxLevel:+lv.value,prepSeconds:+pp.value})});tourneyView(j.id);return}catch(e){toast(e.message)}go.disabled=false};
- bd.append(tnE('label','','ชื่อห้อง'),nm,tnE('label','','จำนวนผู้เล่นสูงสุด'),sz,tnE('label','','กติกาเลเวลการ์ด'),lv,tnE('label','','เวลาจัดเด็คก่อนแต่ละแมตช์'),pp,go,pbox,
+ go.onclick=async()=>{go.disabled=true;try{const j=await API('/tournaments/friendly',{method:'POST',body:JSON.stringify({name:nm.value,size:+sz.value,maxLevel:+lv.value,maxEvoCards:+ev.value,banned,prepSeconds:+pp.value})});tourneyView(j.id);return}catch(e){toast(e.message)}go.disabled=false};
+ bd.append(tnE('label','','ชื่อห้อง'),nm,tnE('label','','จำนวนผู้เล่นสูงสุด'),sz,tnE('label','','กติกาการ์ด (แตะเพื่อเลือกเร็ว)'),pre,tnE('label','','เลเวลการ์ดสูงสุด'),lv,tnE('label','','การ์ดวิวัฒนาการ'),ev,tnE('label','','แบนการ์ด (ไม่บังคับ)'),bans,tnE('label','','เวลาจัดเด็คก่อนแต่ละแมตช์'),pp,go,pbox,
   tnE('div','tn-note','ห้องแข่งกระชับมิตร: ไม่มีรางวัล · มีตั้งแต่ 4 คนและทุกคนกดพร้อม เจ้าของห้องก็กดเริ่มได้ (ที่ว่างเป็น BYE) · สุ่มครั้งเดียวแล้วเดินตามสาย · ใช้ Bo3 รอบท้าย/เวลาจัดเด็คเหมือนรายการจริง'))}
+/* Ban picker: search by card name, tap to add, tap a chip to remove. `list` is edited in place (card ids, at most 30). */
+function tnBanName(id){const c=BY[id];return c?(dn(c)+(c.level?' Lv.'+c.level:'')):id}
+function tnBanPick(list){const box=tnE('div','ta-ban'),chips=tnE('div','ta-chips'),q=tnE('input'),res=tnE('div','ta-chips');q.placeholder='พิมพ์ชื่อการ์ด เช่น TAN';q.setAttribute('aria-label','ค้นหาการ์ดที่จะแบน');
+ const chip=(text,cls,fn)=>{const b=tnE('button',cls,text);b.type='button';b.onclick=fn;return b};
+ const draw=()=>{chips.textContent='';for(const id of list)chips.append(chip('🚫 '+tnBanName(id)+' ✕','on',()=>{list.splice(list.indexOf(id),1);draw()}));
+  res.textContent='';const k=q.value.trim().toLowerCase();if(!k)return;
+  const hit=DEFS.filter(c=>!list.includes(c.id)&&(dn(c)+' '+c.name).toLowerCase().includes(k)).slice(0,12);
+  if(!hit.length)res.append(tnE('div','tn-note','ไม่พบการ์ดชื่อนี้'));
+  for(const c of hit)res.append(chip('+ '+tnBanName(c.id),'',()=>{if(list.length>=30){toast('แบนได้ไม่เกิน 30 ใบ');return}list.push(c.id);q.value='';draw()}))};
+ q.oninput=draw;box.append(chips,q,res);return box}
 let TNTAB='home';
 async function tourneyList(msg,tab){
  if(tab)TNTAB=tab;
  const r=tnRoot('🏆 Tournament',tnClose),hub=tnE('div','tn-hub');r.append(hub);
- const hero=tnE('div','tn-hero'),ht=tnE('div','tn-ht');ht.append(tnE('div','tn-crown','👑'),tnE('div','tn-title','Tournament'),tnE('div','tn-sub','ศึกชิงจ้าวแห่งการ์ดแบทเทิลของ VAreCrazy'));hero.append(tnFaces('tn-faces'),ht);
+ const hero=tnE('div','tn-hero'),ht=tnE('div','tn-ht');ht.append(tnE('div','tn-crown','👑'),tnE('div','tn-title','Tournament'),tnE('div','tn-sub','ศึกชิงจ้าวแห่งการ์ดแบทเทิลของ VAreCrazy'));hero.append(ht);
  const acts=tnE('div','tn-hacts'),mkb=tnE('button','tn-btn gold','⚔ สร้างห้องแข่งกระชับมิตร'),evb=tnE('button','tn-btn','🎪 กิจกรรมแอดมิน');mkb.onclick=tourneyCreate;evb.onclick=()=>tourneyList(null,'events');acts.append(mkb,evb);
  const TABS=[['home','🏠 ภาพรวม'],['friendly','🤝 ห้องกระชับมิตร'],['events','🎪 กิจกรรมแอดมิน'],['hall','👑 หอเกียรติยศ'],['rules','📜 กติกา']],nav=tnE('div','tn-nav');
  for(const [k,l] of TABS){const b=tnE('button',TNTAB===k?'on':'',l);b.onclick=()=>tourneyList(null,k);nav.append(b)}
@@ -2889,16 +2955,18 @@ async function tourneyList(msg,tab){
   for(const t of of)w.append(tnRoomCard(t));main.append(w);
  }else if(TNTAB==='hall'){const w=tnE('div','wide');tnHallBox(w,h);main.append(w)}
  else{const p=tnPanel('📜 กติกาการแข่งขัน');p.classList.add('wide');
-  for(const [a,b] of [['การสมัคร','เข้าห้อง/สมัคร แล้วกด “พร้อม” พร้อมเด็คที่ผ่านกติกา'],['การเริ่ม','ห้องกระชับมิตร: มีตั้งแต่ 4 คนและทุกคนพร้อม เจ้าของห้องกดเริ่มได้'],['การจับคู่','ห้องกระชับมิตร: สุ่มครั้งเดียวแล้วเดินตามสาย · กิจกรรมแอดมิน: สุ่มทีละรอบ · ได้ BYE คือผ่านรอบอัตโนมัติ'],['รูปแบบแมตช์','2 รอบสุดท้ายเป็น Bo3 ที่เหลือ Bo1'],['เวลาจัดเด็ค','มีเวลาก่อนทุกแมตช์ ไม่พร้อมเมื่อหมดเวลา = แพ้'],['รางวัล','กิจกรรมแอดมินมี Point/Coin · ห้องกระชับมิตร เจ้าของใส่การ์ด Epic ขึ้นไปของตัวเองเป็นรางวัลแชมป์ได้ (สูงสุด 3 ใบ ไม่มีค่าเข้า ห้ามมีบอท)']])tnRow(p,a,b);main.append(p)}}
+  for(const [a,b] of [['การสมัคร','เข้าห้อง/สมัคร แล้วกด “พร้อม” พร้อมเด็คที่ผ่านกติกา'],['การเริ่ม','ห้องกระชับมิตร: มีตั้งแต่ 4 คนและทุกคนพร้อม เจ้าของห้องกดเริ่มได้'],['การจับคู่','ห้องกระชับมิตร: สุ่มครั้งเดียวแล้วเดินตามสาย · กิจกรรมแอดมิน: สุ่มทีละรอบ · ได้ BYE คือผ่านรอบอัตโนมัติ'],['รูปแบบแมตช์','2 รอบสุดท้ายเป็น Bo3 ที่เหลือ Bo1'],['เวลาจัดเด็ค','มีเวลาก่อนทุกแมตช์ ไม่พร้อมเมื่อหมดเวลา = แพ้'],['รางวัล','กิจกรรมแอดมินมี Point/Coin · ห้องกระชับมิตร เจ้าของใส่การ์ด Epic ขึ้นไปของตัวเองเป็นรางวัลแชมป์ได้ (สูงสุด 3 ใบ ไม่มีค่าเข้า ห้ามมีบอท) รางวัลล็อกเมื่อมีผู้เล่นอื่นเข้าห้อง']])tnRow(p,a,b);main.append(p)}}
 /* Card prizes of a friendly room (owner 2026-12-23): the host picks own Epic+ cards, everybody sees them. The picker state survives the 3 s refresh. */
 const TNTIER={epic:'Epic',legendary:'Legendary'};let TNPZ=null;
-function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&&t.status==='checkin';
+function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&&t.status==='checkin',locked=!!d.prizeLocked,others=d.players.some(p=>!p.me&&!p.bot&&p.status!=='removed');
  if(t.kind!=='friendly'||(!list.length&&!host))return null;
- const box=tnE('div','tn-pz'),open=host&&TNPZ&&TNPZ.id===t.id,chip=(name,tier,extra,tag)=>{const c=tnE(tag||'span','tn-pzc '+tier,name+' · '+(TNTIER[tier]||tier)+(extra||''));return c};
+ const box=tnE('div','tn-pz'),open=host&&!locked&&TNPZ&&TNPZ.id===t.id,chip=(name,tier,extra,tag)=>{const c=tnE(tag||'span','tn-pzc '+tier,name+' · '+(TNTIER[tier]||tier)+(extra||''));return c};
  box.append(tnE('div','tn-sec','🎁 การ์ดรางวัลของแชมป์'),tnE('div','tn-note',host?'ใส่การ์ดของคุณเป็นรางวัลได้ (ไม่บังคับ): แชมป์ได้การ์ดไป · ยกเลิกห้องหรือคุณชนะเอง การ์ดกลับคืน':'ชนะเลิศแล้วได้การ์ดเหล่านี้'));
  const row=tnE('div','tn-pzl');for(const p of list)row.append(chip(p.name,p.tier,p.status==='awarded'?' · มอบให้แชมป์แล้ว':p.status==='returned'?' · คืนเจ้าของแล้ว':''));
  box.append(list.length?row:tnE('div','tn-note','ยังไม่มีรางวัล'));
- if(!host)return box;
+ if(locked&&t.status==='checkin')box.append(tnE('div','tn-note ta-lock','🔒 รางวัลล็อกแล้ว เพราะมีผู้เล่นคนอื่นอยู่ในห้อง'+(host?' (ยกเลิกทั้งห้องถึงจะได้การ์ดคืน)':'')));
+ if(!host||locked)return box;
+ box.append(tnE('div','tn-note ta-lock',others?'⚠ มีผู้เล่นอยู่ในห้องแล้ว: บันทึกรางวัลแล้วจะแก้หรือดึงคืนไม่ได้':'รางวัลจะล็อกเมื่อมีผู้เล่นคนอื่นเข้าห้อง'));
  if(!open){const b=tnE('button','tn-go sec',list.length?'✏️ แก้การ์ดรางวัล':'🎁 ตั้งการ์ดรางวัล');
   if(d.players.some(p=>p.bot)){b.disabled=true;box.append(b,tnE('div','tn-note','ห้องที่มีบอทตั้งรางวัลไม่ได้'));return box}
   b.onclick=async()=>{b.disabled=true;try{const r=await API('/tournaments/'+encodeURIComponent(t.id)+'/prize-cards');TNPZ={id:t.id,max:r.max,cards:r.cards,sel:list.map(p=>p.id)}}catch(e){toast(e.message)}tourneyView(t.id)};
@@ -2909,7 +2977,8 @@ function tnPrizeBox(d){const t=d.tournament,list=d.cardPrizes||[],host=t.isHost&
  for(const c of TNPZ.cards){const n=TNPZ.sel.filter(x=>x===c.id).length,b=chip(c.name,c.tier,' · เลือก '+n+'/'+c.count,'button');if(n)b.classList.add('on');b.setAttribute('aria-pressed',n?'true':'false');
   b.onclick=()=>{if(n<c.count&&TNPZ.sel.length<TNPZ.max)TNPZ.sel.push(c.id);else TNPZ.sel=TNPZ.sel.filter(x=>x!==c.id);tourneyView(t.id)};pick.append(b)}
  const save=tnE('button','tn-go','บันทึกรางวัล ('+TNPZ.sel.length+' ใบ)');
- save.onclick=async()=>{save.disabled=true;try{await tnPost(t.id,'prizes',{cards:TNPZ.sel});TNPZ=null;await refreshMe();toast('บันทึกการ์ดรางวัลแล้ว')}catch(e){toast(e.message)}tourneyView(t.id)};
+ if(TNPZ.armed&&others)save.textContent='แตะอีกครั้งเพื่อยืนยัน (ล็อกทันที)';
+ save.onclick=async()=>{if(others&&TNPZ.sel.length&&!TNPZ.armed){TNPZ.armed=true;save.textContent='แตะอีกครั้งเพื่อยืนยัน (ล็อกทันที)';return}save.disabled=true;try{await tnPost(t.id,'prizes',{cards:TNPZ.sel});TNPZ=null;await refreshMe();toast('บันทึกการ์ดรางวัลแล้ว')}catch(e){toast(e.message)}tourneyView(t.id)};
  const no=tnE('button','tn-go sec','ปิด');no.onclick=()=>{TNPZ=null;tourneyView(t.id)};
  const act=tnE('div','tn-row');act.append(save,no);box.append(pick,act);return box}
 const TNBOT={easy:'ง่าย',normal:'กลาง',hard:'ยาก'};let TNBL='random';
@@ -2930,13 +2999,12 @@ function tnSlots(d){const t=d.tournament,box=tnE('section','ta-roster'),pl=d.pla
   if(p&&p.bot&&t.isHost&&t.status==='checkin'){const x=tnE('button','ta-x','✕');x.setAttribute('aria-label','ลบ '+p.name);x.onclick=async()=>{x.disabled=true;try{await tnPost(t.id,'bot-remove',{name:p.name})}catch(e){toast(e.message)}tourneyView(t.id)};s.append(x)}
   g.append(s)}
  box.append(g);return box}
-function tnBanner(t){const b=tnE('div','ta-banner'),f=(a)=>{const w=tnE('div','ta-faces');for(const u of a){const im=tnE('img');im.src=u;im.alt='';im.draggable=false;im.onerror=()=>im.remove();w.append(im)}return w};
- const c=tnE('div','ta-title');c.append(tnE('h1','','TOURNAMENT ARENA'),tnE('p','',t.kind==='friendly'?'FRIENDLY TOURNAMENT':(t.season||'OFFICIAL TOURNAMENT')));b.append(f(TNCH.slice(0,2)),c,f(TNCH.slice(2)));return b}
+function tnBanner(t){const b=tnE('div','ta-banner'),c=tnE('div','ta-title');c.append(tnE('h1','','TOURNAMENT ARENA'),tnE('p','',t.kind==='friendly'?'FRIENDLY TOURNAMENT':(t.season||'OFFICIAL TOURNAMENT')));b.append(c);return b}
 function tnInfo(d){const t=d.tournament,st=t.settings,cr=st.cardRules||{},fr=t.kind==='friendly',a=tnE('aside','ta-info');
  a.append(tnE('span','ta-badge',fr?'🎮 ห้องกระชับมิตร':'🎪 กิจกรรมแอดมิน'),tnE('h2','',t.name));
  if(fr){const h=tnE('div','ta-owner');h.append(tnAv(t.hostName,0,'sm'),tnE('span','','เจ้าของห้อง : '+(t.hostName||'—')));a.append(h)}
  const dl=tnE('dl'),row=(k,v)=>dl.append(tnE('dt','',k),tnE('dd','',v));
- row('👥 รับได้',t.size+' คน');row('🃏 เลเวลการ์ดสูงสุด','Lv.'+cr.maxLevel);row('🧰 จัดเด็ค',Math.round(st.prepSeconds/6)/10+' นาที');row('⏱ เวลาต่อเทิร์น',(st.turnSec||90)+' วิ');row('⚔ รูปแบบ','แพ้คัดออก');row('🏁 จำนวนเกม','Bo3 สองรอบท้าย');
+ row('👥 รับได้',t.size+' คน');row('🃏 เลเวลการ์ดสูงสุด','Lv.'+cr.maxLevel);row('✨ วิวัฒนาการ',cr.maxEvoCards?'ไม่เกิน '+cr.maxEvoCards+' ใบ':'ไม่ใช้');if((cr.banned||[]).length)row('🚫 แบน',cr.banned.length+' ใบ');row('🧰 จัดเด็ค',Math.round(st.prepSeconds/6)/10+' นาที');row('⏱ เวลาต่อเทิร์น',(st.turnSec||90)+' วิ');row('⚔ รูปแบบ','แพ้คัดออก');row('🏁 จำนวนเกม','Bo3 สองรอบท้าย');
  if(!fr){row('🥇 รางวัลที่ 1',tnPrize(st.prizes.first));row('🥈 รางวัลที่ 2',tnPrize(st.prizes.second))}a.append(dl);
  const P=VCZE.tournamentPairing,n=d.players.filter(p=>p.status!=='removed').length,plan=fr?P.planBracket(Math.min(t.size,Math.max(4,n))):P.planTournament(t.size),fm=tnE('div','ta-fmt');
  for(const q of plan)fm.append(tnE('span','',q.players+' คน'),tnE('i','','→'));fm.append(tnE('span','win','🏆 แชมป์'));a.append(tnE('div','ta-lbl','รูปแบบการแข่ง'),fm);return a}
@@ -3023,7 +3091,7 @@ function bracketHtml(d){
 function tourneyAction(d){
  const t=d.tournament,me=d.mine&&d.mine.status,mm=d.myMatch,id=t.id,run=(fn)=>async ev=>{const b=ev.currentTarget;b.disabled=true;try{await fn()}catch(e){toast(e.message)}b.disabled=false;tourneyView(id)};
  const mk=(label,fn,sec,nav)=>{const b=tnE('button','tn-go'+(sec?' sec':''),label);b.onclick=nav?()=>{fn()}:run(fn);return b};
- const dk=activeDeck(),deckBody=()=>({deck:deckIdsOrStarter(),evo:myEvoIds()||[]});
+ const dk=activeDeck(),deckBody=()=>({deck:deckIdsOrStarter(),evo:t.settings.cardRules.maxEvoCards===0?[]:myEvoIds()||[]});
  if(t.status==='finished'||t.status==='cancelled')return{btn:null,hint:t.status==='cancelled'?'ทัวร์นาเมนต์นี้ถูกยกเลิก':t.champion?'🏆 แชมป์: '+t.champion:'จบแล้ว'};
  if(t.status==='registration'){
   if(!me)return{btn:mk('📝 สมัครเข้าร่วม',()=>tnPost(id,'register')),hint:'สมัครแล้วรอผู้จัดเปิดเช็คอิน'};
@@ -3056,7 +3124,7 @@ async function tourneyView(id){
  const n=d.players.filter(p=>p.status!=='removed').length,lobby=t.status==='registration'||t.status==='checkin';
  const act=tnE('div','ta-actions'+(lobby?' dock':'')),er=tnE('div','ta-btns');if(a.btn){a.btn.classList.add('main');er.append(a.btn)}for(const x of a.extra||[])er.append(x);if(er.childNodes.length)act.append(er);if(a.hint)act.append(tnE('div','tn-hint',a.hint));
  const bd=tnE('div','tn-b ta'+(lobby?' lobby':' play'));r.append(bd);const pz=tnPrizeBox(d);
- const banned=(cr.banned||[]).map(x=>BY[x]?BY[x].name:null).filter(Boolean);
+ const banned=(cr.banned||[]).map(tnBanName);
  const rules=tnE('div');rules.append(tnE('div','tn-sec','ข้อจำกัดการ์ด'),
   tnE('div','tn-note','การ์ดเลเวลสูงสุด '+cr.maxLevel+' · การ์ด Evolution สูงสุด '+cr.maxEvoCards+' ใบ'+(banned.length?' · ห้ามใช้: '+banned.join(', '):'')),
   tnE('div','tn-note','เวลาจัดเด็คก่อนแมตช์ '+st.prepSeconds+' วิ'+(st.betweenGameSeconds>0?' · ระหว่างเกม Bo3 '+st.betweenGameSeconds+' วิ':' · ระหว่างเกม Bo3 เปลี่ยนเด็คไม่ได้')+' · ไม่พร้อมเมื่อหมดเวลา = แพ้'));
@@ -3124,7 +3192,7 @@ function tnPrepUpdate(){const u=TNUI,m=TNM;if(!u||!m||!document.getElementById('
  const locked=m.youReady&&(same||!u.canEdit);u.ready.disabled=locked||!!bad||m.status!=='prep';
  u.ready.textContent=m.youReady?(locked?'✅ พร้อมแล้ว — รอคู่แข่ง':'✅ ยืนยันเด็คใหม่ + Ready'):'✅ พร้อม (Ready)';
  u.pick.forEach(x=>x.el.classList.toggle('sel',!!sel&&sel.id===x.id))}
-function tnDeckPick(box,cr,canEdit,id){const list=tnCands(),sv=tnSaved(id),act=activeDeck();TNUI.pick=[];
+function tnDeckPick(box,cr,canEdit,id){const list=tnCands().map(c=>cr.maxEvoCards===0?{...c,evo:[]}:c),sv=tnSaved(id),act=activeDeck();TNUI.pick=[];
  if(!canEdit){box.append(tnE('div','tn-note','ระหว่างเกม Bo3 ทัวร์นาเมนต์นี้เปลี่ยนเด็คไม่ได้ — กด Ready ได้เลย'));return}
  let first=list.find(c=>sv&&JSON.stringify(c.cards)===JSON.stringify(sv.deck)&&JSON.stringify(c.evo)===JSON.stringify(sv.evo))||(act&&list.find(c=>c.id===act.id))||list[list.length-1];
  if(!TNSEL||!list.find(c=>c.id===TNSEL.id))TNSEL=first;

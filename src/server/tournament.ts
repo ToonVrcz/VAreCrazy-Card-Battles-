@@ -7,6 +7,12 @@ import { buildSet, validateFreeCopies } from '../engine/deck-view.ts';
 import { completeMatch, drawRound, botLevels, secureRnd, type BotLevelName } from './tournament-flow.ts';
 import { TOURNAMENT_SIZES, roundCount } from '../engine/tournament-pairing.ts';
 const FRIENDLY_TTL_H = 6;
+const MAX_BANNED = 30;
+/** True when somebody besides the host (and bots) is in the room: from then on a card prize cannot be changed or taken back (owner 2026-12-23). */
+const prizeLocked = async (db: Tx, tid: string, host: string) =>
+  (await db.query(`SELECT 1 FROM tournament_escrow WHERE tournament_id=$1 AND status='held' LIMIT 1`, [tid])).rows.length > 0 && await othersInside(db, tid, host);
+const othersInside = async (db: Tx, tid: string, host: string) =>
+  (await db.query(`SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND player_id<>$2 AND bot_level IS NULL AND status<>'removed' LIMIT 1`, [tid, host])).rows.length > 0;
 import { normalizeConfig } from './tournament-types.ts';
 import { applyGameResult } from './tournament-settle.ts';
 import { MAX_PRIZE_CARDS, eligibleCards, replacePrizes, settleEscrow, type PrizeCard } from './tournament-escrow.ts';
@@ -75,12 +81,17 @@ export class Tournaments {
   }
 
   /** A player opens a friendly room: no prizes, the host is already inside, everybody else registers and presses ready (= check-in with a deck); the host starts when it is full and all are ready. */
-  async createFriendly(pkey: string, b: { name?: unknown; size?: unknown; maxLevel?: unknown; prepSeconds?: unknown }): Promise<{ id: string }> {
+  async createFriendly(pkey: string, b: { name?: unknown; size?: unknown; maxLevel?: unknown; maxEvoCards?: unknown; banned?: unknown; prepSeconds?: unknown }): Promise<{ id: string }> {
     const pid = await this.eco.resolveRequired(pkey);
     const name = String(b.name ?? '').trim().replace(/\s+/g, ' ').slice(0, 40), size = Number(b.size);
     if (!name) throw new AppError(422, 'ต้องตั้งชื่อห้อง');
     if (!(TOURNAMENT_SIZES as readonly number[]).includes(size)) throw new AppError(422, `จำนวนผู้เล่นต้องเป็น ${TOURNAMENT_SIZES.join('/')}`);
-    const config = normalizeConfig({ cardRules: { maxLevel: b.maxLevel }, prepSeconds: b.prepSeconds });
+    const config = normalizeConfig({ cardRules: { maxLevel: b.maxLevel, maxEvoCards: b.maxEvoCards, banned: b.banned }, prepSeconds: b.prepSeconds });
+    if (config.cardRules.banned.length > MAX_BANNED) throw new AppError(422, `แบนการ์ดได้ไม่เกิน ${MAX_BANNED} ใบ`);
+    if (config.cardRules.banned.length) {
+      const known = new Set((await this.rooms.loadPool()).pool.map(c => c.id));
+      if (config.cardRules.banned.some(c => !known.has(c))) throw new AppError(422, 'ไม่พบการ์ดที่เลือกแบน');
+    }
     await this.expireFriendly();
     return this.db.transaction(async (tx: Tx) => {
       await tx.query(`SELECT 1 FROM players WHERE id=$1 FOR UPDATE`, [pid]);   // serialises one host's concurrent creates
@@ -137,6 +148,7 @@ export class Tournaments {
     const world = await this.rooms.loadPool(), byId = new Map(world.pool.map(c => [c.id, c]));
     return this.db.transaction(async (tx: Tx) => {
       const t = await this.hostRoom(tx, pid, id);
+      if (await prizeLocked(tx, id, pid)) throw new AppError(409, 'รางวัลถูกล็อกแล้ว มีผู้เล่นอื่นอยู่ในห้อง (ยกเลิกทั้งห้องถึงจะได้การ์ดคืน)');
       if (cards.length && (await botLevels(tx, id)).size) throw new AppError(409, 'ห้องที่มีบอทตั้งรางวัลไม่ได้ ลบบอทออกก่อน');
       await replacePrizes(tx, id, pid, cards as string[]);
       // the deck the host already checked in with must still be playable without the cards put up
@@ -160,7 +172,8 @@ export class Tournaments {
       if (!validateTournamentDeck(d.deck, evo, byId, owned, cfg.cardRules)) return { deck: d.deck, evo };
     }
     for (let i = 0; i < 5; i++) {   // no library deck fits the room's limits: a random deck from the pool
-      const deck = buildSet(world.pool, world.pairs, Math.random, () => []).main.map(c => c.id);
+      const allowed = world.pool.filter(c => !cfg.cardRules.banned.includes(c.id) && (c.level ?? 0) <= cfg.cardRules.maxLevel);
+      const deck = buildSet(allowed, world.pairs, Math.random, () => []).main.map(c => c.id);
       if (!validateTournamentDeck(deck, [], byId, new Map(), cfg.cardRules)) return { deck, evo: [] };
     }
     throw new AppError(409, 'ยังไม่มีเด็คบอทที่ใช้ได้กับกติกาของห้องนี้');
@@ -333,7 +346,7 @@ export class Tournaments {
     let myMatch: Awaited<ReturnType<Tournaments['myMatch']>> | null = null;
     if (mine && pkey && t.status === 'running') { try { myMatch = await this.myMatch(pkey, id); } catch (e) { if (!(e instanceof AppError && e.code === 404)) throw e; } }
     const cardPrizes = (await this.db.query<any>(`SELECT x.card_id id, c.name, c.draw_tier tier, x.status FROM tournament_escrow x JOIN cards c ON c.character_id=x.card_id WHERE x.tournament_id=$1 ORDER BY x.id`, [id])).rows as { id: string; name: string; tier: string; status: 'held' | 'awarded' | 'returned' }[];
-    return { now: Date.now(), cardPrizes,
+    return { now: Date.now(), cardPrizes, prizeLocked: t.status === 'checkin' && t.host_player_id ? await prizeLocked(this.db as unknown as Tx, id, t.host_player_id) : t.status !== 'checkin' && cardPrizes.length > 0,
       tournament: { kind: (t.kind ?? 'official') as 'official' | 'friendly', season: (t.season ?? null) as string | null, isHost: !!pid && t.host_player_id === pid, hostName: (t.host_name ?? null) as string | null, id: t.id as string, name: t.name as string, size: t.size as number, status: t.status as TStatus, round: t.current_round as number, rounds: t.rounds as number | null, champion: (t.champion ?? null) as string | null,
         settings: { prizes: cfg.prizes, prepSeconds: cfg.prepSeconds, betweenGameSeconds: cfg.betweenGameSeconds, turnSec: cfg.turnSec, cardRules: cfg.cardRules, rulesText: cfg.rulesText, plannedStart: cfg.plannedStart } },
       players: entries.map(e => ({ name: e.name as string, status: e.status as EntryStatus, place: (e.final_place ?? null) as number | null, me: e.player_id === pid, host: e.player_id === t.host_player_id, bot: (e.bot_level ?? null) as BotLevelName | null })),

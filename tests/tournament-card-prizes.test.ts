@@ -89,6 +89,7 @@ describe('putting cards up', () => {
     await expect(set(w, id, [a, a, a])).rejects.toThrow('ใช้เป็นรางวัลไม่ได้');
     await set(w, id, [a]);
     await expect(w.tour.addBot(host(w).key, id, { level: 'easy' })).rejects.toThrow('ห้องที่มีรางวัล');
+    await w.tour.withdraw(w.players[1].key, id);   // the prize is locked while another player is inside (owner 2026-12-23)
     await set(w, id, []);
     await w.tour.addBot(host(w).key, id, { level: 'easy' });
     await expect(set(w, id, [a])).rejects.toThrow('บอท');

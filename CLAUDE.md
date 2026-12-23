@@ -58,6 +58,12 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-23, room card limits + prize lock on branch `feat/room-filters-prize-lock`: NOT deployed)
+Owner "ทำทั้ง 2": friendly rooms take `maxLevel`, `maxEvoCards`, `banned` (<=30 ids, validated) with 3 presets; card prize locks while another human is in the room (`prizeLocked`). No migration; deploy = edge `api` + web. Test `tests/tournament-room-filters.test.ts`. Owner's banner art is in `assets/tournament/banner-a.webp` (portrait phones) and `banner-b.webp` (landscape/PC), used by the entrance button, hub hero and room header (same branch).
+
+## Hotfix (2026-12-23, branch `fix/tournament-css-lost`)
+The arena change cut the CSS of the tournament entrance button, hub, create screen and season hall (deployed broken; owner reported huge pictures on his phone). Restored. After changing tournament CSS, run `scripts/tournament-pages-e2e.cjs` as well as the arena script.
+
 ## Status (2026-12-23, Tournament Arena UI + match page DEPLOYED, web only; tournament switch is ON)
 Rollback: previous Vercel deployment `dpl_3gHDuj2UmN9381J1L8fWz1h6vuFB`.
 Web only (no migration, no edge change). New `assets/tournament/arena.css` (bump `?v=` when replaced); room = header/info panel/roster/docked actions; bracket = round headers, match cards, LIVE/watch, zoom; champion panel. Checked by `scripts/tournament-arena-e2e.cjs` (sizes 4-32, desktop + phone). Needs server work (not built, owner to decide): lobby spectators + count, private room code, Host-only mode + remove player, player avatars in bracket. Same day: competitors are moved to a two-player match page once per game (`TNSEEN`), any pair in the bracket opens `tnMatch` (watch when playing), leaving a match returns to the tournament. Owner asked about card bans for friendly rooms: level limit exists, ban list is admin-only (needs edge change, waiting for his answer). Owner 2026-12-23: prize rule stays as is (Epic+, not Coin); prize lock still undecided. Tournament switch is ON in production.
