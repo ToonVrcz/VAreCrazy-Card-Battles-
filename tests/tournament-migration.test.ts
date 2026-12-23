@@ -11,7 +11,7 @@ describe('migration 082 tournaments', () => {
   it('tables exist', async () => {
     const db = await fresh();
     const t = (await db.query<any>(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'tournament%' ORDER BY 1`)).rows.map(r => r.table_name);
-    expect(t).toEqual(['tournament_entries', 'tournament_matches', 'tournament_prizes', 'tournaments']);
+    expect(t).toEqual(['tournament_entries', 'tournament_escrow', 'tournament_matches', 'tournament_prizes', 'tournaments']);
   });
   it('flag tournament exists and is off', async () => {
     const db = await fresh();
@@ -56,6 +56,7 @@ describe('migration 082 tournaments', () => {
   });
   it('down migration removes the tables and the flag', async () => {
     const db = await fresh();
+    await db.exec(readFileSync('db/migrations/104_tournament_card_prizes.down.sql', 'utf8'));   // newest first
     await db.exec(readFileSync('db/migrations/082_tournaments.down.sql', 'utf8'));
     expect((await db.query<any>(`SELECT count(*)::int c FROM information_schema.tables WHERE table_name LIKE 'tournament%'`)).rows[0].c).toBe(0);
     expect((await db.query<any>(`SELECT count(*)::int c FROM feature_flags WHERE key='tournament'`)).rows[0].c).toBe(0);

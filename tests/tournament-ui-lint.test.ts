@@ -129,3 +129,16 @@ describe('friendly room: bots (owner 2026-12-23)', () => {
     expect(fn('tnSlots')).not.toContain('innerHTML');
   });
 });
+
+describe('friendly room: card prizes (owner 2026-12-23)', () => {
+  it('shows the prizes and lets the host pick and save them, without innerHTML', () => {
+    expect(fn('tnPrizeBox')).toContain("'/prize-cards'");
+    expect(fn('tnPrizeBox')).toContain("'prizes'");
+    expect(fn('tnPrizeBox')).toContain('refreshMe()');
+    expect(fn('tnPrizeBox')).not.toContain('innerHTML');
+    expect(html).toContain('prize_escrow:');
+  });
+  it('a room with prizes offers no bots', () => {
+    expect(fn('tnSlots')).toContain('!(d.cardPrizes||[]).length');
+  });
+});
