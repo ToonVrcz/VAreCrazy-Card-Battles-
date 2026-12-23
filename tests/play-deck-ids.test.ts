@@ -7,7 +7,7 @@ describe('play.html sends deck ids as strings', () => {
   it('never maps myIds() (already ids) through c=>c.id', () => {
     expect(html).not.toMatch(/\(myIds\(\)\|\|\(fbWarn\(\),starterDeck\(\)\)\)\.map\(c=>c\.id\)/);
   });
-  it('room create, quick match and join use deckIdsOrStarter()', () => {
-    expect((html.match(/deck:deckIdsOrStarter\(\)/g) ?? []).length).toBe(3);
+  it('room create, quick match, join and tournament use deckIdsOrStarter()', () => {
+    expect((html.match(/deck:deckIdsOrStarter\(\)/g) ?? []).length).toBe(4);
   });
 });
