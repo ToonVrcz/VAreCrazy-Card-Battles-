@@ -58,6 +58,12 @@ Start only after the bot branch is deployed. Rules (owner: "เอาตาม�
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-23, tournament bots DEPLOYED: web + edge `api` v92 + migration 103)
+Next new migration = 104. Edge `api` v92 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s78` (commit 516555b); rollback refs, do not delete: `s77` (v91), `s76`. Merged `feat/tournament-bots`. Full suite passed (4 shards, 1131 pass, 1 skipped).
+- Friendly rooms only: host adds bots (easy/normal/hard/random), fills empty places, removes them. Bots are `players.is_bot` rows created on first use (hidden from admin player list), use story library decks, may play any card; bot-vs-bot is decided at once (weights 1/2/3).
+- Rollback: edge s77 + previous Vercel deployment, then down migration 103.
+- NEXT: player card prizes (section above), owner approved.
+
 ## Status (2026-12-23, tournament bracket + starter-deck fix DEPLOYED: web + edge `api` v91, no migration)
 Next new migration = 103. Edge `api` v91 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s77` (commit 55e5314); rollback refs, do not delete: `s76` (v90), `s75`. Tournament switch is still OFF (`/play?tournament=1` to preview).
 - Friendly rooms: one random draw at start then a fixed two-sided bracket (`seedBracket`/`planBracket`, `drawFixed`); host starts with any count >=4 (all ready), empty places = BYE in round 1. Official events keep random-per-round. Arena background `assets/tournament/arena-bg.webp`.
