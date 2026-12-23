@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-23 18:16, tournament switch ON for everyone)
+Owner said "เปิดเลย": flag `tournament` set ON in production (verified via `/api/play/features`). Turn off in Admin (tournament switch) if needed. Older notes saying the switch is OFF are outdated. No code change.
+
 ## Status (2026-12-23, tournament card prizes DEPLOYED: web + edge `api` v93 + migration 104)
 Next new migration = 105. Edge `api` v93 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s79` (commit 4454cab); rollback refs, do not delete: `s78` (v92), `s77`. Merged `feat/tournament-card-prizes`. Full suite passed (4 shards). Rules in the card-prize section above. Host can change/take back the prize until start (owner not yet asked to lock it). Tournament switch still OFF.
 - Rollback: cancel or finish prize rooms first, then edge s78 + previous Vercel deployment, then down migration 104 (returns held copies).
