@@ -123,6 +123,8 @@ class NeedAnswer extends Error { constructor(public responder: 0 | 1, public eve
 let CTX: { answers: number[]; i: number } = { answers: [], i: 0 };
 export const chainsOf = (u: Unit) => [u.card.chain, ...(u.fused ?? []).map(c => c.chain)].filter((c): c is string => !!c);
 const linkUnit = (g: Game, owner: 0 | 1, link: string) => g.players[owner].field.find((u): u is Unit => !!u && chainsOf(u).includes(link));
+/** other_ally: the target needs ANOTHER unit of the linked chain beside it (with two of them, either may receive). */
+const holderBesides = (g: Game, owner: 0 | 1, link: string, target: Unit) => !link || g.players[owner].field.some(u => !!u && u !== target && chainsOf(u).includes(link));
 /** Whether a Signature trap's linked character condition holds for this event (ctx = the unit the event is about). */
 function supportLinkOk(g: Game, owner: 0 | 1, s: SupportDef, ev: string, ctx?: Unit): boolean {
   if (!s.link) return true;                                                   // field-level card (element board etc.): not tied to a character
@@ -262,7 +264,7 @@ function castSupport(g: Game, pi: 0 | 1, c: CardDef, t: { slot?: number }): bool
   if (w) {
     if (t.slot === undefined) fail('ต้องเลือกเป้าหมาย');
     if (w === 'enemy') { tu = en.field[t.slot!] ?? fail('ไม่มีตัวละครในช่องนั้น'); if (!targetable(g, tu)) fail('ตัวละครนี้ถูกป้องกันการเลือกเป็นเป้าหมาย'); }
-    else { tu = me.field[t.slot!] ?? fail('ไม่มีตัวละครของคุณในช่องนั้น'); if (w === 'other_ally' && tu === lu) fail('ต้องเลือกตัวละครตัวอื่น'); if (w === 'ally' && sp.link && !chainsOf(tu).includes(sp.link)) fail('การ์ดนี้ใช้ได้กับตัวละครที่ผูกไว้เท่านั้น'); }
+    else { tu = me.field[t.slot!] ?? fail('ไม่มีตัวละครของคุณในช่องนั้น'); if (w === 'other_ally' && !holderBesides(g, pi, sp.link, tu)) fail('ต้องเลือกตัวละครตัวอื่น'); if (w === 'ally' && sp.link && !chainsOf(tu).includes(sp.link)) fail('การ์ดนี้ใช้ได้กับตัวละครที่ผูกไว้เท่านั้น'); }
   }
   if (sp.link) { if (me.sigUsed) fail('ใช้การ์ด Signature ได้ 1 ใบต่อเทิร์น'); if (me.evolved) fail('เทิร์นที่อัญเชิญพิเศษ (อีโว/ฟิวชั่น) แล้ว ใช้ Signature ไม่ได้'); me.sigUsed = true; }
   // Equip card (owner 2026-12-22): stays face-up in the back row, bound to the chosen unit; its numbers are applied by refreshAuras while that unit is on the field.
@@ -687,7 +689,7 @@ function legalActions0(g: Game): Action[] {
         const w = sp.ops.find(o => o.who === 'ally' || o.who === 'other_ally' || o.who === 'enemy')?.who, isEq = sp.ops.some(o => o.op === 'equip');
         if (!w) out.push({ t: 'cast', hand: h });
         else if (w === 'enemy') en.field.forEach((u, i) => { if (targetable(g, u)) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
-        else me.field.forEach((u, i) => { if (u && (w !== 'other_ally' || u !== lu) && (w !== 'ally' || !sp.link || chainsOf(u).includes(sp.link)) && (!isEq || (me.back.some(x => !x) && !me.back.some(b => b?.equip === u.uid)))) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
+        else me.field.forEach((u, i) => { if (u && (w !== 'other_ally' || holderBesides(g, g.active, sp.link, u)) && (w !== 'ally' || !sp.link || chainsOf(u).includes(sp.link)) && (!isEq || (me.back.some(x => !x) && !me.back.some(b => b?.equip === u.uid)))) out.push({ t: 'cast', hand: h, target: { slot: i } }); });
         return;
       }
       if (c.type === 'spell') {

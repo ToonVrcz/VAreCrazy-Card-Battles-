@@ -58,6 +58,10 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, ส่งกำลังใจ target fix DEPLOYED: web + edge `api` v96, no migration)
+Next new migration = 105. Edge `api` v96 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s82` (commit 63afe77); rollback refs, do not delete: `s81` (v95), `s80`. Web rollback: previous production deployment (before merge of `fix/spl018-other-target`).
+`other_ally` Signature (SPL-018) is valid when another unit of the linked chain stands beside the target (a new Follow You next to a fused one can receive it); the confirm popup no longer shows "สวมใส่ให้" for it. Tests `tests/other-ally-two-holders.test.ts`.
+
 ## Status (2026-12-24, match jump-out / card names / action lag DEPLOYED: web + edge `api` v95, no migration)
 Next new migration = 105. Edge `api` v95 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s81` (commit c1aa53c); rollback refs, do not delete: `s80` (v94), `s79`. Web rollback: previous production deployment (before merge of `fix/match-jumps-home`).
 (1) Nothing but the match can be on screen while an online match runs (`pageShown`/`PAGEMARK` observer; add new menu pages' marks there, test `scripts/match-guard-e2e.cjs`); start screen's tap handler leak fixed. (2) Card names: themed Fusion result keeps HP/ATK (`defOf`); a card without numbers on the standard frame keeps its label off the stat plates; `scripts/card-names-e2e.cjs` checks all 240. (3) Lag: `rooms.act` returns `view`, client applies it (`applyRoom`), `ON.busy` + `#busy` sign; test `scripts/act-delay-e2e.cjs`.
