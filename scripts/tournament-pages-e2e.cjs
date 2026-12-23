@@ -25,6 +25,19 @@ const PORT = process.env.PORT || 8818, BASE = `http://127.0.0.1:${PORT}`, OUT = 
       await page.evaluate(() => API('/tournaments/friendly', { method: 'POST', body: JSON.stringify({ name: 'ห้องทดสอบ', size: 8 }) }));
       for (const tab of ['home', 'friendly', 'events', 'hall', 'rules']) { await page.evaluate(t => tourneyList(null, t), tab); await page.waitForSelector('#tnv .tn-main > :not(.tn-note:only-child)'); await check(`hub-${tab}-${vp}`); }
       await page.evaluate(() => tourneyCreate()); await check(`create-${vp}`);
+      // one open room per host: close the test room first
+      await page.evaluate(async () => { for (const t of (await API('/tournaments')).tournaments) if (t.isHost) await API('/tournaments/' + t.id + '/host-cancel', { method: 'POST', body: '{}' }).catch(() => {}); });
+      // card limits: the quick preset, a ban found by card name, and the room that shows them
+      await page.getByRole('button', { name: '⚖ เท่าเทียม' }).click();
+      const word = await page.evaluate(() => dn(DEFS.find(c => c.type === 'character' && c.level === 15)));
+      await page.getByPlaceholder('พิมพ์ชื่อการ์ด เช่น TAN').fill(word);
+      await page.locator('#tnv .ta-ban .ta-chips button').first().click();
+      await page.locator('#tnv .ta-presets').scrollIntoViewIfNeeded(); await check(`limits-${vp}`);
+      await page.locator('#tnv .tn-form input').first().fill('ห้องมีกติกา');
+      await page.getByRole('button', { name: '🚪 สร้างห้อง' }).click(); await page.waitForSelector('#tnv .ta-info'); await check(`room-${vp}`);
+      const rules = await page.evaluate(async () => (await API('/tournaments/' + TNID)).tournament.settings.cardRules);
+      if (rules.maxLevel !== 15 || rules.maxEvoCards !== 0 || rules.banned.length !== 1) bad.push('rules ' + JSON.stringify(rules));
+      await page.evaluate(() => API('/tournaments/' + TNID + '/host-cancel', { method: 'POST', body: '{}' }));
       await ctx.close();
     }
     console.log(JSON.stringify({ tooBig: bad, errors }));

@@ -31,6 +31,10 @@ const PORT = process.env.PORT || 8816, BASE = `http://127.0.0.1:${PORT}`, OUT = 
     await P[1].evaluate(id => tourneyView(id), id);
     await P[1].waitForSelector('#tnv .tn-pzc');
     await P[1].screenshot({ path: `${OUT}/prize-2-player.png` });
+    await P[0].getByText('🔒 รางวัลล็อกแล้ว').waitFor({ timeout: 10000 });
+    await P[0].locator('#tnv .tn-pz').scrollIntoViewIfNeeded();
+    await P[0].screenshot({ path: `${OUT}/prize-3-locked.png` });
+    console.log('edit button after someone joined:', await P[0].getByRole('button', { name: '✏️ แก้การ์ดรางวัล' }).count());
     const seen = await P[1].locator('#tnv .tn-pzc').count();
     console.log(JSON.stringify({ prizes: host.cardPrizes.length, seen, botBar: await P[0].locator('#tnv .tn-bots').count(), errors }));
     await browser.close();

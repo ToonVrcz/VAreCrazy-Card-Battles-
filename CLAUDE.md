@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-23, room card limits + prize lock on branch `feat/room-filters-prize-lock`: NOT deployed)
+Owner "ทำทั้ง 2": friendly rooms take `maxLevel`, `maxEvoCards`, `banned` (<=30 ids, validated) with 3 presets; card prize locks while another human is in the room (`prizeLocked`). No migration; deploy = edge `api` + web. Test `tests/tournament-room-filters.test.ts`. Owner will send banner art: A 1200x400, B 1600x240, no text, centre ~40% clear (entrance button, hub hero, room header).
+
 ## Hotfix (2026-12-23, branch `fix/tournament-css-lost`)
 The arena change cut the CSS of the tournament entrance button, hub, create screen and season hall (deployed broken; owner reported huge pictures on his phone). Restored. After changing tournament CSS, run `scripts/tournament-pages-e2e.cjs` as well as the arena script.
 
