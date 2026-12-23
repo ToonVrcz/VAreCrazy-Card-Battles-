@@ -23,8 +23,10 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
         ok(name + ': about slot size', o.w >= o.slot * .75 && o.w <= o.slot * 1.15);
         ok(name + ': behind the board, clear of the bars', o.bot <= o.slotTop + 2 && o.top >= o.barBot - 4);
         await p.screenshot({ path: `/tmp/oh-${name}.png` });
-        for (const n of [1, 5]) { await p.evaluate(n => { const h = G.players[1].hand, c = h[0] || G.players[1].deck[0]; G.players[1].hand = Array(n).fill(c); render() }, n); await p.waitForTimeout(150); o = await look(); ok(`${name}: follows count ${n}`, o.vis === n, String(o.vis)); }
-        await p.screenshot({ path: `/tmp/oh5-${name}.png` });
+        for (const n of [1, 5, 10]) { await p.evaluate(n => { const h = G.players[1].hand, c = h[0] || G.players[1].deck[0]; G.players[1].hand = Array(n).fill(c); render() }, n); await p.waitForTimeout(150); o = await look(); ok(`${name}: follows count ${n}`, o.vis === n, String(o.vis));
+          const f = await p.evaluate(() => { const r = [...document.querySelectorAll('.ohand img')].map(e => e.getBoundingClientRect()), b = document.querySelector('.pers .pln').getBoundingClientRect(); return { l: Math.min(...r.map(x => x.left)), r: Math.max(...r.map(x => x.right)), bl: b.left, br: b.right, vw: innerWidth } });
+          ok(`${name}: ${n} cards stay inside the board width`, f.l >= Math.max(0, f.bl) - 1 && f.r <= Math.min(f.vw, f.br) + 1, JSON.stringify(f)); }
+        await p.screenshot({ path: `/tmp/oh10-${name}.png` });
       }
       await ctx.close();
     }
