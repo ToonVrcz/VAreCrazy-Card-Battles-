@@ -51,6 +51,12 @@ A web card game (`/play`) plus Admin CMS (`/`) to be plugged into varecrazy.com/
 - **Open design questions asked to owner:** Synergy bonus scaling by number of same-group units on field (2 = base, 3 more, 4 = x2 ... up to 7; owner idea, Claude advice given, needs sim before deploy); what replaces the turn-end heal on LALAPING-015 / SMILE-015 if branch `fix/lv15-no-heal` is merged; merge `feature/bot-synergy` (bot summons for Synergy) after the Synergy rework; Evo/Fusion balance so decks without the Swap SPL-007 + Fusion + TRP-009 package can compete (kept for later); new lobby background art (owner rejected `lobby-bg-v2/v3`, still searching).
 - **Owner cleanup:** delete GitHub branch `tmp-edge-bundle` (Claude cannot: proxy blocks branch deletion). Never delete `tmp-edge-bundle-s*` (edge rollback refs).
 
+## Status (2026-12-23, tournament bracket + starter-deck fix DEPLOYED: web + edge `api` v91, no migration)
+Next new migration = 103. Edge `api` v91 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s77` (commit 55e5314); rollback refs, do not delete: `s76` (v90), `s75`. Tournament switch is still OFF (`/play?tournament=1` to preview).
+- Friendly rooms: one random draw at start then a fixed two-sided bracket (`seedBracket`/`planBracket`, `drawFixed`); host starts with any count >=4 (all ready), empty places = BYE in round 1. Official events keep random-per-round. Arena background `assets/tournament/arena-bg.webp`.
+- Players with no saved deck can ready up (starter deck); tournament game-over returns to the tournament.
+- Next (owner 2026-12-23): bots in friendly rooms (host picks easy/normal/hard/random; bots count toward start; bot-vs-bot decided instantly; no bots in official events), then private room code + host rights, then lobby spectators. Spec notes on branch `docs/tournament-lobby-redesign`.
+
 ## Status (2026-12-23, draw pity + PC popups DEPLOYED: web + edge `api` v90 + migration 102)
 Next new migration = 103. Edge `api` v90 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s76` (commit acadf00); rollback refs, do not delete: `s75` (v89), `s74`. Merged `feat/gacha-pity` + `fix/pc-popups`. Full suite passed (4 shards, 1107 pass, 1 skipped).
 - Owner 2026-12-23 (players said free draws felt too stingy; small economy impact wanted): epic+ pity 30 -> 25 (`PITY_AT`), new rare-or-better guarantee every 10 draws (`RARE_PITY_AT`, `players.draw_rare_pity`). Price and Point income unchanged; pack draws use neither counter.
