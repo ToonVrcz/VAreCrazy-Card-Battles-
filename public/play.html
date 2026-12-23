@@ -1711,7 +1711,7 @@ async function pollNow(){if(!ON)return;try{const r=await OA('/'+ON.code+'?since=
  if(!ON.started){ON.started=true;closeM();history.replaceState(null,'','/play')}
  if(NC.k!==ON.code){NC.k=ON.code;NC.reset(ON.code)}G=r.game;if(!snap)snap=take();render();tickTm();if(G.winner!==null){clearRoom();if(ON.spec)clearInterval(poll);else{ON.finAt=ON.finAt||Date.now();if(Date.now()-ON.finAt>600000)clearInterval(poll)}}}catch(e){}}
 function startPoll(){if(ON&&!ON.spec)trkStart('online',false);clearInterval(poll);pollNow();poll=setInterval(pollNow,1500)}
-function leaveRoom(){try{ANQ.skip()}catch(e){}clearInterval(poll);clearRoom();if(ON)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{});ON=null;G=null;snap=null;lobby()}
+function leaveRoom(){try{ANQ.skip()}catch(e){}clearInterval(poll);clearRoom();if(ON)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{});const back=ON&&ON.tn;ON=null;G=null;snap=null;lobby();if(back)tourneyView(back)}
 function roomGuide(){const R=ON.room,host=ON.seat===0&&!ON.spec,g=R.players[1],ok=g&&R.ready[1]&&g.here;
  if(ON.spec)return'คุณเป็นผู้ชม: ดูได้อย่างเดียว ไม่เห็นการ์ดบนมือของผู้เล่น เกมจะเริ่มเมื่อเจ้าของห้องกดเริ่ม';
  if(host)return!g?'ขั้นตอน: 1) ส่งรหัสหรือลิงก์ให้เพื่อน 2) รอเพื่อนเข้าห้อง 3) เมื่อเพื่อนกด "พร้อม" คุณกด "เริ่มเกม"':!g.here?'ผู้เล่นอีกคนหลุดการเชื่อมต่อ รอสักครู่หรือเชิญออกได้':!R.ready[1]?'รอผู้เล่นอีกคนกด "พร้อม" แล้วคุณจึงเริ่มเกมได้':'ทุกอย่างพร้อมแล้ว กด "เริ่มเกม" ได้เลย';
@@ -1750,7 +1750,7 @@ async function roomList(msg=''){$('#md').className='on';$('#md').innerHTML='<div
  <div class="acts"><button id="rrf">🔄 รีเฟรช</button></div></div>`;
  $('#sbk').onclick=()=>lobby();$('#rrf').onclick=()=>roomList();
  document.querySelectorAll('[data-jn]').forEach(el=>el.onclick=()=>joinRoom(el.dataset.jn));document.querySelectorAll('[data-wt]').forEach(el=>el.onclick=()=>spectateRoom(el.dataset.wt))}
-async function spectateRoom(code){try{const r=await OA('/'+code+'/spectate',{method:'POST'});ON={code:r.code,token:r.token,seat:0,spec:true};saveRoom();closeM();startPoll()}catch(e){roomList(e.message)}}
+async function spectateRoom(code,tid){try{const r=await OA('/'+code+'/spectate',{method:'POST'});ON={code:r.code,token:r.token,seat:0,spec:true,tn:tid||undefined};saveRoom();closeM();startPoll()}catch(e){if(tid){toast(e.message);tourneyView(tid)}else roomList(e.message)}}
 const GK='vcz_guide',guideSeen=()=>{try{return localStorage.getItem(GK)==='1'}catch(e){return true}},guideDone=()=>{try{localStorage.setItem(GK,'1')}catch(e){}};
 const NAVS=[['home','home','หน้าหลัก'],['deck','deck','เด็ค'],['col','col','คลังการ์ด'],['shop','shop','ร้านค้า'],['more','⋯','เพิ่มเติม']];
 const NAV=on=>`<div class="nav">${NAVS.map(n=>`<button data-nav="${n[0]}" class="${n[0]===on?'on':''}">${n[1]==="⋯"?"⋯":`<i class="vi vi-${esc(n[1])}"></i>`}<br>${n[2]}</button>`).join('')}</div>`;
@@ -2951,6 +2951,24 @@ function tnPlanBox(size,prep,between,fixed){
 function tnChampion(d){const t=d.tournament;if(t.status!=='finished'||!t.champion)return null;
  const fin=d.matches.filter(m=>m.p0&&m.p1).sort((a,b)=>b.round-a.round)[0],second=fin?(fin.p0===t.champion?fin.p1:fin.p0):null,box=tnE('section','ta-win'),back=tnE('button','tn-go','‹ กลับหน้าทัวร์นาเมนต์');back.onclick=()=>tourneyList();
  box.append(tnE('i','','🏆'),tnAv(t.champion,3),tnE('h2','',t.champion),tnE('span','ta-ribbon','CHAMPION'));if(second)box.append(tnE('div','second','🥈 รองแชมป์: '+second));box.append(back);return box}
+/* Two-player header: who meets whom. win = winning seat or null, scores only for a best-of-3 or a finished game. */
+function tnVs(a,b,sc,win){const box=tnE('div','ta-vs'),side=(nm,i)=>{const w=tnE('div','ta-side s'+i+(win===i?' w':win===1-i?' l':''));w.append(tnAv(nm,i?1:0),tnE('b','',nm||'รอผู้ชนะ'));return w};
+ box.append(side(a,0),tnE('div','ta-vsm',sc||'VS'),side(b,1));return box}
+/* One pair of the bracket, for competitors who are done, waiting players and spectators alike. */
+async function tnMatch(id,mid){TNID=id;
+ let d;try{d=await API('/tournaments/'+encodeURIComponent(id))}catch(e){if(TNID===id)tourneyList(e.message);return}
+ if(TNID!==id)return;const m=d.matches.find(x=>x.id===mid);if(!m){tourneyView(id);return}
+ if(m.mine&&m.status==='prep'&&d.myMatch&&d.myMatch.status==='prep'){tourneyPrep(d);return}
+ const t=d.tournament,r=tnRoot(tnRoundName(m.round,t.rounds||m.round)+(m.bestOf===3?' · Bo3':' · Bo1'),()=>tourneyView(id)),bd=tnE('div','tn-b ta match');TNID=id;r.append(bd);
+ const played=m.status!=='prep'&&m.reason!=='bye';
+ bd.append(tnVs(m.p0,m.p1,played&&m.wins[0]+m.wins[1]>0?m.wins[0]+' - '+m.wins[1]:'',m.winSeat));
+ const st=m.status==='playing'?'🔴 กำลังแข่ง'+(m.bestOf===3?' · เกมที่ '+m.gameNo:''):m.status==='prep'?'⏳ ผู้เล่นกำลังจัดเด็ค — เริ่มแข่งแล้วปุ่มดูจะขึ้นเอง':m.winner?'🏆 '+m.winner+' ชนะ'+(m.reason==='walkover'?' (ชนะปริยาย)':m.reason==='dq'?' (อีกฝ่ายถูกตัดสิทธิ์)':''):'จบแล้ว';
+ bd.append(tnE('div','ta-state',st));
+ const act=tnE('div','ta-btns');
+ if(m.status==='playing'&&m.roomCode&&!m.mine){const w=tnE('button','tn-go main','👁 ดูแมตช์นี้');w.onclick=()=>{tnClose();spectateRoom(m.roomCode,id)};act.append(w)}
+ const back=tnE('button','tn-go sec','‹ กลับไปดูตาราง');back.onclick=()=>tourneyView(id);act.append(back);bd.append(act);
+ const lv=tnLive(d);if(lv&&m.status!=='playing')bd.append(lv);
+ if(m.status!=='done'&&t.status==='running')TNT=setInterval(()=>{if(document.querySelector('#tnv .tn-b.match')&&TNID===id)tnMatch(id,mid);else{clearInterval(TNT);TNT=null}},3000)}
 function tnProw(nm,sc,cls,i){const p=tnE('div','ta-p'+(cls?' '+cls:''));p.append(tnAv(cls==='tbd'?'':nm,i||0,'xs'),tnE('span','nm',nm),tnE('span','sc',sc));return p}
 function tnCell(m){const c=tnE('div','tn-m ta-m'+(m.mine?' mine':'')+(m.status==='playing'?' live':''));
  if(m.status==='playing')c.append(tnE('span','ta-live','● LIVE'));
@@ -2958,14 +2976,15 @@ function tnCell(m){const c=tnE('div','tn-m ta-m'+(m.mine?' mine':'')+(m.status==
  c.append(row(m.p0,0),row(m.p1,1));
  const st=m.status==='playing'?(m.bestOf===3?'เกมที่ '+m.gameNo:''):m.status==='prep'?'⏳ เตรียมเด็ค':m.reason==='walkover'?'ชนะปริยาย':m.reason==='dq'?'ถูกตัดสิทธิ์':m.reason==='bye'?'ผ่านรอบอัตโนมัติ':'';
  if(st)c.append(tnE('div','ta-mst',st));
- if(m.status==='playing'&&m.roomCode){const w=tnE('button','ta-watch','▶ ดูแมตช์');w.onclick=()=>{tnClose();spectateRoom(m.roomCode)};c.append(w)}
+ if(m.status==='playing'&&m.roomCode){const w=tnE('button','ta-watch','▶ ดูแมตช์');w.onclick=e=>{e.stopPropagation();const id=TNID;tnClose();spectateRoom(m.roomCode,id)};c.append(w)}
+ if(m.p0!==null&&m.p1!==null&&m.id){c.classList.add('tap');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','ดูคู่ '+m.p0+' กับ '+m.p1);c.onclick=()=>tnMatch(TNID,m.id);c.onkeydown=e=>{if(e.key==='Enter')c.click()}}
  return c}
 function tnTbd(w){const c=tnE('div','tn-m ta-m tbd');c.append(tnProw(w,'','tbd'),tnProw(w,'','tbd'));return c}
 function tnRoundHead(r,rounds){const h=tnE('div','ta-rd'+(r===rounds?' final':''));h.append(tnE('b','',tnRoundName(r,rounds)),tnE('small','',rounds-r<2?'Bo3':'Bo1'));return h}
 function tnLive(d){const live=d.matches.filter(m=>m.status==='playing'&&m.roomCode);if(!live.length)return null;
  const box=tnE('div','tn-live');box.append(tnE('div','tn-sec','🔴 แมตช์ที่กำลังแข่งอยู่ — กดเข้าไปดูได้'));
  for(const m of live){const b=tnE('button','tn-lv');b.append(tnE('span','',(m.p0||'?')+'  vs  '+(m.p1||'?')),tnE('small','',tnRoundName(m.round,d.tournament.rounds||m.round)+(m.bestOf===3?' · เกมที่ '+m.gameNo+' ('+m.wins[0]+'-'+m.wins[1]+')':'')),tnE('span','go','👁 ดู'));
-  b.onclick=()=>{tnClose();spectateRoom(m.roomCode)};box.append(b)}
+  b.onclick=()=>{const id=d.tournament.id;tnClose();spectateRoom(m.roomCode,id)};box.append(b)}
  return box}
 /* Zoom bar shared by both bracket shapes. TNZ: null = readable default, 'fit' = whole width, number = chosen zoom. */
 function tnZoomBar(d,sc,row,natural){
@@ -3027,10 +3046,12 @@ function tourneyAction(d){
   if(me==='eliminated'||me==='dq')return{btn:null,hint:me==='dq'?'คุณถูกตัดสิทธิ์':'คุณตกรอบแล้ว กดดูแมตช์ที่กำลังแข่งอยู่ได้ด้านล่าง'};
   return{btn:null,hint:'ทัวร์นาเมนต์กำลังแข่ง — ดูแมตช์ได้ด้านล่าง'}}
  return{btn:null,hint:''}}
+const TNSEEN=new Set();
 async function tourneyView(id){
  TNID=id;const keep=document.querySelector('#tnv .tn-b');const sc=keep?keep.scrollTop:0,sx=(document.querySelector('#tnv .tbk')||{}).scrollLeft||0;
  let d;try{d=await API('/tournaments/'+encodeURIComponent(id))}catch(e){if(TNID===id)tourneyList(e.message);return}
  if(TNID!==id||!document.body)return;
+ const mm=d.myMatch;if(mm&&mm.status==='prep'&&d.tournament.status==='running'){const k=mm.matchId+':'+mm.gameNo;if(!TNSEEN.has(k)){TNSEEN.add(k);tnTrack(d);tourneyPrep(d);return}}
  const t=d.tournament,st=t.settings,cr=st.cardRules||{},r=tnRoot(t.name,()=>tourneyList()),a=tourneyAction(d);TNID=id;tnTrack(d);
  const n=d.players.filter(p=>p.status!=='removed').length,lobby=t.status==='registration'||t.status==='checkin';
  const act=tnE('div','ta-actions'+(lobby?' dock':'')),er=tnE('div','ta-btns');if(a.btn){a.btn.classList.add('main');er.append(a.btn)}for(const x of a.extra||[])er.append(x);if(er.childNodes.length)act.append(er);if(a.hint)act.append(tnE('div','tn-hint',a.hint));
@@ -3117,7 +3138,7 @@ async function tourneyPrep(arg){
  const canEdit=!(m0.gameNo>1&&st.betweenGameSeconds===0),r=tnRoot('🃏 เตรียมแข่ง · รอบ '+m0.round,()=>tourneyView(id));
  const top=tnE('div','tn-top prep'),cd=tnE('div','tn-cd'),info=tnE('div','tn-hint','คู่แข่ง: '+m0.opponent+(m0.bestOf===3?' · Bo3 เกมที่ '+m0.gameNo+' · ชนะ '+m0.wins[m0.youSeat]+'–'+m0.wins[1-m0.youSeat]:' · Bo1')),chips=tnE('div','tn-hint');
  const row=tnE('div','tn-row'),tnReadyBtn=tnE('button','tn-go','✅ พร้อม (Ready)'),tnEditBtn=tnE('button','tn-go sec','🃏 แก้ไขเด็ค');
- row.append(tnReadyBtn);if(canEdit)row.append(tnEditBtn);top.append(cd,info,chips,row);r.id='tnv';r.append(top);
+ row.append(tnReadyBtn);if(canEdit)row.append(tnEditBtn);const me=(d.players.find(p=>p.me)||{}).name||'คุณ';top.append(tnVs(me,m0.opponent,m0.wins[0]+m0.wins[1]>0?m0.wins[m0.youSeat]+' - '+m0.wins[1-m0.youSeat]:'',null),cd,info,chips,row);r.id='tnv';r.append(top);
  const bd=tnE('div','tn-b'),msg=tnE('div','tn-note');msg.style.color='#ff9b9b';msg.style.display='none';bd.append(msg);r.append(bd);
  const mark=tnE('div');mark.id='tnprep';mark.style.display='none';r.append(mark);
  TNUI={id,cr,canEdit,cd,chips,msg,ready:tnReadyBtn,pick:[]};tnDeckPick(bd,cr,canEdit,id);

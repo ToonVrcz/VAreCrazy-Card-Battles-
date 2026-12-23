@@ -161,3 +161,20 @@ describe('tournament arena (owner 2026-12-23)', () => {
     expect(fn('tourneyView')).toContain('tnChampion(d)');
   });
 });
+
+describe('match page (owner 2026-12-23)', () => {
+  it('competitors are moved to their two-player page once per game', () => {
+    expect(fn('tourneyView')).toContain('TNSEEN');
+    expect(fn('tourneyPrep')).toContain('tnVs(');
+  });
+  it('anyone can open a pair from the bracket, and watch it while it is being played', () => {
+    expect(fn('tnCell')).toContain('tnMatch(');
+    expect(fn('tnMatch')).toContain('tnVs(');
+    expect(fn('tnMatch')).toContain('spectateRoom(');
+    expect(fn('tnMatch')).not.toContain('innerHTML');
+  });
+  it('leaving a tournament match comes back to the tournament', () => {
+    expect(fn('spectateRoom')).toContain('tn:');
+    expect(fn('leaveRoom')).toContain('tourneyView(');
+  });
+});

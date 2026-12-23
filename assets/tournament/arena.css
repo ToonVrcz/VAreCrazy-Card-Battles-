@@ -111,3 +111,18 @@
 #tnv .ta-win .second{font-size:13px;color:var(--ta-muted)}
 #tnv .ta-win .tn-go{min-width:220px;margin-top:6px}
 @media (orientation:landscape) and (max-height:480px){#tnv .ta-win{padding:8px}#tnv .ta-win i{font-size:30px}#tnv .ta-win .ta-av{width:48px;height:48px;font-size:22px}#tnv .ta-win h2{font-size:20px}}
+
+/* two-player match page */
+#tnv .ta-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:var(--ta-gap);width:100%;max-width:640px;margin:0 auto}
+#tnv .ta-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:12px 8px;border-radius:14px;border:var(--ta-edge);background:var(--ta-panel);box-shadow:var(--ta-glow)}
+#tnv .ta-side.s0{border-color:#d0466a}#tnv .ta-side.s1{border-color:var(--ta-blue)}
+#tnv .ta-side b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#tnv .ta-side .ta-av{width:72px;height:72px;font-size:32px}
+#tnv .ta-side.w{border-color:var(--ta-gold);box-shadow:0 0 22px #ffd97877}#tnv .ta-side.l{opacity:.55}
+#tnv .ta-vsm{align-self:center;font-style:italic;font-weight:800;font-size:34px;color:var(--ta-gold);text-shadow:0 0 14px #ffc94d88;white-space:nowrap}
+#tnv .ta-state{text-align:center;margin:12px 0;font-size:14px;color:var(--ta-muted)}
+#tnv .tn-b.match{padding-top:18px}
+#tnv .ta-m.tap{cursor:pointer}#tnv .ta-m.tap:focus-visible{outline:2px solid var(--ta-gold);outline-offset:2px}
+@media (orientation:landscape) and (max-height:480px){
+ #tnv .ta-side{flex-direction:row;padding:4px 8px}#tnv .ta-side .ta-av{width:34px;height:34px;font-size:16px}#tnv .ta-side b{font-size:14px}#tnv .ta-vsm{font-size:20px}#tnv .ta-state{margin:6px 0}
+}

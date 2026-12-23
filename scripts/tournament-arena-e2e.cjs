@@ -27,7 +27,8 @@ const VPS = { desk: { width: 1440, height: 900 }, land: { width: 844, height: 39
       report.push({ name, ...m });
       await page.screenshot({ path: `${OUT}/${name}.png` });
     };
-    const view = (p, id) => p.evaluate(id => tourneyView(id), id);
+    // a competitor is first moved to their match page; asking again shows the bracket
+    const view = (p, id) => p.evaluate(async id => { await tourneyView(id); if (document.getElementById('tnprep')) await tourneyView(id); }, id);
     for (const size of (process.env.SIZES || '4,6,8,10,12,16,18,24,32').split(',').map(Number)) {
       const { id } = await api(host, '/tournaments/friendly', { name: `VRCZ Arena ${size}`, size, maxLevel: 40, prepSeconds: 300 });
       await view(host, id);
@@ -58,6 +59,29 @@ const VPS = { desk: { width: 1440, height: 900 }, land: { width: 844, height: 39
         d.matches.push({ id: 'f', round: 3, slot: 0, bestOf: 3, status: 'done', gameNo: 2, wins: [2, 0], winSeat: 0, p0: 'ผู้เล่น', p1: '🤖 บอท 5', mine: true, roomCode: null }); }
       await page.route(`**/api/play/tournaments/${id}`, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }));
       await view(page, id); await shot(page, name); await page.evaluate(() => tnClose()); await freeHost();
+    }
+    // two humans and two bots, played for real: start, automatic move to the two-player page, a spectator opening a pair
+    {
+      const { id } = await api(host, '/tournaments/friendly', { name: 'ศึกสองคน', size: 4, maxLevel: 40, prepSeconds: 300 });
+      await api(land, `/tournaments/${id}/register`, {}); await api(port, `/tournaments/${id}/register`, {});
+      await api(host, `/tournaments/${id}/bot-add`, { level: 'normal' });
+      for (const p of [host, land, port]) await p.evaluate(id => API('/tournaments/' + id + '/checkin', { method: 'POST', body: JSON.stringify({ deck: deckIdsOrStarter(), evo: myEvoIds() || [] }) }), id);
+      await view(land, id); await view(port, id); await view(host, id);
+      await host.getByRole('button', { name: '▶ เริ่มแข่ง' }).click();
+      const moved = [];
+      for (const [name, p] of [['vs-desk', host], ['vs-land', land], ['vs-port', port]]) { await p.waitForSelector('#tnv #tnprep', { state: 'attached', timeout: 12000 }); moved.push(name); await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/${name}.png` }); }
+      console.log('moved to the match page:', moved.join(','));
+      // a fourth person who is not playing opens a pair from the bracket and watches once both sides are ready
+      const spec = await open('desk'); await view(spec, id);
+      const d = await api(host, `/tournaments/${id}`, null);
+      const pair = d.matches.find(m => m.status === 'prep' && m.p0 && m.p1);
+      await spec.locator('#tnv .ta-m.tap').first().click(); await spec.waitForSelector('#tnv .tn-b.match'); await shot(spec, 'pair-prep');
+      for (const p of [host, land, port]) await p.evaluate(id => API('/tournaments/' + id + '/ready', { method: 'POST', body: '{}' }).catch(() => {}), id);
+      await spec.evaluate(() => tnClose()); await view(spec, id);
+      await spec.locator('#tnv .ta-m.live').first().click(); await spec.getByRole('button', { name: '👁 ดูแมตช์นี้' }).waitFor({ timeout: 8000 }); await shot(spec, 'pair-live');
+      await spec.getByRole('button', { name: '👁 ดูแมตช์นี้' }).click(); await spec.waitForFunction(() => ON && ON.spec && G, null, { timeout: 15000 }); await spec.screenshot({ path: `${OUT}/watching.png` });
+      await spec.evaluate(() => leaveRoom()); await spec.waitForSelector('#tnv .ta-m', { timeout: 8000 });
+      console.log('spectator watched and came back to the bracket');
     }
     console.log(JSON.stringify(report.map(r => JSON.stringify(r)), null, 1)); console.log('errors', JSON.stringify(errors));
     await browser.close();
