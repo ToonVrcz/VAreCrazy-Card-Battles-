@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Branch `fix/match-jumps-home` (2026-12-24, NOT deployed, web only)
+(1) Home screen covering a match: the start screen's tap handler stayed on `#md` when a tournament replaced it (`splash()`), test `scripts/splash-leak-e2e.cjs`. (2) Themed Fusion result cards were drawn without HP/ATK (`defOf`). Owner also reported lag: server p50 22-40 ms in logs, not reproduced in headless; each own action costs two requests (POST act, then poll). Proposal pending: return the new view from `act` (edge + web).
+
 ## Status (2026-12-23, result screen on return + picture ban picker DEPLOYED, web only)
 Edge `api` v94 unchanged, next new migration = 105. Web rollback: previous production deployment (commit 6150212).
 (1) A seen online result screen closes when the player returns to the app (`overExit`, test `scripts/gameover-return-e2e.cjs`). (2) Friendly-room ban picker is a page of card pictures (`tnBanPage`).

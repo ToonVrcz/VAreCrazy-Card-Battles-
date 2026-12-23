@@ -9,3 +9,10 @@ describe('start screen', () => {
     expect(html).toContain("const end=()=>{if(d)return;d=true;m.onclick=null;if(m.classList.contains('splash'))go()};m.onclick=end;");
   });
 });
+
+describe('themed Fusion result card', () => {
+  it('is drawn with the stats of the card in play, not as a card without stats', () => {
+    expect(html).toContain('const defOf=c=>{const d=BY[c.id]||c;return d.hp==null&&c.hp!=null?{...d,hp:c.hp,atk:c.atk,def:c.def}:d};');
+    expect(html).toContain('function view(c,extra={}){const d=defOf(c);');
+  });
+});

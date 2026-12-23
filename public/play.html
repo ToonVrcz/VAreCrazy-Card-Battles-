@@ -1173,7 +1173,9 @@ const isForm=c=>c.type==='character'&&c.level>15;
 // forms the seat may use: own=true -> only what the player owns (max 3 each); own=false (bot) -> one of every form of those chains
 const formsOf=(chains,own)=>DEFS.filter(c=>isForm(c)&&chains.includes(c.chain)&&(!own||(ME.inv[c.id]||0)>0)).sort((a,b)=>a.level-b.level).flatMap(c=>Array.from({length:own?Math.min(ME.inv[c.id],DK.max):1},()=>({...c}))).slice(0,DK.evoMax);
 const dn=d=>d&&(d.type==='character'||d.type==='evolution')&&d.chainName?d.chainName:(d&&d.name)||'';
-function view(c,extra={}){const d=BY[c.id]||c;return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,...extra}}
+/* A themed Fusion result card (FUSR-*) has no fixed HP/ATK/DEF in BY: take them from the card in play, or it is drawn like a spell and the name covers the stat plates. */
+const defOf=c=>{const d=BY[c.id]||c;return d.hp==null&&c.hp!=null?{...d,hp:c.hp,atk:c.atk,def:c.def}:d};
+function view(c,extra={}){const d=defOf(c);return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,...extra}}
 /* Battle notifications: events come from the engine (viewer-relative, 0 = you); this only queues, de-duplicates and shows them. */
 const NC=(()=>{const MS={normal:800,important:1300,special:1800};let key=null,N=E.createNotifier(null),q=[],cur=null,waiters=[];
  const store=()=>{try{if(key!==null&&N.last!==null)sessionStorage.setItem('vcz_ev_'+key,String(N.last))}catch(e){}};
@@ -1507,7 +1509,7 @@ function buffHtml(u){if(!u||u.card.type!=='character')return'';const L=[],SL={at
  row('ผลจากเวทมนตร์/การ์ดอื่น','atk',u.bonusAtk||0);row('ผลจากเวทมนตร์/การ์ดอื่น','def',u.bonusDef||0);
  return L.length?`<div class="bfl">${L.join('<br>')}</div>`:''}
 function dpH(s,b){if(!s)return'<div class="lo gp" id="dp"><div class="dtx" style="left:12px;cursor:default"><p style="font-size:20px">แตะการ์ดเพื่อดูรายละเอียด</p></div></div>';
- const c=s.c,d=BY[c.id]||c,fr=frameOf(d),u=s.u;VCZ.ref.frame=fr;const hp=u?u.hp:d.hp,atk=u?u.atk+u.bonusAtk+(u.auraAtk||0):d.atk,df=u?u.def+u.bonusDef+(u.auraDef||0):d.def;
+ const c=s.c,d=defOf(c),fr=frameOf(d),u=s.u;VCZ.ref.frame=fr;const hp=u?u.hp:d.hp,atk=u?u.atk+u.bonusAtk+(u.auraAtk||0):d.atk,df=u?u.def+u.bonusDef+(u.auraDef||0):d.def;
  return`<div class="lo gp" id="dp"><div class="dart">${VCZ.svg(view(c,{frame:fr}),{})}</div><div class="dtx" data-full="1"><h3>${esc(dn(d))}</h3><div class="dlv">${d.level?'Lv.'+esc(d.level)+' · ':''}${esc(TN[d.type]||d.type)}${d.element?' · '+esc(d.element):''}</div>${d.type==='character'?`<div class="dst"><b>♥${esc(hp)}</b><b>⚔${esc(atk)}</b><b>◈${esc(df)}</b></div>`:''}${buffHtml(u)}<p>${esc((d.text||'').slice(0,120))}</p><span class="dpgo" aria-hidden="true">🔍 รายละเอียดการ์ด</span></div>${elBadge(d.element)}</div>`}
 function slotH(key,lab,ic){return`<button class="gb" ${AKF[key]?`data-ak="${esc(key)}"`:'disabled'}><span class="ic ic-${esc(ic)}"></span>${esc(lab)}</button>`}
 function landUI(me,SP){const cur=G.phase==='main'?0:G.phase==='battle'?1:2,mine=!SP&&G.active===0&&!G.winner&&!busy&&!G.pending&&!mode,s=selCard(),d=s?(BY[s.c.id]||s.c):null,b=s?acts(d,SELD.z,SELD.i):[];
@@ -1618,7 +1620,7 @@ function elMu(ea,ed){const CF=BOTCFG||RL()||{},EM=CF.elements||{},st=+CF.strong|
 function efHtml(ef){if(!ef)return'';const dl=+ef.d-+ef.raw,cl=dl>0?'up':dl<0?'dn':'';
  const why=ef.m>1?`ธาตุได้เปรียบ ×${+ef.m}: ${+ef.raw} × ${+ef.m} = ${+ef.d} (เพิ่มขึ้น ${+dl})`:ef.m<1?`ธาตุเสียเปรียบ ×${+ef.m}: ${+ef.raw} × ${+ef.m} = ${+ef.d} (ถูกลดไป ${-dl})`:`ธาตุเสมอ ×1: ${+ef.d}`;
  return`<div class="vr"><small>${esc(ef.lb)}</small><b class="${cl}">${+ef.d}</b></div><div class="ex ${cl}">${ef.m===1?'':(ef.m>1?'▲ ':'▼ ')}${esc(why)}</div>`}
-function vsCol(i,after,tag,ef){const d=BY[i.card.id]||i.card,fr=frameOf(d);VCZ.ref.frame=fr;const dm=after&&after.dead,ha=after?after.hp:null,pc=Math.max(0,Math.min(100,100*(ha==null?i.hp:ha)/(i.max||1)));
+function vsCol(i,after,tag,ef){const d=defOf(i.card),fr=frameOf(d);VCZ.ref.frame=fr;const dm=after&&after.dead,ha=after?after.hp:null,pc=Math.max(0,Math.min(100,100*(ha==null?i.hp:ha)/(i.max||1)));
  const sd=(n,v,b)=>`<div class="vr"><small>${esc(n)}</small><b>${+v}</b>${b!==v?`<i class="${v>b?'up':'dn'}">(ฐาน ${+b} ${v>b?'+':'−'}${Math.abs(v-b)})</i>`:''}</div>`;
  const aft=(n,bf,af)=>after?`<div class="vr"><small>${esc(n)}</small><b>${+bf}</b><span>→</span><b class="${af>bf?'up':af<bf?'dn':''}">${dm?'—':+af}</b></div>`:'';
  return`<div class="vc"><div class="vh">${esc(tag)}</div><div class="vk">${VCZ.svg(view(i.card,{frame:fr}),{})}</div><div class="vn">${esc(dn(i.card))} ${i.card.element?ELI(i.card.element):''}</div>
