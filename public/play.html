@@ -1033,6 +1033,12 @@ body.ingame.land.pc .bn{width:700px;left:566px}
 #ask textarea{width:100%;box-sizing:border-box;margin:0 0 14px;padding:8px;border-radius:8px;border:1px solid #c9a24a;background:#0d0619;color:#f3e9ff;font:14px monospace;resize:none}
 #ask .askb{display:flex;gap:10px}#ask .askb button{flex:1;min-height:48px;margin:0;font-size:17px;border-radius:10px;cursor:pointer}
 #ask .askn{background:#2b2140;border:1px solid #6a5a8a;color:#e8dcff}#ask .asky{background:linear-gradient(180deg,#ffd76a,#c98f1e);border:1px solid #ffe9a8;color:#231300;font-weight:700}
+/* PC: confirm popups were phone-sized on a big window */
+body.pc #ask>div,body.pc #eli .box{width:min(620px,92vw);max-width:620px;padding:32px 30px 26px}
+body.pc #ask p,body.pc #eli p{font-size:clamp(19px,1.4vw,26px)!important}
+body.pc #eli h3{font-size:clamp(22px,1.7vw,30px)}
+body.pc #ask .askb button,body.pc #eli .acts button{min-height:62px;font-size:clamp(18px,1.3vw,24px)}
+body.pc #eli .acts{display:flex;gap:14px}body.pc #eli .acts button{flex:1}
 /* opponent hand fan: PC and portrait only (no room on a landscape phone) */
 .ohand{display:none;pointer-events:none}
 body.ingame.pc .ohand,body.ingame:not(.land) .ohand{display:block;position:absolute;left:50%;width:0;height:0;--w:40px}
@@ -2683,7 +2689,10 @@ const TUT=(()=>{const KEY='vcz_tut';let on=false,k=0,seenBot=false,acted=false,l
 /* ===== Beginner hints: during the first 3 bot games (or a lesson practice game) a small bubble explains the next useful thing, each tip once per game. Non-blocking; "✕ ปิด" turns hints off (vcz_hints=0). ===== */
 const HINT=(()=>{let g0=null,seen={},el=null,tm=0,cur='',md='all';const CORE=['sum','atk','dir','next','end'],TIPK='vcz_tips',tipsSeen=()=>{try{const a=JSON.parse(localStorage.getItem(TIPK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},tipMark=id=>{try{const a=tipsSeen();if(!a.includes(id)){a.push(id);localStorage.setItem(TIPK,JSON.stringify(a))}}catch(e){}};
  const on=()=>{try{return localStorage.getItem('vcz_hints')!=='0'}catch(e){return false}},hide=()=>{if(el){el.remove();el=null}clearTimeout(tm);cur=''};
- function show(id,txt){if(cur===id)return;hide();cur=id;seen[id]=1;if(md==='later')tipMark(id);el=document.createElement('div');el.id='hnt';el.setAttribute('role','status');const sp=document.createElement('span');sp.textContent='💡 '+txt;const b=document.createElement('button');b.textContent='✕ ปิด';b.setAttribute('aria-label','ปิดคำแนะนำ');b.onclick=()=>{try{localStorage.setItem('vcz_hints','0')}catch(e){}hide()};el.append(sp,b);document.body.appendChild(el);tm=setTimeout(hide,9000)}
+ function show(id,txt){if(cur===id)return;hide();cur=id;seen[id]=1;if(md==='later')tipMark(id);el=document.createElement('div');el.id='hnt';el.setAttribute('role','status');const sp=document.createElement('span');sp.textContent='💡 '+txt;const b=document.createElement('button');b.textContent='✕ ปิด';b.setAttribute('aria-label','ปิดคำแนะนำ');b.onclick=()=>{try{localStorage.setItem('vcz_hints','0')}catch(e){}hide()};el.append(sp,b);document.body.appendChild(el);dock();tm=setTimeout(hide,9000)}
+ /* PC: the tip sits on the left status box, not over the characters behind the board */
+ function dock(){const h=document.body.matches('.ingame.land.pc')&&document.querySelector('.hint');if(!el||!h)return;const r=h.getBoundingClientRect();if(r.width)el.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;min-height:${r.height}px;transform:none;animation:none;background:#2a1650;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:${Math.max(13,Math.round(r.width/17))}px`}
+ addEventListener('resize',()=>setTimeout(dock,100));
  function pick(){if(!G||G.winner!==null||G.active!==0||G.pending||busy)return null;let A;try{A=E.legalActions(G)}catch(e){return null}
   const has=t=>A.some(a=>a.t===t),T=[];
   if(G.phase==='main'){
