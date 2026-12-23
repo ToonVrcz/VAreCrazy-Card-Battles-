@@ -58,8 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Branch `fix/match-jumps-home` (2026-12-24, NOT deployed, web only)
-(1) Home screen covering a match: the start screen's tap handler stayed on `#md` when a tournament replaced it (`splash()`), test `scripts/splash-leak-e2e.cjs`. (2) Themed Fusion result cards were drawn without HP/ATK (`defOf`). Owner also reported lag: server p50 22-40 ms in logs, not reproduced in headless; each own action costs two requests (POST act, then poll). Proposal pending: return the new view from `act` (edge + web).
+## Branch `fix/match-jumps-home` (2026-12-24, NOT deployed: web + edge, no migration)
+(1) Nothing but the match can be on screen while an online match runs (`pageShown`/`PAGEMARK` observer; add new menu pages' marks there, test `scripts/match-guard-e2e.cjs`); start screen's tap handler leak fixed. (2) Card names: themed Fusion result keeps HP/ATK (`defOf`); a card without numbers on the standard frame keeps its label off the stat plates; `scripts/card-names-e2e.cjs` checks all 240. (3) Lag: `rooms.act` returns `view`, client applies it (`applyRoom`), `ON.busy` + `#busy` sign; test `scripts/act-delay-e2e.cjs`. Deploy edge first (old web still works with the new edge).
 
 ## Status (2026-12-23, result screen on return + picture ban picker DEPLOYED, web only)
 Edge `api` v94 unchanged, next new migration = 105. Web rollback: previous production deployment (commit 6150212).
