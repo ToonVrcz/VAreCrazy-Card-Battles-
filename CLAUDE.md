@@ -58,6 +58,11 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, discard-cost decline fix DEPLOYED: web only; DB-01 backfill; Beta link OFF)
+No migration, edge `api` v101 unchanged (next new migration = 108). Merged `fix/decline-discard`: "ไม่ทิ้ง" on a discard-cost ability (WENDYWENDIE, THOMAS) now sends `pass` (was an invalid `respond` -1); `scripts/discard-decline-e2e.cjs`. Merged `fix/db01-migration-history`: production `schema_migrations` backfilled 009-107 (105 rows). Web rollback: `git revert` of the merge, or the previous Vercel production deployment. Suite 146 files / 1198 pass.
+- Beta link turned OFF on production (`beta_access.enabled=false`, owner approved).
+- Load test (PERF-01) pending owner's go: free Supabase project `vcz-loadtest` (`dzwxsshjlcmbmkgaddhx`, repo migrations + 94 seed cards, branch `tmp-loadtest-seed`), script `C:\Users\steam\vcz-loadtest\lt.mjs` on the streaming PC. Do not run while he is live. OPS-01 backup waits for his OK to download PostgreSQL binaries.
+
 ## Status (2026-12-24, first-win line fix + browser test refresh DEPLOYED: web only)
 No migration, edge `api` v101 unchanged (next new migration = 108). Merged `fix/first-win-double` (includes `fix/qa-e2e`): `firstWinClaim` asks once per game and re-adds the reward line on every redraw of the result screen (`tests/first-win-claim.test.ts`); browser e2e scripts updated to the current UI. Web rollback: `dpl_FSgP83YLzDfkeqwrWcHwhW3eQqfd`. Suite 145 files / 1196 pass, playtest 30/30.
 
