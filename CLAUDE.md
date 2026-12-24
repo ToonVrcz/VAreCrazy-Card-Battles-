@@ -58,6 +58,12 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, Beta QA round WAITING FOR DEPLOY, branch `release/beta-qa`, web only)
+Merges `fix/first-win-double` (first-win reward asked once, line stays on the result screen; about 20 stale e2e repaired). All 50 browser checks pass; full suite 145 files / 1196 pass. Run them with `scripts/run-e2e.sh [name ...]` (starts and stops its own servers).
+- OPS-01: backup kit in `ops/backup/` (README there; the owner runs `setup.bat` on the streaming PC). Tested on Linux with PostgreSQL 16, NOT yet on Windows or against production.
+- DB-01: 099/100/101 are applied but missing from Supabase's migration history: `db/repair/2026-12-24-migration-history.sql`, to run with the Deploy.
+- Still open before Beta: PERF-01 (needs a free staging project), GAME-01 (owner turns the beta link off), real phone.
+
 ## Status (2026-12-24, fixed story decks hotfix DEPLOYED: edge `api` v101, no migration)
 Next new migration = 108. Edge `api` v101 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s87` (commit 0dc629c); rollback refs, do not delete: `s86` (v100), `s85`. Opening duels (Follow You + LALAPING) dealt a random deck to players who did not own every copy: `buildGame` now takes `row.scripted` for seat 0. Test: "fixed opening decks" in `tests/campaign-api.test.ts`.
 

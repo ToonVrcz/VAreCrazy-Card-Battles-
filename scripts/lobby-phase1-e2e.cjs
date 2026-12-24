@@ -2,7 +2,7 @@ const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i='')=>{out.push(p);console.log((p?'PASS ':'FAIL ')+n+(i?' — '+i:''))};
 (async()=>{
- const srv=spawn('npx',['tsx','scripts/playtest-server.ts'],{cwd:'/home/claude/varecrazy-card-battles-',env:{...process.env,PORT:String(PORT)},stdio:['ignore','pipe','inherit']});
+ const srv=spawn('npx',['tsx','scripts/playtest-server.ts'],{cwd:require('path').join(__dirname,'..'),env:{...process.env,PORT:String(PORT)},stdio:['ignore','pipe','inherit']});
  await new Promise((res,rej)=>{srv.stdout.on('data',d=>/READY/.test(String(d))&&res());srv.on('exit',c=>rej(new Error('exit '+c)));setTimeout(()=>rej(new Error('timeout')),90000)});
  const b=await chromium.launch(); const errs=[];
  try{
