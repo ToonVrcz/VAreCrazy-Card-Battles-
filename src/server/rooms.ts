@@ -1,3 +1,4 @@
+import type { Caller } from './caller.ts';
 // Online 2-player rooms. The server owns the game state (src/engine/game.ts); clients get a seat-relative, redacted view and
 // send actions. Polling transport: GET room every ~1.5s. Opponent hand/deck/face-down traps are never sent.
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
@@ -19,7 +20,7 @@ const newCode = () => Array.from({ length: 5 }, () => CODE_CHARS[rnd(CODE_CHARS.
 const newToken = () => randomBytes(16).toString('hex');
 /** Cryptographic shuffle (audit SEC-01). The engine's own shuffle is a 32-bit seeded PRNG that a player could search through, so the server mixes the deck first: whatever the seed is, the final order stays unknown. */
 const shuffled = <T>(a: T[]): T[] => { const d = [...a]; for (let i = d.length - 1; i > 0; i--) { const j = randomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
-export const ROOM = { spectatorMax: 10, nameMax: 24, lobbyPresenceMs: 30_000, listWaitMs: 10 * 60_000 } as const;
+export const ROOM = { spectatorMax: 10, nameMax: 24, lobbyPresenceMs: 30_000, listWaitMs: 10 * 60_000, waitingPerClient: 5, waitingPerPeer: 60 } as const;
 
 export { buildDeck, buildSet, viewFor };
 
@@ -91,7 +92,8 @@ export class Rooms {
     return ms === TIMING.turnMs ? null : ms;
   }
 
-  async create(deck?: unknown, evo?: unknown, key?: string, opts: { name?: unknown; public?: unknown; turnSec?: unknown } = {}) {
+  async create(deck?: unknown, evo?: unknown, key?: string, opts: { name?: unknown; public?: unknown; turnSec?: unknown; caller?: Caller } = {}) {
+    await this.floodGuard(opts.caller);
     await this.db.query(`DELETE FROM play_rooms WHERE updated_at < now() - interval '1 day'`);
     const turnMs = this.turnMsOf(opts.turnSec), name = this.roomName(opts.name), isPublic = opts.public === true;
     const { pid, d } = await this.checkDecks(deck, evo, key, (await this.loadPool()).pool);
@@ -99,7 +101,7 @@ export class Rooms {
     for (let i = 0; i < 8; i++) {
       const code = newCode();
       const r = await this.db.query(`INSERT INTO play_rooms(code,tokens,decks,profiles,name,is_public,turn_ms,meta) VALUES ($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6,$7,$8::jsonb) ON CONFLICT DO NOTHING RETURNING code`,
-        [code, JSON.stringify([tok, null]), JSON.stringify([d, null]), JSON.stringify([pid, null]), name, isPublic, turnMs, JSON.stringify({ seen: [now, null], kicked: [] })]);
+        [code, JSON.stringify([tok, null]), JSON.stringify([d, null]), JSON.stringify([pid, null]), name, isPublic, turnMs, JSON.stringify({ seen: [now, null], kicked: [], ...(opts.caller?.client ? { src: opts.caller.client, peer: opts.caller.peer } : {}) })]);
       if (r.rows.length) return { code, token: tok, seat: 0 };
     }
     throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
@@ -184,7 +186,15 @@ export class Rooms {
   }
 
   /** Quick Match: join the oldest public waiting room (not our own), otherwise open one and wait. Same lobby/ready/start flow as a normal room. */
-  async quick(deck?: unknown, evo?: unknown, key?: string) {
+  /** Audit SEC-04: rooms still waiting for an opponent are limited per player address and per network address. */
+  private async floodGuard(c?: Caller) {
+    if (!c?.client) return;
+    const r = (await this.db.query<any>(`SELECT count(*) FILTER (WHERE meta->>'src'=$1)::int mine, count(*) FILTER (WHERE meta->>'peer'=$2)::int peer
+      FROM play_rooms WHERE status='waiting' AND updated_at > now() - interval '10 minutes'`, [c.client, c.peer])).rows[0];
+    if (r.mine >= ROOM.waitingPerClient || r.peer >= ROOM.waitingPerPeer) throw new AppError(429, 'สร้างห้องถี่เกินไป รอสักครู่แล้วลองใหม่');
+  }
+
+  async quick(deck?: unknown, evo?: unknown, key?: string, caller?: Caller) {
     const cands = (await this.db.query<any>(`SELECT code FROM play_rooms WHERE is_public AND status='waiting' AND updated_at > now() - interval '10 minutes' ORDER BY updated_at ASC LIMIT 10`)).rows;
     for (const c of cands) {
       try { return { ...(await this.join(c.code, deck, evo, key)), matched: true }; }

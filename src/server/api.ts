@@ -1,3 +1,4 @@
+import { callerOf } from './caller.ts';
 import { Analytics } from './analytics.ts';
 import { CardService, AppError, can } from './service.ts';
 import { GameData } from './gamedata.ts';
@@ -15,9 +16,7 @@ import { TournamentAdmin } from './tournament-admin.ts';
 
 const need = (u: any, p: string) => { if (!can(u, p)) throw new AppError(403, 'ไม่มีสิทธิ์: ' + p); };
 export interface Rq { method: string; path: string; query: URLSearchParams; headers: Record<string, string | undefined>; body: () => Promise<Uint8Array | Buffer> }
-// NOTE: no client-IP helper on purpose. x-forwarded-for / x-real-ip are client-controllable unless the exact proxy chain is known, so the API
-// never derives an IP from request headers. Economy.createProfile(name, ip?) keeps its per-IP guard for a future *trusted* source (see
-// docs/system-audit/PHASE1_REMEDIATION_REPORT.md, section C); until then only the global ceiling is active.
+// Flood limits identify the caller through callerOf() (see caller.ts for why those two headers).
 export interface Rs { status: number; data: unknown; type: string }
 
 /** Transport-independent API router (used by the Node dev server and the Supabase Edge Function). */
@@ -30,11 +29,11 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
     let a: RegExpMatchArray | null;
       const token = (req.headers.authorization ?? '').replace(/^Bearer /, ''), pkey = (req.headers['x-player-key'] as string | undefined) || undefined;
       // Public online-play endpoints (players are identified by a secret room token, not an admin login)
-      if (path === '/api/play/rooms/quick' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Rooms(svc).quick(b.deck, b.evo, pkey)); }
-      if (path === '/api/play/rooms' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Rooms(svc).create(b.deck, b.evo, pkey, { name: b.name, public: b.public, turnSec: b.turnSec })); }
+      if (path === '/api/play/rooms/quick' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Rooms(svc).quick(b.deck, b.evo, pkey, callerOf(req.headers))); }
+      if (path === '/api/play/rooms' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Rooms(svc).create(b.deck, b.evo, pkey, { name: b.name, public: b.public, turnSec: b.turnSec, caller: callerOf(req.headers) })); }
       if (path === '/api/play/rooms/public' && m === 'GET') return send(res, 200, await new Rooms(svc).listPublic());
       // Guest profile, wallet and shop (Lv.40/70 cards)
-      if (path === '/api/play/profile' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Economy(svc).createProfile(b.name)); }
+      if (path === '/api/play/profile' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); const c = callerOf(req.headers); return send(res, 201, await new Economy(svc).createProfile(b.name, c.client || undefined, c.peer || undefined)); }
       if (path === '/api/play/me' && m === 'GET') return send(res, 200, await new Economy(svc).me(pkey));
       if (path === '/api/play/profile' && m === 'PUT') return send(res, 200, await new Economy(svc).rename(pkey, JSON.parse((await body(req)).toString() || '{}').name));
       if (path === '/api/play/images' && m === 'GET') return send(res, 200, await new Economy(svc).siteImages());
@@ -45,6 +44,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((a = path.match(/^\/api\/play\/decks\/shared\/([0-9a-f-]{36})(\/copy)?$/i))) { if (a[2] && m === 'POST') return send(res, 200, await new SharedDecks(svc).copied(a[1])); if (!a[2] && m === 'DELETE') return send(res, 200, await new SharedDecks(svc).remove(pkey, a[1])); }
       if (path === '/api/play/avatars' && m === 'GET') return send(res, 200, await new Economy(svc).avatars());
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
+      if (path === '/api/play/profile/picture' && m === 'POST') return send(res, 201, await new Economy(svc).uploadPicture(pkey, JSON.parse((await body(req)).toString() || '{}').data));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
       if (path === '/api/play/progress' && m === 'GET') return send(res, 200, await new Economy(svc).progress(pkey));
       if (path === '/api/play/track' && m === 'POST') { let b: any = {}; try { b = JSON.parse((await body(req)).toString() || '{}'); } catch { /* ignore */ } await new Analytics(svc).track(pkey, b); return send(res, 200, { ok: true }); }   // funnel events: fire-and-forget, never an error to the client
@@ -114,9 +114,11 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       }
       if (path === '/api/login' && m === 'POST') {
         const b = JSON.parse((await body(req)).toString() || '{}');
-        return send(res, 200, await svc.login(String(b.email ?? ''), String(b.password ?? '')));
+        return send(res, 200, await svc.login(String(b.email ?? ''), String(b.password ?? ''), callerOf(req.headers)));
       }
       const u = await svc.auth(token);
+      let pm: RegExpMatchArray | null;
+      if ((pm = path.match(/^\/api\/admin\/players\/([\w-]+)$/)) && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminModerate(pm[1], b)); }
       if (path === '/api/admin/economy' && m === 'GET') { need(u, 'users'); const e = new Economy(svc); return send(res, 200, { players: await e.adminPlayers(), prices: await e.prices(), signatures: await e.adminSignatures() }); }
       if (path === '/api/admin/economy/grant' && m === 'POST') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminGrant(String(b.playerId ?? ''), Number(b.points ?? 0), Number(b.vrcoin ?? 0), b.note)); }
       if (path === '/api/admin/economy/price' && m === 'PUT') { need(u, 'users'); const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Economy(svc).adminSetPrice(Number(b.level), String(b.currency), Number(b.price))); }
