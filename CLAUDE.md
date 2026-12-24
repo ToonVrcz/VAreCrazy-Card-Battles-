@@ -58,8 +58,12 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, events hub DEPLOYED: web + edge `api` v99 + migration 107)
+Next new migration = 108. Edge `api` v99 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s85` (commit 3f90a7b); rollback refs, do not delete: `s84` (v98), `s83`. Web rollback: `dpl_CJfRLkqGbZh2BgrQc7d6vGwKpe5g`.
+- Lobby events panel -> `eventsPage()` (announcement banners + Point farming cards, numbers from `events().rewards`). Admin events: kind, link, banner image. Suite 143 files / 1183 pass, `scripts/events-hub-e2e.cjs`.
+
 ## Status (2026-12-24, profile pictures + pre-beta batch 2 DEPLOYED: web + edge `api` v98 + migrations 105, 106)
-Next new migration = 107. Edge `api` v98 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s84` (commit 3ae654b); rollback refs, do not delete: `s83` (v97), `s82`. Web rollback: `dpl_HdXzt4Gag5MRvWL4AYoNCCkBDrB3`. Main 5a9ab5f.
+(superseded) Edge `api` v98 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s84` (commit 3ae654b); rollback refs, do not delete: `s83` (v97), `s82`. Web rollback: `dpl_HdXzt4Gag5MRvWL4AYoNCCkBDrB3`. Main 5a9ab5f.
 - Lobby deck and profile panels open their pages. Own profile picture (`POST /api/play/profile/picture`, `avatars.owner_player_id`, 150 KB, 5/day; admin avatar page deletes). Migration 105 also added the 16 missing Lv.15 avatars.
 - Limits use `src/server/caller.ts` (cf-connecting-ip = unforgeable peer; x-forwarded-for + peer = client): signups, admin login, waiting rooms. Admin economy page: suspend / rename player (`PUT /api/admin/players/:id`). `client_error` keeps a cleaned message; Discord alert at 10 errors in 10 min.
 - `scripts/playtest-server.ts` dismisses the rotate-phone cover for e2e. Open: QA-01 (re-run the e2e set), events hub page (owner 2026-12-24: Point-farming activities with banners), OPS-01 backup, PERF-01, DB-01, GAME-01.
