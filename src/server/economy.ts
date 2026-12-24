@@ -1,3 +1,4 @@
+import { CAMPAIGN, POINTS_BY_LEVEL } from './campaign-rules.ts';
 // Guest player profiles, wallet (points + Vrcoin), card inventory and the shop for Lv.40/70 cards.
 // Profiles are anonymous for now (a secret key kept in the browser); they are meant to be linked to Universe accounts later.
 import { createHash, randomBytes, randomInt } from 'node:crypto';
@@ -483,8 +484,10 @@ export class Economy {
   }
   /** Public: active events inside their time window (no ids). */
   async events() {
-    const rows = (await this.db.query(`SELECT title, body, starts_at, ends_at FROM play_events WHERE active AND (starts_at IS NULL OR starts_at <= now()) AND (ends_at IS NULL OR ends_at > now()) ORDER BY sort_order, created_at DESC LIMIT 30`)).rows;
-    return { items: rows.map((r: any) => ({ title: r.title, body: r.body, startsAt: r.starts_at ?? null, endsAt: r.ends_at ?? null })) };
+    const rows = (await this.db.query(`SELECT title, body, starts_at, ends_at, kind, image_path, link FROM play_events WHERE active AND (starts_at IS NULL OR starts_at <= now()) AND (ends_at IS NULL OR ends_at > now()) ORDER BY sort_order, created_at DESC LIMIT 30`)).rows;
+    return { items: rows.map((r: any) => ({ title: r.title, body: r.body, startsAt: r.starts_at ?? null, endsAt: r.ends_at ?? null, kind: r.kind, image: r.image_path || null, link: r.link || null })),
+      rewards: { loginWeek: LOGIN_REWARDS.reduce((a: number, b) => a + b, 0), missionsDay: MISSIONS.reduce((a: number, m) => a + m.points, 0), win: ECONOMY.winPoints, lose: ECONOMY.losePoints, minTurns: ECONOMY.minTurnsForReward,
+        matchesPerDay: ECONOMY.maxRewardedPerDay, storyWin: POINTS_BY_LEVEL.hard, storyDay: CAMPAIGN.dailyCap, seasonMin: SEASON_TIERS[0].reward, seasonMax: SEASON_TIERS[SEASON_TIERS.length - 1].reward } };
   }
 
 

@@ -50,6 +50,8 @@ const checkPw = (pw: string, stored: string) => {
 const DUMMY_HASH = hashPw('no-such-account');
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
+/** Game pages an announcement may open (keys of EVGO in play.html). */
+export const EVENT_LINKS = ['shop', 'draw', 'deck', 'col', 'rank', 'story', 'mis', 'pvp', 'profile'];
 export class CardService {
   /** Optional remote storage hook (Supabase Storage); falls back to local disk. */
   public put?: (path: string, data: Uint8Array, mime: string) => Promise<void>;
@@ -504,16 +506,22 @@ export class CardService {
     const starts = dt(b.starts_at, cur?.starts_at && new Date(cur.starts_at).toISOString()), ends = dt(b.ends_at, cur?.ends_at && new Date(cur.ends_at).toISOString());
     if (starts && ends && starts >= ends) throw new AppError(400, 'เวลาจบต้องหลังเวลาเริ่ม');
     const sort = b.sort_order === undefined ? (cur?.sort_order ?? 0) : Math.max(0, Math.min(9999, Math.floor(Number(b.sort_order)) || 0));
-    return { title, body, starts, ends, active: b.active === undefined ? (cur?.active ?? true) : !!b.active, sort };
+    const kind = b.kind === undefined ? (cur?.kind ?? 'news') : String(b.kind);
+    if (!['news', 'event', 'card'].includes(kind)) throw new AppError(400, 'ประเภทไม่ถูกต้อง');
+    const image = b.image_path === undefined ? (cur?.image_path ?? '') : String(b.image_path ?? '').trim();
+    if (image && (!/^\/(media|assets)\/[\w./-]+$/.test(image) || image.includes('..'))) throw new AppError(400, 'รูปต้องเป็นรูปที่อัปโหลดในระบบ');
+    const link = b.link === undefined ? (cur?.link ?? '') : String(b.link ?? '').trim();
+    if (link && !EVENT_LINKS.includes(link) && !/^https:\/\/[^\s<>"']{1,300}$/.test(link)) throw new AppError(400, 'ลิงก์ต้องเป็นหน้าในเกมหรือ https://');
+    return { title, body, starts, ends, active: b.active === undefined ? (cur?.active ?? true) : !!b.active, sort, kind, image, link };
   }
   async listEvents(u: User) {
     need(u, 'read');
-    return { items: (await this.db.query<any>(`SELECT id, title, body, starts_at, ends_at, active, sort_order FROM play_events ORDER BY sort_order, created_at DESC`)).rows };
+    return { items: (await this.db.query<any>(`SELECT id, title, body, starts_at, ends_at, active, sort_order, kind, image_path, link FROM play_events ORDER BY sort_order, created_at DESC`)).rows };
   }
   async addEvent(u: User, b: any) {
     need(u, 'write');
     const e = this.cleanEvent(b ?? {});
-    const r = await this.db.query<any>(`INSERT INTO play_events(title, body, starts_at, ends_at, active, sort_order) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`, [e.title, e.body, e.starts, e.ends, e.active, e.sort]);
+    const r = await this.db.query<any>(`INSERT INTO play_events(title, body, starts_at, ends_at, active, sort_order, kind, image_path, link) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`, [e.title, e.body, e.starts, e.ends, e.active, e.sort, e.kind, e.image, e.link]);
     await this.audit(u, 'event:add', r.rows[0].id, { title: e.title }, 'event');
     return { ok: true, id: r.rows[0].id };
   }
@@ -522,7 +530,7 @@ export class CardService {
     const cur = (await this.db.query<any>(`SELECT * FROM play_events WHERE id=$1::uuid`, [id])).rows[0];
     if (!cur) throw new AppError(404, 'ไม่พบกิจกรรม');
     const e = this.cleanEvent(b ?? {}, cur);
-    await this.db.query(`UPDATE play_events SET title=$2, body=$3, starts_at=$4, ends_at=$5, active=$6, sort_order=$7, updated_at=now() WHERE id=$1::uuid`, [id, e.title, e.body, e.starts, e.ends, e.active, e.sort]);
+    await this.db.query(`UPDATE play_events SET title=$2, body=$3, starts_at=$4, ends_at=$5, active=$6, sort_order=$7, kind=$8, image_path=$9, link=$10, updated_at=now() WHERE id=$1::uuid`, [id, e.title, e.body, e.starts, e.ends, e.active, e.sort, e.kind, e.image, e.link]);
     await this.audit(u, 'event:update', id, { title: e.title, active: e.active }, 'event');
     return { ok: true };
   }
