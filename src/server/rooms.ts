@@ -115,7 +115,7 @@ export class Rooms {
     const tok = newToken(), now = Date.now();
     return this.db.transaction(async (tx: Tx) => {
       await this.abandonCampaign(tx, o.pid);
-      const row = { profiles: [o.pid, null], decks: [mine.d, { m: o.duel.deck, e: o.duel.evo ?? null }] };
+      const row = { profiles: [o.pid, null], decks: [mine.d, { m: o.duel.deck, e: o.duel.evo ?? null }], scripted: !!o.duel.playerDeck };   // the author's fixed deck is dealt as written, even with copies the player does not own (else a random deck replaced it)
       let g = await this.buildGame(tx, row, pool, pairs, story, byId);
       if (o.duel.level === 'hard') { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the client gives a hard bot
       for (let k = 0; k < (o.duel.bonusDraw ?? 0); k++) { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // very hard duels: extra opening cards
@@ -245,7 +245,7 @@ export class Rooms {
         const inv = pids[s] ? await this.eco.inventory(pids[s], tx) : new Map<string, number>(), sd = seatDecks[s];
         const auto = (chains: string[]) => pool.filter(c => c.type === 'character' && (c.level ?? 0) > 15 && c.chain && chains.includes(c.chain) && inv.has(c.id)).sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
           .flatMap(c => Array.from({ length: Math.min(inv.get(c.id)!, ECONOMY.maxCopies) }, () => c)).slice(0, EVO_RULES.max);
-        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || !validateFreeCopies(sd.m, byId, inv)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
+        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || (row.scripted && s === 0) || !validateFreeCopies(sd.m, byId, inv)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
         if (row.tournament) {   // tournament seats are played exactly as saved: no random main deck, no auto-filled Evolution deck
           if (!mainOk) throw new AppError(409, 'เด็คของผู้เล่นใช้ไม่ได้แล้ว');
           if (sd.e && sd.e.length && !evoOk) throw new AppError(409, 'เด็คอีโวลูชันของผู้เล่นใช้ไม่ได้แล้ว');

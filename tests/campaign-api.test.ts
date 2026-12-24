@@ -23,7 +23,7 @@ async function world(all = false) {
     const r = await dispatch(svc, { method, path, query: new URLSearchParams(), headers, body: async () => Buffer.from(o.raw ?? JSON.stringify(o.body ?? {})) });
     return { status: r.status, data: r.data as any };
   };
-  return { call, key: p.key };
+  return { call, key: p.key, db };
 }
 describe('story API', () => {
   it('GET /api/play/story without a key is 401 with a Thai message', async () => {
@@ -56,5 +56,15 @@ describe('LALAPING story over the API', () => {
     const d = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-opening-feaw' } }); expect(d.status, JSON.stringify(d.data)).toBe(201);
     // the same shop cards in the player's OWN deck are still refused when they are not owned
     const lent = JSON.parse(readFileSync('db/story/lalaping.json', 'utf8')).duels[0].playerDeck; const no = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-thomas', deck: lent } }); expect(no.status).toBe(400);
+  }, 120000);
+});
+
+describe('fixed opening decks', () => {
+  it.each([['follow-you', 'opening-godwa'], ['lalaping', 'lp-opening-feaw']])('%s deals exactly the author\'s deck to a new player', async (story, duel) => {
+    const w = await world(true), want = [...JSON.parse(readFileSync(`db/story/${story}.json`, 'utf8')).duels.find((d: any) => d.id === duel).playerDeck].sort();
+    const d = await w.call('POST', `/api/play/story/${story}/duel`, { key: w.key, body: { duel } }); expect(d.status, JSON.stringify(d.data)).toBe(201);
+    const p = (await w.db.query<any>(`SELECT state FROM play_rooms WHERE code=$1`, [d.data.code])).rows[0].state.players[0];
+    const got = [...p.deck, ...p.hand, ...p.grave].map((c: any) => c.id).sort(); expect(got.filter((id: string) => !want.includes(id))).toEqual([]);
+    expect(got.length).toBeGreaterThanOrEqual(35);
   }, 120000);
 });
