@@ -1,6 +1,6 @@
 // Online 2-player rooms. The server owns the game state (src/engine/game.ts); clients get a seat-relative, redacted view and
 // send actions. Polling transport: GET room every ~1.5s. Opponent hand/deck/face-down traps are never sent.
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { parseEffect, type Effect } from '../engine/effects.ts';
 import { loadPlayConfig } from './play-config.ts';
 import { createGame, act, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
@@ -17,6 +17,8 @@ const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rnd = (n: number) => { const b = randomBytes(1)[0]; return b % n; };
 const newCode = () => Array.from({ length: 5 }, () => CODE_CHARS[rnd(CODE_CHARS.length)]).join('');
 const newToken = () => randomBytes(16).toString('hex');
+/** Cryptographic shuffle (audit SEC-01). The engine's own shuffle is a 32-bit seeded PRNG that a player could search through, so the server mixes the deck first: whatever the seed is, the final order stays unknown. */
+const shuffled = <T>(a: T[]): T[] => { const d = [...a]; for (let i = d.length - 1; i > 0; i--) { const j = randomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 export const ROOM = { spectatorMax: 10, nameMax: 24, lobbyPresenceMs: 30_000, listWaitMs: 10 * 60_000 } as const;
 
 export { buildDeck, buildSet, viewFor };
@@ -245,7 +247,7 @@ export class Rooms {
           sets.push({ main, extra: evoOk ? deckFromIds(sd.e!, byId) : auto(chains).map(c => ({ ...c })) });
         } else { const b = buildSet(pool, pairs, Math.random, auto); sets.push({ main: b.main, extra: evoOk ? deckFromIds(sd.e!, byId) : b.extra }); }
       }
-      return createGame([sets[0].main, sets[1].main], Date.now() % 1e9, first, { storyLinks: story, fusionPairs: pairs, interactive: true, manualSkill: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
+      return createGame([shuffled(sets[0].main), shuffled(sets[1].main)], randomInt(2 ** 31), first, { storyLinks: story, fusionPairs: pairs, interactive: true, manualSkill: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
   }
 
   /** Host starts the game. Checked on the server: both seats taken, guest ready, both still connected, both decks still valid. */
