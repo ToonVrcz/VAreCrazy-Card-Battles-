@@ -6,8 +6,9 @@ export type * from '../engine/story-types.ts';
 
 /** All scripts by story id (filled from db/story/*.json). */
 import followYou from '../../db/story/follow-you.json';
+import lalaping from '../../db/story/lalaping.json';
 import adventure from '../../db/story/adventure.json';
-export const SCRIPTS: Record<string, Script> = { 'follow-you': followYou as unknown as Script, 'adventure': adventure as unknown as Script };
+export const SCRIPTS: Record<string, Script> = { 'follow-you': followYou as unknown as Script, 'lalaping': lalaping as unknown as Script, 'adventure': adventure as unknown as Script };
 export const getScript = (id: string): Script | null => SCRIPTS[id] ?? null;
 export const listScripts = (): Script[] => Object.values(SCRIPTS);
 
@@ -29,12 +30,13 @@ export function validateScript(input: unknown, pool: Map<string, CardDef>): stri
   for (const c of s.chapters) for (const n of c.nodes) {
     if (n.kind === 'scene') checkScenes(`chapter ${c.id}`, [n], false);
     else if (n.kind === 'duel') { if (!duelIds.has(n.duel)) out.push(`chapter ${c.id}: duel node ${n.duel} does not exist`); }
-    else if (n.kind === 'hub') for (const t of n.targets as Target[]) {
+    else if (n.kind === 'hub') { for (const r of n.interludes ?? []) { if (!(r.at >= 1 && r.at <= n.targets.length)) out.push(`chapter ${c.id}: interlude at ${r.at} is out of range`); checkScenes(`chapter ${c.id} interlude ${r.at}`, r.scenes, false); }
+     for (const t of n.targets as Target[]) {
       if (!duelIds.has(t.duel)) out.push(`target ${t.id}: duel ${t.duel} does not exist`);
       if (!pool.has(t.card)) out.push(`target ${t.id}: unknown card ${t.card}`);
       if (t.map && !(t.map.x >= 0 && t.map.x <= 100 && t.map.y >= 0 && t.map.y <= 100)) out.push(`target ${t.id}: map x/y must be 0-100`);
       checkScenes(`target ${t.id} before`, t.before, false); checkScenes(`target ${t.id} after`, t.after, true);
-    }
+    } }
   }
   return out;
 }
