@@ -4,7 +4,7 @@ const { spawn } = require('node:child_process');
 const PORT = process.env.PORT || 8802, BASE = `http://127.0.0.1:${PORT}`; const out = [];
 const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
 (async () => {
-  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT), E2E_SIGNATURE: '1', E2E_SIGNATURE_PUBLISHED: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((res, rej) => { srv.stdout.on('data', d => /READY/.test(String(d)) && res()); srv.on('exit', c => rej(new Error('exit ' + c))); setTimeout(() => rej(new Error('timeout')), 120000); });
   const br = await chromium.launch(), errs = [];
   try {
@@ -14,7 +14,8 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.goto(BASE + '/'); await p.waitForSelector('#e');
     await p.fill('#e', 'e2e@local'); await p.fill('#p', 'e2e-password-123'); await p.click('#go');
     await p.waitForSelector('#q');
-    await p.evaluate(() => { const b = [...document.querySelectorAll('button,a,div,li,span')].find(x => /Story Deck ศัตรู/.test(x.textContent) && x.children.length === 0); b.click(); });
+    await p.waitForSelector('[data-nk=sdk]', { state: 'attached' }); await p.waitForTimeout(2000); // let the dashboard finish rendering first
+    await p.evaluate(() => document.querySelector('[data-nk=sdk]').click());
     await p.waitForSelector('#sdq');
     ok('page lists seeded decks', /final-godwa|GOD WA/i.test(await p.innerText('#app')) && /ใช้ในเนื้อเรื่อง/.test(await p.innerText('#app')));
     await p.fill('#sdq', 'PK'); await p.waitForSelector('.sd-e');

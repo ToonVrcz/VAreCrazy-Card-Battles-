@@ -17,9 +17,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.click('[data-smadd="0"]'); await p.selectOption('[data-sm="0"][data-j="1"][data-f=stat]', 'def');
     await p.fill('[data-sm="0"][data-j="1"][data-f=amount]', '-5'); await p.dispatchEvent('[data-sm="0"][data-j="1"][data-f=amount]', 'change');
     ok('two modifiers (+5 ATK, -5 DEF) show Mixed', /Mixed/.test(await p.innerText('#meta')));
+    const reread = p.waitForResponse(r => /\/meta$/.test(r.url()) && r.request().method() === 'GET');
     const [resp] = await Promise.all([p.waitForResponse(r => /\/meta$/.test(r.url()) && r.request().method() === 'PUT'), p.click('#save')]);
     ok('saved (200)', resp.status() === 200, String(resp.status()));
-    await p.waitForSelector('#sladd');
+    await reread; await p.waitForTimeout(800); await p.waitForSelector('#sladd');
     ok('reloaded: still Mixed with 2 modifiers', /Mixed/.test(await p.innerText('#meta')) && (await p.locator('[data-sm="0"][data-f=amount]').count()) === 2 && (await p.inputValue('[data-sm="0"][data-j="1"][data-f=amount]')) === '-5');
     await p.click('[data-smdel="0:1"]'); ok('remove modifier -> Positive', /Positive/.test(await p.innerText('#meta')));
     ok('no page errors', errs.length === 0, errs.join(' | '));
