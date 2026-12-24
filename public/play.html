@@ -1113,7 +1113,7 @@ function trkStart(mode,first){const k=mode+':'+(ON?ON.code:BKEY);if(TKST===k)ret
 function trkEnd(w){const m=trkMode(),k=m+':'+(ON?ON.code:BKEY);if(TKEND===k)return;TKEND=k;track('battle_completed',{mode:m,outcome:w?'win':'loss',turns:Math.min(+G.turn||0,999)})}
 track('game_opened',{orient:innerHeight>innerWidth?'portrait':'landscape',device:Math.min(innerWidth,innerHeight)<600?'phone':Math.min(innerWidth,innerHeight)<900?'tablet':'desktop'});
 addEventListener('pagehide',()=>{try{if(G&&G.winner===null&&TKST&&TKEND!==TKST&&!(ON&&ON.spec))track('battle_abandoned',{mode:trkMode(),turns:Math.min(+G.turn||0,999),lp:Math.max(0,Math.min(+G.players[0].lp||0,9999)),foe:Math.max(0,Math.min(+G.players[1].lp||0,9999)),ph:G.phase==='battle'?'battle':'main',mine:G.active===0?'1':'0'})}catch(e){}});
-addEventListener('error',()=>{track('client_error',{code:'js',route:'play'})});addEventListener('unhandledrejection',()=>{track('client_error',{code:'promise',route:'play'})});
+addEventListener('error',e=>{track('client_error',{code:'js',route:'play',msg:e.message||'',at:e.lineno?'play:'+e.lineno+':'+e.colno:''})});addEventListener('unhandledrejection',e=>{track('client_error',{code:'promise',route:'play',msg:String(e.reason&&e.reason.message||e.reason||'')})});
 function deckMigrate(){try{const fk='vcz_single_copy_v2'+(BETA_MODE?'_b':'');if(!ME.ok||BETA_MODE||localStorage.getItem(fk)||typeof BY==='undefined'||!BY||!Object.keys(BY).length)return;
  const over=d=>{const n={};for(const id of d.cards||[]){n[id]=(n[id]||0)+1;if(n[id]>capOf(id))return true}return false},old=DS.list.filter(over);
  if(old.length){try{localStorage.setItem('vcz_decks_backup_single_copy',JSON.stringify(old))}catch(e){}

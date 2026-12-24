@@ -1,0 +1,2 @@
+ALTER TABLE players DROP COLUMN IF EXISTS banned_at;
+ALTER TABLE admin_login_failures DROP COLUMN IF EXISTS client, DROP COLUMN IF EXISTS peer;

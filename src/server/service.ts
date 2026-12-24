@@ -1,3 +1,4 @@
+import type { Caller } from './caller.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { scryptSync, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -74,25 +75,31 @@ export class CardService {
   }
 
   /** Runs a throttle query. If migration 018 is not applied yet (table missing, 42P01) login keeps working unthrottled instead of locking every admin out; any other error is raised. */
-  private async throttleSql(sql: string, params: any[] = []) {
+  private async throttleSql(sql: string, params: any[] = []): Promise<{ rows: any[] }> {
     try { return await this.db.query<any>(sql, params); }
-    catch (e: any) { if (e?.code === '42P01' && /admin_login_failures/.test(String(e.message))) { console.error('admin_login_failures missing: apply migration 018 (login throttle inactive)'); return { rows: [] as any[] }; } throw e; }
+    catch (e: any) { if (e?.code === '42703' && /client|peer/.test(String(e.message))) { console.error('apply migration 106 (login limit per caller inactive)');
+      return this.db.query<any>(sql.startsWith('INSERT') ? `INSERT INTO admin_login_failures(email) VALUES ($1)` : `SELECT count(*)::int mine, 0 peer, 0 total FROM admin_login_failures WHERE email=$1 AND at > now() - make_interval(mins => $2)`, sql.startsWith('INSERT') ? [params[0]] : [params[0], params[1]]); }
+      if (e?.code === '42P01' && /admin_login_failures/.test(String(e.message))) { console.error('admin_login_failures missing: apply migration 018 (login throttle inactive)'); return { rows: [] as any[] }; } throw e; }
   }
-  private async recentFailures(em: string) {
-    const r = await this.throttleSql(`SELECT count(*)::int AS n FROM admin_login_failures WHERE email=$1 AND at > now() - make_interval(mins => $2)`, [em, LOGIN_WINDOW_MIN]);
-    return Number(r.rows[0]?.n ?? 0);
+  /** True when this caller must wait. Failures count per (email, caller) so a stranger cannot lock the owner out; a looser limit per unforgeable
+   *  network address stops header rotation, and a very loose one per email stops a widely distributed guess. Without caller headers: per email only. */
+  private async throttled(em: string, c: Caller) {
+    const r = await this.throttleSql(`SELECT count(*) FILTER (WHERE client=$3)::int mine, count(*) FILTER (WHERE peer=$4)::int peer, count(*)::int total
+      FROM admin_login_failures WHERE email=$1 AND at > now() - make_interval(mins => $2)`, [em, LOGIN_WINDOW_MIN, c.client, c.peer]);
+    const n = r.rows[0]; if (!n) return false;
+    if (!c.client) return n.total >= LOGIN_MAX_FAILS;
+    return n.mine >= LOGIN_MAX_FAILS || n.peer >= LOGIN_MAX_FAILS * 6 || n.total >= LOGIN_MAX_FAILS * 40;
   }
 
   /** Throttle: after LOGIN_MAX_FAILS wrong attempts for one email within LOGIN_WINDOW_MIN minutes, every attempt (even a correct one) is refused until the window passes. */
-  async login(email: string, password: string) {
+  async login(email: string, password: string, caller: Caller = { client: '', peer: '' }) {
     const em = email.toLowerCase().slice(0, 200);
-    const recent = await this.recentFailures(em);
-    if (recent >= LOGIN_MAX_FAILS) throw new AppError(429, `ลองผิดหลายครั้งเกินไป รอ ${LOGIN_WINDOW_MIN} นาทีแล้วลองใหม่`);
+    if (await this.throttled(em, caller)) throw new AppError(429, `ลองผิดหลายครั้งเกินไป รอ ${LOGIN_WINDOW_MIN} นาทีแล้วลองใหม่`);
     const r = await this.db.query<any>(`SELECT * FROM admin_users WHERE email=$1 AND is_active`, [em]);
     const u = r.rows[0];
     const ok = checkPw(password, u?.password_hash || DUMMY_HASH);   // same work whether the email exists or not (audit SEC-09)
     if (!u || !u.password_hash || !ok) {
-      await this.throttleSql(`INSERT INTO admin_login_failures(email) VALUES ($1)`, [em]);
+      await this.throttleSql(`INSERT INTO admin_login_failures(email, client, peer) VALUES ($1,$2,$3)`, [em, caller.client, caller.peer]);
       await this.throttleSql(`DELETE FROM admin_login_failures WHERE at < now() - interval '1 day'`);
       throw new AppError(401, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
     }
