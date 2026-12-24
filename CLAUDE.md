@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, first-win line fix + browser test refresh DEPLOYED: web only)
+No migration, edge `api` v101 unchanged (next new migration = 108). Merged `fix/first-win-double` (includes `fix/qa-e2e`): `firstWinClaim` asks once per game and re-adds the reward line on every redraw of the result screen (`tests/first-win-claim.test.ts`); browser e2e scripts updated to the current UI. Web rollback: `dpl_FSgP83YLzDfkeqwrWcHwhW3eQqfd`. Suite 145 files / 1196 pass, playtest 30/30.
+
 ## Status (2026-12-24, fixed story decks hotfix DEPLOYED: edge `api` v101, no migration)
 Next new migration = 108. Edge `api` v101 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s87` (commit 0dc629c); rollback refs, do not delete: `s86` (v100), `s85`. Opening duels (Follow You + LALAPING) dealt a random deck to players who did not own every copy: `buildGame` now takes `row.scripted` for seat 0. Test: "fixed opening decks" in `tests/campaign-api.test.ts`.
 
