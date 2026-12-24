@@ -54,6 +54,7 @@ export const ECONOMY = {
   maxCopies: 3,            // most copies of one card a player can own (= deck limit)
   starterPoints: 500,      // gift on profile creation, so the shop can be tried
   maxPairMatchesPerDay: 3, // the same two players earn from at most 3 matches per Asia/Bangkok day (anti-farming, approved rule)
+  maxRewardedPerDay: 10,   // one player is paid for at most this many PvP matches per Asia/Bangkok day, whoever the opponents are (audit ECO-01)
   expPerMatch: 20,         // EXP = matches*20 + wins*30 (derived from pvp_match_players; level = 1 + floor(sqrt(EXP/50)))
   expPerWin: 30,
   minTurnsForReward: 6,    // a match that ends sooner (instant resign) earns nothing: anti-farming

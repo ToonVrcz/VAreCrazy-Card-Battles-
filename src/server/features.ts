@@ -5,6 +5,8 @@ export class Features {
   constructor(private svc: CardService) {}
   private get db() { return this.svc.db; }
   async on(key: string): Promise<boolean> { return !!(await this.db.query<any>(`SELECT enabled FROM feature_flags WHERE key=$1`, [key])).rows[0]?.enabled; }
+  /** A mode is reachable when its switch is ON, or for a preview header while the separate `preview` flag is ON (default: no row = OFF; audit SEC-06). */
+  async open(key: string, header: string | undefined): Promise<boolean> { return (await this.on(key)) || (header === '1' && (await this.on('preview'))); }
   async publicFlags() { return { story: await this.on('story'), tournament: await this.on('tournament'), adventure: await this.on('adventure') }; }
   async setStory(u: any, b: { enabled?: unknown }) {
     if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');

@@ -9,6 +9,7 @@ import { dispatch } from '../src/server/api';
 const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
 async function world() {
   const db = new PGlite(); await migrateUp(db);
+  await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('preview', true)`);   // preview headers need this flag (SEC-06)
   const svc = new CardService(db, '/tmp/vcz-test-storage');
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const login = await svc.login('a@x.com', 'password123'), admin = login.user;

@@ -33,8 +33,9 @@ export class Balance {
 
   async setStats(u: any, code: string, b: { hp?: unknown; atk?: unknown; def?: unknown }) {
     this.need(u);
-    const cur = (await this.db.query<any>(`SELECT id, hp, atk, def FROM cards WHERE character_id=$1 AND card_type='character' AND status<>'archived'`, [code])).rows[0];
+    const cur = (await this.db.query<any>(`SELECT id, hp, atk, def, status FROM cards WHERE character_id=$1 AND card_type='character' AND status<>'archived'`, [code])).rows[0];
     if (!cur) throw new AppError(404, 'ไม่พบการ์ด');
+    if (cur.status === 'published' && !can(u, 'publish')) throw new AppError(403, 'การ์ดที่เผยแพร่แล้ว ต้องมีสิทธิ์ publish ถึงจะแก้ค่าพลังได้');
     const nv: Record<string, number> = {};
     for (const k of ['hp', 'atk', 'def'] as const) {
       const v = b[k] === undefined ? cur[k] : Number(b[k]);

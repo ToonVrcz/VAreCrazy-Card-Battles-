@@ -46,6 +46,7 @@ const checkPw = (pw: string, stored: string) => {
   const [salt, h] = stored.split(':');
   return timingSafeEqual(Buffer.from(h, 'hex'), scryptSync(pw, salt, 32));
 };
+const DUMMY_HASH = hashPw('no-such-account');
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 export class CardService {
@@ -76,7 +77,8 @@ export class CardService {
     if (recent >= LOGIN_MAX_FAILS) throw new AppError(429, `ลองผิดหลายครั้งเกินไป รอ ${LOGIN_WINDOW_MIN} นาทีแล้วลองใหม่`);
     const r = await this.db.query<any>(`SELECT * FROM admin_users WHERE email=$1 AND is_active`, [em]);
     const u = r.rows[0];
-    if (!u || !u.password_hash || !checkPw(password, u.password_hash)) {
+    const ok = checkPw(password, u?.password_hash || DUMMY_HASH);   // same work whether the email exists or not (audit SEC-09)
+    if (!u || !u.password_hash || !ok) {
       await this.throttleSql(`INSERT INTO admin_login_failures(email) VALUES ($1)`, [em]);
       await this.throttleSql(`DELETE FROM admin_login_failures WHERE at < now() - interval '1 day'`);
       throw new AppError(401, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
