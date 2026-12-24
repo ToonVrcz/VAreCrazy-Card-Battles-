@@ -311,7 +311,7 @@ body:not(.ingame) #md.on.lbc{display:block;padding:0;overflow:hidden;background:
 .c-id{left:10px;top:168px;width:362px;height:212px;padding:14px 20px}.c-id .avp{width:96px;height:96px;border-radius:50%;box-shadow:0 0 18px #a05cffaa;object-fit:cover}
 .c-id b.nm{display:block;font-size:34px;color:#fff3c4;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c-nw{left:1294px;top:155px;width:372px;height:382px}
-.c-dk{left:12px;top:392px;width:460px;height:182px;padding:10px 18px 0}.c-dk h4{margin:0}.c-dk{cursor:pointer}.c-dk:active{filter:brightness(1.2)}.c-dk .c-dkgo{font-size:19px;color:#ffd96a;white-space:nowrap}.c-dk .cg{padding:4px 14px;font-size:19px}.c-dk .lbfan{padding:2px 0;outline:0!important;box-shadow:none!important}.c-dk .lbfan img{width:auto;height:84px;margin-left:-22px}.c-dk .lbdn{margin-top:2px}.c-dk .lbfan img:first-child{margin-left:0}.c-dk .lbdn b{font-size:22px;color:#fff3c4}.c-dk .lbdn small{font-size:17px}.c-dk .lbq{font-size:17px;margin:4px 0}.c-idf p{font-size:17px;margin:0;line-height:1.3}.c-idf .cg{flex:none}
+.c-dk{left:12px;top:392px;width:460px;height:182px;padding:10px 18px 0}.c-dk h4{margin:0}.c-dk,.c-id{cursor:pointer}.pfavb{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:none}.pfavb span{font-size:12px;color:#ffd96a}.c-dk:active,.c-id:active{filter:brightness(1.2)}.avup{grid-column:1/-1;display:block;text-align:center;cursor:pointer;padding:8px;border:1px dashed #ffd96a;border-radius:8px;color:#ffd96a;font-size:14px}.c-dk .c-dkgo{font-size:19px;color:#ffd96a;white-space:nowrap}.c-dk .cg{padding:4px 14px;font-size:19px}.c-dk .lbfan{padding:2px 0;outline:0!important;box-shadow:none!important}.c-dk .lbfan img{width:auto;height:84px;margin-left:-22px}.c-dk .lbdn{margin-top:2px}.c-dk .lbfan img:first-child{margin-left:0}.c-dk .lbdn b{font-size:22px;color:#fff3c4}.c-dk .lbdn small{font-size:17px}.c-dk .lbq{font-size:17px;margin:4px 0}.c-idf p{font-size:17px;margin:0;line-height:1.3}.c-idf .cg{flex:none}
 .c-st{left:12px;top:588px;width:460px;height:274px;padding:0;cursor:pointer;background:linear-gradient(0deg,#150826f2 0%,#15082666 55%,#15082600 100%),url(/assets/story/follow-you/cover-wide.webp) center/cover}.c-st .c-stx{position:absolute;left:0;right:0;bottom:0;padding:14px 22px 18px}.c-st h4{margin:0 0 4px}.c-st p{margin:0 0 10px;font-size:20px;color:#efe6ff}.c-st:focus-visible{outline:3px solid #ffd54a}
 .c-fc{display:flex;gap:10px;justify-content:center;margin-top:6px}.c-fc figure{margin:0;text-align:center;width:118px}.c-fc img{width:118px;height:150px;object-fit:cover;border-radius:8px;border:2px solid #b8892f}.c-fc figcaption{font-size:20px;color:#e2b440;margin-top:4px}
 .c-ms{left:1212px;top:574px;width:440px;height:288px}.c-ms input{width:100%;box-sizing:border-box;background:#0d0418;border:2px solid #b8892f;border-radius:12px;color:#fff;font-size:26px;padding:10px 14px;text-transform:uppercase;letter-spacing:4px;margin:6px 0 10px}
@@ -1948,7 +1948,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  ${msg?`<div class="c-msg">${esc(msg)}</div>`:''}
  <section class="cp c-top">${sndBtns()}<button class="cg" id="lgd" aria-label="คู่มือ"><i class="vi vi-help"></i> คู่มือ</button></section>
  <section class="cp c-cur" aria-label="ยอดคงเหลือ">${ME.ok?`<span><i class="vi vi-point"></i> ${esc(ME.points)}</span><span><i class="vi vi-coin"></i> ${esc(ME.vrcoin)}</span>`:'<span>ออฟไลน์</span>'}</section>
- <section class="cp c-id" aria-label="ผู้เล่น"><div class="row">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div style="min-width:0;flex:1"><b class="nm">${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?``:''}</div></div>
+ <section class="cp c-id" data-go="profile" role="button" tabindex="0" aria-label="โปรไฟล์ของฉัน แตะเพื่อเปิด"><div class="row">${ME.ok?`<img class="avp" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<div style="min-width:0;flex:1"><b class="nm">${ME.ok?esc(ME.name||'ผู้เล่น'):'ผู้เล่น (ออฟไลน์)'}</b>${ME.ok?``:''}</div></div>
  ${ME.ok?`<div class="row c-idf"><p>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Coin โบนัส</p></div>`:'<p>เล่นกับบอทได้ตามปกติ</p>'}</section>
  <section class="cp c-nw" aria-label="ประกาศและกิจกรรม"><h4><i class="vi vi-news"></i> Events &amp; News</h4>${EVC()}</section>
  <section class="cp c-dk" data-go="deck" role="button" tabindex="0" aria-label="เด็คที่ใช้งาน แตะเพื่อจัดเด็ค"><div class="row"><h4><i class="vi vi-deck"></i> เด็คที่ใช้งาน</h4><span class="c-dkgo">จัดเด็ค ›</span></div>${deckPreview(ad)}</section>
@@ -1958,7 +1958,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  <div class="c-fb">${FB()}</div><button class="c-b c-b4" id="lq" style="left:412px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:628px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:844px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1060px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
  lobbyK();
  document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{goTo(el.dataset.go)});
- {const dk=$('.c-dk');if(dk)dk.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTo('deck')}}}
+ document.querySelectorAll('.cp[data-go]').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTo(el.dataset.go)}});
  $('#lgd').onclick=()=>guide(0);sndWire($('.c-top'));$('#lb').onclick=()=>{closeM();start()};
  if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if($('#lb'))lobby(msg)})}
  $('#lq').onclick=()=>quickMatch();$('#lc').onclick=()=>createRoom();$('#lrl').onclick=()=>roomList();$('#ljo').onclick=()=>joinPop();
@@ -2011,7 +2011,7 @@ function profileDraw(mt,msg){
  const own=DEFS.filter(c=>(ME.inv[c.id]||0)>0),top3=own.slice().sort((x,y)=>(y.level||0)-(x.level||0)).slice(0,3),pct=mt&&mt.total?Math.round(mt.wins*1000/mt.total)/10:0;
  const W=lobbyWide();
  $('#md').innerHTML=`<div class="box pfb">${W?'<div class="pfmain">':''}${subHead('👤 โปรไฟล์','pf')}<p style="color:#ffd54a;margin:2px 0">${esc(msg)}</p>
- <section class="pfh"><img class="pfav" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt=""><div class="pfn"><b>${esc(ME.name||'ผู้เล่น')}</b><span class="pfbd">Guest</span><div class="pfed"><input id="pnm" maxlength="24" value="${esc(ME.name||'')}" aria-label="ชื่อผู้เล่น"><button id="psv" class="g">บันทึก</button></div></div></section>
+ <section class="pfh"><button type="button" class="pfavb" aria-label="เปลี่ยนรูปโปรไฟล์"><img class="pfav" src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt=""><span>📷 เปลี่ยนรูป</span></button><div class="pfn"><b>${esc(ME.name||'ผู้เล่น')}</b><span class="pfbd">Guest</span><div class="pfed"><input id="pnm" maxlength="24" value="${esc(ME.name||'')}" aria-label="ชื่อผู้เล่น"><button id="psv" class="g">บันทึก</button></div></div></section>
  <div class="pfg2"><section class="pfp"><h4>ข้อมูลผู้เล่น</h4><div class="pfr"><span><i class="vi vi-point"></i> Point</span><b>${esc(ME.points)}</b></div><div class="pfr"><span><i class="vi vi-coin"></i> Coin</span><b>${esc(ME.vrcoin)}</b></div><div class="pfr"><span><i class="vi vi-col"></i> การ์ดที่มี</span><b>${+own.length} / ${+DEFS.length}</b></div><div class="pfr"><span><i class="vi vi-deck"></i> จำนวนเด็ค</span><b>${+DS.list.length} เด็ค</b></div></section>
  <section class="pfp"><h4>สถิติรวม (PvP)</h4><div class="pfr"><span><i class="vi vi-swords"></i> ต่อสู้</span><b>${mt?esc(mt.total):esc(ME.matches)} ครั้ง</b></div><div class="pfr"><span>ชนะ</span><b style="color:#7dffa0">${mt?esc(mt.wins):'-'}</b></div><div class="pfr"><span>แพ้</span><b style="color:#ff8a80">${mt?esc(mt.losses):'-'}</b></div><div class="pfr"><span>อัตราชนะ</span><b>${mt&&mt.total?esc(pct)+'%':'-'}</b></div></section></div>
  <section class="pfp"><h4>การ์ดที่มีเลเวลสูงสุด (Top 3)</h4>${top3.length?`<div class="pft3">${top3.map(c=>`<div><img src="${esc(c.img||'')}" alt=""><small>Lv.${esc(c.level||15)} ${esc(c.name)}</small></div>`).join('')}</div>`:'<small style="color:#bba">ยังไม่มีการ์ด</small>'}</section>
@@ -2019,7 +2019,7 @@ function profileDraw(mt,msg){
  <div id="rcv"></div>${W?'</div>':''}${NAV('more')}</div>`;
  document.querySelectorAll('.pfgo').forEach(el=>el.onclick=()=>goTo(el.dataset.go));
  wireNav();$('#sbk').onclick=more;$('#ph').onclick=matchHistory;$('#pp').onclick=purchases;
- loadAvatars();rcvInit();
+ loadAvatars();rcvInit();{const pb=$('.pfavb');if(pb)pb.onclick=()=>{const f=$('#avfile');if(f)f.click()}}
  $('#psv').onclick=async()=>{const v=$('#pnm').value.trim();if(!v){toast('ชื่อห้ามว่าง');return}try{await API('/profile',{method:'PUT',body:JSON.stringify({name:v})});await refreshMe();profile('บันทึกชื่อแล้ว ✅')}catch(e){profile('⚠ '+e.message)}}}
 function rcvInit(){const w=$('#rcv');if(!w)return;const t=document.createElement('div');t.className='tile';t.style.marginTop='6px';
  const hd=document.createElement('b');hd.textContent='🔑 รหัสกู้คืนบัญชี';const n=document.createElement('small');n.style.cssText='display:block;color:#bba;margin:4px 0';n.textContent='เก็บรหัสนี้ไว้ที่ปลอดภัย (เช่น โน้ตในมือถือ) ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่อง ใส่รหัสนี้เพื่อได้บัญชี Point และการ์ดกลับมา ห้ามบอกใคร: ใครมีรหัสก็เล่นแทนคุณได้';
@@ -2039,7 +2039,16 @@ function rcvInit(){const w=$('#rcv');if(!w)return;const t=document.createElement
  t.append(hd,n,row,out,hd2,inp,go);w.appendChild(t)}
 async function loadAvatars(){const g=$('#avg');if(!g)return;try{let l=PGC.get('avatars');if(!l){l=await API('/avatars');PGC.set('avatars',l)}const cur=ME.avatar&&ME.avatar.id;
  g.innerHTML=l.items.filter(a=>avOk(a.path)!==DEF_AV).map(a=>`<img data-av="${esc(a.id)}" class="${a.id===cur?'on':''}" src="${esc(a.path)}" alt="${esc(a.label)}" title="${esc(a.label)}" loading="lazy">`).join('')+`<button data-av="" style="grid-column:1/-1;font-size:12px;padding:3px">ใช้รูปเริ่มต้น</button>`;
+ g.insertAdjacentHTML('afterbegin',`<label class="avup">📷 อัปโหลดรูปของฉัน<input id="avfile" type="file" accept="image/*" hidden></label>`);
+ $('#avfile').onchange=e=>uploadPicture(e.target.files[0]);
  g.querySelectorAll('[data-av]').forEach(e=>e.onclick=async()=>{try{await API('/profile/avatar',{method:'PUT',body:JSON.stringify({avatarId:e.dataset.av||null})});await refreshMe();profile('เปลี่ยนรูปแล้ว ✅')}catch(x){profile('⚠ '+x.message)}})}catch(e){g.innerHTML='<small style="color:#f99">โหลดรูปไม่ได้</small>'}}
+/* Own profile picture: the centre square is redrawn at 256px before sending, so the upload is small and carries none of the photo's extra data. */
+async function uploadPicture(file){if(!file)return;
+ try{const url=URL.createObjectURL(file),img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('เปิดรูปนี้ไม่ได้ ลองใช้ JPG หรือ PNG'));img.src=url});
+  const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.naturalWidth,img.naturalHeight),x=c.getContext('2d');x.fillStyle='#1a0b30';x.fillRect(0,0,256,256);
+  x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(url);
+  await API('/profile/picture',{method:'POST',body:JSON.stringify({data:c.toDataURL('image/jpeg',0.85).split(',')[1]})});await refreshMe();profile('อัปโหลดรูปแล้ว ✅')}
+ catch(e){profile('⚠ '+e.message)}}
 function matchHistory(){$('#md').className='on';
  return swr('hist',async()=>{await refreshMe();return API('/matches?limit=30')},histDraw,e=>{$('#md').innerHTML=`<div class="box">${subHead('📜 ประวัติแมตช์')}<p class="erb" role="alert">⚠ โหลดไม่ได้: ${esc(e.message)}</p><div class="acts"><button class="rty">🔄 ลองอีกครั้ง</button></div>${NAV('more')}</div>`;wireNav();{const rb=$('#md .rty');if(rb)rb.onclick=()=>matchHistory()}$('#sbk').onclick=more})}
 function histDraw(r){

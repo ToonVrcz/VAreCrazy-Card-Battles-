@@ -39,6 +39,10 @@ svc.put = async (path, data, mime) => {
     method: 'POST', headers: { authorization: `Bearer ${KEY}`, 'content-type': mime, 'x-upsert': 'true' }, body: data });
   if (!r.ok) throw new Error('storage ' + r.status);
 };
+svc.remove = async path => {
+  const r = await fetch(`${SB}/storage/v1/object/card-media/${path}`, { method: 'DELETE', headers: { authorization: `Bearer ${KEY}` } });
+  if (!r.ok && r.status !== 404) throw new Error('storage ' + r.status);
+};
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type,x-player-key', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS' };
 
 (globalThis as any).Deno.serve(async (req: Request) => {

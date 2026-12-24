@@ -1,6 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { scryptSync, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateSystem, toLegacy, type SystemConfig } from '../engine/effect-registry.ts';
 import { checkLimit, type LimitField } from '../engine/effect-text.ts';
@@ -52,7 +52,20 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 export class CardService {
   /** Optional remote storage hook (Supabase Storage); falls back to local disk. */
   public put?: (path: string, data: Uint8Array, mime: string) => Promise<void>;
+  /** Optional remote delete (Supabase Storage). */
+  public remove?: (path: string) => Promise<void>;
   constructor(public db: PGlite, public storageDir = './storage') {}
+
+  /** Saves a `media/<name>` file to remote storage, or to disk in local/dev runs. */
+  async storeFile(path: string, data: Uint8Array, mime: string) {
+    if (this.put) return this.put(path, data, mime);
+    mkdirSync(this.storageDir, { recursive: true }); writeFileSync(join(this.storageDir, path.replace(/^media\//, '')), data);
+  }
+  /** Best effort: a file that cannot be deleted must not fail the request that replaced it. */
+  async dropFile(path: string) {
+    try { if (this.remove) await this.remove(path); else rmSync(join(this.storageDir, path.replace(/^media\//, '')), { force: true }); }
+    catch (e) { console.error('file not deleted', path, e); }
+  }
 
   async createUser(email: string, password: string, role: Role) {
     if (password.length < 8) throw new AppError(400, 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัว');
@@ -405,10 +418,10 @@ export class CardService {
   async listAvatars(u: User) {
     need(u, 'read');
     const rows = (await this.db.query<any>(`SELECT a.id, a.label, a.card_id, a.media_id, a.sort_order, a.active, COALESCE(um.storage_path, cm.storage_path) path,
-        (SELECT count(*)::int FROM players p WHERE p.avatar_id=a.id) used
+        (SELECT count(*)::int FROM players p WHERE p.avatar_id=a.id) used, a.owner_player_id, (SELECT name FROM players p WHERE p.id=a.owner_player_id) owner
       FROM avatars a LEFT JOIN media_assets um ON um.id=a.media_id LEFT JOIN cards c ON c.character_id=a.card_id LEFT JOIN media_assets cm ON cm.id=c.media_id
       ORDER BY a.sort_order, a.label`)).rows;
-    return { items: rows.map((r: any) => ({ id: r.id, label: r.label, source: r.card_id ? 'card' : 'upload', card_id: r.card_id, sort_order: r.sort_order, active: r.active, used: r.used, path: r.path ? '/' + r.path : null })) };
+    return { items: rows.map((r: any) => ({ id: r.id, label: r.label, source: r.owner_player_id ? 'player' : r.card_id ? 'card' : 'upload', owner: r.owner ?? null, card_id: r.card_id, sort_order: r.sort_order, active: r.active, used: r.used, path: r.path ? '/' + r.path : null })) };
   }
   async addAvatar(u: User, b: { label?: unknown; media_id?: unknown }) {
     need(u, 'write');
@@ -515,8 +528,10 @@ export class CardService {
   }
   async deleteAvatar(u: User, id: string) {
     need(u, 'write');
+    const file = (await this.db.query<any>(`SELECT m.id, m.storage_path path FROM avatars a JOIN media_assets m ON m.id=a.media_id WHERE a.id=$1::uuid AND a.owner_player_id IS NOT NULL`, [id])).rows[0];
     const r = await this.db.query<any>(`DELETE FROM avatars WHERE id=$1::uuid RETURNING label`, [id]);   // players using it fall back to the default (FK ON DELETE SET NULL)
     if (!r.rows[0]) throw new AppError(404, 'ไม่พบอวาตาร์');
+    if (file) { await this.db.query(`DELETE FROM media_assets WHERE id=$1`, [file.id]); await this.dropFile(file.path); }   // moderation: a player's picture is removed for good
     await this.audit(u, 'avatar:delete', id, { label: r.rows[0].label }, 'avatar');
     return { ok: true };
   }

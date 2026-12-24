@@ -1,7 +1,7 @@
 // Guest player profiles, wallet (points + Vrcoin), card inventory and the shop for Lv.40/70 cards.
 // Profiles are anonymous for now (a secret key kept in the browser); they are meant to be linked to Universe accounts later.
 import { createHash, randomBytes, randomInt } from 'node:crypto';
-import { AppError, type CardService } from './service.ts';
+import { AppError, CardService } from './service.ts';
 
 /** One-time reward for the first bot win (owner 2026-12-18; amount is a proposal). */
 export const FIRST_WIN_POINTS = 50;
@@ -45,6 +45,9 @@ export const FREE_EXTRA = 2;
 /** Point given back when a draw lands on a card the player already holds at its cap (owner 2026-12-16). Deliberately far below the draw price so it cannot be farmed (expected refund is ~21% of the price). */
 export const DUP_REFUND: Record<string, number> = { common: 10, uncommon: 20, rare: 40, epic: 80, legendary: 150 };
 export const levelOf = (exp: number) => { const lv = 1 + Math.floor(Math.sqrt(exp / 50)), cur = 50 * (lv - 1) ** 2, next = 50 * lv ** 2; return { level: lv, exp, expInto: exp - cur, expNeed: next - cur }; };
+
+/** A player's own profile picture: the page sends a 256px square (JPEG), so the size cap is generous. `perDayAll` bounds storage if someone scripts it. */
+export const PICTURE = { maxBytes: 150 * 1024, perDay: 5, perDayAll: 500 } as const;
 
 export const ECONOMY = {
   winPoints: 50,           // PvP match won (owner decision 2026-12-02; was 200 for everyone)
@@ -382,7 +385,7 @@ export class Economy {
   async avatars() {
     const rows = (await this.db.query(`SELECT a.id, a.label, COALESCE(um.storage_path, cm.storage_path) path FROM avatars a
       LEFT JOIN media_assets um ON um.id=a.media_id LEFT JOIN cards c ON c.character_id=a.card_id AND c.status='published' LEFT JOIN media_assets cm ON cm.id=c.media_id
-      WHERE a.active ORDER BY a.sort_order, a.label`)).rows;
+      WHERE a.active AND a.owner_player_id IS NULL ORDER BY a.sort_order, a.label`)).rows;
     return { items: rows.filter((r: any) => r.path).map((r: any) => ({ id: r.id, label: r.label, path: '/' + r.path })) };
   }
   /** Chooses the caller's avatar (null = default). Only an id from the active gallery is accepted; touches nothing else on the profile. */
@@ -391,11 +394,42 @@ export class Economy {
     if (avatarId === null || avatarId === undefined || avatarId === '') { await this.db.query(`UPDATE players SET avatar_id=NULL WHERE id=$1`, [id]); return { ok: true, avatar: null }; }
     const aid = String(avatarId);
     if (!/^[0-9a-f-]{36}$/i.test(aid)) throw new AppError(400, 'อวาตาร์ไม่ถูกต้อง');
-    const av = await this.avatarOf(aid);
+    const other = (await this.db.query(`SELECT 1 FROM avatars WHERE id=$1::uuid AND owner_player_id IS NOT NULL AND owner_player_id<>$2`, [aid, id])).rows.length;
+    const av = other ? null : await this.avatarOf(aid);
     if (!av) throw new AppError(404, 'ไม่พบอวาตาร์นี้');
     await this.db.query(`UPDATE players SET avatar_id=$2::uuid WHERE id=$1`, [id, aid]);
     return { ok: true, avatar: av };
   }
+  /** The caller's own picture (base64 of a JPG/PNG/WEBP). One per player: a new one replaces the old file. The type comes from the file's bytes, never from the client. */
+  async uploadPicture(key: string | undefined, data: unknown) {
+    const id = await this.need(key);
+    if (typeof data !== 'string' || !data) throw new AppError(400, 'ไม่พบไฟล์รูป');
+    const tooBig = new AppError(413, 'รูปใหญ่เกินไป');
+    if (data.length > PICTURE.maxBytes * 2) throw tooBig;
+    const bytes = Buffer.from(data, 'base64');
+    if (bytes.length > PICTURE.maxBytes) throw tooBig;
+    const real = CardService.sniffImage(bytes);
+    if (!real) throw new AppError(400, 'ไฟล์ไม่ใช่รูป JPG/PNG/WEBP');
+    const today = `(now() AT TIME ZONE 'Asia/Bangkok')::date`;
+    const mine = (await this.db.query(`SELECT CASE WHEN changed_day=${today} THEN changes ELSE 0 END n FROM avatars WHERE owner_player_id=$1`, [id])).rows[0];
+    const all = Number((await this.db.query(`SELECT COALESCE(sum(changes),0)::int n FROM avatars WHERE changed_day=${today}`)).rows[0].n);
+    if ((mine?.n ?? 0) >= PICTURE.perDay || all >= PICTURE.perDayAll) throw new AppError(429, 'วันนี้เปลี่ยนรูปครบจำนวนแล้ว ลองใหม่พรุ่งนี้');
+    const path = `media/player-${randomBytes(12).toString('hex')}.${real.ext}`;
+    await this.svc.storeFile(path, bytes, real.mime);
+    const out = await this.db.transaction(async (tx: any) => {
+      const m = (await tx.query(`INSERT INTO media_assets(storage_path,mime,render_mode) VALUES ($1,$2,'art_only') RETURNING id`, [path, real.mime])).rows[0].id;
+      const old = (await tx.query(`SELECT a.media_id, m.storage_path path FROM avatars a JOIN media_assets m ON m.id=a.media_id WHERE a.owner_player_id=$1 FOR UPDATE OF a`, [id])).rows[0];
+      const av = (await tx.query(`INSERT INTO avatars(label, media_id, owner_player_id, changed_day, changes, sort_order) VALUES ('รูปผู้เล่น', $2, $1, ${today}, 1, 9999)
+        ON CONFLICT (owner_player_id) WHERE owner_player_id IS NOT NULL DO UPDATE SET media_id=$2, active=true,
+          changes=CASE WHEN avatars.changed_day=${today} THEN avatars.changes+1 ELSE 1 END, changed_day=${today} RETURNING id`, [id, m])).rows[0].id as string;
+      await tx.query(`UPDATE players SET avatar_id=$2::uuid WHERE id=$1`, [id, av]);
+      if (old) await tx.query(`DELETE FROM media_assets WHERE id=$1`, [old.media_id]);
+      return { id: av, old: (old?.path ?? null) as string | null };
+    });
+    if (out.old) await this.svc.dropFile(out.old);
+    return { ok: true, avatar: { id: out.id, label: 'รูปผู้เล่น', path: '/' + path } };
+  }
+
   /** Avatar image paths for two profile ids (room seats). Returns the path only: never an id, name, key or any other profile data. */
   async avatarPaths(ids: (string | null | undefined)[]): Promise<(string | null)[]> {
     const a = ids[0] ?? null, b = ids[1] ?? null;

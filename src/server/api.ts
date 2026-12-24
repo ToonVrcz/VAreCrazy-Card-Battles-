@@ -45,6 +45,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if ((a = path.match(/^\/api\/play\/decks\/shared\/([0-9a-f-]{36})(\/copy)?$/i))) { if (a[2] && m === 'POST') return send(res, 200, await new SharedDecks(svc).copied(a[1])); if (!a[2] && m === 'DELETE') return send(res, 200, await new SharedDecks(svc).remove(pkey, a[1])); }
       if (path === '/api/play/avatars' && m === 'GET') return send(res, 200, await new Economy(svc).avatars());
       if ((path === '/api/profile/avatar' || path === '/api/play/profile/avatar') && m === 'PUT') return send(res, 200, await new Economy(svc).setAvatar(pkey, JSON.parse((await body(req)).toString() || '{}').avatarId));
+      if (path === '/api/play/profile/picture' && m === 'POST') return send(res, 201, await new Economy(svc).uploadPicture(pkey, JSON.parse((await body(req)).toString() || '{}').data));
       if (path === '/api/play/ledger' && m === 'GET') return send(res, 200, await new Economy(svc).ledger(pkey, Number(url.searchParams.get('limit') ?? 50)));
       if (path === '/api/play/progress' && m === 'GET') return send(res, 200, await new Economy(svc).progress(pkey));
       if (path === '/api/play/track' && m === 'POST') { let b: any = {}; try { b = JSON.parse((await body(req)).toString() || '{}'); } catch { /* ignore */ } await new Analytics(svc).track(pkey, b); return send(res, 200, { ok: true }); }   // funnel events: fire-and-forget, never an error to the client
