@@ -13,6 +13,7 @@ const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
 /** A migrated in-memory database with the seed cards, one super_admin, and `n` guest profiles that each own the Evolution forms (3 copies). */
 export async function tournamentWorld(n: number) {
   const db = new PGlite(); await migrateUp(db);
+  await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('preview', true)`);   // preview headers need this flag (SEC-06)
   const svc = new CardService(db, '/tmp/vcz-test-storage');
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;

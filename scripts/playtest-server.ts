@@ -8,6 +8,7 @@ import { CardService } from '../src/server/service.ts';
 import { makeHandler } from '../src/server/http.ts';
 
 const db = new PGlite(); await migrateUp(db);
+await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('preview', true)`);   // e2e scripts open closed modes with ?story=1 / ?tournament=1
 const svc = new CardService(db, process.env.E2E_STORAGE ?? '/tmp/vcz-e2e-storage');
 await svc.createUser('e2e@local', 'e2e-password-123', 'super_admin');
 const admin = (await svc.login('e2e@local', 'e2e-password-123')).user;

@@ -1,0 +1,15 @@
+# Only public/, assets/ and vercel.json make the website (audit SEC-03). Everything else stays out of the deployment.
+src
+db
+docs
+tests
+scripts
+design
+card-data-export
+CLAUDE.md
+HANDOFF-CHATGPT.md
+package.json
+package-lock.json
+vitest.config.ts
+.superpowers
+coverage

@@ -361,8 +361,27 @@ export class Rooms {
     }
     if (used >= ECONOMY.maxPairMatchesPerDay) return none;
     const out: (string | null)[] = [a, b], f = meta.endReason ? meta.forfeit : undefined;   // a normal win has no forfeit seat
+    await this.capDaily(tx, out);
     if (f === 0 || f === 1) out[f] = null;
     return out;
+  }
+
+  /** Audit ECO-01: a player who already has ECONOMY.maxRewardedPerDay paid matches today (Asia/Bangkok) is not paid again; the opponent is unaffected.
+   *  Locks are taken in id order so two settles cannot deadlock. Isolated in a savepoint like the pair limit. */
+  private async capDaily(tx: Tx, seats: (string | null)[]) {
+    try {
+      await tx.query(`SAVEPOINT pvp_cap`);
+      for (const id of (seats.filter(Boolean) as string[]).sort()) {
+        await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, ['pvp-cap:' + id]);
+        const n = (await tx.query<any>(`SELECT count(*)::int c FROM pvp_match_players p JOIN pvp_matches m ON m.id=p.match_id
+          WHERE p.player_id=$1::uuid AND p.reward_points>0 AND (m.ended_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [id])).rows[0].c;
+        if (n >= ECONOMY.maxRewardedPerDay) seats[seats.indexOf(id)] = null;
+      }
+      await tx.query(`RELEASE SAVEPOINT pvp_cap`);
+    } catch (e) {
+      console.error('pvp daily cap not evaluated', e);
+      try { await tx.query(`ROLLBACK TO SAVEPOINT pvp_cap`); await tx.query(`RELEASE SAVEPOINT pvp_cap`); } catch { /* transaction already unusable */ }
+    }
   }
 
   /** Writes the persistent match record (pvp_matches + pvp_match_players). Runs once per match, inside the settle transaction (guarded by meta.rewarded
