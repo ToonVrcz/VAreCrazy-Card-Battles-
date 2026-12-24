@@ -1241,10 +1241,12 @@ function rtnWire(){const b=$('#rtna'),a=RTN.act;if(!b||!a)return;b.onclick=()=>{
  case'mission':case'login':clearRoom();missions();break;case'story':clearRoom();storyEntry();break;case'tutorial':clearRoom();tutMenu();break;case'deck':clearRoom();deckList();break;
  case'replay':closeM();if(typeof REPLAY==='function')REPLAY();break;default:{const x=$('#again');if(x)x.click()}}}}
 /* One-time welcome reward for the first bot win (server caps it at one per profile). */
-async function firstWinClaim(){try{if(localStorage.getItem('vcz_fw')==='1')return}catch(e){return}
- try{const r=await API('/first-win',{method:'POST'});ME.points=(+ME.points||0)+(+r.points||0);try{localStorage.setItem('vcz_fw','1')}catch(e){}track('next_action_selected',{action:'first_win_reward'});
-  const h=document.querySelector('#md .govr h2');if(h)h.insertAdjacentHTML('afterend','<p style="color:#ffd54a;margin:2px">🎁 รางวัลชนะครั้งแรก +'+(+r.points)+' Point</p>')}
- catch(e){if(/แล้ว/.test(e.message))try{localStorage.setItem('vcz_fw','1')}catch(e2){}}}
+/* The result screen is redrawn several times: ask once (FWP = request in flight) and put the line back on every redraw of that game (FWH). */
+let FWP=null,FWH=null;
+const fwLine=()=>{const h=document.querySelector('#md .govr h2');if(h&&FWH&&FWH.k===BKEY&&!document.querySelector('#fwl'))h.insertAdjacentHTML('afterend','<p id="fwl" style="color:#ffd54a;margin:2px">🎁 รางวัลชนะครั้งแรก +'+(+FWH.n)+' Point</p>')};
+function firstWinClaim(){fwLine();if(FWP)return FWP;try{if(localStorage.getItem('vcz_fw')==='1')return Promise.resolve()}catch(e){return Promise.resolve()}
+ const k=BKEY;FWP=(async()=>{try{const r=await API('/first-win',{method:'POST'});ME.points=(+ME.points||0)+(+r.points||0);try{localStorage.setItem('vcz_fw','1')}catch(e){}track('next_action_selected',{action:'first_win_reward'});FWH={k,n:+r.points};fwLine()}
+ catch(e){if(/แล้ว/.test(e.message))try{localStorage.setItem('vcz_fw','1')}catch(e2){}}finally{FWP=null}})();return FWP}
 function nxsHtml(on){if(!on)return'';let seenRec=true;try{seenRec=localStorage.getItem(RCK)==='1'}catch(e){}
  const items=[];if(bgN()<=1||PM()==='guide')items.push('<li>⚔ <b>สรุปเกมแรก:</b> ดาเมจ = ATK ของผู้โจมตี − DEF ของเป้า (อย่างน้อย 1) และเป้าที่รอดจะสวนกลับ · ศัตรูโจมตีเราได้ในเทิร์นของเขา ดังนั้นอย่าให้ตัวเลือดน้อยอยู่หน้าสุด</li>');if(ME&&ME.ok&&!seenRec)items.push('<li>🔑 <b>บัญชีนี้ผูกกับเบราว์เซอร์นี้</b> ถ้าล้างข้อมูลหรือเปลี่ยนเครื่อง Point และการ์ดจะหาย — <button id="nxr" class="g" style="padding:3px 10px">บันทึกรหัสกู้คืน</button></li>');
  if(ME&&ME.ok&&!ON){const pt=+ME.points||0;items.push('<li>🎯 <b>เป้าหมาย:</b> คุณมี '+esc(pt)+' Point — เอาไปซื้อการ์ดมาเสริมเด็ค แล้วไปแข่งอันดับ <button id="nxg1" class="g" style="padding:3px 10px">ไปร้านค้า</button>'+(document.body.classList.contains('storyon')?' <button id="nxg2" style="padding:3px 10px">ดวลบอทรับ Point</button>':'')+'</li>')}

@@ -19,7 +19,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.fill('#sup input[data-f=amount]', '15'); await p.dispatchEvent('#sup input[data-f=amount]', 'change');
     await p.click('#supadd'); ok('add row', (await p.locator('#sup [data-i]').count()) === 2);
     await p.selectOption('#sup [data-i="1"] select[data-f=op]', 'draw'); ok('op change re-renders params (draw has no stat)', (await p.locator('#sup [data-i="1"] select[data-f=stat]').count()) === 0);
-    await p.click('#supsave'); await p.waitForSelector('#sup');
+    await Promise.all([p.waitForResponse(r => /\/cards\/[^/]+$/.test(r.url()) && r.request().method() === 'GET'), p.click('#supsave')]); await p.waitForTimeout(800);
     ok('saved and reloaded: amount 15 and 2 ops', (await p.inputValue('#sup input[data-f=amount]')) === '15' && (await p.locator('#sup [data-i]').count()) === 2);
     // invalid: unknown chain is rejected with a message, nothing saved
     await p.fill('#sup input[data-f=link]', 'no-such-chain'); await p.dispatchEvent('#sup input[data-f=link]', 'change');

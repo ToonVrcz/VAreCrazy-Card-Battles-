@@ -17,12 +17,15 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.click('button[data-nk=sd]'); await p.waitForSelector('#app .card, #app p');
     const t = await p.innerText('#app');
     ok('page lists the two official decks', /ละลายเกาะ/.test(t) && /หลุมพลาง/.test(t) && (t.match(/ทางการ/g) || []).length >= 2, t.slice(0, 80).replace(/\n/g, ' '));
-    await p.locator('.card', { hasText: 'ละลายเกาะ' }).locator('button[data-a=vis]').click(); await p.waitForTimeout(600);
-    ok('hide marks the deck as hidden', /ซ่อนอยู่/.test(await p.innerText('#app')));
+    // older official decks stay in the list as hidden rows: act on the one that is public now, and compare counts
+    const nPublic = async () => (await (await fetch(BASE + '/api/play/decks/shared')).json()).length, before = await nPublic();
+    const cards = p.locator('.card', { hasText: 'ละลายเกาะ' }); let at = 0; while (at < await cards.count() - 1 && /ซ่อนอยู่/.test(await cards.nth(at).innerText())) at++;
+    await cards.nth(at).locator('button[data-a=vis]').click(); await p.waitForTimeout(600);
+    ok('hide marks the deck as hidden', /ซ่อนอยู่/.test(await cards.nth(at).innerText()));
     const pub = await (await fetch(BASE + '/api/play/decks/shared')).json();
-    ok('hidden deck disappears from the player list', pub.length === 1, 'n=' + pub.length);
-    await p.locator('.card', { hasText: 'ละลายเกาะ' }).locator('button[data-a=vis]').click(); await p.waitForTimeout(600);
-    ok('show again restores it', !/ซ่อนอยู่/.test(await p.innerText('#app')) && (await (await fetch(BASE + '/api/play/decks/shared')).json()).length === 2);
+    ok('hidden deck disappears from the player list', pub.length === before - 1, 'n=' + pub.length);
+    await cards.nth(at).locator('button[data-a=vis]').click(); await p.waitForTimeout(600);
+    ok('show again restores it', !/ซ่อนอยู่/.test(await cards.nth(at).innerText()) && (await nPublic()) === before);
     await p.screenshot({ path: '/tmp/admin-sd.png' });
     ok('no page errors', errs.length === 0, errs.join(' | '));
   } finally { await br.close(); srv.kill(); }

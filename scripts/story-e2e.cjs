@@ -29,7 +29,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.evaluate(() => storyHome()); await p.waitForSelector('#stv .stm-hero', { timeout: 20000 });
     ok('story select lists Follow You', /Follow You/.test(await p.innerText('#stv')));
     await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/story-home-l.png' }); await p.setViewportSize({ width: 393, height: 727 }); await p.waitForTimeout(300);
-    await p.click('#stv .stm-hero .stm-pri'); await p.waitForSelector('#stv.scene', { timeout: 20000 });
+    await p.click('#stv .stm-hero button[aria-label^="เล่นเรื่อง"]'); await p.waitForSelector('#stv.scene', { timeout: 20000 });
     await p.waitForTimeout(600); await p.screenshot({ path: '/tmp/story-portrait.png' });
     let taps = 0; for (; taps < 80 && !(await p.locator('#stv .stv-panel').count()); taps++) { await p.locator('#stv').click({ position: { x: 150, y: 300 } }); await p.waitForTimeout(40); }
     ok('tapping through the opening reaches Battle Briefing', await p.locator('#stv .stm-steps').count() === 1, taps + ' taps');
@@ -44,10 +44,9 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     ok('battle UI appears', await p.evaluate(() => document.body.classList.contains('ingame')));
     await p.evaluate(() => OA('/' + ON.code + '/leave', { method: 'POST' })); await p.waitForSelector('.govr', { timeout: 20000 });
     const t = await p.innerText('#md');
-    ok('after resigning: defeat, retry offered, no rematch', /แพ้/.test(t) && /ลองใหม่/.test(t) && !/เล่นอีกรอบ|Rematch/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
+    ok('after resigning the opening duel: defeat, the story goes on, no rematch', /แพ้/.test(t) && /ไปต่อ/.test(t) && !/เล่นอีกรอบ|Rematch/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
     await p.screenshot({ path: '/tmp/story-end.png' });
-    await p.click('text=ลองใหม่'); await p.waitForSelector('.stm-confirm', { timeout: 20000 }); ok('retry goes back through Deck Preparation (no instant restart)', !(await p.evaluate(() => document.body.classList.contains('ingame'))));
-    await p.click('.stm-confirm'); await p.click('#stv .stm-acts button:has-text("ท้าดวล")'); await p.waitForSelector('#nx', { timeout: 30000 }); ok('retry starts a new duel after confirm', true);
+    await p.click('#md >> text=ไปต่อ'); await p.waitForSelector('#stv.scene', { timeout: 20000 }); ok('the next scene opens', !(await p.evaluate(() => document.body.classList.contains('ingame'))));
     // hub -> quest -> briefing -> deck prep with the player deck
     await p.evaluate(() => { stLeave(); return storyOpen('follow-you'); }); await p.waitForSelector('#stv');
     await p.evaluate(() => { const nodes = STV.script.chapters[0].nodes, n = nodes.findIndex(x => x.kind === 'hub'); STV.cur = { c: 0, n, i: 0 }; storyStep(); }); await p.waitForSelector('.stm-mk');
@@ -81,7 +80,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     const rec = await p.innerText('.stm-drawer'); ok('battle records tab renders real data or an honest empty/unavailable state (never fake numbers)', /ยังไม่มีการต่อสู้|ชนะ \d+|โหลดสถิติไม่ได้/.test(rec), rec.replace(/\s+/g, ' ').slice(0, 100));
     const pos = await p.evaluate(() => { const hub = STV.script.chapters.flatMap(c => c.nodes).find(n => n.kind === 'hub'); return hub.targets.every(t => t.map && t.map.x >= 0 && t.map.x <= 100); });
     ok('hub marker positions come from story data (target.map)', pos === true);
-    const l = await mk({ width: 844, height: 390 }); await l.evaluate(() => storyHome()); await l.waitForSelector('#stv .stm-hero'); await l.click('#stv .stm-hero .stm-pri'); await l.waitForSelector('#stv.scene'); await l.waitForTimeout(600);
+    const l = await mk({ width: 844, height: 390 }); await l.evaluate(() => storyHome()); await l.waitForSelector('#stv .stm-hero'); await l.click('#stv .stm-hero button[aria-label^="เล่นเรื่อง"]'); await l.waitForSelector('#stv.scene'); await l.waitForTimeout(600);
     await l.locator('#stv').click({ position: { x: 300, y: 150 } }); await l.waitForTimeout(300); await l.screenshot({ path: '/tmp/story-landscape.png' });
     ok('no horizontal overflow (landscape)', (await l.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0);
     ok('no JS errors', errs.length === 0, errs.join(' | ').slice(0, 300));
