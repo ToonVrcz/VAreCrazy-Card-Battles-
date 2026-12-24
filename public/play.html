@@ -3569,7 +3569,7 @@ async function storyEnd(){
  box.append(stE('h2','',w?'🎉 ชนะ!':'💀 แพ้'));if(d)box.append(stE('p','',w?'คุณเอาชนะ '+d.enemyName+' ได้':d.enemyName+' ชนะไปก่อน'));
  const gst=stE('div','gst');[['เทิร์น',G.turn],['LP คุณ',G.players[0].lp],['LP ศัตรู',G.players[1].lp]].forEach(x=>{const s=stE('span','',x[0]+' ');s.append(stE('b','',String(x[1])));gst.append(s)});box.append(gst);
  const pl=t=>{const p=stE('p','',t);p.style.color='#ffd54a';box.append(p)};
- if(w&&d&&d.pays){if(res.paid>0)pl('🎁 +'+res.paid+' Point');else pl('Point วันนี้เต็มแล้ว (100/100)')}
+ if(w&&d&&d.pays){if(res.paid>0)pl('🎁 +'+res.paid+' Point');else pl('Point จาก Story วันนี้เต็มแล้ว (200/200)')}
  if(w&&res.item&&script)pl('✨ ได้รับ '+stItemName(script,res.item));
  if(w&&res.card)pl(res.card.granted?'🃏 ได้การ์ดรางวัลบอส: '+((BY[res.card.id]||{}).name||res.card.id)+' (เข้าคลังแล้ว)':'🃏 มีการ์ดบอสใบนี้ครบแล้ว ได้ Point คืน +'+res.card.refund);
  if(!w){const p=stE('p','',res.advance?'แม้จะแพ้ เรื่องราวก็ดำเนินต่อไป':'ลองปรับเด็คแล้วสู้ใหม่ได้ ไม่เสียอะไร');p.style.color='#bba';box.append(p)}
