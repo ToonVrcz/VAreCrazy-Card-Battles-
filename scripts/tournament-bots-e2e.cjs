@@ -21,16 +21,17 @@ const PORT = process.env.PORT || 8815, BASE = `http://127.0.0.1:${PORT}`, OUT = 
     await P[0].waitForSelector('#tnv .tn-bots');
     await P[0].locator('#tnv .tn-bots select').selectOption('hard');
     await P[0].getByRole('button', { name: '+ เพิ่มบอท' }).click();
-    await P[0].waitForSelector('#tnv .tn-sx');
+    await P[0].waitForSelector('#tnv .ta-x');
     await P[0].locator('#tnv .tn-bots select').selectOption('random');
     await P[0].getByRole('button', { name: '🤖 เติมที่ว่างด้วยบอท' }).click();
-    await P[0].waitForFunction(() => document.querySelectorAll('#tnv .tn-sx').length === 7);
-    await P[0].locator('#tnv .tn-sx').last().click();
-    await P[0].waitForFunction(() => document.querySelectorAll('#tnv .tn-sx').length === 6);
+    await P[0].waitForFunction(() => document.querySelectorAll('#tnv .ta-x').length === 7);
+    await P[0].locator('#tnv .ta-x').last().click();
+    await P[0].waitForFunction(() => document.querySelectorAll('#tnv .ta-x').length === 6);
     await P[0].locator('#tnv .tn-bots').scrollIntoViewIfNeeded();
     await P[0].screenshot({ path: `${OUT}/bot-1-lobby.png` });
     await P[0].getByRole('button', { name: /พร้อม \(ใช้เด็คนี้\)/ }).click();
     await P[0].getByRole('button', { name: '▶ เริ่มแข่ง' }).click();
+    await P[0].waitForTimeout(2500); await P[0].evaluate(id => tourneyView(id), id); // the first view after the start opens deck prep
     await P[0].waitForSelector('#tnv .tbk .tn-m:not(.tbd)');
     await P[0].locator('#tnv .tbk').evaluate(e => e.scrollIntoView());
     await P[0].screenshot({ path: `${OUT}/bot-2-started.png` });

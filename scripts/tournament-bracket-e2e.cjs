@@ -20,9 +20,10 @@ const PORT = process.env.PORT || 8813, BASE = `http://127.0.0.1:${PORT}`, OUT = 
     for (let i = 1; i < 7; i++) await api(P[i], `/tournaments/${id}/register`, {});
     for (const p of P) await p.evaluate(id => API(`/tournaments/${id}/checkin`, { method: 'POST', body: JSON.stringify({ deck: deckIdsOrStarter(), evo: [] }) }), id);
     await P[0].evaluate(id => tourneyView(id), id);
-    await P[0].waitForSelector('#tnv .tbk');
+    await P[0].waitForSelector('#tnv .ta-lobby');
     await P[0].screenshot({ path: `${OUT}/1-lobby.png` });
     await P[0].getByRole('button', { name: '▶ เริ่มแข่ง' }).click();
+    await P[0].waitForTimeout(2500); await P[0].evaluate(id => tourneyView(id), id); // the first view after the start opens deck prep
     await P[0].waitForSelector('#tnv .tbk .tn-m:not(.tbd)');
     await P[0].locator('#tnv .tbk').scrollIntoViewIfNeeded();
     await P[0].screenshot({ path: `${OUT}/2-started.png` });
@@ -40,10 +41,10 @@ const PORT = process.env.PORT || 8813, BASE = `http://127.0.0.1:${PORT}`, OUT = 
     }
     const end = await api(P[0], `/tournaments/${id}`, null);
     await P[0].evaluate(id => tourneyView(id), id);
-    await P[0].waitForSelector('#tnv .tbk-champ');
+    await P[0].waitForSelector('#tnv .ta-champ.won, #tnv .ta-win');
     await P[0].locator('#tnv .tbk').evaluate(e => e.scrollIntoView());
     await P[0].screenshot({ path: `${OUT}/3-champion.png` });
-    const champ = await P[0].locator('#tnv .tbk-champ b').textContent();
+    const champ = await P[0].locator('#tnv .ta-champ.won b, #tnv .ta-win h2').first().textContent();
     // layout of a full 32 bracket: fake data through the real renderer
     for (const [name, vp] of [['4-32p-phone', { width: 844, height: 390 }], ['5-32p-pc', { width: 1600, height: 900 }]]) {
       await P[1].setViewportSize(vp);

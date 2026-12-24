@@ -15,12 +15,13 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       let m = await noRight(); ok(`${w}: collection has no sideways scroll`, m && m.sw <= m.cw + 2, JSON.stringify(m));
       ok(`${w}: collection side panel shows detail + Signature`, (await p.textContent('#sp')).includes('Signature') && (await p.$$('#sp img')).length >= 2);
       ok(`${w}: collection grid is not pairs-stacked`, (await p.$$('.cgs')).length === 0);
+      await p.evaluate(() => { localStorage.setItem('vcz_bg', '3'); }); // advanced categories open after 3 bot games
       await p.evaluate(() => deckEditor({ id: null, name: 't', cards: [], evo: [] })); await p.waitForSelector('#dl .dcg'); await p.waitForTimeout(500);
       m = await noRight(); ok(`${w}: deck builder has no sideways scroll`, m && m.sw <= m.cw + 2, JSON.stringify(m));
       ok(`${w}: deck builder shows side panel`, !!(await p.$('#sp .spt')));
       ok(`${w}: Signature tiles hidden from main list`, await p.evaluate(() => [...document.querySelectorAll('#dl .dcg')].every(x => !BY[x.dataset.id].support)));
       const sid = await p.evaluate(() => { const s = DEFS.find(x => x.support); return s.id });
-      await p.evaluate(id => { document.querySelector('[data-t="sig"]').click() }, sid); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector('#dty [data-k="sig"]').click()); // filters are folded on wide screens await p.waitForTimeout(300);
       const dis = await p.evaluate(id => { const t = document.querySelector('#dl [data-id="' + id + '"] [data-p]'); return t && t.disabled }, sid);
       ok(`${w}: unowned Signature cannot be added to a deck`, dis === true);
       const pr = await p.evaluate(id => deckProblem(Array(40).fill(id).map((x, i) => i < 3 ? id : DEFS.find(c => c.type === 'character' && c.level === 15).id)), sid);
