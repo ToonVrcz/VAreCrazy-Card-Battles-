@@ -75,7 +75,7 @@ export class Rooms {
       if (sig.length) {
         if (!pid) throw new AppError(401, 'การ์ด Signature ต้องมีโปรไฟล์ผู้เล่นและซื้อจากร้านค้าก่อน');
         const inv = await this.eco.inventory(pid), need = new Map<string, number>(); for (const id of sig) need.set(id, (need.get(id) ?? 0) + 1);
-        for (const [id, n] of need) if ((inv.get(id) ?? 0) < n) throw new AppError(400, `ยังมี ${byId.get(id)!.name} ไม่ครบ ${n} ใบ (ซื้อได้ที่ร้านค้า)`);
+        for (const [id, n] of need) if (!scripted && (inv.get(id) ?? 0) < n) throw new AppError(400, `ยังมี ${byId.get(id)!.name} ไม่ครบ ${n} ใบ (ซื้อได้ที่ร้านค้า)`);
       } }
     if (evo !== undefined && evo !== null) {
       if (!pid) throw new AppError(401, 'ต้องมีโปรไฟล์ผู้เล่นถึงจะใช้เด็คอีโวได้');

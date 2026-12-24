@@ -1,0 +1,1184 @@
+{
+ "id": "lalaping",
+ "title": "LALAPING",
+ "subtitle": "แสงแห่งเมืองคริสตัล",
+ "cover": "cover-square",
+ "items": [
+  {
+   "id": "courage",
+   "name": "เศษแห่งความกล้า"
+  },
+  {
+   "id": "faith",
+   "name": "เศษแห่งศรัทธา"
+  },
+  {
+   "id": "joy",
+   "name": "เศษแห่งความสุข"
+  },
+  {
+   "id": "sincerity",
+   "name": "เศษแห่งความจริงใจ"
+  },
+  {
+   "id": "patience",
+   "name": "เศษแห่งความอดทน"
+  }
+ ],
+ "duels": [
+  {
+   "id": "lp-opening-feaw",
+   "enemyName": "FEAW THE NECRO",
+   "enemyCard": "LEON-S-KENNEDY-015",
+   "deck": [
+    "1GOKU-015",
+    "1GOKU-015",
+    "1GOKU-015",
+    "ASUNA-015",
+    "ASUNA-015",
+    "ASUNA-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "LEON-S-KENNEDY-015",
+    "LEON-S-KENNEDY-015",
+    "LEON-S-KENNEDY-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "SPL-005",
+    "SPL-007",
+    "SPL-011",
+    "SPL-043",
+    "SPL-043",
+    "SPL-043",
+    "SPL-052",
+    "SPL-053",
+    "SPL-053",
+    "SPL-054",
+    "SPL-056",
+    "SPL-056",
+    "SPL-057",
+    "TRP-009",
+    "TRP-016",
+    "TRP-016",
+    "TRP-016",
+    "TRP-020",
+    "TRP-024",
+    "TRP-032",
+    "TRP-040",
+    "TRP-053",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015"
+   ],
+   "level": "easy",
+   "pays": false,
+   "playerDeck": [
+    "LALAPING-015",
+    "LALAPING-015",
+    "LALAPING-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "1GOKU-015",
+    "1GOKU-015",
+    "1GOKU-015",
+    "PKXCY-015",
+    "PKXCY-015",
+    "PKXCY-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-044",
+    "SPL-044",
+    "SPL-020",
+    "SPL-020",
+    "SPL-020",
+    "SPL-056",
+    "SPL-056",
+    "SPL-052",
+    "SPL-058",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-001",
+    "TRP-040",
+    "SPL-053",
+    "SPL-054",
+    "SPL-054"
+   ]
+  },
+  {
+   "id": "lp-thomas",
+   "enemyName": "THOMAS",
+   "enemyCard": "THOMAS-015",
+   "deck": [
+    "THOMAS-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "SPL-034",
+    "SPL-034",
+    "SPL-036",
+    "SPL-036",
+    "SPL-036",
+    "TRP-025"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "courage"
+  },
+  {
+   "id": "lp-smile",
+   "enemyName": "SMILE",
+   "enemyCard": "SMILE-015",
+   "deck": [
+    "SMILE-015",
+    "SMILE-015",
+    "SMILE-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-021",
+    "TRP-021",
+    "SPL-037",
+    "SPL-037",
+    "SPL-037",
+    "TRP-026"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "faith"
+  },
+  {
+   "id": "lp-taimam",
+   "enemyName": "ท้ายแมม อิตาลี่",
+   "enemyCard": "THAI32-015",
+   "deck": [
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-023",
+    "TRP-023",
+    "SPL-044",
+    "SPL-044",
+    "SPL-044",
+    "TRP-033"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "joy"
+  },
+  {
+   "id": "lp-wendywendie",
+   "enemyName": "WENDYWENDIE",
+   "enemyCard": "WENDYWENDIE-015",
+   "deck": [
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "WENDYWENDIE-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "BAM-015",
+    "BAM-015",
+    "BAM-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-024",
+    "TRP-024",
+    "SPL-041",
+    "SPL-041",
+    "SPL-041",
+    "TRP-030"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "sincerity"
+  },
+  {
+   "id": "lp-skymoon",
+   "enemyName": "SkyMoon",
+   "enemyCard": "SKYMOON-015",
+   "deck": [
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "SKYMOON-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "BAM-015",
+    "BAM-015",
+    "BAM-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "SPL-030",
+    "SPL-030",
+    "SPL-040",
+    "SPL-040",
+    "SPL-040",
+    "TRP-029"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "patience"
+  },
+  {
+   "id": "lp-final-feaw",
+   "enemyName": "FEAW THE NECRO",
+   "enemyCard": "LEON-S-KENNEDY-015",
+   "deck": [
+    "LEON-S-KENNEDY-015",
+    "LEON-S-KENNEDY-015",
+    "LEON-S-KENNEDY-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "DNMAN-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-016",
+    "TRP-016",
+    "SPL-043",
+    "SPL-043",
+    "SPL-043",
+    "TRP-032"
+   ],
+   "level": "hard",
+   "pays": true,
+   "bonusLp": 100,
+   "bonusDraw": 2
+  }
+ ],
+ "chapters": [
+  {
+   "id": "lp-c1",
+   "title": "ตอนที่ 1: คืนที่แสงดับ",
+   "nodes": [
+    {
+     "kind": "scene",
+     "img": "op-01",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "ทุกปี ชาวเมืองคริสตัลจะมารวมตัวกันใต้คริสตัลใหญ่ แสงของมันรักษาผู้คนในเมืองนี้มานานแสนนาน"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-02",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "เรียบร้อย! ไม่เจ็บแล้วใช่ไหม? คราวหน้าวิ่งช้าๆ หน่อยนะ",
+       "portrait": "portrait-lalaping"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "LALAPING คือผู้ดูแลแสงนั้น แต่เธอยังเป็นเพียงนักบวชฝึกหัด"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-03",
+     "lines": [
+      {
+       "who": "ชาวเมือง",
+       "text": "หมอกนั่นมันอะไรกัน...มีคนเดินอยู่ข้างใน!"
+      },
+      {
+       "who": "LALAPING",
+       "text": "ทุกคนเข้าไปในวิหารก่อน! ตรงนี้ฉันจัดการเอง!",
+       "portrait": "portrait-lalaping"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-04",
+     "lines": [
+      {
+       "who": "FEAW THE NECRO",
+       "text": "ข้าไม่ได้มาทำร้ายใคร ข้าแค่ต้องการแสงนั้น",
+       "portrait": "portrait-feaw"
+      },
+      {
+       "who": "LALAPING",
+       "text": "ถ้าไม่มีแสงนี้ คนป่วยในเมืองจะเป็นยังไง ฉันให้ไม่ได้หรอก!",
+       "portrait": "portrait-lalaping"
+      },
+      {
+       "who": "FEAW THE NECRO",
+       "text": "เช่นนั้นก็หลีกไป นักบวชฝึกหัด",
+       "portrait": "portrait-feaw"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "lp-opening-feaw"
+    },
+    {
+     "kind": "scene",
+     "img": "op-05",
+     "lines": [
+      {
+       "who": "FEAW THE NECRO",
+       "text": "ฝีมือดีกว่าที่คิด แต่เจ้าปกป้องมันได้ไม่ตลอดหรอก",
+       "portrait": "portrait-feaw"
+      },
+      {
+       "who": "LALAPING",
+       "text": "ไม่นะ...คริสตัล!",
+       "portrait": "portrait-lalaping"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "คริสตัลแตกเป็นห้าชิ้น กระจายไปคนละทิศ FEAW คว้าไว้ได้เพียงแสงที่หลงเหลือ แล้วหายไปในหมอก"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-06",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "ฉันยิ้มให้ทุกคนมาตลอด แต่ตอนนี้...ฉันไม่รู้จะยิ้มยังไงแล้ว",
+       "portrait": "portrait-lalaping"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-07",
+     "lines": [
+      {
+       "who": "Follow You",
+       "text": "เจ้าเคยมอบลูกแก้วให้ข้าในวันที่ข้าไม่เหลืออะไร วันนี้ข้ามาคืนน้ำใจนั้น",
+       "portrait": "portrait-follow-you"
+      },
+      {
+       "who": "LALAPING",
+       "text": "Follow You! ตัวโตขึ้นตั้งเยอะเลย!",
+       "portrait": "portrait-lalaping"
+      },
+      {
+       "who": "ผู้เล่น",
+       "text": "เราเห็นแสงของเมืองดับไปจากบนเขา เลยรีบมา ให้เราช่วยนะ"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-08",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "เศษคริสตัลยังเรียกหากันอยู่! ถ้ารวบรวมครบห้าชิ้น แสงอาจกลับมาได้",
+       "portrait": "portrait-lalaping"
+      },
+      {
+       "who": "Follow You",
+       "text": "แสงในวิหารเหลืออีกไม่นาน เราต้องไปถึงก่อนหมอกของมัน",
+       "portrait": "portrait-follow-you"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-09",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "ฉันจะเอาแสงกลับมาให้ทุกคน รอฉันก่อนนะ!",
+       "portrait": "portrait-lalaping"
+      },
+      {
+       "who": "ผู้เล่น",
+       "text": "งั้นออกเดินทางกันเลย!"
+      }
+     ]
+    },
+    {
+     "kind": "hub",
+     "prompt": "จะไปตามหาเศษไหนก่อนดี?",
+     "targets": [
+      {
+       "id": "thomas",
+       "label": "THOMAS",
+       "map": {
+        "x": 16,
+        "y": 26
+       },
+       "card": "THOMAS-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "thomas-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "แสงแรกพามาถึงหมู่บ้านที่ไฟไม่เคยมอด ชายคนหนึ่งยืนอยู่กลางเปลวเพลิง"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "thomas-02",
+         "lines": [
+          {
+           "who": "LALAPING",
+           "text": "THOMAS! แผลที่ไหล่หายดีแล้วใช่ไหม?",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "THOMAS",
+           "text": "เธอเคยดึงฉันออกจากกองไฟ ฉันไม่เคยลืม เพราะแบบนั้นฉันถึงให้เศษนี้ไม่ได้",
+           "portrait": "portrait-thomas"
+          },
+          {
+           "who": "THOMAS",
+           "text": "ใครถือมัน หมอกจะตามล่าคนนั้น ถ้าจะเอาไป ก็พิสูจน์ก่อนว่าพวกเธอรอดได้",
+           "portrait": "portrait-thomas"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "thomas-03",
+         "lines": [
+          {
+           "who": "THOMAS",
+           "text": "ฉันไม่ออมมือให้ผู้มีพระคุณหรอกนะ!",
+           "portrait": "portrait-thomas"
+          }
+         ]
+        }
+       ],
+       "duel": "lp-thomas",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "thomas-04",
+         "lines": [
+          {
+           "who": "THOMAS",
+           "text": "...ครั้งนี้เธอไม่ต้องให้ฉันห่วงแล้วสินะ เอาไป",
+           "portrait": "portrait-thomas"
+          },
+          {
+           "who": "LALAPING",
+           "text": "ขอบคุณนะ ที่กลัวแทนฉันมาตลอด",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับเศษแห่งความกล้า"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "smile",
+       "label": "SMILE",
+       "map": {
+        "x": 83,
+        "y": 28
+       },
+       "card": "SMILE-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "smile-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ภายในวิหารสายน้ำ เศษคริสตัลลอยอยู่ในฟองน้ำที่ไม่มีวันแตก"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "smile-02",
+         "lines": [
+          {
+           "who": "SMILE",
+           "text": "เธอรักษาทุกคนที่ขอ LALAPING แล้วใครรักษาเธอล่ะ?",
+           "portrait": "portrait-smile"
+          },
+          {
+           "who": "LALAPING",
+           "text": "ฉันไม่เป็นไรหรอก! แค่ทุกคนยิ้มได้ก็พอแล้ว",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "SMILE",
+           "text": "นั่นแหละที่ฉันไม่เห็นด้วย ศรัทธาที่ลืมตัวเอง สักวันจะแตกเหมือนคริสตัลนั่น",
+           "portrait": "portrait-smile"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "smile-03",
+         "lines": [
+          {
+           "who": "SMILE",
+           "text": "แสดงให้ฉันเห็นสิ ว่าเธอยอมให้คนอื่นช่วยเป็นแล้ว!",
+           "portrait": "portrait-smile"
+          }
+         ]
+        }
+       ],
+       "duel": "lp-smile",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "smile-04",
+         "lines": [
+          {
+           "who": "SMILE",
+           "text": "เธอไม่ได้สู้คนเดียวจริงๆ ด้วย รับไปเถอะ แล้วพักบ้างนะ",
+           "portrait": "portrait-smile"
+          },
+          {
+           "who": "LALAPING",
+           "text": "เราเชื่อคนละแบบ แต่ฉันดีใจที่ได้ฟังเธอ",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับเศษแห่งศรัทธา"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "taimam",
+       "label": "ท้ายแมม อิตาลี่",
+       "map": {
+        "x": 17,
+        "y": 66
+       },
+       "card": "THAI32-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "taimam-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "หน้าประตูศักดิ์สิทธิ์ที่ควรเงียบสงบ กลับมีกลิ่นพิซซ่าลอยมาแต่ไกล"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "taimam-02",
+         "lines": [
+          {
+           "who": "ท้ายแมม อิตาลี่",
+           "text": "หยุด! ใครจะผ่านประตูนี้ต้องกินก่อน! สีหน้าแบบนั้นใช้ไม่ได้เลย!",
+           "portrait": "portrait-taimam"
+          },
+          {
+           "who": "LALAPING",
+           "text": "แต่พวกเรารีบ คนในเมืองกำลังรออยู่...",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ท้ายแมม อิตาลี่",
+           "text": "ยิ่งรีบยิ่งต้องกิน! แล้วก็มาดวลกันสักตา คนที่ลืมสนุกถือเศษนี้ไม่ได้หรอก!",
+           "portrait": "portrait-taimam"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "taimam-03",
+         "lines": [
+          {
+           "who": "ท้ายแมม อิตาลี่",
+           "text": "อาหารอร่อย อารมณ์ดี ไพ่ก็มาดี! เริ่มเลย!",
+           "portrait": "portrait-taimam"
+          }
+         ]
+        }
+       ],
+       "duel": "lp-taimam",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "taimam-04",
+         "lines": [
+          {
+           "who": "ท้ายแมม อิตาลี่",
+           "text": "นั่นไง หัวเราะได้แล้ว! เศษนี้ส่องแสงเพราะเธอเลยนะ",
+           "portrait": "portrait-taimam"
+          },
+          {
+           "who": "LALAPING",
+           "text": "ฉันลืมไปเลย ว่ายิ้มเพราะมีความสุขจริงๆ มันเป็นแบบนี้",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับเศษแห่งความสุข"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "wendywendie",
+       "label": "WENDYWENDIE",
+       "map": {
+        "x": 50,
+        "y": 78
+       },
+       "card": "WENDYWENDIE-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "wendy-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ในตลาดที่ทุกอย่างมีราคา เศษคริสตัลถูกวางขายอยู่บนผ้ากำมะหยี่"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "wendy-02",
+         "lines": [
+          {
+           "who": "WENDYWENDIE",
+           "text": "ของแท้จากเมืองคริสตัล! เจ้าของเก่าร้องไห้แทบขาดใจเลยนะ!",
+           "portrait": "portrait-wendywendie"
+          },
+          {
+           "who": "LALAPING",
+           "text": "เจ้าของเก่าคือฉันเอง แล้วฉันก็ร้องไห้จริงๆ ด้วย",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "WENDYWENDIE",
+           "text": "...เธอนี่ ไม่คิดจะโกหกต่อราคาหน่อยเหรอ?",
+           "portrait": "portrait-wendywendie"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "wendy-03",
+         "lines": [
+          {
+           "who": "WENDYWENDIE",
+           "text": "เอางี้ ชนะฉันได้ก็เอาไปฟรี แต่ฉันโกงเก่งนะ บอกไว้ก่อน!",
+           "portrait": "portrait-wendywendie"
+          }
+         ]
+        }
+       ],
+       "duel": "lp-wendywendie",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "wendy-04",
+         "lines": [
+          {
+           "who": "WENDYWENDIE",
+           "text": "โกงแล้วยังแพ้อีก! เอาไปเลย ถือว่าฉันจ่ายค่าความซื่อของเธอ",
+           "portrait": "portrait-wendywendie"
+          },
+          {
+           "who": "LALAPING",
+           "text": "เห็นไหม พูดความจริงก็ได้ของคืนเหมือนกัน!",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับเศษแห่งความจริงใจ"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "skymoon",
+       "label": "SkyMoon",
+       "map": {
+        "x": 83,
+        "y": 66
+       },
+       "card": "SKYMOON-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "skymoon-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "เสียงค้อนดังก้องทั้งป่า จังหวะเดิมไม่เคยเปลี่ยนแม้แต่ครั้งเดียว"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "skymoon-02",
+         "lines": [
+          {
+           "who": "SkyMoon",
+           "text": "ข้าตีมันมาสามวันแล้ว ไม่บุบสักนิด ของดีจริงๆ!",
+           "portrait": "portrait-skymoon"
+          },
+          {
+           "who": "LALAPING",
+           "text": "ลุงคะ นั่นหัวใจของเมืองหนูนะ อย่าตีแรงสิ!",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "SkyMoon",
+           "text": "ฮ่าๆ! งั้นมาดูกันว่าเจ้าแกร่งเท่ามันไหม",
+           "portrait": "portrait-skymoon"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "skymoon-03",
+         "lines": [
+          {
+           "who": "SkyMoon",
+           "text": "เหล็กดีต้องผ่านไฟ คนดีก็เหมือนกัน!",
+           "portrait": "portrait-skymoon"
+          }
+         ]
+        }
+       ],
+       "duel": "lp-skymoon",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "skymoon-04",
+         "lines": [
+          {
+           "who": "SkyMoon",
+           "text": "เจ้าผ่านไฟแล้ว เมื่อได้ครบห้าชิ้น จุดไฟเรียกข้า ข้าจะไปหลอมให้เอง",
+           "portrait": "portrait-skymoon"
+          },
+          {
+           "who": "LALAPING",
+           "text": "สัญญานะคะ!",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้รับเศษแห่งความอดทน"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "interludes": [
+      {
+       "at": 1,
+       "scenes": [
+        {
+         "kind": "scene",
+         "img": "camp-01",
+         "lines": [
+          {
+           "who": "LALAPING",
+           "text": "ตอนนั้นเธอยังตัวเท่านี้เองนะ อุ้มได้ด้วย!",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "Follow You",
+           "text": "...เรื่องนั้นไม่ต้องพูดถึงก็ได้",
+           "portrait": "portrait-follow-you"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "at": 3,
+       "scenes": [
+        {
+         "kind": "scene",
+         "img": "camp-02",
+         "lines": [
+          {
+           "who": "Follow You",
+           "text": "หมอกตามมาทันแล้ว อยู่หลังข้าไว้!",
+           "portrait": "portrait-follow-you"
+          },
+          {
+           "who": "LALAPING",
+           "text": "เดี๋ยวก่อน...คนในหมอกพวกนั้น เขากำลังร้องไห้อยู่",
+           "portrait": "portrait-lalaping"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "camp-03",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "ครบแล้ว! กลับบ้านกันเถอะ ทุกคนรออยู่",
+       "portrait": "portrait-lalaping"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lp-c2",
+   "title": "ตอนที่ 2: แสงสำหรับทุกคน",
+   "nodes": [
+    {
+     "kind": "scene",
+     "img": "c2-01",
+     "lines": [
+      {
+       "who": "SkyMoon",
+       "text": "ไฟของข้าหลอมได้แค่รูปทรง ส่วนแสงข้างในต้องเป็นเจ้า",
+       "portrait": "portrait-skymoon"
+      },
+      {
+       "who": "LALAPING",
+       "text": "ความกล้า ศรัทธา ความสุข ความจริงใจ ความอดทน...ฉันจำได้หมดแล้ว",
+       "portrait": "portrait-lalaping"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-02",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "คริสตัลค่อยๆ ประสานเข้าหากัน และแสงของมันเลือกเธอเป็น Bishop แห่งเมืองคริสตัล"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-03",
+     "lines": [
+      {
+       "who": "FEAW THE NECRO",
+       "text": "ขอบใจที่ซ่อมมันให้ ทีนี้ข้าจะได้พาพวกเขากลับมาเสียที",
+       "portrait": "portrait-feaw"
+      },
+      {
+       "who": "LALAPING",
+       "text": "พวกเขา...คือใครเหรอ?",
+       "portrait": "portrait-lalaping-bishop"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-04",
+     "lines": [
+      {
+       "who": "FEAW THE NECRO",
+       "text": "คนในหมู่บ้านข้า ไม่มีนักบวชคนไหนมาทัน ข้าทำได้แค่ไม่ปล่อยมือพวกเขา",
+       "portrait": "portrait-feaw"
+      },
+      {
+       "who": "Follow You",
+       "text": "เจ้ารั้งพวกเขาไว้เพราะรัก แต่พวกเขากำลังเจ็บปวด",
+       "portrait": "portrait-follow-you"
+      },
+      {
+       "who": "FEAW THE NECRO",
+       "text": "เงียบ! แสงนั้นจะชุบชีวิตทุกคนได้!",
+       "portrait": "portrait-feaw"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-05",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "ฉันจะไม่ให้แสงนี้กับคุณ แต่ฉันก็จะไม่ทิ้งพวกเขาเหมือนกัน!",
+       "portrait": "portrait-lalaping-bishop"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "lp-final-feaw"
+    },
+    {
+     "kind": "scene",
+     "img": "c2-06",
+     "lines": [
+      {
+       "who": "FEAW THE NECRO",
+       "text": "ข้าแค่...ไม่อยากให้ใครลืมพวกเขา",
+       "portrait": "portrait-feaw"
+      },
+      {
+       "who": "LALAPING",
+       "text": "งั้นบอกชื่อพวกเขาให้ฉันฟังสิ ทุกคนเลย",
+       "portrait": "portrait-lalaping-bishop"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-07",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "FEAW เอ่ยชื่อทีละคน และทุกชื่อก็กลายเป็นแสง LALAPING ในร่าง Saint Bishop ส่งพวกเขากลับไปพักอย่างสงบ"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-08",
+     "lines": [
+      {
+       "who": "วิญญาณเด็ก",
+       "text": "ขอบคุณนะพี่ ที่ไม่เคยปล่อยมือเลย"
+      },
+      {
+       "who": "FEAW THE NECRO",
+       "text": "...ไปเถอะ คราวนี้ข้าไม่รั้งแล้ว",
+       "portrait": "portrait-feaw"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-09",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "ขอบคุณนะ Follow You ทีนี้เราหายกันแล้ว!",
+       "portrait": "portrait-lalaping-saint"
+      },
+      {
+       "who": "Follow You",
+       "text": "เพื่อนกันไม่ต้องนับว่าใครติดใคร",
+       "portrait": "portrait-follow-you"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-10",
+     "lines": [
+      {
+       "who": "SATOSHI",
+       "text": "ขอโทษครับ ที่นี่มีผู้ใช้แสงรักษาใช่ไหม? คัมภีร์ของผมถูกฉีก และมีคนกำลังใช้หน้าที่หายไปทำสิ่งเลวร้าย",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "LALAPING",
+       "text": "เข้ามาก่อนสิ! ฉันชื่อ LALAPING แล้วคุณล่ะ?",
+       "portrait": "portrait-lalaping-saint"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "ผมชื่อ SATOSHI ครับ",
+       "portrait": "portrait-satoshi"
+      }
+     ]
+    },
+    {
+     "kind": "end",
+     "text": "โปรดติดตามเรื่องราวของ SATOSHI: คัมภีร์ที่หายไป"
+    }
+   ]
+  }
+ ]
+}

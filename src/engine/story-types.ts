@@ -5,9 +5,11 @@ export type Line = { who: string; text: string; portrait?: string; spoiler?: boo
 /** bg / img are art keys: /assets/story/<story id>/<key>.webp */
 export type SceneNode = { kind: 'scene'; bg?: string; img?: string; lines: Line[]; spoiler?: boolean };
 export type Target = { id: string; label: string; card: string; before: SceneNode[]; duel: string; after: SceneNode[]; map?: { x: number; y: number } };   // map = marker position on the hub world map, in % (0-100)
-export type HubNode = { kind: 'hub'; prompt: string; targets: Target[] };
+/** Scenes on the road, played when the player returns to the map with exactly `at` targets cleared. */
+export type Interlude = { at: number; scenes: SceneNode[] };
+export type HubNode = { kind: 'hub'; prompt: string; targets: Target[]; interludes?: Interlude[] };
 export type Node = SceneNode | HubNode | { kind: 'duel'; duel: string } | { kind: 'end'; text: string };
 export type DuelDef = { id: string; enemyName: string; enemyCard: string; deck: string[]; evo?: string[]; level: BotLevel; playerDeck?: string[]; pays: boolean; item?: string; rewardCard?: string; bonusLp?: number; bonusDraw?: number };
-export interface Script { id: string; title: string; cover: string; items: { id: string; name: string; art?: string }[]; duels: DuelDef[]; chapters: { id: string; title: string; nodes: Node[] }[] }
+export interface Script { id: string; title: string; subtitle?: string; cover: string; items: { id: string; name: string; art?: string }[]; duels: DuelDef[]; chapters: { id: string; title: string; nodes: Node[] }[] }
 export type PublicDuel = Omit<DuelDef, 'deck' | 'evo' | 'playerDeck'> & { fixedDeck: boolean };
 export type PublicScript = Omit<Script, 'duels'> & { duels: PublicDuel[] };
