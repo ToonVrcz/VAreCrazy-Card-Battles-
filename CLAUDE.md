@@ -58,6 +58,11 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, pre-Public-Beta fixes DEPLOYED: web + edge `api` v97, no migration)
+Next new migration = 105. Edge `api` v97 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s83` (commit 15cc19a); rollback refs, do not delete: `s82` (v96), `s81`. Web rollback: `dpl_1A5TmEpEPyYJ8tmD3usVbGbAN7yS`. Merged `fix/pre-beta` (main c77283e).
+- Audit 2026-12-24 (nine reports sent to the owner): fixed SEC-01 (online decks shuffled with crypto before the engine), ECO-01 (`ECONOMY.maxRewardedPerDay` = 10 paid PvP matches per player per day, owner approved), SEC-03 (`.vercelignore`: only public/, assets/, vercel.json deploy), SEC-06 (preview headers need `feature_flags.preview`, no row = off), ADM-01, SEC-09, UX-01, PRIV-01, DOC-01. Full suite 140 files / 1168 pass.
+- Still open (tracked in the owner's checklist artifact https://claude.ai/artifact/5YfevanEh4bhjVhDpb98Kb, target beta 2026-12-31): SEC-02 signup flood and SEC-05 admin lockout (need to learn which client IP the edge can trust), OPS-01 database backup to the streaming PC, ADM-02 ban tool, SEC-04, LOG-01, QA-01 (20 stale/failing e2e), PERF-01, DB-01, GAME-01 (owner turns the beta link off in Admin).
+
 ## Status (2026-12-24, ส่งกำลังใจ target fix DEPLOYED: web + edge `api` v96, no migration)
 Next new migration = 105. Edge `api` v96 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s82` (commit 63afe77); rollback refs, do not delete: `s81` (v95), `s80`. Web rollback: previous production deployment (before merge of `fix/spl018-other-target`).
 `other_ally` Signature (SPL-018) is valid when another unit of the linked chain stands beside the target (a new Follow You next to a fused one can receive it); the confirm popup no longer shows "สวมใส่ให้" for it. Tests `tests/other-ally-two-holders.test.ts`.
