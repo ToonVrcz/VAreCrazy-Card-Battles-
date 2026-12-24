@@ -8,7 +8,7 @@ import { defs, pairs, story } from '../src/play-entry.ts';
 const N = +(process.argv[2] ?? 100);
 const fp = JSON.parse(readFileSync('docs/story/fusion-pairs-prod-2026-12-11.json', 'utf8'));   // production fusion pairs (the seed has only one)
 const pool = new Map<string, CardDef>((defs as any[]).map(c => [c.id, c as CardDef]));
-const script = JSON.parse(readFileSync('db/story/follow-you.json', 'utf8'));
+const script = JSON.parse(readFileSync(`db/story/${process.env.STORY ?? 'follow-you'}.json`, 'utf8'));
 const sql = readFileSync('db/migrations/072_official_decks.up.sql', 'utf8');
 const official = (name: string): { cards: string[]; evo: string[] } => {
   const m = sql.match(new RegExp(`'VAreCrazy', '${name}', '(\\[.*?\\])', '(\\[.*?\\])'`, 's')) ?? sql.match(new RegExp(`'${name}', '(\\[.*?\\])'(?:::jsonb)?, '(\\[.*?\\])'`, 's'));

@@ -58,6 +58,13 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-24, LALAPING story DEPLOYED: web + edge `api` v100, no migration)
+Next new migration = 108. Edge `api` v100 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s86` (commit e2bee23); rollback refs, do not delete: `s85` (v99), `s84`. Web rollback: `dpl_Gdc3Jre5auYdGRPqMBbmL1TVxgBz`. Full suite 144 files / 1191 pass. Not tested: real phone, whole story in one sitting.
+Second story of Story Mode (`db/story/lalaping.json`, built by `scripts/build-lalaping-story.py`; dialogue + win rates in `docs/story/lalaping.md`; art `assets/story/lalaping/`).
+- Story hubs may have `interludes` (scenes at N items). `checkDecksFor(..., scripted)` no longer needs the player to own shop cards of a fixed story deck. Follow You keeps its script.
+- Tests `tests/campaign-lalaping.test.ts`, `scripts/story-lalaping-e2e.cjs`. Preview branch `preview/story-lalaping` adds a browser-only shim to `public/engine.js` (no Point, progress in the browser): NEVER merge it.
+- Later: 40-card LALAPING pack (26 pictures missing, stats need a sim), SATOSHI story.
+
 ## Status (2026-12-24, events hub DEPLOYED: web + edge `api` v99 + migration 107)
 Next new migration = 108. Edge `api` v99 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s85` (commit 3f90a7b); rollback refs, do not delete: `s84` (v98), `s83`. Web rollback: `dpl_CJfRLkqGbZh2BgrQc7d6vGwKpe5g`.
 - Lobby events panel -> `eventsPage()` (announcement banners + Point farming cards, numbers from `events().rewards`). Admin events: kind, link, banner image. Suite 143 files / 1183 pass, `scripts/events-hub-e2e.cjs`.

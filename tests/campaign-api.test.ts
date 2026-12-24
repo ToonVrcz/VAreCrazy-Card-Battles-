@@ -9,13 +9,14 @@ import { seedPool, legalDeck } from './helpers/seed-pool';
 
 const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
 const deck = legalDeck(seedPool());
-async function world() {
+async function world(all = false) {
   const db = new PGlite(); await migrateUp(db);
   await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('preview', true)`);   // preview headers need this flag (SEC-06)
   const svc = new CardService(db, '/tmp/vcz-test-storage');
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  if (all) { for (const f of ['signature-cards', 'element-cards', 'signature-cards-b', 'counter-trap', 'draw-cards']) await db.exec(readFileSync(`db/seed/${f}.sql`, 'utf8')); await db.exec("UPDATE cards SET status='published' WHERE support IS NOT NULL"); }
   const p = await new Economy(svc).createProfile();
   const call = async (method: string, path: string, o: { key?: string; token?: string; body?: unknown; raw?: string } = {}) => {
     const headers: any = { 'x-story-preview': '1' }; if (o.key) headers['x-player-key'] = o.key; if (o.token) headers.authorization = 'Bearer ' + o.token;
@@ -45,4 +46,15 @@ describe('story API', () => {
     const w = await world(), t = JSON.stringify((await w.call('GET', '/api/play/story/follow-you', { key: w.key })).data);
     expect(t).not.toContain('PIKACHU-015'); expect(t).not.toContain('"deck"'); expect(t).not.toContain('playerDeck'); expect(t).not.toContain('SKYMOON-015');
   }, 60000);
+});
+
+describe('LALAPING story over the API', () => {
+  it('is listed after Follow You, opens, and its fixed opening duel starts', async () => {
+    const w = await world(true), l = await w.call('GET', '/api/play/story', { key: w.key }); expect(l.data.stories.map((x: any) => x.id)).toEqual(['follow-you', 'lalaping']);
+    const g = await w.call('GET', '/api/play/story/lalaping', { key: w.key }); expect(g.status).toBe(200); expect(g.data.script.chapters[0].nodes.some((n: any) => n.interludes?.length === 2)).toBe(true);
+    const q = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-thomas', deck } }); expect(q.status, JSON.stringify(q.data)).toBe(201);
+    const d = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-opening-feaw' } }); expect(d.status, JSON.stringify(d.data)).toBe(201);
+    // the same shop cards in the player's OWN deck are still refused when they are not owned
+    const lent = JSON.parse(readFileSync('db/story/lalaping.json', 'utf8')).duels[0].playerDeck; const no = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-thomas', deck: lent } }); expect(no.status).toBe(400);
+  }, 120000);
 });

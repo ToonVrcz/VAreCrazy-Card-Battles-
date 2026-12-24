@@ -37,7 +37,7 @@ export class Campaign {
   async list(key?: string) {
     const pid = await this.eco.resolveRequired(key);
     const stories = [];
-    for (const s of listScripts()) if (s.id !== 'adventure') stories.push({ id: s.id, title: s.title, cover: s.cover, items: { have: itemsOf(s, await this.cleared(pid, s.id)).length, total: s.items.length } });
+    for (const s of listScripts()) if (s.id !== 'adventure') stories.push({ id: s.id, title: s.title, ...(s.subtitle ? { subtitle: s.subtitle } : {}), cover: s.cover, items: { have: itemsOf(s, await this.cleared(pid, s.id)).length, total: s.items.length } });
     return { stories, daily: await this.daily(pid) };
   }
   async get(key: string | undefined, storyId: string, level?: unknown) {
