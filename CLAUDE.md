@@ -58,7 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-26, Beta QA + load test + slower polling, branch `release/beta-qa`, WAITING FOR DEPLOY: web only)
+## Status (2026-12-26, Beta QA + load test + slower polling, DEPLOYED, web only)
+Web rollback: the production deployment of commit a9b5059.
 No migration, edge `api` v101 unchanged. `pollGap` in play.html: online matches ask every 4.5 s on my own turn, 2 s on the opponent's, 3 s after the game, half as often when the page is hidden (was always 1.5 s). `tests/poll-gap.test.ts`. Full suite 147 files / 1202 pass; browser checks: `scripts/run-e2e.sh [name ...]` (starts and stops its own servers).
 - PERF-01 done (2026-12-26, project `vcz-loadtest`, now paused; GitHub Actions on branch `tmp-loadtest-run`, pushing there runs it again): 200 players in 100 matches, 133 requests/s, no server error, poll p50 274 ms / p95 760 ms measured from the US. Use header `x-region: ap-southeast-1`: without it the function runs near the caller and each request takes about 3 s.
 - QUOTA RISK: the Supabase organization is on the free plan (500,000 function calls and 5 GB egress a month, both projects together). At 1.5 s polling that is about 208 player-hours in online matches; with `pollGap` about 390. The owner decides on the paid plan.
