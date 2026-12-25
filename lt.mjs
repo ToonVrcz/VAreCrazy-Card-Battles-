@@ -2,7 +2,7 @@ const BASE='https://dzwxsshjlcmbmkgaddhx.supabase.co/functions/v1/api/api/play',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let M; const reset=()=>M={t:{},err:{},bytes:0,n:0};
 async function call(kind,method,path,token,body){const t0=performance.now();
-  try{const r=await fetch(BASE+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+  try{const r=await fetch(BASE+path,{method,headers:{'content-type':'application/json','x-region':'ap-southeast-1',...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
     const txt=await r.text();M.n++;M.bytes+=txt.length;(M.t[kind]??=[]).push(performance.now()-t0);let j={};try{j=JSON.parse(txt)}catch{}
     if(!r.ok){const k=kind+' '+r.status+' '+(j.error||txt.slice(0,80));M.err[k]=(M.err[k]||0)+1;return null}return j;
   }catch(e){M.n++;const k=kind+' '+e.name;M.err[k]=(M.err[k]||0)+1;return null}}
