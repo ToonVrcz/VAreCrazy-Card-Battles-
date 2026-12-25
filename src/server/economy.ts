@@ -38,7 +38,7 @@ export function weightedTier(rates: Record<DrawTier, number>, avail: readonly Dr
 /** Random-draw pool: Spell/Trap (they carry a support row) and Lv.15 characters (owner 2026-12-16). */
 export const DRAW_POOL_SQL = `SELECT character_id id, name, card_type type, draw_tier tier, (support IS NULL) free, pack FROM cards WHERE in_draw AND status='published' AND (support IS NOT NULL OR card_type IN ('spell','trap','fusion') OR (card_type='character' AND level=15)) ORDER BY character_id`;
 /** Card packs (owner 2026-12-21): Coin buys `count` random cards of one themed set (cards.pack); the set is also in the shared Point draw pool. One rare-or-better card is guaranteed per pack. */
-export const PACKS_SRV: Record<string, { coin: number; count: number; points: number }> = { 'follow-you': { coin: 100, count: 20, points: 200 } }   // points = price of ONE card drawn from this pack only (owner 2026-12-21);
+export const PACKS_SRV: Record<string, { coin: number; count: number; points: number }> = { 'follow-you': { coin: 100, count: 20, points: 200 }, 'lalaping': { coin: 100, count: 20, points: 200 } }   // points = price of ONE card drawn from this pack only (owner 2026-12-21);
 /** Free Lv.15 characters give 1 usable copy; every further copy (up to 3 in a deck) has to come from the random draw. So a draw can add at most 2. Spell/Trap stay at maxCopies. */
 export const copyCap = (type: string, free: boolean = type === 'character') => free ? 2 : 3;
 /** Free base cards (Lv.15 characters, plain Spell/Trap, Evolution, Fusion) give 1 usable copy; at most 2 more can be won or bought. */

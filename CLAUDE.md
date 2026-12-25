@@ -58,6 +58,12 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-26, LALAPING pack BUILT, NOT deployed: branch `feat/lalaping-pack`, needs web + edge + migration 108)
+40 cards `pack='lalaping'` = LALAPING-015 + SPL-020 + 38 new (10 Lv.15 characters, SPL-093..105, TRP-075..085, FUS-006..009 with result cards FUSR-006..009). Same prices as Follow You. Generator `scripts/build-lalaping-pack.py`; owner's list = doc tab "แพ็ค 40 ใบ". No Story links, no enemy decks for the new characters.
+- Sim (production snapshot + 108, 120-200 games per card): new characters 39-56%, LALAPING 58% before / 55% after. DEF raised from the doc: Bubble Sprite 9 -> 11, Pilgrim 12 -> 13.
+- ART IS TEMPORARY: 27 cards use 256 px thumbnails of the final art, 11 use crops of story scenes (SPL-105, TRP-080..085, FUS-006..009; FUSR = copies). Final art: Figma file `c4cyftjKvSsH86w6eRb6ms`, nodes 6:2..6:16 = TRP-075, SPL-095, TRP-076, TRP-077, TRP-078, SPL-096, TRP-079, SPL-097..SPL-104 (1024 px, download links expire 2027-01-02). AI credits reset 2027-01-01 07:00 Bangkok, then make the 11 missing ones.
+- Shop/deck pack lists are generic now (`PKN` in play.html); the banner shows only when the server sells the pack. Also fixed: themed Fusion cards no longer say "not active yet". Check: `scripts/lalaping-pack-e2e.cjs`.
+
 ## Status (2026-12-24, discard-cost decline fix DEPLOYED: web only; DB-01 backfill; Beta link OFF)
 No migration, edge `api` v101 unchanged (next new migration = 108). Merged `fix/decline-discard`: "ไม่ทิ้ง" on a discard-cost ability (WENDYWENDIE, THOMAS) now sends `pass` (was an invalid `respond` -1); `scripts/discard-decline-e2e.cjs`. Merged `fix/db01-migration-history`: production `schema_migrations` backfilled 009-107 (105 rows). Web rollback: `git revert` of the merge, or the previous Vercel production deployment. Suite 146 files / 1198 pass.
 - Beta link turned OFF on production (`beta_access.enabled=false`, owner approved).

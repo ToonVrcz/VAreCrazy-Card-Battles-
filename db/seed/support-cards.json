@@ -106,5 +106,77 @@
         "use_limit": "none"
       }
     ]
+  },
+  {
+    "character_id": "FUS-006",
+    "name": "ฟิวชั่นแสงผู้พิทักษ์",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-006.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ LALAPING + Crystal Warden): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2",
+    "flavor_text": "นักบวชกับโล่ของเมือง แสงเดียวกัน",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-007",
+    "name": "ฟิวชั่นดวงวิญญาณสงบ",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-007.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Mist Walker + Lost Soul): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2",
+    "flavor_text": "ผู้หลงทางสองดวงนำทางให้กันและกัน",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-008",
+    "name": "ฟิวชั่นบทเพลงโคมไฟ",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-008.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Choir Sister + Lantern Child): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2",
+    "flavor_text": "เพลงหนึ่งบทกับโคมหนึ่งดวง พอจะพาทุกคนกลับบ้าน",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
+  },
+  {
+    "character_id": "FUS-009",
+    "name": "ฟิวชั่นเตาไฟงานเลี้ยง",
+    "card_type": "fusion",
+    "image_path": "assets/cards/FUS-009.jpg",
+    "rules_text": "ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ Forge Apprentice + Feast Knight): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2",
+    "flavor_text": "เตาเดียวกันใช้ได้ทั้งตีดาบและอบขนมปัง",
+    "effects": [
+      {
+        "trigger": "passive",
+        "description": "ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)",
+        "action_text": "ซ้อนกันในช่องเดียว",
+        "target_text": "ตัวละครคู่ Fusion",
+        "duration": "permanent",
+        "use_limit": "none"
+      }
+    ]
   }
 ]

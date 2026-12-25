@@ -103,7 +103,7 @@ describe('effect parser reads only exact Admin wordings', () => {
     const rows = seedCards().flatMap(() => []); void rows;
     const all = (require('node:fs').readFileSync(new URL('../db/seed/toon-cards.json', import.meta.url), 'utf8') as string);
     const fx = (JSON.parse(all) as any[]).flatMap(c => c.effects ?? []);
-    expect(fx.length).toBe(76); expect(fx.filter(r => parseEffect(r)).length).toBe(76);
+    expect(fx.length).toBe(86); expect(fx.filter(r => parseEffect(r)).length).toBe(86);
   });
 });
 

@@ -2136,5 +2136,305 @@
     "class": "Cartographer",
     "element": "neutral",
     "has_combo": false
+  },
+  {
+    "character_id": "CRYSTAL-WARDEN-015",
+    "name": "Crystal Guardian",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "crystal-warden",
+    "chain_name": "Crystal Warden",
+    "hp": 88,
+    "atk": 20,
+    "atk_icon": "halo",
+    "image_path": "assets/cards/CRYSTAL-WARDEN-015.jpg",
+    "def": 15,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ผู้พิทักษ์เมืองคริสตัล โล่ของเธอไม่เคยแตกแม้คริสตัลทั้งเมืองจะมืดลง",
+    "class": "Crystal Guardian",
+    "element": "holy",
+    "has_combo": false
+  },
+  {
+    "character_id": "LANTERN-CHILD-015",
+    "name": "Light Bearer",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "lantern-child",
+    "chain_name": "Lantern Child",
+    "hp": 70,
+    "atk": 22,
+    "atk_icon": "fire",
+    "image_path": "assets/cards/LANTERN-CHILD-015.jpg",
+    "def": 8,
+    "effects": [
+      {
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์น: ฟื้น HP 10 ให้ตัวนี้",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "เด็กถือโคมที่ออกไปตามหาคนหลงทางทุกคืน",
+    "class": "Light Bearer",
+    "element": "fire",
+    "has_combo": false
+  },
+  {
+    "character_id": "CHOIR-SISTER-015",
+    "name": "Hymn Singer",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "choir-sister",
+    "chain_name": "Choir Sister",
+    "hp": 84,
+    "atk": 22,
+    "atk_icon": "sun",
+    "image_path": "assets/cards/CHOIR-SISTER-015.jpg",
+    "def": 13,
+    "effects": [
+      {
+        "trigger": "on_destroyed",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "เสียงของเธอพาดวงวิญญาณกลับสู่แสง",
+    "class": "Hymn Singer",
+    "element": "holy",
+    "has_combo": false
+  },
+  {
+    "character_id": "PILGRIM-015",
+    "name": "Wandering Pilgrim",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "pilgrim",
+    "chain_name": "Pilgrim",
+    "hp": 88,
+    "atk": 24,
+    "atk_icon": "coin",
+    "image_path": "assets/cards/PILGRIM-015.jpg",
+    "def": 13,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "action_text": "จั่ว 1 ใบ",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "เขาเดินทางมาไกลจนลืมว่าออกจากบ้านเมื่อใด แต่ยังจำได้ว่าเดินไปหาใคร",
+    "class": "Wandering Pilgrim",
+    "element": "neutral",
+    "has_combo": false
+  },
+  {
+    "character_id": "BUBBLE-SPRITE-015",
+    "name": "Water Spirit",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "bubble-sprite",
+    "chain_name": "Bubble Sprite",
+    "hp": 80,
+    "atk": 28,
+    "atk_icon": "water",
+    "image_path": "assets/cards/BUBBLE-SPRITE-015.jpg",
+    "def": 11,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
+        "action_text": "ATK −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ภูตน้ำจอมซนแห่งวิหารน้ำตก ชอบเป่าฟองใส่คนหน้าบึ้ง",
+    "class": "Water Spirit",
+    "element": "water",
+    "has_combo": false
+  },
+  {
+    "character_id": "FEAST-KNIGHT-015",
+    "name": "Banquet Knight",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "feast-knight",
+    "chain_name": "Feast Knight",
+    "hp": 90,
+    "atk": 26,
+    "atk_icon": "rock_mp",
+    "image_path": "assets/cards/FEAST-KNIGHT-015.jpg",
+    "def": 12,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "อัศวินผู้เชื่อว่าไม่มีสงครามใดที่มื้อเย็นดีๆ แก้ไม่ได้",
+    "class": "Banquet Knight",
+    "element": "earth",
+    "has_combo": false
+  },
+  {
+    "character_id": "SHADE-BROKER-015",
+    "name": "Black Market Dealer",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "shade-broker",
+    "chain_name": "Shade Broker",
+    "hp": 80,
+    "atk": 32,
+    "atk_icon": "potion_purple",
+    "image_path": "assets/cards/SHADE-BROKER-015.jpg",
+    "def": 6,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
+        "action_text": "HP −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "แม่ค้าตลาดมืด ของทุกชิ้นมีราคา และราคานั้นมักไม่ใช่เงิน",
+    "class": "Black Market Dealer",
+    "element": "poison",
+    "has_combo": false
+  },
+  {
+    "character_id": "FORGE-APPRENTICE-015",
+    "name": "Crystal Smith",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "forge-apprentice",
+    "chain_name": "Forge Apprentice",
+    "hp": 88,
+    "atk": 24,
+    "atk_icon": "leaf",
+    "image_path": "assets/cards/FORGE-APPRENTICE-015.jpg",
+    "def": 12,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +10",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "ศิษย์ช่างตีเหล็กในโพรงไม้ใหญ่ คริสตัลก้อนแรกของเขายังเบี้ยวอยู่เลย",
+    "class": "Crystal Smith",
+    "element": "nature",
+    "has_combo": false
+  },
+  {
+    "character_id": "MIST-WALKER-015",
+    "name": "Restless Dead",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "mist-walker",
+    "chain_name": "Mist Walker",
+    "hp": 78,
+    "atk": 32,
+    "atk_icon": "smoke",
+    "image_path": "assets/cards/MIST-WALKER-015.jpg",
+    "def": 8,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
+        "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "ผู้ที่ยังหาทางกลับไม่เจอ เดินวนอยู่ในหมอกเขียวทุกคืน",
+    "class": "Restless Dead",
+    "element": "dark",
+    "has_combo": false
+  },
+  {
+    "character_id": "LOST-SOUL-015",
+    "name": "Gentle Spirit",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "lost-soul",
+    "chain_name": "Lost Soul",
+    "hp": 84,
+    "atk": 28,
+    "atk_icon": "moon",
+    "image_path": "assets/cards/LOST-SOUL-015.jpg",
+    "def": 9,
+    "effects": [
+      {
+        "trigger": "on_destroyed",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "วิญญาณดวงน้อยที่ถือดอกไม้รอใครสักคนจำชื่อได้",
+    "class": "Gentle Spirit",
+    "element": "dark",
+    "has_combo": false
   }
 ]

@@ -145,5 +145,61 @@
     "hp": 20,
     "atk": 7,
     "def": 0
+  },
+  {
+    "a": "lalaping",
+    "b": "crystal-warden",
+    "hp": 20,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "crystal-warden",
+    "b": "lalaping",
+    "hp": 20,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "mist-walker",
+    "b": "lost-soul",
+    "hp": 20,
+    "atk": 5,
+    "def": 2
+  },
+  {
+    "a": "lost-soul",
+    "b": "mist-walker",
+    "hp": 20,
+    "atk": 5,
+    "def": 2
+  },
+  {
+    "a": "choir-sister",
+    "b": "lantern-child",
+    "hp": 25,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "lantern-child",
+    "b": "choir-sister",
+    "hp": 25,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "forge-apprentice",
+    "b": "feast-knight",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "feast-knight",
+    "b": "forge-apprentice",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
   }
 ]

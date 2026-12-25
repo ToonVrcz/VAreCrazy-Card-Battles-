@@ -1211,5 +1211,318 @@
       "trigger": "enemy_attack"
     },
     "in_draw": true
+  },
+  {
+    "character_id": "SPL-098",
+    "name": "แสงเรียกกลับบ้าน",
+    "card_type": "spell",
+    "rules_text": "นำตัวละคร Lv.15 จากสุสานของคุณขึ้นมือ 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-098.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-099",
+    "name": "ประตูแสงส่งคืน",
+    "card_type": "spell",
+    "rules_text": "เลือกตัวละครฝ่ายตรงข้าม 1 ตัว: ส่งกลับขึ้นมือของเจ้าของ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-099.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "bounce",
+          "who": "enemy"
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-100",
+    "name": "เศษคริสตัลทั้งห้า",
+    "card_type": "spell",
+    "rules_text": "จั่วการ์ด 2 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-100.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-101",
+    "name": "พรใต้ต้นซากุระ",
+    "card_type": "spell",
+    "rules_text": "ฟื้น LP 15 และจั่วการ์ด 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-101.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal_lp",
+          "amount": 15
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-102",
+    "name": "หมอกเขียวกลืนเมือง",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายตรงข้าม 1 ตัวเสีย HP 10 และ ATK −10 จนจบเทิร์นนี้",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-102.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage",
+          "who": "enemy",
+          "amount": 10
+        },
+        {
+          "op": "buff",
+          "who": "enemy",
+          "stat": "atk",
+          "until": "turn",
+          "amount": -10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-103",
+    "name": "รอยยิ้มของนักบวช",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-103.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 25
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-104",
+    "name": "คริสตัลเปล่งประกาย",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ATK +10 จนจบเทิร์นนี้",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-104.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-105",
+    "name": "ลำแสงพิพากษา",
+    "card_type": "spell",
+    "rules_text": "สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 15",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-105.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage_lp",
+          "amount": 15
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-080",
+    "name": "กำแพงคริสตัล",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ส่งผู้โจมตีกลับขึ้นมือของเจ้าของ การโจมตีนั้นถูกยกเลิก",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-080.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "bounce",
+          "who": "attacker"
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-081",
+    "name": "คำอธิษฐานสุดท้าย",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายเราถูกส่งลงสุสาน: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-081.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        }
+      ],
+      "trigger": "ally_grave"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-082",
+    "name": "แสงแยงตา",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ATK ของมัน −15 จนจบการต่อสู้นั้น",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-082.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -15
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-083",
+    "name": "น้ำตาคริสตัล",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายเราถูกส่งลงสุสาน: ตัวละครฝ่ายเราที่ HP เหลือน้อยที่สุดเมื่อเทียบกับ HP สูงสุด (ระบบเลือกให้) ฟื้นฟู HP 20",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-083.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 20
+        }
+      ],
+      "trigger": "ally_grave"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-084",
+    "name": "ผ้าคลุมบิชอป",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 10",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-084.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "reduce_battle_damage",
+          "amount": 10
+        }
+      ],
+      "trigger": "ally_battle_damage"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-085",
+    "name": "ระฆังวิหาร",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ฟื้น LP 15 และ ATK ของผู้โจมตี −5 จนจบการต่อสู้นั้น",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-085.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal_lp",
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -5
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
   }
 ]

@@ -65,7 +65,7 @@ describe('single-copy rules (owner 2026-12-16)', () => {
     expect((await w.db.query(`SELECT count(*)::int n FROM economy_ledger WHERE player_id=$1 AND kind='draw_refund'`, [w.id])).rows[0].n).toBe(1);
   }, 120000);
   it('migration 087 puts all 42 Lv.15 characters into the pool as 17 common / 15 uncommon / 10 rare, and the down migration undoes it', async () => {
-    const w = await world(), q = () => w.db.query(`SELECT draw_tier t, count(*)::int n FROM cards WHERE card_type='character' AND level=15 AND in_draw AND chain_id NOT IN (SELECT id FROM evolution_chains WHERE key IN ('note','lego','melody','nene','kk','cat','copter','alpha-mother','wolf-cub','forest-seeker','relic-keeper','disciple','moonfang','cloaked-copter','alpha-hound','map-keeper')) GROUP BY 1 ORDER BY 1`);   // the 6 characters added by migration 095 are outside 087
+    const w = await world(), q = () => w.db.query(`SELECT draw_tier t, count(*)::int n FROM cards WHERE card_type='character' AND level=15 AND in_draw AND chain_id NOT IN (SELECT id FROM evolution_chains WHERE key IN ('note','lego','melody','nene','kk','cat','copter','alpha-mother','wolf-cub','forest-seeker','relic-keeper','disciple','moonfang','cloaked-copter','alpha-hound','map-keeper','crystal-warden','lantern-child','choir-sister','pilgrim','bubble-sprite','feast-knight','shade-broker','forge-apprentice','mist-walker','lost-soul')) GROUP BY 1 ORDER BY 1`);   // the 6 characters added by migration 095 are outside 087
     await w.db.exec(readFileSync('db/migrations/087_lv15_draw_pool.up.sql', 'utf8'));
     expect(Object.fromEntries((await q()).rows.map((r: any) => [r.t, r.n]))).toEqual({ common: 17, uncommon: 15, rare: 10 });
     await w.db.exec(readFileSync('db/migrations/087_lv15_draw_pool.down.sql', 'utf8'));
