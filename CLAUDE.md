@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-26, finished-tournament polling stop, branch `fix/tournament-poll-stop`, WAITING FOR DEPLOY: web only)
+`tnAfterDone` in play.html: when my match is over the page asks the tournament once and forgets it if it ended or I am out; else it looks for the next round every 10 s. Before, every open page asked for a finished tournament every 5 s for ever (558 of 876 function calls on 2026-12-25). Test `tests/tournament-poll-stop.test.ts`.
+
 ## Status (2026-12-26, Beta QA + load test + slower polling, DEPLOYED, web only)
 Web rollback: the production deployment of commit a9b5059.
 No migration, edge `api` v101 unchanged. `pollGap` in play.html: online matches ask every 4.5 s on my own turn, 2 s on the opponent's, 3 s after the game, half as often when the page is hidden (was always 1.5 s). `tests/poll-gap.test.ts`. Full suite 147 files / 1202 pass; browser checks: `scripts/run-e2e.sh [name ...]` (starts and stops its own servers).

@@ -3238,10 +3238,12 @@ function tnTrack(d){const t=d.tournament,me=d.mine&&d.mine.status;TNRULES.set(t.
  if(me&&(me==='registered'||me==='checked_in'||me==='active')&&(t.status==='registration'||t.status==='checkin'||t.status==='running')){if(tnGet(TNK)!==t.id){tnSet(TNK,t.id);tnRefresh()}}
  else if(tnGet(TNK)===t.id)tnSet(TNK,null)}
 let TNSKIP=0;
+/* My match is over: ask the tournament itself once, tnTrack forgets it when it has ended or I am out (a finished one was asked for every 5 s for ever); otherwise look for the next round every 10 s. */
+async function tnAfterDone(id){TNSKIP=Date.now()+10000;try{tnTrack(await API('/tournaments/'+encodeURIComponent(id)))}catch(e){}}
 async function tnRefresh(){const id=tnGet(TNK);
  if(id&&Date.now()<TNSKIP)return TNM;   /* no match yet or knocked out: ask again later, not every few seconds (audit UX-01) */
  if(!id||!PK||!document.body.classList.contains('tourneyon')){TNM=null;tnBarUpdate();return null}
- try{const m=await API('/tournaments/'+encodeURIComponent(id)+'/my-match');TNOFF=m.now-Date.now();TNM={...m,tid:id}}catch(e){TNM=null;if(/ไม่พบทัวร์นาเมนต์/.test(e.message))tnSet(TNK,null);else if(/ไม่มีแมตช์/.test(e.message))TNSKIP=Date.now()+30000}
+ try{const m=await API('/tournaments/'+encodeURIComponent(id)+'/my-match');TNOFF=m.now-Date.now();TNM={...m,tid:id};if(m.status==='done')await tnAfterDone(id)}catch(e){TNM=null;if(/ไม่พบทัวร์นาเมนต์/.test(e.message))tnSet(TNK,null);else if(/ไม่มีแมตช์/.test(e.message))TNSKIP=Date.now()+30000}
  tnBarUpdate();return TNM}
 function tourneyBar(){let b=document.getElementById('tnbar');if(!b){b=tnE('div');b.id='tnbar';b.setAttribute('role','status');const t=tnE('span','tnb-t'),g=tnE('button','tnb-go','ไปที่แมตช์');g.onclick=()=>{if(TNM)tourneyPrep(TNM.tid)};b.append(t,g);document.body.append(b)}return b}
 function tnBarUpdate(){const m=TNM,show=!!m&&m.status==='prep'&&!!m.prepDeadline&&!document.getElementById('tnprep');
