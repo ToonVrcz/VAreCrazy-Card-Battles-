@@ -58,11 +58,12 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-24, Beta QA + backup kit, branch `release/beta-qa`, NOT merged; no game change)
-All 50 browser checks pass; full suite 145 files / 1196 pass. Run them with `scripts/run-e2e.sh [name ...]` (starts and stops its own servers).
-- OPS-01: backup kit in `ops/backup/` (README there; the owner runs `setup.bat` on the streaming PC). Tested on Linux with PostgreSQL 16, NOT yet on Windows or against production.
-- DB-01: 099/100/101 are applied but missing from Supabase's migration history: `db/repair/2026-12-24-migration-history.sql`, run it when the owner allows a production write.
-- Still open before Beta: PERF-01 (needs a free staging project), GAME-01 (owner turns the beta link off), real phone.
+## Status (2026-12-26, Beta QA + load test + slower polling, branch `release/beta-qa`, WAITING FOR DEPLOY: web only)
+No migration, edge `api` v101 unchanged. `pollGap` in play.html: online matches ask every 4.5 s on my own turn, 2 s on the opponent's, 3 s after the game, half as often when the page is hidden (was always 1.5 s). `tests/poll-gap.test.ts`. Full suite 147 files / 1202 pass; browser checks: `scripts/run-e2e.sh [name ...]` (starts and stops its own servers).
+- PERF-01 done (2026-12-26, project `vcz-loadtest`, now paused; GitHub Actions on branch `tmp-loadtest-run`, pushing there runs it again): 200 players in 100 matches, 133 requests/s, no server error, poll p50 274 ms / p95 760 ms measured from the US. Use header `x-region: ap-southeast-1`: without it the function runs near the caller and each request takes about 3 s.
+- QUOTA RISK: the Supabase organization is on the free plan (500,000 function calls and 5 GB egress a month, both projects together). At 1.5 s polling that is about 208 player-hours in online matches; with `pollGap` about 390. The owner decides on the paid plan.
+- DB-01 done (Supabase history rows 099-101 added too). GAME-01 done.
+- OPS-01: kit in `ops/backup/`, copied to `D:\\VAreCrazy_Backup\\setup` on the streaming PC. The owner runs `setup.bat` when not live and pastes one SQL command. Not yet run on Windows.
 
 ## Status (2026-12-24, discard-cost decline fix DEPLOYED: web only; DB-01 backfill; Beta link OFF)
 No migration, edge `api` v101 unchanged (next new migration = 108). Merged `fix/decline-discard`: "ไม่ทิ้ง" on a discard-cost ability (WENDYWENDIE, THOMAS) now sends `pass` (was an invalid `respond` -1); `scripts/discard-decline-e2e.cjs`. Merged `fix/db01-migration-history`: production `schema_migrations` backfilled 009-107 (105 rows). Web rollback: `git revert` of the merge, or the previous Vercel production deployment. Suite 146 files / 1198 pass.
