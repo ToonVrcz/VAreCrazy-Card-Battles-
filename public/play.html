@@ -1785,7 +1785,7 @@ const pageShown=m=>/\b(lbc|lbv|pvl|pvf|pg|splash|gdv|drstage)\b/.test(m.classNam
 new MutationObserver(()=>{const m=$('#md');if(!(ON&&ON.live&&G&&G.winner===null)||!pageShown(m))return;m.onclick=null;closeM();render()}).observe(document.getElementById('md'),{childList:true,attributes:true,attributeFilter:['class']});
 /* How often to ask the server (ms). Nothing can change on my own turn except the clock and an emote, so ask less then; every question counts
    against the monthly quota of the server plan. Close to the end of the turn time the normal pace is back. */
-function pollGap(o,g,hidden,now){if(!o||!o.live||!g)return g&&g.winner!==null&&g.winner!==undefined?3000:1500;
+function pollGap(o,g,hidden,now){if(!o||!o.live||!g){if(!g||g.winner===null||g.winner===undefined)return 1500;o.endAt??=now;return now-o.endAt>120000?30000:3000}/* a result screen left open: the rematch offer is long over */
  const mine=!o.spec&&(g.pending?g.pending.responder:g.active)===0,left=o.deadline?o.deadline-(now+(o.skew||0)):Infinity;
  return left<3000?1500:(mine?4500:2000)*(hidden?2:1)}
 function pollTick(){if(ON&&Date.now()-(ON.pAt||0)>=pollGap(ON,G,document.hidden,Date.now())-60)pollNow()}

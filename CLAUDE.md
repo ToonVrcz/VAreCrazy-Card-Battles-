@@ -59,7 +59,7 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
 ## Status (2026-12-26, finished-tournament polling stop, branch `fix/tournament-poll-stop`, WAITING FOR DEPLOY: web only)
-`tnAfterDone` in play.html: when my match is over the page asks the tournament once and forgets it if it ended or I am out; else it looks for the next round every 10 s. Before, every open page asked for a finished tournament every 5 s for ever (558 of 876 function calls on 2026-12-25). Test `tests/tournament-poll-stop.test.ts`.
+`tnAfterDone` in play.html: when my match is over the page asks the tournament once and forgets it if it ended or I am out; else it looks for the next round every 10 s. A result screen left open for 2 minutes asks every 30 s instead of 3 s (`pollGap`). Before, every open page asked for a finished tournament every 5 s for ever (558 of 876 function calls on 2026-12-25). Test `tests/tournament-poll-stop.test.ts`.
 
 ## Status (2026-12-26, Beta QA + load test + slower polling, DEPLOYED, web only)
 Web rollback: the production deployment of commit a9b5059.

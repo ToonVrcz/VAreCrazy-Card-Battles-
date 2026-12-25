@@ -14,6 +14,7 @@ describe('pollGap', () => {
   it('keeps the normal pace near the end of the turn time, also with a clock difference', () => {
     expect(gap(on, mine, false, 88_000)).toBe(1500); expect(gap({ ...on, skew: 5_000 }, mine, false, 83_000)).toBe(1500);
   });
+  it('slows down on a result screen that is left open', () => { const o: any = { live: false }, g = { active: 0, winner: 0 }; expect(gap(o, g, false, 1000)).toBe(3000); expect(gap(o, g, false, 100_000)).toBe(3000); expect(gap(o, g, false, 130_000)).toBe(30000); });
   it('waiting rooms 1.5 s, finished games 3 s, spectators as the opponent turn, hidden page half as often', () => {
     expect(gap({}, null, false, 0)).toBe(1500); expect(gap({ live: false }, { active: 0, winner: 1 }, false, 0)).toBe(3000);
     expect(gap({ ...on, spec: true }, mine, false, 0)).toBe(2000); expect(gap(on, theirs, true, 0)).toBe(4000);
