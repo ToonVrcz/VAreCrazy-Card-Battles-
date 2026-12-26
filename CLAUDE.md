@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-26, PLAY BATTLE choices on branch `feat/play-button-choices`, NOT deployed)
+Owner did not accept `feat/central-lobby` (do not merge it): he only wanted PLAY BATTLE to open choices. The lobby is unchanged; `pvSheet` in play.html now offers ONLINE PVP (quick, create, code, public), STORY, BOT, DECK and is also opened by the landscape medallion (before: started a bot game at once). Tablet layout has no Play Battle button, unchanged. Web only. Check: `scripts/play-button-e2e.cjs`. Waits for "Deploy".
+
 ## Status (2026-12-26, bot game survives reload DEPLOYED: web only)
 No migration, edge `api` v101 unchanged (next new migration = 108). Owner: battle "dropped" to the lobby; events showed the page reloaded mid bot game (cause of the reload unknown). `botSave/botResume` in play.html keep a bot or challenge game in localStorage `vcz_botg` (6 h); quit/game over drops it; tutorial, card test, beta and online are not saved. Test `scripts/bot-resume-e2e.cjs`. Web rollback: `dpl_3pDxA8js7wLAYWcUnKX2DC4qBXGK` (b1137b5). Branch suite 146 files / 1198 pass; targeted tests pass on merged main.
 
