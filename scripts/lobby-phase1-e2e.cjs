@@ -12,15 +12,15 @@ const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i=
  ok('first visit shows tutorial step 1', /1\/4/.test(await p.innerText('#md')));
  await p.click('#gnx');await p.click('#gnx');await p.click('#gnx');
  ok('tutorial last step has close', (await p.innerText('#md')).includes('4/4'));
- await p.click('#gsk'); await p.waitForSelector('#lb');
+ await p.click('#gsk'); await p.waitForSelector('.hubgrid'); await p.click('[data-hub=bot]'); await p.waitForSelector('#lb');
  ok('dashboard shows after tutorial', (await p.innerText('#md')).includes('เล่นกับบอท'));
- await p.reload(); await p.waitForSelector('#lb');
+ await p.reload(); await p.waitForSelector('.hubgrid');
  ok('tutorial not shown again', !(await p.innerText('#md')).includes('คู่มือ 1/4'));
  await p.waitForTimeout(800); const t=await p.innerText('#md'); ok('wallet shown from backend', /\b500\b/.test(t), t.split('\n').slice(1,4).join('|'));
- await p.click('#lgd'); ok('? reopens guide', (await p.innerText('#md')).includes('คู่มือ 1/4')); await p.click('#gsk'); await p.waitForSelector('#lb');
- ok('5 nav tabs', (await p.locator('.nav button').count())===5);
+ await p.click('#hmore'); await p.click('#gh2'); ok('⋯ reopens guide', (await p.innerText('#md')).includes('คู่มือ 1/4')); await p.click('#gsk'); await p.waitForSelector('.hubgrid');
+ ok('4 modes and 4 side systems', (await p.locator('.hubm').count())===4 && (await p.locator('.hubnav button').count())===4);
  await p.screenshot({path:'/tmp/p1-dash.png'});
- await p.click('[data-nav=col]'); await p.waitForSelector('.cgrid');
+ await p.click('[data-hub=col]'); await p.waitForSelector('.cgrid');
  ok('collection opens (evo)', /คลังการ์ด/.test(await p.innerText('#md')));
  ok('Lv.40 and Lv.70 are separate tabs', (await p.locator('[data-cat=e40]').count())===1 && (await p.locator('[data-cat=e70]').count())===1);
  await p.evaluate(()=>document.querySelector('[data-cat=e70]').click()); // filters fold away on narrower screens
@@ -40,7 +40,7 @@ const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i=
   await p.click('[data-nav=shop]'); await p.waitForSelector('.shg');
   const dis=await p.locator('[data-b][disabled]').count(), txt=await p.innerText('#md'); ok('unaffordable item shows reason', /ขาดอีก/.test(txt)||dis===0, 'disabled='+dis);
  }
- await p.click('[data-nav=home]'); await p.waitForSelector('#lb'); await p.click('#lb'); await p.waitForSelector('#app .bar'); ok('bot game still starts', true);
+ await p.click('[data-nav=home]'); await p.click('[data-hub=bot]'); await p.click('#lb'); await p.waitForSelector('#app .bar'); ok('bot game still starts', true);
  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth); ok('no horizontal overflow', ov<=0, ov+'px');
  ok('no JS errors', errs.length===0, errs.join(' | ').slice(0,200));
  }catch(e){console.log('CRASH',e.message.slice(0,500));out.push(false)} finally{await b.close();srv.kill()}

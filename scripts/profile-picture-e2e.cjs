@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 8827, BASE = `http://127.0.0.1:${PORT}`;
     await page.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); } catch {} });
     await page.goto(`${BASE}/play`); await page.waitForFunction(() => typeof ME !== 'undefined' && ME.ok, null, { timeout: 30000 });
     await page.evaluate(() => lobby()); await page.waitForTimeout(700);
-    await page.locator('.c-id').click(); await page.waitForSelector('#avfile', { state: 'attached', timeout: 15000 });
+    await page.locator('[data-hub-who]').click(); await page.waitForSelector('#avfile', { state: 'attached', timeout: 15000 });
     ok('tap on the profile panel opens the profile page', true);
     // a wide 600x300 picture: the page must crop it to a square
     const big = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 600, 300); x.fillStyle = '#3c3'; x.fillRect(150, 0, 300, 300); return c.toDataURL('image/png').split(',')[1]; });

@@ -44,6 +44,8 @@ const VIEWS = { desk: { width: 1920, height: 1080 }, port: { width: 390, height:
       await p.click('[data-hub="story"]'); await p.click('[data-st="story"]'); ok(`${v}: Story Mode shows the story selection`, await wait('.stm-hero, .stm-sub'), await p.evaluate(() => document.querySelector('#md').innerHTML.slice(0, 120)));
       await p.evaluate(() => { stClose(); closeM(); lobby() }); await wait('[data-hub="pvp"]');
 
+      await p.click('#hmore'); ok(`${v}: the menu button opens the more menu, not missions`, await wait('.mmb'));
+      await p.evaluate(() => goTo('lobby')); await wait('[data-hub="pvp"]');
       await p.click('#hmenu'); ok(`${v}: back button returns to the Main Menu`, await wait('#spg'));
       await p.click('#spg'); await wait('[data-hub="bot"]'); await p.click('[data-hub="bot"]'); await p.click('#lb');
       const playing = await p.waitForFunction(() => document.body.classList.contains('ingame') && !!G, null, { timeout: 15000 }).then(() => true, () => false);

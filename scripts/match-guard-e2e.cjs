@@ -26,7 +26,7 @@ const PAGES = ['lobby()', 'ranking()', 'shop()', 'deckList()', 'collection()', '
       await a.waitForTimeout(800);
       for (const call of PAGES) {
         await a.evaluate(c => { (0, eval)(c); }, call); await a.waitForTimeout(700);
-        const bad = await a.evaluate(() => { const m = document.getElementById('md'); return !document.body.classList.contains('ingame') || /\b(lbc|lbv|pvl|pvf|pg|splash|gdv)\b/.test(m.className) || (m.classList.contains('on') && !!m.textContent.trim() && !m.querySelector('.resp,.govr')); });
+        const bad = await a.evaluate(() => { const m = document.getElementById('md'); return !document.body.classList.contains('ingame') || /\b(lbc|lbv|pvl|pvf|pg|splash|gdv|hub)\b/.test(m.className) || (m.classList.contains('on') && !!m.textContent.trim() && !m.querySelector('.resp,.govr')); });
         if (bad) { covered.push(name + ' ' + call); await a.evaluate(() => { closeM(); render(); }); }
       }
       // the match's own popups stay

@@ -36,12 +36,12 @@ const PORT = process.env.PORT || 8820, BASE = `http://127.0.0.1:${PORT}`;
       await page.locator('#probe').click();
       await page.evaluate(() => closeM());
       await page.waitForTimeout(300);
-      out['stays in the match after ' + tap] = await page.evaluate(() => !document.querySelector('#lb, .c-play') && document.body.classList.contains('ingame'));
+      out['stays in the match after ' + tap] = await page.evaluate(() => !document.querySelector('.hubgrid') && document.body.classList.contains('ingame'));
     }
     // and the start screen itself still works when it really is on screen
     await page.goto(`${BASE}/play?splash=1`);
     await page.evaluate(() => localStorage.removeItem('vcz_room')); await page.goto(`${BASE}/play?splash=1`);
-    await page.locator('#spg').click({ force: true }); await page.waitForSelector('#lb, .c-play', { timeout: 8000 });
+    await page.locator('#spg').click({ force: true }); await page.waitForSelector('.hubgrid', { timeout: 8000 });
     out['start button opens home'] = true;
     console.log(JSON.stringify({ ...out, errors }));
     await browser.close();

@@ -5,8 +5,11 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../public/play.html', import.meta.url), 'utf8');
 describe('start screen', () => {
-  it('only opens the home screen while the start screen is really showing', () => {
-    expect(html).toContain("const end=()=>{if(d)return;d=true;m.onclick=null;if(m.classList.contains('splash'))go()};m.onclick=end;");
+  // The Main Menu (2026-12-26) has no tap-anywhere handler on #md any more: only its PLAY BATTLE button opens the lobby.
+  it('only opens the lobby from the PLAY BATTLE button while the Main Menu is really showing', () => {
+    const menu = html.slice(html.indexOf('function splash(go)'), html.indexOf('function centralLobby('));
+    expect(menu).toContain("$('#spg').onclick=()=>{if(d)return;d=true;if(m.classList.contains('splash'))go()};");
+    expect(menu).not.toContain('m.onclick');
   });
 });
 

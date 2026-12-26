@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-26, Main Menu + Central Lobby on branch `feat/central-lobby`, NOT deployed)
+Owner approved the plan 2026-12-26 ("อนุมัติ"); waits for "Deploy" (web only, no migration/edge). Main Menu (PLAY BATTLE) -> Central Lobby (ONLINE PVP, STORY, BOT, DECK + Profile, Collection, Shop, Community; ⋯ and bug report) -> mode pages. Portrait phones: rotate cover only inside a battle. `centralLobby/hubPage/pvpPage/botPage/storyPick/communityPage` in play.html; old `lobbyConcept/pvLobby` kept unused for rollback. Never put `data-mis` on a button that is not "open missions". Check: `scripts/central-lobby-e2e.cjs`.
+
 ## Status (2026-12-26, bot game survives reload DEPLOYED: web only)
 No migration, edge `api` v101 unchanged (next new migration = 108). Owner: battle "dropped" to the lobby; events showed the page reloaded mid bot game (cause of the reload unknown). `botSave/botResume` in play.html keep a bot or challenge game in localStorage `vcz_botg` (6 h); quit/game over drops it; tutorial, card test, beta and online are not saved. Test `scripts/bot-resume-e2e.cjs`. Web rollback: `dpl_3pDxA8js7wLAYWcUnKX2DC4qBXGK` (b1137b5). Branch suite 146 files / 1198 pass; targeted tests pass on merged main.
 

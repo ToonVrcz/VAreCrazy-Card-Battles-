@@ -20,12 +20,12 @@ function watch(page, tag) {
 const spy = ctx => ctx.addInitScript(() => { window.__nt = []; new MutationObserver(ms => ms.forEach(r => r.addedNodes.forEach(n => { const x = n.querySelector && n.querySelector('.x'); if (x && /^(n|n )/.test(n.className || '')) window.__nt.push(x.textContent); }))).observe(document, { subtree: true, childList: true }); });
 const turnOf = async page => +((await page.locator('#app .bar').first().innerText()).match(/เทิร์น\s+(\d+)/) || [0, 0])[1];
 
-/** Phone portrait keeps the play modes in a sheet behind the big Play button: open it so #lb / #lc are on screen. */
-const lobbyReady = async p => { await p.waitForSelector('#lb, #pvb'); if (await p.locator('#pvb').count() && !(await p.locator('#lb').count())) await p.click('#pvb'); await p.waitForSelector('#lb'); };
+/** The lobby shows the four modes; `mode` opens one of them (bot: #lb, pvp: #lc / #lq). */
+const lobbyReady = async (p, mode) => { await p.waitForSelector('.hubgrid'); if (mode) { await p.click(`[data-hub=${mode}]`); await p.waitForSelector(mode === 'bot' ? '#lb' : '#lc'); } };
 
 /** Plays one game against the bot through the UI: summon, attack when possible, end turns. Returns 'finished' or 'stuck'. */
 async function playBot(page, tag, maxMs = 600000) {
-  await lobbyReady(page); await page.click('#lb');
+  await lobbyReady(page, 'bot'); await page.click('#lb');
   const t0 = Date.now(), summoned = new Set(), attacked = new Set(); let noticeChecked = false;
   while (Date.now() - t0 < maxMs) {
     if (await page.locator('#again').count()) return 'finished';
@@ -85,7 +85,7 @@ async function playBot(page, tag, maxMs = 600000) {
   { const nc = browser.newContext.bind(browser); browser.newContext = async o => { const c = await nc(o); await c.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); localStorage.setItem('vcz_pm', 'normal'); localStorage.setItem('vcz_cf', '{"a":0,"s":0,"p":0}'); /* this run plays the game, it does not test the beginner confirms */ } catch (e) {} }); return c; }; }   // first-time tutorial would cover the lobby buttons
   try {
     // ---- 0. new in-game views: graveyard of both sides, Evolution pile with card detail ----
-    { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'views'); await p.goto(BASE + '/play'); await lobbyReady(p); await p.click('#lb'); await p.waitForSelector('#nx');
+    { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'views'); await p.goto(BASE + '/play'); await lobbyReady(p, 'bot'); await p.click('#lb'); await p.waitForSelector('#nx');
       for (const side of ['0', '1']) {
         await p.click(`[data-g="${side}"]:visible`); await p.waitForSelector('#gx');
         ok(`graveyard button opens the ${side === '0' ? 'own' : 'opponent'} graveyard`, /สุสาน/.test(await p.locator('#md .box').innerText()));
@@ -99,7 +99,7 @@ async function playBot(page, tag, maxMs = 600000) {
       await ctx.close(); }
     // ---- 1. lobby, in-game feedback form ----
     { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'lobby'); await p.goto(BASE + '/play'); await lobbyReady(p);
-      ok('desktop: /play shows the lobby (not blank)', /VAreCrazy Card Battle/.test(await p.locator('#md').innerText()));
+      ok('desktop: /play shows the lobby (not blank)', /เลือกโหมดการเล่น/.test(await p.locator('#md').innerText()));
       ok('in-game feedback button in the lobby opens the form', (await p.locator('#md .fbb').count()) >= 1 && (await p.locator('#md .fbb').first().click(), await p.locator('#fbm textarea').count()) === 1);
       await ctx.close(); }
 
@@ -114,7 +114,7 @@ async function playBot(page, tag, maxMs = 600000) {
         o.nt = await o.p.evaluate(() => window.__nt); }));
       ok('Notify bot: a win/lose notice is shown at the end', outs.every(o => o.nt.some(t => /ชนะ|แพ้/.test(t))), outs.map(o => o.nt.slice(-4).join(' / ')).join(' || '));
       ok('game-over button says "กลับหน้าหลัก"', outs.every(o => o.again === 'กลับหน้าหลัก'), outs.map(o => o.again).join(','));
-      const o = outs[0]; if (o.r === 'finished') { await o.p.click('#again'); await o.p.waitForSelector('#lb, #pvb'); ok('"กลับหน้าหลัก" returns to the lobby (no new game started)', (await o.p.locator('#nx').count()) === 0); }
+      const o = outs[0]; if (o.r === 'finished') { await o.p.click('#again'); await o.p.waitForSelector('.hubgrid'); ok('"กลับหน้าหลัก" returns to the lobby (no new game started)', (await o.p.locator('#nx').count()) === 0); }
       await Promise.all(ctxs.map(c => c.close())); }
 
     // ---- 3. mobile viewport EMULATION (Chromium with phone viewport/UA; NOT real iOS/Android devices) ----
@@ -123,7 +123,7 @@ async function playBot(page, tag, maxMs = 600000) {
       const overflow = async () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(`${name} (emulated): lobby fits the screen`, (await overflow()) <= 1, `overflow ${await overflow()}px`);
       await p.screenshot({ path: path.join(SHOTS, `${name.replace(' ', '')}-lobby.png`) });
-      await p.click('#lb'); await p.waitForSelector('#nx'); await p.waitForTimeout(800);
+      await p.click('[data-hub=bot]'); await p.click('#lb'); await p.waitForSelector('#nx'); await p.waitForTimeout(800);
       ok(`${name} (emulated): board fits the screen`, (await overflow()) <= 1, `overflow ${await overflow()}px`);
       await p.screenshot({ path: path.join(SHOTS, `${name.replace(' ', '')}-board.png`) });
       await ctx.close();
@@ -132,7 +132,7 @@ async function playBot(page, tag, maxMs = 600000) {
     // ---- 4. PvP with two contexts: create, join by link, refresh mid-game (resume), surrender, no re-entry ----
     { const ca = await browser.newContext({ viewport: { width: 420, height: 900 } }), cb = await browser.newContext({ viewport: { width: 420, height: 900 } });
       await spy(ca); await spy(cb); const a = await ca.newPage(), b = await cb.newPage(); watch(a, 'pvpA'); watch(b, 'pvpB'); b.on('dialog', d => d.accept()); a.on('dialog', d => d.accept());
-      await a.goto(BASE + '/play'); await lobbyReady(a); await a.click('#lc'); await a.waitForSelector('#rgo'); await a.click('#rgo'); await a.waitForSelector('.box.wait');
+      await a.goto(BASE + '/play'); await lobbyReady(a, 'pvp'); await a.click('#lc'); await a.waitForSelector('#rgo'); await a.click('#rgo'); await a.waitForSelector('.box.wait');
       const code = (await a.locator('.box.wait div').first().innerText()).trim(); ok('PvP: creator gets a 5-letter room code', /^[A-Z0-9]{5}$/.test(code), code);
       // creator refreshes while waiting -> back in the waiting room
       await a.reload(); await a.waitForSelector('.box.wait'); ok('PvP: refresh while waiting returns to the same waiting room', (await a.locator('.box.wait div').first().innerText()).trim() === code);
@@ -148,16 +148,16 @@ async function playBot(page, tag, maxMs = 600000) {
       const tBefore = await turnOf(b);
       await b.reload(); await b.waitForSelector('#nx', { timeout: 20000 });
       await b.waitForTimeout(2500); ok('Notify PvP: after refresh old events are not replayed', (await b.evaluate(() => window.__nt.length)) <= 1, `shown after refresh: ${await b.evaluate(() => window.__nt.length)}`);
-      ok('PvP: refresh mid-game resumes the same match (no lobby, same or later turn)', (await b.locator('#lb').count()) === 0 && (await turnOf(b)) >= tBefore, `turn ${tBefore} -> ${await turnOf(b)}`);
+      ok('PvP: refresh mid-game resumes the same match (no lobby, same or later turn)', (await b.locator('.hubgrid').count()) === 0 && (await turnOf(b)) >= tBefore, `turn ${tBefore} -> ${await turnOf(b)}`);
       ok('PvP: room is stored for resume while playing', !!(await b.evaluate(() => localStorage.getItem('vcz_room'))));
       await b.click("#lv:visible, #mlv:visible"); await b.click('#ask .asky'); await b.waitForSelector('#again', { timeout: 20000 }); await a.waitForSelector('#again', { timeout: 20000 });
       { await a.waitForTimeout(800); const l = await a.evaluate(() => window.__nt); ok('Notify PvP: opponent surrender is announced to the other screen', l.some(t => /ฝ่ายตรงข้ามยอมแพ้/.test(t)), l.slice(-2).join(' | ')); }
       ok('PvP: surrender ends the match for both; button says "กลับหน้าหลัก"', (await b.locator('#again').innerText()) === 'กลับหน้าหลัก' && (await a.locator('#again').innerText()) === 'กลับหน้าหลัก');
       ok('PvP: stored room cleared after the match ends', !(await b.evaluate(() => localStorage.getItem('vcz_room'))) && !(await a.evaluate(() => localStorage.getItem('vcz_room'))));
-      await b.reload(); await b.waitForSelector('#lb, #pvb'); ok('PvP: refresh after the match shows the lobby (finished room is not re-entered)', (await b.locator('#nx').count()) === 0);
+      await b.reload(); await b.waitForSelector('.hubgrid'); ok('PvP: refresh after the match shows the lobby (finished room is not re-entered)', (await b.locator('#nx').count()) === 0);
       // a stale/finished stored room is dropped with a message
       expectStale = true;
-      await a.evaluate(c => localStorage.setItem('vcz_room', JSON.stringify({ code: c, token: 'stale', seat: 0 })), code); await a.reload(); await a.waitForSelector('#lb, #pvb');
+      await a.evaluate(c => localStorage.setItem('vcz_room', JSON.stringify({ code: c, token: 'stale', seat: 0 })), code); await a.reload(); await a.waitForSelector('.hubgrid');
       ok('PvP: stale stored room is discarded safely', !(await a.evaluate(() => localStorage.getItem('vcz_room')))); expectStale = false;
       await ca.close(); await cb.close(); }
   } finally { await browser.close(); srv.kill(); }

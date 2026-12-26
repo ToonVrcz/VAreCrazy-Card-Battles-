@@ -10,15 +10,15 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   const mk = async (vp) => { const c = await br.newContext({ ...devices['Pixel 5'], ...(vp ? { viewport: vp } : {}) }); await c.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); localStorage.setItem('vcz_intro', '1'); } catch (e) {} }); const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept()); await p.goto(BASE + '/play?story=1'); await p.waitForFunction(() => typeof storyHome === 'function' && document.body.innerText.length > 40, null, { timeout: 30000 }); return p; };
   try {
     const p = await mk();
-    const inView = async pg => pg.evaluate(() => { const vis = [...document.querySelectorAll('[data-story]')].find(b => b.offsetParent !== null); if (!vis) return false; const r = vis.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 20; });
+    const inView = async pg => pg.evaluate(() => { const vis = [...document.querySelectorAll('[data-hub=story]')].find(b => b.offsetParent !== null); if (!vis) return false; const r = vis.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 20; });
     ok('portrait lobby shows Story button inside the viewport', await inView(p));
-    await p.locator('[data-story]:visible').first().click(); await p.waitForSelector('#stv .stm-hero', { timeout: 20000 }); ok('tapping the lobby Story button opens story select', true);
+    await p.locator('[data-hub=story]').click(); if (await p.locator('#md [data-story]').count()) await p.locator('#md [data-story]').click(); await p.waitForSelector('#stv .stm-hero', { timeout: 20000 }); ok('tapping the lobby Story button opens story select', true);
     await p.evaluate(() => stClose()); 
     const lz = await mk({ width: 844, height: 390 }); await lz.waitForTimeout(800);
     ok('landscape lobby shows Story button inside the viewport', await inView(lz)); await lz.screenshot({ path: '/tmp/story-lobby-landscape.png' });
     const gc = await br.newContext({ ...devices['Pixel 5'] }); await gc.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); } catch (e) {} });
     const gp = await gc.newPage(); await gp.goto(BASE + '/play'); await gp.waitForFunction(() => typeof storyEntry === 'function' && document.body.innerText.length > 40, null, { timeout: 30000 }); await gp.waitForTimeout(1500);
-    ok('without ?story=1 the Story button is hidden', await gp.evaluate(() => [...document.querySelectorAll('[data-story]')].every(b => b.offsetParent === null)));
+    ok('without ?story=1 the Story button is hidden', await gp.evaluate(() => [...document.querySelectorAll('[data-story]')].every(b => b.offsetParent === null) && document.querySelector('[data-hub=story]').offsetParent === null));
     const nc = await br.newContext({ ...devices['Pixel 5'] }); await nc.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); } catch (e) {} }); await nc.route('**/api/**', r => r.abort());
     const np = await nc.newPage(); await np.goto(BASE + '/play?story=1'); await np.waitForFunction(() => typeof storyEntry === 'function' && document.body.innerText.length > 40, null, { timeout: 30000 }); await np.waitForTimeout(1500);
     await np.evaluate(() => storyEntry()); await np.waitForSelector('.t', { timeout: 5000 }); ok('no profile: shows the explanation, no story call', /ต้องมีโปรไฟล์/.test(await np.innerText('.t')) && (await np.locator('#stv').count()) === 0);

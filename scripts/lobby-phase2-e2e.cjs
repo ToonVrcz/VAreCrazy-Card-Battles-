@@ -10,13 +10,13 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   try {
     const ctx = await b.newContext({ viewport: { width: 960, height: 800 } }) /* tablet layout: lobby buttons on the page */; await ctx.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); } catch (e) {} });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push(m.text()); });
-    await p.goto(BASE + '/play'); await p.waitForSelector('#lb'); await p.waitForTimeout(600);
-    await p.click('[data-nav=more]'); ok('more lists the live items', (await p.locator('[data-lv]').count()) === 6);
+    await p.goto(BASE + '/play'); await p.waitForSelector('.hubgrid'); await p.waitForTimeout(600);
+    await p.click('#hmore'); ok('more lists the live items', (await p.locator('[data-lv]').count()) === 6);
     await p.click('[data-lv="0"]'); await p.waitForSelector('#pnm');
     ok('profile shows guest warning + Universe soon', /แขก/.test(await p.innerText('#md')) && /Universe/.test(await p.innerText('#md')));
     await p.fill('#pnm', '  ตูน   ทดสอบ '); await p.click('#psv'); await p.waitForSelector('#pnm'); await p.waitForTimeout(300);
     ok('rename saved', (await p.innerText('#md')).includes('บันทึกชื่อแล้ว') && (await p.inputValue('#pnm')) === 'ตูน ทดสอบ');
-    await p.click('[data-nav=home]'); await p.waitForSelector('#lb'); ok('dashboard shows new name', (await p.innerText('#md')).includes('ตูน ทดสอบ'));
+    await p.click('[data-nav=home]'); await p.waitForSelector('.hubgrid'); ok('dashboard shows new name', (await p.innerText('#md')).includes('ตูน ทดสอบ'));
     await p.click('[data-nav=more]'); await p.click('[data-lv="1"]'); await p.waitForSelector('.tile, p');
     ok('empty match history explains', (await p.innerText('#md')).includes('ยังไม่มีแมตช์ PvP'));
     await p.click('[data-nav=more]'); await p.click('[data-lv="2"]'); await p.waitForTimeout(500);

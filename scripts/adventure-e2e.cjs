@@ -12,7 +12,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   try {
     for (const [tag, vp] of [['land', { width: 1280, height: 720 }], ['port', null]]) {
       const p = await mk(vp);
-      ok(tag + ': Adventure button is visible with ?adv=1', await p.evaluate(() => [...document.querySelectorAll('[data-adv]')].some(b => b.offsetParent !== null)));
+      await p.evaluate(() => closeM()); await p.evaluate(() => lobby()); await p.locator('[data-hub="story"]').click(); ok(tag + ': Adventure button is visible with ?adv=1', await p.evaluate(() => [...document.querySelectorAll('[data-adv]')].some(b => b.offsetParent !== null)));
       await p.evaluate(() => advEntry()); await p.waitForSelector('#stv .adv-pick', { timeout: 15000 }); ok(tag + ': guide picker shows 4 guides', (await p.locator('#stv .adv-pc').count()) === 4); await shot(p, tag + '-pick');
       await p.locator('#stv .adv-pc').first().click(); await p.waitForSelector('#stv .adv-map', { timeout: 15000 }); ok(tag + ': map shows 6 stages', (await p.locator('#stv .adv-nd').count()) === 6);
       ok(tag + ': only stage 1-01 is open at first', (await p.locator('#stv .adv-nd:not([disabled])').count()) === 1); await shot(p, tag + '-map');

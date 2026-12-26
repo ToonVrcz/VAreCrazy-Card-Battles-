@@ -39,6 +39,8 @@ body:not(.ingame) #md.on.hub{flex-direction:column;align-items:stretch;justify-c
 .hubnav img{width:28px;height:28px;object-fit:contain}
 /* mode pages */
 body:not(.ingame) #md.on.hub.hubpg{background:linear-gradient(180deg,#0b0418b0,#0b0418f0),var(--hubbg) center/cover no-repeat,#0b0418}
+#md.hp-pvp{--hubbg:url(/assets/tournament/arena-bg.webp)}#md.hp-bot{--hubbg:url(/assets/bg/tut-wide.webp)}#md.hp-story{--hubbg:url(/assets/story/follow-you/cover-wide.webp)}#md.hp-com{--hubbg:url(/assets/lobby/pv-hero.jpg)}
+.hubm.m-pvp{background-image:url(/assets/tournament/arena-bg.webp)}.hubm.m-story{background-image:url(/assets/story/follow-you/cover-wide.webp);background-position:62% 20%}.hubm.m-bot{background-image:url(/assets/bg/tut-wide.webp)}.hubm.m-deck{background-image:url(/assets/draw/draw-bg-wide.webp)}
 .hubpg .hubh{margin:0;flex:1}
 .hubacts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:820px;margin:auto}
 .hubacts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:64px;padding:8px;border-radius:14px;border:1px solid #c79a3e;background:linear-gradient(180deg,#4a2380f0,#28104af0);color:#f6efff;font:inherit;font-size:clamp(14px,1.4vw,19px);font-weight:700;cursor:pointer}
@@ -47,6 +49,7 @@ body:not(.ingame) #md.on.hub.hubpg{background:linear-gradient(180deg,#0b0418b0,#
 .hubacts button span .vi{vertical-align:middle;margin-right:4px}
 .hubacts button.pri .vi{filter:brightness(.3)}
 body.tourneyon .hubacts #hhi,.hubacts #had{grid-column:1/-1}
+.hubfb{display:flex;justify-content:center}.hubfb .fbb{min-height:36px}
 .hubdeck{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;width:100%;max-width:820px;margin:0 auto auto;padding:8px 12px;border-radius:12px;border:1px solid #6d4aa8;background:#1c0d36e6}
 .hubdeck button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #c79a3e;background:#2b1248;color:#f6efff;font:inherit;cursor:pointer}
 .hubpg .blv{justify-content:center;margin:0 auto}
@@ -56,6 +59,7 @@ body.tourneyon .hubacts #hhi,.hubacts #had{grid-column:1/-1}
  .hubtop button{padding:0 10px}
  .hubgrid{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;height:54vh}
  .hubm b{font-size:18px}.hubm strong{font-size:13px}.hubm span{display:none}
+ .hubm.m-deck span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .hubnav button{flex-direction:column;gap:2px;min-height:60px}
  .hubacts{grid-template-columns:1fr}
 }
@@ -64,6 +68,7 @@ body.tourneyon .hubacts #hhi,.hubacts #had{grid-column:1/-1}
  .hubh{display:none}.hubpg .hubh{display:block;font-size:18px}
  .hubgrid{height:auto;flex:1!important;margin-top:14vh}
  .hubm{padding:8px 10px;border-radius:12px}.hubm span{display:none}.hubm b{font-size:15px}.hubm strong{font-size:12px}
+ .hubm.m-deck span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
  .hubnav button{min-height:44px}
  .hubacts{gap:6px}.hubacts button{min-height:44px;padding:4px;font-size:14px}.hubacts button small{display:none}
  .hubdeck{padding:4px 10px}.hubdeck button{min-height:36px}
@@ -1848,7 +1853,7 @@ function applyRoom(r){if(!ON||ON.live&&r.version<ON.version)return;try{ON.versio
 /* While an online match is running nothing but the match may be on screen: a late network answer, a stray handler or any other
    path that draws a menu page over it is closed again at once (owner 2026-12-24). The match's own popups carry none of these marks. */
 const PAGEMARK='.nav,.lbx,.mmb,#sbk,#shph,#fltb,#dsv,#dnw,#dcl,#cms,#chx,#drb,#lsx';
-const pageShown=m=>/\b(lbc|lbv|pvl|pvf|pg|splash|gdv|drstage)\b/.test(m.className)||!!m.querySelector(PAGEMARK);
+const pageShown=m=>/\b(lbc|lbv|pvl|pvf|pg|splash|gdv|drstage|hub)\b/.test(m.className)||!!m.querySelector(PAGEMARK);
 new MutationObserver(()=>{const m=$('#md');if(!(ON&&ON.live&&G&&G.winner===null)||!pageShown(m))return;m.onclick=null;closeM();render()}).observe(document.getElementById('md'),{childList:true,attributes:true,attributeFilter:['class']});
 /* How often to ask the server (ms). Nothing can change on my own turn except the clock and an emote, so ask less then; every question counts
    against the monthly quota of the server plan. Close to the end of the turn time the normal pace is back. */
@@ -2096,31 +2101,31 @@ const GSTEPS=[['ยินดีต้อนรับ 👋','เกมการ�
 function splash(go){const m=$('#md');document.body.classList.remove('ingame');m.className='on splash';m.innerHTML=`<div class="spt">${sndBtns()}<button class="cg" id="spq" aria-label="คู่มือ"><i class="vi vi-help"></i></button></div><div class="spw"><img class="spl" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle"><img class="spp" src="/assets/lobby/ui/logo-portrait.png" alt="VAreCrazy Card Battle"><button class="spm" id="spg" aria-label="PLAY BATTLE"><img src="/assets/lobby/ui/btn-play-final.png" alt="Play Battle"></button><small>เข้าสู่ Lobby</small></div>`;
  let d=false;$('#spg').onclick=()=>{if(d)return;d=true;if(m.classList.contains('splash'))go()};$('#spq').onclick=()=>guide(0);sndWire(m.querySelector('.spt'));iconize(m)}
 /* Central Lobby: four modes + four side systems. Every mode page only calls the functions that already exist. */
-const hubBtn=(id,label,sub,cls='',attr='')=>`<button class="${cls}" id="${id}" ${attr}><span>${label}</span>${sub?`<small>${sub}</small>`:''}</button>`;
 function centralLobby(msg=''){const m=$('#md');m.className='on hub';const ad=activeDeck(),dn=ad?ad.name:'⭐ เด็คมือใหม่';
- const M=[['pvp','ONLINE PVP','สู้กับผู้เล่นจริง','จับคู่ด่วน · สร้างห้อง · Tournament','/assets/tournament/arena-bg.webp','center'],['story','STORY MODE','เล่นเนื้อเรื่อง','เลือกตัวละครและเรื่องราว','/assets/story/follow-you/cover-wide.webp','62% 20%'],['bot','BOT BATTLE','ฝึกกับ AI','ง่าย · ปกติ · ยาก · บันไดบอท','/assets/bg/tut-wide.webp','center'],['deck','DECK','จัดและสร้างเด็ค','เด็คที่ใช้: '+esc(dn),'/assets/draw/draw-bg-wide.webp','center']];
+ const M=[['pvp','ONLINE PVP','สู้กับผู้เล่นจริง','จับคู่ด่วน · สร้างห้อง · Tournament'],['story','STORY MODE','เล่นเนื้อเรื่อง','เลือกตัวละครและเรื่องราว'],['bot','BOT BATTLE','ฝึกกับ AI','ง่าย · ปกติ · ยาก · บันไดบอท'],['deck','DECK','จัดและสร้างเด็ค','เด็คที่ใช้: '+dn]];
  const N=[['profile','Profile','profile'],['col','Collection','collection'],['shop','Shop','shop'],['community','Community','ranking']];
- m.innerHTML=`<header class="hubtop"><button class="back" id="hmenu" aria-label="กลับหน้าแรก">‹<span> หน้าแรก</span></button><button class="who" data-hub-who aria-label="โปรไฟล์ของฉัน">${ME.ok?`<img src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ออฟไลน์'}</b></button><div class="hubsp"></div>${ME.ok?`<span class="hubcur"><i class="vi vi-point"></i>${esc(ME.points)}</span><span class="hubcur"><i class="vi vi-coin"></i>${esc(ME.vrcoin)}</span>`:''}<button id="hmore" data-mis aria-label="เมนูเพิ่มเติม">⋯</button></header>
+ m.innerHTML=`<header class="hubtop"><button class="back" id="hmenu" aria-label="กลับหน้าแรก">‹<span> หน้าแรก</span></button><button class="who" data-hub-who aria-label="โปรไฟล์ของฉัน">${ME.ok?`<img src="${esc(avOk(ME.avatar&&ME.avatar.path))}" alt="">`:''}<b>${ME.ok?esc(ME.name||'ผู้เล่น'):'ออฟไลน์'}</b></button><div class="hubsp"></div>${ME.ok?`<span class="hubcur"><i class="vi vi-point"></i>${esc(ME.points)}</span><span class="hubcur"><i class="vi vi-coin"></i>${esc(ME.vrcoin)}</span>`:''}<button id="hmore" data-nav="more" aria-label="เมนูเพิ่มเติม">⋯</button></header>
  <h1 class="hubh">เลือกโหมดการเล่น</h1>${msg?`<div class="hubmsg" role="alert">${esc(msg)}</div>`:''}
- <div class="hubgrid">${M.map(x=>`<button class="hubm" data-hub="${x[0]}" style="background-image:url(${x[4]});background-position:${x[5]}">${x[0]==='bot'&&bgN()<3?'<i class="new">เริ่มที่นี่</i>':''}<b>${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span></button>`).join('')}</div>
- <nav class="hubnav" aria-label="เมนูรอง">${N.map(x=>`<button data-hub="${x[0]}"${x[0]==='shop'?' data-nav="shop"':''}><img src="/assets/lobby/ui/icon-${x[2]}.webp" alt="">${x[1]}</button>`).join('')}</nav>`;
+ <div class="hubgrid">${M.map(x=>`<button class="hubm m-${esc(x[0])}" data-hub="${esc(x[0])}">${x[0]==='bot'&&bgN()<3?'<i class="new">เริ่มที่นี่</i>':''}<b>${esc(x[1])}</b><strong>${esc(x[2])}</strong><span>${esc(x[3])}</span></button>`).join('')}</div>
+ <nav class="hubnav" aria-label="เมนูรอง">${N.map(x=>`<button data-hub="${esc(x[0])}" data-nav="${esc(x[0])}"><img src="/assets/lobby/ui/icon-${esc(x[2])}.webp" alt="">${esc(x[1])}</button>`).join('')}</nav><div class="hubfb">${FB()}</div>`;
  const GO={pvp:pvpPage,story:storyPick,bot:botPage,deck:()=>deckList(),profile:()=>profile(),col:()=>collection(),shop:()=>shop(),community:communityPage};
  m.querySelectorAll('[data-hub]').forEach(el=>el.onclick=()=>GO[el.dataset.hub]());
  $('#hmenu').onclick=()=>splash(()=>lobby());m.querySelector('[data-hub-who]').onclick=()=>profile();$('#hmore').onclick=()=>more();
  iconize(m);bdgApply(m);
  if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if($('#hmenu'))lobby(msg)})}
  if(!msg&&!guideSeen())guide(0)}
-function hubPage(title,bg,body){const m=$('#md');m.className='on hub hubpg';m.style.setProperty('--hubbg',`url(${bg})`);
- m.innerHTML=`<header class="hubtop"><button class="back" id="hbk" aria-label="กลับ Lobby">‹<span> Lobby</span></button><h1 class="hubh">${title}</h1></header>${body}`;$('#hbk').onclick=()=>lobby();iconize(m);return m}
+/* A mode page: the shared header, then the page's own buttons (static markup, written by each page). */
+function hubPage(kind,title){const m=$('#md');m.className='on hub hubpg hp-'+kind;
+ m.innerHTML='<header class="hubtop"><button class="back" id="hbk" aria-label="กลับ Lobby">‹<span> Lobby</span></button><h1 class="hubh"></h1></header>';m.querySelector('.hubh').textContent=title;$('#hbk').onclick=()=>lobby();return m}
 const hubDeck=()=>{const ad=activeDeck();return`<div class="hubdeck"><span><i class="vi vi-deck"></i> เด็คที่ใช้: <b>${esc(ad?ad.name:'⭐ เด็คมือใหม่')}</b></span><button id="hdk">เปลี่ยนเด็ค ›</button></div>`};
-function pvpPage(){const m=hubPage('ONLINE PVP','/assets/tournament/arena-bg.webp',`<div class="hubacts">${hubBtn('lq','⚡ จับคู่ด่วน','Quick Match','pri')}${hubBtn('lc','🌐 สร้างห้อง','ชวนเพื่อนด้วยลิงก์หรือรหัส')}${hubBtn('ljo','🔑 เข้าห้องด้วยรหัส','รหัส 5 ตัว')}${hubBtn('lrl','🌍 ห้องสาธารณะ','เข้าร่วม หรือดูเกม')}${hubBtn('htn','🏆 Tournament','แข่งขันชิงรางวัล','','data-tourney')}${hubBtn('hhi','📜 ประวัติแมตช์','ผลและรางวัล')}</div>${hubDeck()}`);
- $('#lq').onclick=()=>quickMatch();$('#lc').onclick=()=>createRoom();$('#ljo').onclick=()=>joinPop();$('#lrl').onclick=()=>roomList();$('#hhi').onclick=()=>matchHistory();$('#hdk').onclick=()=>deckList()}
-function botPage(){hubPage('BOT BATTLE','/assets/bg/tut-wide.webp',`<div class="hubacts">${hubBtn('lb','⚔ เล่นกับบอท','ฝึกเล่น ไม่มีรางวัล','pri')}${hubBtn('hld','🪜 บันไดบอท','ชนะรับ Point')}${hubBtn('htu','📖 สอนเล่น','','','data-tut')}</div>${botLvHtml()}${hubDeck()}`);
- $('#lb').onclick=()=>{closeM();start()};$('#hld').onclick=()=>botLadder();$('#hdk').onclick=()=>deckList()}
+function pvpPage(){const m=hubPage('pvp','ONLINE PVP');m.insertAdjacentHTML('beforeend','<div class="hubacts"><button class="pri" id="lq"><span>⚡ จับคู่ด่วน</span><small>Quick Match</small></button><button id="lc"><span>🌐 สร้างห้อง</span><small>ชวนเพื่อนด้วยลิงก์หรือรหัส</small></button><button id="ljo"><span>🔑 เข้าห้องด้วยรหัส</span><small>รหัส 5 ตัว</small></button><button id="lrl"><span>🌍 ห้องสาธารณะ</span><small>เข้าร่วม หรือดูเกม</small></button><button id="htn" data-tourney><span>🏆 Tournament</span><small>แข่งขันชิงรางวัล</small></button><button id="hhi"><span>📜 ประวัติแมตช์</span><small>ผลและรางวัล</small></button></div>');
+ m.insertAdjacentHTML('beforeend',hubDeck());iconize(m);$('#lq').onclick=()=>quickMatch();$('#lc').onclick=()=>createRoom();$('#ljo').onclick=()=>joinPop();$('#lrl').onclick=()=>roomList();$('#hhi').onclick=()=>matchHistory();$('#hdk').onclick=()=>deckList()}
+function botPage(){const m=hubPage('bot','BOT BATTLE');m.insertAdjacentHTML('beforeend','<div class="hubacts"><button class="pri" id="lb"><span>⚔ เล่นกับบอท</span><small>ฝึกเล่น ไม่มีรางวัล</small></button><button id="hld"><span>🪜 บันไดบอท</span><small>ชนะรับ Point</small></button><button id="htu" data-tut>📖 สอนเล่น</button></div>');
+ m.insertAdjacentHTML('beforeend',botLvHtml());m.insertAdjacentHTML('beforeend',hubDeck());iconize(m);$('#lb').onclick=()=>{closeM();start()};$('#hld').onclick=()=>botLadder();$('#hdk').onclick=()=>deckList()}
 function storyPick(){if(!document.body.classList.contains('advon')){storyEntry();return}
- hubPage('STORY MODE','/assets/story/follow-you/cover-wide.webp',`<div class="hubacts">${hubBtn('hsty','📖 Story Mode','เลือกตัวละครและเรื่องราว','pri','data-story data-st="story"')}${hubBtn('had','🗺 Adventure','ผจญภัยในแผนที่','','data-adv data-st="adv"')}</div>`)}
-function communityPage(){hubPage('Community','/assets/lobby/pv-hero.jpg',`<div class="hubacts">${hubBtn('hrk','🏆 อันดับ','ตารางผู้เล่น · หอเกียรติยศ','','data-cm="rank"')}${hubBtn('hev','🎉 กิจกรรม','ประกาศและกิจกรรม','','data-cm="ev"')}${hubBtn('hsd','⭐ เด็คแนะนำ','เด็คที่ผู้เล่นแบ่งปัน','','data-cm="decks"')}${hubBtn('hsh','📣 ชวนเพื่อน','แชร์ลิงก์เกม','','data-cm="share"')}</div>`);
- $('#hrk').onclick=()=>ranking();$('#hev').onclick=()=>eventsPage();$('#hsd').onclick=()=>sharedDecks();$('#hsh').onclick=()=>shareGame()}
+ const m=hubPage('story','STORY MODE');m.insertAdjacentHTML('beforeend','<div class="hubacts"><button class="pri" data-story data-st="story"><span>📖 Story Mode</span><small>เลือกตัวละครและเรื่องราว</small></button><button id="had" data-adv data-st="adv"><span>🗺 Adventure</span><small>ผจญภัยในแผนที่</small></button></div>');iconize(m)}
+function communityPage(){const m=hubPage('com','Community');m.insertAdjacentHTML('beforeend','<div class="hubacts"><button id="hrk" data-cm="rank"><span>🏆 อันดับ</span><small>ตารางผู้เล่น · หอเกียรติยศ</small></button><button id="hev" data-cm="ev"><span>🎉 กิจกรรม</span><small>ประกาศและกิจกรรม</small></button><button id="hsd" data-cm="decks"><span>⭐ เด็คแนะนำ</span><small>เด็คที่ผู้เล่นแบ่งปัน</small></button><button id="hsh" data-cm="share"><span>📣 ชวนเพื่อน</span><small>แชร์ลิงก์เกม</small></button></div>');
+ iconize(m);$('#hrk').onclick=()=>ranking();$('#hev').onclick=()=>eventsPage();$('#hsd').onclick=()=>sharedDecks();$('#hsh').onclick=()=>shareGame()}
 function guide(i){const g=GSTEPS[i],last=i===GSTEPS.length-1;$('#md').className='on gdv';
  $('#md').innerHTML=`<div class="box gdb" style="text-align:center"><img class="gdl" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle"><div class="gdd" aria-hidden="true">${GSTEPS.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><small style="color:#d9c9f0">คู่มือ ${+i+1}/${GSTEPS.length}</small><h3 style="margin:4px 0">${esc(g[0])}</h3><p style="font-size:13px;text-align:left">${esc(g[1])}</p><div class="acts"><button class="g" id="gtu">▶ เริ่มสอนเล่น (≈3 นาที)</button>${last?'':'<button id="gnx">ถัดไป</button>'}${i?'<button id="gpv">ก่อนหน้า</button>':''}<button class="r" id="gsk">${last?'ปิด':'ไว้ทีหลัง'}</button></div></div>`;
  $('#gsk').onclick=()=>{guideDone();lobby(guide.msg||'')};$('#gtu').onclick=()=>{guideDone();TUT.begin()};if($('#gpv'))$('#gpv').onclick=()=>guide(i-1);if($('#gnx'))$('#gnx').onclick=()=>guide(i+1);if(last)guideDone()}
