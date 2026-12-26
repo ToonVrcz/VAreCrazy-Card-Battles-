@@ -1,0 +1,81 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup: Main Menu + Central Lobby</title>
+<style>
+@font-face{font-family:K;font-weight:400;src:url(../../assets/fonts/kanit-thai-400-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:K;font-weight:400;src:url(../../assets/fonts/kanit-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022}
+@font-face{font-family:K;font-weight:600;src:url(../../assets/fonts/kanit-thai-600-normal.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:K;font-weight:600;src:url(../../assets/fonts/kanit-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022}
+@font-face{font-family:Cz;font-weight:700;src:url(../../assets/fonts/cinzel-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#07020f;color:#f6efff;font-family:K,sans-serif;overflow:hidden}
+section{display:none;position:fixed;inset:0}
+body[data-s=menu] #menu,body[data-s=lobby] #lobby{display:flex}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.sq{width:44px;height:44px;border-radius:50%;border:1px solid #c79a3e;background:#1c0d36cc;display:grid;place-items:center;font-size:18px}
+/* Main menu */
+#menu{flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px 7vh;background:linear-gradient(180deg,#0000 45%,#07020fd9),url(../../assets/bg/splash-wide.webp) center/cover}
+#menu .logo{width:min(46vw,760px);margin-bottom:auto;margin-top:11vh;filter:drop-shadow(0 12px 30px #000a)}
+#menu .play{width:min(38vw,620px);filter:drop-shadow(0 0 28px #b56bff99)}
+#menu .play img{width:100%;display:block}
+#menu .tools{position:absolute;right:16px;top:16px;display:flex;gap:8px}
+#menu small{margin-top:10px;font-size:clamp(12px,1.3vw,18px);opacity:.85}
+/* Lobby */
+#lobby{flex-direction:column;gap:clamp(8px,1.4vh,18px);padding:clamp(8px,1.6vh,24px) clamp(10px,2vw,40px);background:linear-gradient(180deg,#0b041844 0,#0b041800 30%,#0b0418f2 68%),url(../../assets/lobby/pv-hero.jpg) center top/cover}
+header{display:flex;align-items:center;gap:10px}
+.back{white-space:nowrap;height:44px;padding:0 16px;border-radius:999px;border:1px solid #c79a3e;background:#1c0d36e6}
+.who{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 6px;border-radius:999px;background:#1c0d36e6;border:1px solid #6d4aa8}
+.who i{width:32px;height:32px;border-radius:50%;background:#6d4aa8;display:block}
+.sp{flex:1}
+.cur{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;border-radius:999px;background:#1c0d36e6;border:1px solid #c79a3e;font-weight:600}
+.cur b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#1c0d36;background:#7fd4ff}
+.cur.c b{background:#ffd76a}
+h1{font-family:Cz,K;font-size:clamp(20px,2.6vw,44px);color:#ffe2a0;text-shadow:0 3px 14px #000;margin-top:auto;text-align:center}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.3vw,24px);height:44vh;max-width:1760px;width:100%;margin:0 auto}
+.m{position:relative;overflow:hidden;border-radius:18px;border:2px solid #c79a3e;box-shadow:0 0 0 4px #1c0d36,0 14px 30px #000a;text-align:left;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(10px,1.3vw,22px)}
+.m::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0d0520f5 82%)}
+.m>*{position:relative}
+.m b{font-family:Cz,K;font-size:clamp(15px,1.8vw,32px);color:#ffe2a0;line-height:1.15}
+.m strong{font-size:clamp(13px,1.2vw,21px)}
+.m span{font-size:clamp(11px,.95vw,16px);opacity:.85;line-height:1.35}
+.pvp{background-image:url(../../assets/tournament/arena-bg.webp)}
+.story{background-image:url(../../assets/story/follow-you/cover-wide.webp);background-position:62% 20%}
+.bot{background-image:url(../../assets/bg/tut-wide.webp)}
+.deck{background-image:url(../../assets/draw/draw-bg-wide.webp)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:900px;width:100%;margin:0 auto}
+nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:12px;background:#1c0d36f0;border:1px solid #6d4aa8;font-size:clamp(12px,1.1vw,18px)}
+nav img{width:28px;height:28px;object-fit:contain}
+@media (orientation:portrait){
+ #menu{background-image:linear-gradient(180deg,#0000 45%,#07020fd9),url(../../assets/bg/splash-tall.webp);padding-bottom:9vh}
+ #menu .logo{width:88vw;margin-top:12vh}#menu .play{width:92vw}
+ #lobby{background-size:100% 100%,auto 36%;background-color:#0b0418;background-repeat:no-repeat;background-image:linear-gradient(180deg,#0b041800 34%,#0b0418 46%),url(../../assets/lobby/pv-hero.jpg)}
+ .who span,.back span{display:none}.back{width:44px;padding:0}.who{padding:0 6px}
+ .modes{grid-template-columns:1fr 1fr;height:54vh}
+ .m b{font-size:19px}.m strong{font-size:13px}.m span{display:none}
+ nav button{flex-direction:column;gap:2px;min-height:62px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #menu{padding-bottom:4vh}#menu .logo{width:44vw;margin-top:5vh}#menu .play{width:36vw}#menu small{margin-top:2px}
+ h1{display:none}.modes{height:auto;flex:1;margin-top:18vh;min-height:0}
+ .m{padding:8px 10px;border-radius:12px}.m span{display:none}.m strong{font-size:12px}
+ nav button{min-height:44px}
+}
+</style></head><body data-s="menu">
+<section id="menu">
+ <div class="tools"><button class="sq" aria-label="เสียง">🔊</button><button class="sq" aria-label="เต็มจอ">⛶</button><button class="sq" aria-label="คู่มือ">?</button></div>
+ <img class="logo" src="../../assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle">
+ <button class="play" aria-label="PLAY BATTLE"><img src="../../assets/lobby/ui/btn-play-final.png" alt="Play Battle"></button>
+ <small>เข้าสู่ Lobby</small>
+</section>
+<section id="lobby">
+ <header><button class="back" aria-label="กลับหน้าแรก">‹<span> หน้าแรก</span></button><button class="who"><i></i><span>ผู้เล่น</span></button><div class="sp"></div><div class="cur"><b>P</b>500</div><div class="cur c"><b>C</b>0</div><button class="sq" aria-label="เมนูเพิ่มเติม">⋯</button></header>
+ <h1>เลือกโหมดการเล่น</h1>
+ <div class="modes">
+  <button class="m pvp"><b>ONLINE PVP</b><strong>สู้กับผู้เล่นจริง</strong><span>จับคู่ด่วน · สร้างห้อง · ทัวร์นาเมนต์</span></button>
+  <button class="m story"><b>STORY MODE</b><strong>เล่นเนื้อเรื่อง</strong><span>Follow You · LALAPING · Adventure</span></button>
+  <button class="m bot"><b>BOT BATTLE</b><strong>ฝึกกับ AI</strong><span>ง่าย · ปกติ · ยาก · บันไดบอท</span></button>
+  <button class="m deck"><b>DECK</b><strong>จัดและสร้างเด็ค</strong><span>เด็คที่ใช้: เด็คมือใหม่</span></button>
+ </div>
+ <nav><button><img src="../../assets/lobby/ui/icon-profile.webp" alt="">Profile</button><button><img src="../../assets/lobby/ui/icon-collection.webp" alt="">Collection</button><button><img src="../../assets/lobby/ui/icon-shop.webp" alt="">Shop</button><button><img src="../../assets/lobby/ui/icon-ranking.webp" alt="">Community</button></nav>
+</section>
+<script>document.body.dataset.s=location.hash.slice(1)||'menu';onhashchange=()=>document.body.dataset.s=location.hash.slice(1)||'menu'</script>
+</body></html>
