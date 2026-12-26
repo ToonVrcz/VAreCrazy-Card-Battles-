@@ -59,7 +59,7 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
 ## Status (2026-12-26, bot game survives reload DEPLOYED: web only)
-No migration, edge `api` v101 unchanged (next new migration = 108). Owner: battle "dropped" to the lobby; events showed the page reloaded mid bot game (cause of the reload unknown). `botSave/botResume` in play.html keep a bot or challenge game in localStorage `vcz_botg` (6 h); quit/game over drops it; tutorial, card test, beta and online are not saved. Test `scripts/bot-resume-e2e.cjs`. Web rollback: `dpl_FRh1SMzZY8ARmApZpuxqmAjPEKZp`. Suite 146 files / 1198 pass.
+No migration, edge `api` v101 unchanged (next new migration = 108). Owner: battle "dropped" to the lobby; events showed the page reloaded mid bot game (cause of the reload unknown). `botSave/botResume` in play.html keep a bot or challenge game in localStorage `vcz_botg` (6 h); quit/game over drops it; tutorial, card test, beta and online are not saved. Test `scripts/bot-resume-e2e.cjs`. Web rollback: `dpl_3pDxA8js7wLAYWcUnKX2DC4qBXGK` (b1137b5). Branch suite 146 files / 1198 pass; targeted tests pass on merged main.
 
 ## Status (2026-12-26, stop asking for finished tournaments + slower idle result screen DEPLOYED, web only)
 Edge `api` v101 unchanged, no migration. Full suite 148 files / 1207 pass. Web rollback: `dpl_DzGq9JdgQx62tePNUVyHEvED5vKD` (79e81de).
