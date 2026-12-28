@@ -38,7 +38,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
       s = await st();
       ok(s.lrn === 5 && s.types.includes('evolution') && s.types.includes('fusion') && s.el > 0, name + ': game 5 has everything');
       if (name !== 'port') ok(await shown() === 'true,true,true', name + ': game 5 shows every button ' + await shown());
-      await p.evaluate(() => { G.winner = 0; render() }); await p.waitForTimeout(300); await p.click('#rpl'); await p.waitForTimeout(900);
+      await p.evaluate(() => { G.winner = 0; render() }); await p.waitForTimeout(300); ok(await p.locator('#rst').count() === 1, name + ': last learn result offers Story'); await p.click('#rpl'); await p.waitForTimeout(900);
       ok(await p.evaluate(() => !G.lrn), name + ': after game 5 the normal bot game is back');
       ok(errs.length === 0, name + ': no page errors ' + errs.join(';'));
       await ctx.close();
