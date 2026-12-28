@@ -33,7 +33,7 @@ async function home(){
  if(!s.started)return pick(s,true);
  const own=new Set(s.owned),lk=locked(),m=page(head('ลานประลอง','lobby')+
   `<div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
-  <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>ชนะ = สุ่มการ์ดตัวละคร 1 ใบ</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>${s.price} Point ได้ 1 ใบ</small></button></div>
+  <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>${s.price} Point ได้ 1 ใบ</small></button></div>
   ${lk?`<div class="arwar"><h3>เข้าร่วมสมรภูมิ</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (ด่าน ${stageNow()}/${lastStage()})<small>ฝึกให้จบ แล้วชนะด่านสุดท้าย</small></button><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
@@ -77,7 +77,7 @@ function shopPage(s,got){
  const m=page(head('ร้านสุ่มการ์ด','home')+`<p class="arsub">คุณมี <b>${s.points}</b> Point · สุ่ม 1 ใบ ${s.price} Point · ได้การ์ดที่ยังใส่เพิ่มได้เสมอ</p>
   ${got?`<div class="arget new"><img src="${esc(img(got.id))}" alt=""><b>${esc(nm(got.id)||got.name)}</b><span>เข้าคลังแล้ว</span></div>`:''}
   <button type="button" class="g arbig" id="arbuy" ${s.points<s.price?'disabled':''}>🎁 สุ่ม 1 ใบ (${s.price} Point)</button>
-  <p class="arsub">หา Point ได้จากการสู้ผู้เล่นและรางวัลในสมรภูมิ</p>`);
+  <p class="arsub">หา Point ได้จากการชนะบอท ครั้งละ 10 (วันละไม่เกิน 100)</p>`);
  bindBack(m);$('#arbuy').onclick=async e=>{e.currentTarget.disabled=true;try{const r=await call('/shop','POST');ME.points=r.points;const s2=await call('');shopPage(state=s2,r.card)}catch(e){toast(e.message);shopPage(s)}}}
 
 /* ---- PvP: wait in the arena's own queue ---- */
@@ -129,6 +129,7 @@ function end(){
  const res=ON.arena&&ON.arena.result;if(!res||ended===ON.code)return;ended=ON.code;
  const w=G.winner===0,c=res.card,pvp=!!ON.arena.pvp,m=page(`<h2>${w?'🎉 ชนะ!':'💀 แพ้'}</h2>
   ${c?`<div class="arget"><img src="${esc(img(c.id))}" alt=""><b>${esc(nm(c.id)||c.name)}</b><span>${c.dup?(c.refund?`มีแล้ว เปลี่ยนเป็น +${c.refund} Point`:'มีแล้ว (Point จากการ์ดซ้ำวันนี้เต็ม 200 แล้ว)'):'✨ การ์ดใหม่!'}</span></div>`:`<p class="arsub">${!pvp?'ชนะบอทจะได้สุ่มการ์ดตัวละคร 1 ใบ':w?'เกมสั้นกว่า 6 เทิร์น จึงไม่ได้สุ่มการ์ด':'ชนะผู้เล่นจะได้สุ่มการ์ด 1 ใบ'}</p>`}
+  ${w&&!pvp?`<p class="arsub">${res.points?`+${res.points} Point`:'Point จากการชนะบอทวันนี้เต็ม 100 แล้ว'}</p>`:''}
   <button type="button" class="g arbig" id="aragain">สู้อีกครั้ง</button><div class="acts"><button type="button" id="arhome">กลับลานประลอง</button>${locked()?'':'<button type="button" id="arlob">ไปที่ Lobby</button>'}</div>`);
  $('#aragain').onclick=()=>{stLeave();pvp?match():battle()};$('#arhome').onclick=()=>{stLeave();home()};const lb=$('#arlob');if(lb)lb.onclick=()=>{stLeave();lobby()};
  m.querySelector('.arbox').classList.add('arend');if(c&&!c.dup)m.querySelector('.arget').classList.add('new')}

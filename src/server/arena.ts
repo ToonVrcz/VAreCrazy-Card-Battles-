@@ -8,12 +8,12 @@ import type { Game } from '../engine/game.ts';
 import { arenaPick, arenaDeckProblem, ARENA_MAX } from '../engine/arena-deck.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 
-export const ARENA = { deck: 40, chars: 16, dupCapPerDay: 200 } as const;
+export const ARENA = { deck: 40, chars: 16, dupCapPerDay: 200, winPoints: 10, winCapPerDay: 100 } as const;
 const luck = () => randomInt(1e9) / 1e9;
 const EVO_WORDS = /evolution|วิวัฒนาการ/i;   // cards that only matter with Evolution
 /** Closed here: Signature cards (tied to a Story link) and board-element cards. */
 const closed = (s: any) => !!s && (!!s.link || (s.ops ?? []).some((o: any) => o.op === 'board_element'));
-export interface ArenaResult { won: boolean; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
+export interface ArenaResult { won: boolean; points?: number; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
 export interface ArenaMeta { partner: string; pvp?: boolean; partners?: string[] }
 
 interface PoolCard { id: string; name: string; type: string; tier: string }
@@ -148,11 +148,23 @@ export class Arena {
 /** Win in the arena: one Lv.15 character. A new one is added; an owned one pays Point, up to ARENA.dupCapPerDay a day (Bangkok). */
 export async function settleArena(tx: Db, profiles: (string | null)[], g: Game, meta: { arena?: ArenaMeta; arenaResult?: ArenaResult; arenaResults?: ArenaResult[] }): Promise<void> {
   if (g.winner === null || meta.arenaResult || meta.arenaResults) return;
-  if (!meta.arena?.pvp) { meta.arenaResult = g.winner === 0 && profiles?.[0] ? await prize(tx, profiles[0]) : { won: false }; return; }
+  if (!meta.arena?.pvp) {
+    if (g.winner !== 0 || !profiles?.[0]) { meta.arenaResult = { won: false }; return; }
+    const res = await prize(tx, profiles[0]);
+    meta.arenaResult = { ...res, points: await winPoint(tx, profiles[0]) };
+    return;
+  }
   // PvP: only the winner draws, and only from a real game (6 turns, like the normal match reward), so two accounts cannot farm it
   const w = g.winner as 0 | 1, out: ArenaResult[] = [{ won: w === 0 }, { won: w === 1 }];
   if (profiles?.[w] && g.turn >= 6) out[w] = await prize(tx, profiles[w]!);
   meta.arenaResults = out;
+}
+/** Point for beating the arena bot (owner 2026-12-29: the only steady way a new account earns Point). Call after `prize`, which locks the player row. */
+async function winPoint(tx: Db, pid: string): Promise<number> {
+  const used = Number((await tx.query<any>(`SELECT COALESCE(sum(points),0)::int n FROM economy_ledger WHERE player_id=$1 AND kind='arena_win' AND (created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [pid])).rows[0].n);
+  const pay = Math.max(0, Math.min(ARENA.winPoints, ARENA.winCapPerDay - used));
+  if (pay) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, pay]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_win',$2,0,'')`, [pid, pay]); }
+  return pay;
 }
 async function prize(tx: Db, pid: string): Promise<ArenaResult> {
   const locked = (await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];

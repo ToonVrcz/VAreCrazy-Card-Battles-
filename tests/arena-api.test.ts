@@ -107,7 +107,7 @@ describe('arena API', () => {
     const d2 = await win(key, (await call('POST', '/api/play/arena/battle', { key })).data);
     expect(d2.data.view.arena.result.card.dup).toBe(true);
     expect(d2.data.view.arena.result.card.refund).toBeLessThanOrEqual(5);
-    expect(await pts()).toBeLessThanOrEqual(p0 + 5);
+    expect(await pts()).toBeLessThanOrEqual(p0 + 5 + 10);   // capped refund + the win
   });
   it('counts the bot games of the day', async () => {
     const n = async () => (await db.query<any>(`SELECT COALESCE(sum(games),0)::int n FROM arena_daily`)).rows[0].n;
@@ -115,6 +115,21 @@ describe('arena API', () => {
     await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
     await call('POST', '/api/play/arena/battle', { key });
     expect(await n()).toBe(before + 1);
+  });
+  it('a bot win pays 10 Point, at most 100 a day; a loss pays nothing', async () => {
+    const key = await newKey(), all = await lv15();
+    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
+    const pid = await pidOf(key), pts = async () => (await db.query<any>(`SELECT points FROM players WHERE id=$1`, [pid])).rows[0].points;
+    const fight = async () => (await win(key, (await call('POST', '/api/play/arena/battle', { key })).data)).data.view.arena.result;
+    const p0 = await pts(), first = await fight();
+    expect(first.points).toBe(10);
+    expect(await pts()).toBe(p0 + 10 + (first.card.refund ?? 0));
+    await db.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_win',85,0,'x')`, [pid]);
+    expect((await fight()).points).toBe(5);
+    expect((await fight()).points).toBe(0);
+    const b = (await call('POST', '/api/play/arena/battle', { key })).data, before = await pts();
+    await call('POST', `/api/play/rooms/${b.code}/leave`, { token: b.token });
+    expect(await pts()).toBe(before);
   });
   it('leaving a battle gives no card', async () => {
     const key = await newKey(), all = await lv15();
