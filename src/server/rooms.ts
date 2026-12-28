@@ -11,6 +11,8 @@ import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, typ
 import { AppError, type CardService } from './service.ts';
 import { advanceBot, openBot, hasBot, botSeat, type RoomBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
 import { settleCampaign } from './campaign-settle.ts';
+import { settleArena, type ArenaMeta } from './arena.ts';
+import { DEFAULT_CONFIG } from '../engine/config.ts';
 import { settleTournament } from './tournament-settle.ts';
 import type { DuelDef } from '../engine/story-types.ts';
 
@@ -178,7 +180,7 @@ export class Rooms {
 
   /** Ends every running story duel of this player as a loss (they started another one, so the old one can never be finished). */
   private async abandonCampaign(tx: Tx, pid: string) {
-    const rows = (await tx.query<any>(`SELECT code, state, meta, profiles, version FROM play_rooms WHERE status='playing' AND meta->'campaign' IS NOT NULL AND profiles->>0 = $1 FOR UPDATE`, [pid])).rows;
+    const rows = (await tx.query<any>(`SELECT code, state, meta, profiles, version FROM play_rooms WHERE status='playing' AND (meta->'campaign' IS NOT NULL OR meta->'arena' IS NOT NULL) AND profiles->>0 = $1 FOR UPDATE`, [pid])).rows;
     for (const r of rows) {
       const g = r.state as Game, meta = r.meta as RoomMeta; forfeit(g, 0, 'left', meta); await this.settle(tx, r.code, r.profiles, g, meta);
       await tx.query(`UPDATE play_rooms SET state=$2::jsonb, meta=$3::jsonb, status='finished', version=$4, updated_at=now() WHERE code=$1`, [r.code, JSON.stringify(g), JSON.stringify(meta), r.version + 1]);
@@ -237,6 +239,28 @@ export class Rooms {
   }
 
   /** Builds a fresh game for the two seats of a room row (decks/profiles as stored). Used by Start and Rematch. */
+  /** Arena battle (ลานประลอง): no elements, Synergy, Story links, Evolution or Fusion; the player's partner stands beside the field. Decks are dealt by arena.ts. */
+  async createArena(o: { pid: string; mine: string[]; bot: string[]; meta: ArenaMeta }): Promise<{ code: string; token: string; seat: 0 }> {
+    const { pool } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c])), tok = newToken(), now = Date.now();
+    return this.db.transaction(async (tx: Tx) => {
+      await this.abandonCampaign(tx, o.pid);
+      const cfg = await loadPlayConfig(tx);
+      Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
+      let g = createGame([shuffled(deckFromIds(o.mine, byId)), shuffled(deckFromIds(o.bot, byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
+      const pc = byId.get(o.meta.partner)!;
+      g.players[0].partner = { id: o.meta.partner, name: pc.chainName ?? pc.name, style: o.meta.style, points: 0 };
+      const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], arena: o.meta } as CampaignRoomMeta;
+      g = advanceBot(g, meta, now);
+      for (let i = 0; i < 8; i++) {
+        const code = newCode();
+        const r = await tx.query(`INSERT INTO play_rooms(code,status,tokens,decks,profiles,is_public,meta,state,version) VALUES ($1,'playing',$2::jsonb,$3::jsonb,$4::jsonb,false,$5::jsonb,$6::jsonb,1) ON CONFLICT DO NOTHING RETURNING code`,
+          [code, JSON.stringify([tok, null]), JSON.stringify([null, null]), JSON.stringify([o.pid, null]), JSON.stringify(meta), JSON.stringify(g)]);
+        if (r.rows.length) return { code, token: tok, seat: 0 as const };
+      }
+      throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
+    });
+  }
+
   private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>, firstSeat?: 0 | 1) {
       const first = firstSeat ?? (rnd(2) as 0 | 1), pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
       // Build each seat: chosen main deck (else random), chosen evo deck (else every owned form that fits the main deck's chains, max 15)
@@ -344,6 +368,7 @@ export class Rooms {
     if (g.winner === null || meta.rewarded) return;
     meta.rewarded = true;
     if ((meta as CampaignRoomMeta).campaign) { await settleCampaign(tx, profiles, g, meta as any); return; }   // story duels are not PvP: no pvp_matches row, no PvP reward
+    if ((meta as CampaignRoomMeta).arena) { await settleArena(tx, profiles, g, meta as CampaignRoomMeta); return; }
     if ((meta as any).tournament) { await settleTournament(tx, profiles, g, meta as any); return; }   // tournament games: no pvp_matches row, no PvP reward (prizes come from the tournament)
     if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code, g.winner);
     await this.record(tx, code, profiles ?? [null, null], g, meta);   // history only: never changes rewards (anti-farming phase 1)
@@ -427,6 +452,7 @@ export class Rooms {
     if (row.status === 'finished' && !spectator) { const rm = ((meta as any).rematch ?? [null, null]) as (number | null)[], live = (t: number | null) => !!t && now - t < REMATCH_MS; base.rematch = { you: live(rm[seat]), opp: live(rm[1 - seat]), declined: !!(meta as any).rematchNo && now - (meta as any).rematchNo < REMATCH_MS }; }
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
     const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item, ...(row.status === 'finished' && (meta as any).campaignResult ? { result: (meta as any).campaignResult } : {}) };
+    if ((meta as CampaignRoomMeta).arena) base.arena = row.status === 'finished' && (meta as CampaignRoomMeta).arenaResult ? { result: (meta as CampaignRoomMeta).arenaResult } : {};
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
 
@@ -512,6 +538,7 @@ export class Rooms {
       const seat = this.seatOf(row.tokens, token), now = Date.now(), meta = (row.meta ?? {}) as any;
       if (row.status !== 'finished') throw new AppError(409, 'ขอเล่นอีกรอบได้เมื่อเกมจบแล้วเท่านั้น');
       if (meta.campaign) throw new AppError(409, 'ดวลสตอรี่เล่นซ้ำจากหน้าสตอรี่');
+      if (meta.arena) throw new AppError(409, 'เริ่มเกมใหม่จากหน้าลานประลอง');
       if (meta.tournament) throw new AppError(409, 'เกมทัวร์นาเมนต์เล่นซ้ำเองไม่ได้ รอรอบถัดไปจากหน้าทัวร์นาเมนต์');
       const rm = meta.rematch ?? [null, null];
       if (accept !== true) { meta.rematch = [null, null]; meta.rematchNo = now; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }

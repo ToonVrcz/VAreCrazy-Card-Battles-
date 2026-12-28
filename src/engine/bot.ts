@@ -43,6 +43,7 @@ function botPickBase(g: Game): Action {
   const pick = <T extends Action>(t: T['t']) => L.filter(a => a.t === t) as T[];
   const myUnits = me.field.map((u, i) => ({ u, i })).filter((x): x is { u: Unit; i: number } => !!x.u);
   const enUnits = en.field.map((u, i) => ({ u, i })).filter((x): x is { u: Unit; i: number } => !!x.u);
+  const ult = pick('ult')[0]; if (ult) return ult;
   if (g.phase === 'main') {
     const sk = pick('skill')[0]; if (sk) return sk;   // use waiting character abilities first
     const ev = pick('evolve')[0]; if (ev) return ev;

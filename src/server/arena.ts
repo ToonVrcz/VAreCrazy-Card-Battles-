@@ -1,0 +1,123 @@
+// Arena mode (ลานประลอง, owner 2026-12-28): the easy mode. Its own collection and partner; characters are locked until drawn here.
+// The only opponent with a reward is the server bot (a play_rooms row with meta.arena), so a win cannot be faked by the browser.
+import { randomInt } from 'node:crypto';
+import { AppError, type CardService } from './service.ts';
+import { Economy, DRAW_POOL_SQL, DUP_REFUND, weightedTier, DRAW_TIERS, type DrawTier } from './economy.ts';
+import { Rooms } from './rooms.ts';
+import type { Game, UltStyle } from '../engine/game.ts';
+type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
+
+export const ARENA = { deck: 40, chars: 16, copies: 3, dupCapPerDay: 200 } as const;
+const STYLES: UltStyle[] = ['atk', 'hold', 'luck'];
+const EVO_WORDS = /evolution|fusion|วิวัฒนาการ|ฟิวชัน|อีโว/i;
+export interface ArenaResult { won: boolean; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
+export interface ArenaMeta { partner: string; style: UltStyle }
+
+interface PoolCard { id: string; name: string; type: string; tier: string }
+/** Cards the arena plays with: Lv.15 characters and plain spells / traps that need no Evolution or Fusion. */
+async function arenaPool(db: Db): Promise<PoolCard[]> {
+  const rows = (await db.query<any>(`SELECT character_id id, name, card_type type, draw_tier tier, rules_text FROM cards WHERE status='published' AND support IS NULL AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`)).rows;
+  return rows.filter(c => c.type === 'character' || !EVO_WORDS.test(c.rules_text ?? '')).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common' }));
+}
+/** One card, weighted by draw tier. */
+function roll(cards: PoolCard[]): PoolCard {
+  const rates = { common: 58, uncommon: 24, rare: 12, epic: 4.5, legendary: 1.5 };
+  const tiers = DRAW_TIERS.filter(t => cards.some(c => c.tier === t)) as DrawTier[];
+  const tier = tiers.length ? weightedTier(rates, tiers, randomInt(10000) / 10000) : null;
+  const c = tier ? cards.filter(x => x.tier === tier) : cards;
+  return c[randomInt(c.length)];
+}
+const shuffle = <T>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const expand = (m: Map<string, number>) => [...m].flatMap(([id, n]) => Array(n).fill(id) as string[]);
+
+export class Arena {
+  private eco: Economy;
+  constructor(private svc: CardService) { this.eco = new Economy(svc); }
+  private get db(): any { return this.svc.db; }
+
+  private async owned(db: Db, pid: string) { return new Map((await db.query<any>(`SELECT card_id, qty FROM arena_cards WHERE player_id=$1`, [pid])).rows.map(r => [r.card_id as string, Number(r.qty)])); }
+  private async row(db: Db, pid: string) { return (await db.query<any>(`SELECT all_unlocked, partner, style FROM arena_players WHERE player_id=$1`, [pid])).rows[0] ?? null; }
+
+  async state(key?: string) {
+    const pid = await this.eco.resolveRequired(key), row = await this.row(this.db, pid), pool = await arenaPool(this.db);
+    const characters = pool.filter(c => c.type === 'character').map(c => c.id), mine = await this.owned(this.db, pid);
+    return { started: !!row?.partner, partner: row?.partner ?? null, style: row?.style ?? null, characters,
+      owned: row?.all_unlocked ? characters : characters.filter(id => mine.has(id)), cards: expand(mine) };
+  }
+  private check(partner: unknown, style: unknown, pool: PoolCard[]) {
+    if (!STYLES.includes(style as UltStyle)) throw new AppError(400, 'เลือกท่าไม้ตาย: บุก ยื้อ หรือดวง');
+    if (!pool.some(c => c.type === 'character' && c.id === partner)) throw new AppError(400, 'คู่หูต้องเป็นการ์ดตัวละคร Lv.15');
+  }
+  /** First visit: the chosen partner plus a random 40-card set, once per account. Players from before the mode keep every character and get no set. */
+  async start(key: string | undefined, partner: unknown, style: unknown) {
+    const pid = await this.eco.resolveRequired(key);
+    return this.db.transaction(async (tx: any) => {
+      await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid]);
+      const row = await this.row(tx, pid);
+      if (row?.partner) throw new AppError(409, 'เริ่มลานประลองไปแล้ว');
+      const pool = await arenaPool(tx); this.check(partner, style, pool);
+      const got = new Map<string, number>();
+      const support = pool.filter(c => c.type !== 'character');
+      let chars = pool.filter(c => c.type === 'character' && c.id !== partner);
+      const want = support.length ? Math.min(ARENA.chars, chars.length) : chars.length;
+      for (let i = 0; i < want; i++) { const c = roll(chars); got.set(c.id, 1); chars = chars.filter(x => x.id !== c.id); }
+      let left = [...support];
+      for (let n = got.size; n < ARENA.deck && left.length; n++) { const c = roll(left); got.set(c.id, (got.get(c.id) ?? 0) + 1); if (got.get(c.id)! >= ARENA.copies) left = left.filter(x => x.id !== c.id); }
+      const cards = expand(got);
+      if (!row?.all_unlocked) got.set(partner as string, 1);
+      for (const [id, n] of got) await tx.query(`INSERT INTO arena_cards(player_id,card_id,qty) VALUES ($1,$2,$3) ON CONFLICT (player_id,card_id) DO NOTHING`, [pid, id, n]);
+      await tx.query(`INSERT INTO arena_players(player_id,partner,style) VALUES ($1,$2,$3) ON CONFLICT (player_id) DO UPDATE SET partner=$2, style=$3`, [pid, partner, style]);
+      return { ok: true, cards };
+    });
+  }
+  async setPartner(key: string | undefined, partner: unknown, style: unknown) {
+    const pid = await this.eco.resolveRequired(key), row = await this.row(this.db, pid);
+    if (!row?.partner) throw new AppError(409, 'ยังไม่ได้เริ่มลานประลอง');
+    this.check(partner, style, await arenaPool(this.db));
+    if (!row.all_unlocked && !(await this.owned(this.db, pid)).has(partner as string)) throw new AppError(403, 'ยังไม่มีตัวละครนี้');
+    await this.db.query(`UPDATE arena_players SET partner=$2, style=$3 WHERE player_id=$1`, [pid, partner, style]);
+    return { ok: true };
+  }
+  /** A fresh 40-card deck from the player's arena cards (partner stays beside the field) and a random one for the bot. */
+  async battle(key: string | undefined) {
+    const pid = await this.eco.resolveRequired(key), row = await this.row(this.db, pid);
+    if (!row?.partner) throw new AppError(409, 'ยังไม่ได้เริ่มลานประลอง');
+    const pool = await arenaPool(this.db), type = new Map(pool.map(c => [c.id, c.type])), mine = await this.owned(this.db, pid);
+    const allChars = pool.filter(c => c.type === 'character').map(c => c.id);
+    const chars = shuffle((row.all_unlocked ? allChars : allChars.filter(id => mine.has(id))).filter(id => id !== row.partner));
+    const support = shuffle(expand(mine).filter(id => type.has(id) && type.get(id) !== 'character'));
+    if (row.all_unlocked && !support.length) support.push(...shuffle(pool.filter(c => c.type !== 'character').flatMap(c => [c.id, c.id])));
+    return new Rooms(this.svc).createArena({ pid, mine: this.deckOf(chars, support), bot: this.deckOf(shuffle(allChars), shuffle(pool.filter(c => c.type !== 'character').flatMap(c => [c.id, c.id]))), meta: { partner: row.partner, style: row.style } });
+  }
+  /** About 22 characters and the rest support; when one side runs short the other fills up (characters may then repeat up to 3 times). */
+  private deckOf(chars: string[], support: string[]): string[] {
+    const d = [...chars.slice(0, 22), ...support.slice(0, ARENA.deck - Math.min(22, chars.length))];
+    for (const c of chars.slice(22)) if (d.length < ARENA.deck) d.push(c);
+    for (let i = 0; d.length < ARENA.deck && i < chars.length * 2; i++) d.push(chars[i % chars.length]);
+    return d.slice(0, ARENA.deck);
+  }
+}
+
+/** Win against the arena bot: one Lv.15 character. A new one is added; an owned one pays Point, up to ARENA.dupCapPerDay a day (Bangkok). */
+export async function settleArena(tx: Db, profiles: (string | null)[], g: Game, meta: { arenaResult?: ArenaResult }): Promise<void> {
+  if (g.winner === null || meta.arenaResult) return;
+  const pid = profiles?.[0] ?? null;
+  if (g.winner !== 0 || !pid) { meta.arenaResult = { won: false }; return; }
+  const locked = (await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
+  if (!locked) { meta.arenaResult = { won: false }; return; }
+  const chars = (await arenaPool(tx)).filter(c => c.type === 'character');
+  if (!chars.length) { meta.arenaResult = { won: true }; return; }
+  const c = roll(chars);
+  const row = (await tx.query<any>(`SELECT all_unlocked FROM arena_players WHERE player_id=$1`, [pid])).rows[0];
+  const dup = !!row?.all_unlocked || !!(await tx.query(`SELECT 1 FROM arena_cards WHERE player_id=$1 AND card_id=$2`, [pid, c.id])).rows.length;
+  let refund = 0;
+  if (dup) {
+    const used = Number((await tx.query<any>(`SELECT COALESCE(sum(points),0)::int n FROM economy_ledger WHERE player_id=$1 AND kind='arena_refund' AND (created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [pid])).rows[0].n);
+    refund = Math.max(0, Math.min(DUP_REFUND[c.tier] ?? DUP_REFUND.common, ARENA.dupCapPerDay - used));
+    if (refund) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_refund',$2,0,$3)`, [pid, refund, c.id]); }
+  } else {
+    await tx.query(`INSERT INTO arena_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO NOTHING`, [pid, c.id]);
+    await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_card',0,0,$2)`, [pid, c.id]);
+  }
+  meta.arenaResult = { won: true, card: { id: c.id, name: c.name, tier: c.tier, dup, refund } };
+}
