@@ -5,9 +5,11 @@ import { AppError, type CardService } from './service.ts';
 import { Economy, DRAW_POOL_SQL, DUP_REFUND, weightedTier, DRAW_TIERS, type DrawTier } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import type { Game } from '../engine/game.ts';
+import { arenaPick, ARENA_MAX } from '../engine/arena-deck.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 
-export const ARENA = { deck: 40, chars: 16, copies: 3, dupCapPerDay: 200 } as const;
+export const ARENA = { deck: 40, chars: 16, dupCapPerDay: 200 } as const;
+const luck = () => randomInt(1e9) / 1e9;
 const EVO_WORDS = /evolution|วิวัฒนาการ/i;   // cards that only matter with Evolution
 /** Closed here: Signature cards (tied to a Story link) and board-element cards. */
 const closed = (s: any) => !!s && (!!s.link || (s.ops ?? []).some((o: any) => o.op === 'board_element'));
@@ -57,12 +59,9 @@ export class Arena {
       if (row?.partner) throw new AppError(409, 'เริ่มลานประลองไปแล้ว');
       const pool = await arenaPool(tx); this.check(partner, pool);
       const got = new Map<string, number>();
-      const support = pool.filter(c => c.type !== 'character');
-      let chars = pool.filter(c => c.type === 'character' && c.id !== partner);
-      const want = support.length ? Math.min(ARENA.chars, chars.length) : chars.length;
-      for (let i = 0; i < want; i++) { const c = roll(chars); got.set(c.id, 1); chars = chars.filter(x => x.id !== c.id); }
-      let left = [...support];
-      for (let n = got.size; n < ARENA.deck && left.length; n++) { const c = roll(left); got.set(c.id, (got.get(c.id) ?? 0) + 1); if (got.get(c.id)! >= ARENA.copies) left = left.filter(x => x.id !== c.id); }
+      const support = pool.filter(c => c.type !== 'character'), chars = pool.filter(c => c.type === 'character' && c.id !== partner);
+      for (const id of arenaPick(chars, support.length ? Math.min(ARENA.chars, chars.length) : chars.length, luck, ARENA_MAX.characters)) got.set(id, 1);
+      for (const id of arenaPick(support, ARENA.deck - got.size, luck, ARENA_MAX.support)) got.set(id, (got.get(id) ?? 0) + 1);
       const cards = expand(got);
       if (!row?.all_unlocked) got.set(partner as string, 1);
       for (const [id, n] of got) await tx.query(`INSERT INTO arena_cards(player_id,card_id,qty) VALUES ($1,$2,$3) ON CONFLICT (player_id,card_id) DO NOTHING`, [pid, id, n]);
@@ -83,11 +82,12 @@ export class Arena {
     const pid = await this.eco.resolveRequired(key), row = await this.row(this.db, pid);
     if (!row?.partner) throw new AppError(409, 'ยังไม่ได้เริ่มลานประลอง');
     const pool = await arenaPool(this.db), type = new Map(pool.map(c => [c.id, c.type])), mine = await this.owned(this.db, pid);
-    const allChars = pool.filter(c => c.type === 'character').map(c => c.id);
-    const chars = shuffle((row.all_unlocked ? allChars : allChars.filter(id => mine.has(id))).filter(id => id !== row.partner));
-    const support = shuffle(expand(mine).filter(id => type.has(id) && type.get(id) !== 'character'));
-    if (row.all_unlocked && !support.length) support.push(...shuffle(pool.filter(c => c.type !== 'character').flatMap(c => [c.id, c.id])));
-    return new Rooms(this.svc).createArena({ pid, mine: this.deckOf(chars, support), bot: this.deckOf(shuffle(allChars), shuffle(pool.filter(c => c.type !== 'character').flatMap(c => [c.id, c.id]))), meta: { partner: row.partner } });
+    const allChars = pool.filter(c => c.type === 'character'), allSupport = pool.filter(c => c.type !== 'character');
+    const team = (cards: PoolCard[]) => shuffle(arenaPick(cards, Math.min(22, cards.length), luck, { ...ARENA_MAX.characters, max: { rare: 3 } }));
+    const chars = team(allChars.filter(c => c.id !== row.partner && (row.all_unlocked || mine.has(c.id))));
+    let support = shuffle(expand(mine).filter(id => type.has(id) && type.get(id) !== 'character'));
+    if (row.all_unlocked && !support.length) support = shuffle(arenaPick(allSupport, 24, luck, ARENA_MAX.support));
+    return new Rooms(this.svc).createArena({ pid, mine: this.deckOf(chars, support), bot: this.deckOf(team(allChars), shuffle(arenaPick(allSupport, 18, luck, ARENA_MAX.support))), meta: { partner: row.partner } });
   }
   /** About 22 characters and the rest support; when one side runs short the other fills up (characters may then repeat up to 3 times). */
   private deckOf(chars: string[], support: string[]): string[] {

@@ -69,7 +69,7 @@ function end(){
   ${c?`<div class="arget"><img src="${esc(img(c.id))}" alt=""><b>${esc(nm(c.id)||c.name)}</b><span>${c.dup?(c.refund?`มีแล้ว เปลี่ยนเป็น +${c.refund} Point`:'มีแล้ว (Point จากการ์ดซ้ำวันนี้เต็ม 200 แล้ว)'):'✨ การ์ดใหม่!'}</span></div>`:`<p class="arsub">ชนะบอทจะได้สุ่มการ์ดตัวละคร 1 ใบ</p>`}
   <button type="button" class="g arbig" id="aragain">สู้อีกครั้ง</button><div class="acts"><button type="button" id="arhome">กลับลานประลอง</button><button type="button" id="arlob">ไปที่ Lobby</button></div>`);
  $('#aragain').onclick=()=>{stLeave();battle()};$('#arhome').onclick=()=>{stLeave();home()};$('#arlob').onclick=()=>{stLeave();lobby()};
- if(c&&!c.dup)m.querySelector('.arget').classList.add('new')}
+ m.querySelector('.arbox').classList.add('arend');if(c&&!c.dup)m.querySelector('.arget').classList.add('new')}
 
 /* partner badge in the battle */
 function hud(){

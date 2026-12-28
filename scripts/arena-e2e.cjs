@@ -9,7 +9,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   await new Promise((res, rej) => { srv.stdout.on('data', d => /READY/.test(String(d)) && res()); srv.on('exit', c => rej(new Error('exit ' + c))); setTimeout(() => rej(new Error('timeout')), 90000); });
   const br = await chromium.launch(), errs = [];
   try {
-    for (const [tag, width, height, lb] of [['android', 890, 400, '#lb'], ['small', 667, 375, '.arlb'], ['land', 844, 390, '#lb'], ['port', 390, 844, '#pvb'], ['desk', 1280, 720, '#lb']]) {
+    for (const [tag, width, height, lb] of [['android', 890, 400, '#lb'], ['small', 667, 375, '.arlb'], ['land', 844, 390, '#lb'], ['port', 390, 844, '#pvb'], ['desk', 1280, 720, '#lb'], ['pc1366', 1366, 768, '#lb'], ['pc1920', 1920, 1080, '#lb']]) {
       const c = await br.newContext({ viewport: { width, height } });
       await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
       const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
@@ -21,8 +21,11 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok(tag + ': every partner tile names its ultimate, none chosen yet', (await p.locator('.arbox .artl .arut').count()) === (await p.locator('.arbox .artl').count()) && (await p.locator('#arok').isDisabled()));
       await p.locator('.arbox .artl').first().click(); ok(tag + ': choosing a card shows its ultimate', /ท่าไม้ตาย/.test(await p.innerText('#arult'))); await shot('a1-pick');
       await p.click('#arok'); await p.waitForSelector('#arin');
-      ok(tag + ': got 40 cards', /40 ใบ/.test(await p.innerText('.arbox'))); await shot('a2-cards');
+      ok(tag + ': got 40 cards', /40 ใบ/.test(await p.innerText('.arbox')));
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('.arbox img')) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
+      ok(tag + ': every card shows its picture', await p.evaluate(() => [...document.querySelectorAll('.arbox img')].every(i => i.naturalWidth > 0))); await shot('a2-cards');
       await p.click('#arin'); await p.waitForSelector('#argo'); await shot('a3-home');
+      if (width >= 1366) ok(tag + ': the arena page uses the PC width', (await p.locator('.arbox').boundingBox()).width >= width * 0.55);
       await p.locator('.arbox .artl:not(.no)').first().click(); await p.waitForSelector('.dtl .arult'); await shot('a3-detail');
       ok(tag + ': card details say the ultimate', /ท่าไม้ตาย/.test(await p.innerText('.dtl')));
       await p.click('#cl'); ok(tag + ': closing details returns to the arena page', await p.locator('#argo').isVisible());

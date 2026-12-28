@@ -61,6 +61,9 @@ describe('arena API', () => {
     expect(chars.length).toBeGreaterThanOrEqual(Math.min(16, all.length - 1));
     for (const id of chars) expect(counts.get(id)).toBe(1);
     expect(chars).not.toContain(partner);
+    const tiers = new Map((await db.query<any>(`SELECT character_id id, draw_tier tier FROM cards`)).rows.map(r => [r.id, r.tier]));
+    const of = (t: string) => (r.data.cards as string[]).filter(id => !all.includes(id) && tiers.get(id) === t).length;
+    expect(of('legendary')).toBeLessThanOrEqual(1); expect(of('epic')).toBeLessThanOrEqual(2); expect(of('rare')).toBeLessThanOrEqual(4);
     for (const n of counts.values()) expect(n).toBeLessThanOrEqual(3);
     s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s).toMatchObject({ started: true, partner });

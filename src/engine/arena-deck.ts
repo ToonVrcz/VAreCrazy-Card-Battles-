@@ -1,0 +1,26 @@
+// Random cards for ลานประลอง (owner 2026-12-28: high tiers must not come out often). Drawn by tier weight, with a ceiling
+// per tier and fewer copies of high cards. Pure, so the server and the browser use the same rules.
+export interface TierCard { id: string; tier: string }
+export interface PickRule { max: Record<string, number>; copies: Record<string, number> }
+const WEIGHT: Record<string, number> = { common: 58, uncommon: 24, rare: 12, epic: 4.5, legendary: 1.5 };
+export const ARENA_MAX = {
+  support: { max: { rare: 4, epic: 2, legendary: 1 }, copies: { common: 3, uncommon: 3, rare: 2, epic: 1, legendary: 1 } },
+  characters: { max: { rare: 2, epic: 1, legendary: 1 }, copies: { common: 1, uncommon: 1, rare: 1, epic: 1, legendary: 1 } },
+} satisfies Record<string, PickRule>;
+
+/** `n` card ids. The ceilings give way only when nothing else is left to fill the set with. */
+export function arenaPick(cards: TierCard[], n: number, rnd: () => number, rule: PickRule): string[] {
+  const out: string[] = [], have = new Map<string, number>(), perTier = new Map<string, number>();
+  const room = (c: TierCard) => (have.get(c.id) ?? 0) < (rule.copies[c.tier] ?? 3);
+  while (out.length < n) {
+    let open = cards.filter(c => room(c) && (perTier.get(c.tier) ?? 0) < (rule.max[c.tier] ?? Infinity));
+    if (!open.length) open = cards.filter(room);
+    if (!open.length) break;
+    const tiers = [...new Set(open.map(c => c.tier))], total = tiers.reduce((s, t) => s + (WEIGHT[t] ?? 1), 0);
+    let r = rnd() * total, tier = tiers[tiers.length - 1];
+    for (const t of tiers) { r -= WEIGHT[t] ?? 1; if (r < 0) { tier = t; break; } }
+    const of = open.filter(c => c.tier === tier), c = of[Math.min(of.length - 1, Math.floor(rnd() * of.length))];
+    out.push(c.id); have.set(c.id, (have.get(c.id) ?? 0) + 1); perTier.set(c.tier, (perTier.get(c.tier) ?? 0) + 1);
+  }
+  return out;
+}
