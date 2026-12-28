@@ -43,31 +43,29 @@ export interface FusionPair { a: string; b: string; hp: number; atk: number; def
 export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed' | 'equip'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
 /** Partner (owner 2026-12-28): a chosen character standing beside the field. Own attacks and lost units charge its ultimate,
  *  which is that card's own ability. */
-export interface Partner { id: string; name: string; effect: Effect; points: number }
-export const ULT = { need: 5, onAttack: 1, onLost: 2 };
-const ULT_DRAW: Effect = { trigger: 'on_summon', target: 'self', kind: 'draw', amount: 2, limit: 'none', text: 'จั่ว 2 ใบ' };
-/** The card's own ability, made stronger (owner 2026-12-28): ATK, heal, damage and protection cover the whole board;
- *  draws give one card more and never ask for a discard; searching for an Evolution (none here) becomes a draw of 2.
- *  Conditions, limits and caps are dropped: the charge is the limit. */
+export interface Partner { id: string; name: string; effect: Effect; points: number; used?: boolean }
+export const ULT = { need: 5, onAttack: 1, onLost: 2, heal: 30, damage: 20, atk: 15, draw: 3 };
+const ULT_DRAW: Effect = { trigger: 'on_summon', target: 'self', kind: 'draw', amount: ULT.draw, limit: 'none', text: `จั่ว ${ULT.draw} ใบ` };
+/** The kind of the card's own ability, made clearly stronger than a spell card and usable once a game (owner 2026-12-28):
+ *  the whole board, one fixed number per kind (`ULT`), nothing permanent, no discard. Searching for an Evolution (none here) draws. */
 export function ultEffect(card: CardDef): Effect {
   const e = card.effects?.[0];
-  if (!e || e.kind === 'search_evo') return ULT_DRAW;
-  const base = { trigger: 'on_summon' as const, limit: 'none' as const, text: e.text };
-  if (e.kind === 'draw') return { ...base, target: 'self', kind: 'draw', amount: e.amount + 1 };
+  if (!e || e.kind === 'search_evo' || e.kind === 'draw') return ULT_DRAW;
   const kind = e.kind === 'maxhp' ? 'heal' : e.kind, foes = kind === 'damage' || (kind === 'atk' && e.amount < 0);
-  return { ...base, target: foes ? 'enemies' : 'allies', kind, amount: e.amount, ...(e.full ? { full: true } : {}), ...(e.perm ? { perm: true } : {}) };
+  const amount = kind === 'heal' ? ULT.heal : kind === 'damage' ? ULT.damage : kind === 'atk' ? (e.amount < 0 ? -ULT.atk : ULT.atk) : 0;
+  return { trigger: 'on_summon', target: foes ? 'enemies' : 'allies', kind, amount, limit: 'none', text: e.text };
 }
 export function ultText(e: Effect): string {
   const who = e.target === 'enemies' ? 'ศัตรูทั้งกระดาน' : 'ฝ่ายเราทั้งกระดาน';
   if (e.kind === 'draw') return `จั่ว ${e.amount} ใบ`;
   if (e.kind === 'damage') return `${who}เสีย HP ${e.amount}`;
-  if (e.kind === 'heal') return `${who}ฟื้น HP ${e.full ? 'เต็ม' : e.amount}`;
+  if (e.kind === 'heal') return `${who}ฟื้น HP ${e.amount}`;
   if (e.kind === 'protect') return `${who} ศัตรูเลือกเป็นเป้าเอฟเฟกต์ไม่ได้ ถึงจบเทิร์นศัตรู`;
-  return e.amount < 0 ? `${who} ATK −${-e.amount} ถึงจบเทิร์นศัตรู` : `${who} ATK +${e.amount} ${e.perm ? 'ถาวร' : 'ถึงจบเทิร์น'}`;
+  return e.amount < 0 ? `${who} ATK −${-e.amount} ถึงจบเทิร์นศัตรู` : `${who} ATK +${e.amount} ถึงจบเทิร์น`;
 }
 /** Whether pressing it now would do anything (points are never spent on nothing). */
 function ultUsable(g: Game, pi: 0 | 1, e: Effect): boolean {
-  if (e.kind === 'draw') return true;
+  if (e.kind === 'draw') return g.players[pi].deck.length > e.amount;   // drawing the last card loses
   if (e.target === 'enemies') return units(g.players[other(pi)]).length > 0;
   return units(g.players[pi]).some(u => e.kind !== 'heal' || u.hp < u.maxHp);
 }
@@ -582,11 +580,11 @@ function step(g: Game, a: Action): Game {
   switch (a.t) {
     case 'respond': case 'pass': return fail('ไม่มีอะไรให้ตอบโต้');
     case 'ult': {
-      const pt = me.partner; if (!pt || pt.points < ULT.need) fail('แต้มคู่หูยังไม่ครบ');
+      const pt = me.partner; if (!pt || pt.points < ULT.need) fail('แต้มคู่หูยังไม่ครบ'); if (pt!.used) fail('ท่าไม้ตายใช้ได้เกมละครั้ง');
       const e = pt!.effect; if (!ultUsable(g, pi, e)) fail('ยังใช้ท่าไม้ตายไม่ได้: ไม่มีเป้าหมาย');
       const src = mk(g, { id: pt!.id, name: pt!.name, type: 'character', effects: [e] } as CardDef);   // stands in for the partner; never on the field
       runEffects(g, pi, src, 'on_summon', { manual: true, ult: true });
-      if (src.used?.['0']) { pt!.points = 0; log(g, `ท่าไม้ตาย ${pt!.name}: ${ultText(e)}`); }
+      if (src.used?.['0']) { pt!.points = 0; pt!.used = true; log(g, `ท่าไม้ตาย ${pt!.name}: ${ultText(e)}`); }
       return g;
     }
     case 'next':
@@ -720,7 +718,7 @@ function legalActions0(g: Game): Action[] {
   if (g.winner !== null) return [];
   if (g.pending) return [...g.pending.options.map(back => ({ t: 'respond', back }) as Action), { t: 'pass' }];
   const me = g.players[g.active], en = g.players[other(g.active)], out: Action[] = [{ t: 'next' }];
-  if (me.partner && me.partner.points >= ULT.need && ultUsable(g, g.active, me.partner.effect)) out.push({ t: 'ult' });
+  if (me.partner && !me.partner.used && me.partner.points >= ULT.need && ultUsable(g, g.active, me.partner.effect)) out.push({ t: 'ult' });
   if (g.phase === 'main') {
     const slot = me.field.findIndex(x => !x);
     me.hand.forEach((c, h) => {

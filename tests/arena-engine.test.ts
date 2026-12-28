@@ -18,9 +18,9 @@ describe('partner ultimate = the partner card\'s own ability (owner 2026-12-28)'
     let g = two(game(), 0);
     expect(legalActions(g).some(a => a.t === 'ult')).toBe(true);
     g = press(g);
-    expect(g.players[0].field.slice(0, 2).map(u => u!.bonusAtk)).toEqual([10, 10]);
+    expect(g.players[0].field.slice(0, 2).map(u => u!.bonusAtk)).toEqual([15, 15]);
     expect(g.players[0].partner!.points).toBe(0);
-    expect(() => press(g)).toThrow();
+    expect(g.players[0].partner!.used).toBe(true);
     g = act(act(g, { t: 'next' }), { t: 'next' });
     expect(g.players[0].field[0]!.bonusAtk).toBe(0);
   });
@@ -29,11 +29,11 @@ describe('partner ultimate = the partner card\'s own ability (owner 2026-12-28)'
     expect(() => press(two(game(o), 0))).toThrow();
     let g = two(game(o), 0); g.players[0].field[0]!.hp = 5; g.players[0].field[1]!.hp = 8;
     g = press(g);
-    expect(g.players[0].field.slice(0, 2).map(u => u!.hp)).toEqual([15, 18]);
+    expect(g.players[0].field.slice(0, 2).map(u => u!.hp)).toEqual([35, 38]);
   });
   it('damage hits every enemy character', () => {
     const g = two(game({ kind: 'damage', amount: 10, target: 'enemy1' }), 1);
-    expect(press(g).players[1].field.slice(0, 2).map(u => u!.hp)).toEqual([30, 30]);
+    expect(press(g).players[1].field.slice(0, 2).map(u => u!.hp)).toEqual([20, 20]);
   });
   it('without a board it is not offered', () => {
     for (const o of [{}, { kind: 'damage', amount: 10, target: 'enemy1' }]) {
@@ -42,8 +42,8 @@ describe('partner ultimate = the partner card\'s own ability (owner 2026-12-28)'
       expect(() => press(g)).toThrow();
     }
   });
-  it('draw cards draw one more and never discard; a search for Evolution draws 2', () => {
-    for (const [o, n] of [[{ kind: 'draw', amount: 1 }, 2], [{ kind: 'draw', amount: 1, cost: 'discard1' }, 2], [{ kind: 'search_evo', amount: 1, target: 'deck' }, 2]] as const) {
+  it('draw cards draw one more and never discard; a search for Evolution draws too', () => {
+    for (const [o, n] of [[{ kind: 'draw', amount: 1 }, 3], [{ kind: 'draw', amount: 1, cost: 'discard1' }, 3], [{ kind: 'search_evo', amount: 1, target: 'deck' }, 3]] as const) {
       const g = game(o), grave = g.players[0].grave.length, out = press(g);
       expect(out.players[0].hand.length).toBe(g.players[0].hand.length + n);
       expect(out.players[0].grave.length).toBe(grave);
@@ -56,7 +56,23 @@ describe('partner ultimate = the partner card\'s own ability (owner 2026-12-28)'
     let h = two(game({ kind: 'atk', amount: -10, target: 'enemy1' }), 1);
     h = act(press(h), { t: 'next' }); h = act(h, { t: 'next' });
     expect(h.active).toBe(1);
-    expect(h.players[1].field.slice(0, 2).map(u => u!.bonusAtk + (u!.auraAtk ?? 0))).toEqual([-10, -10]);
+    expect(h.players[1].field.slice(0, 2).map(u => u!.bonusAtk + (u!.auraAtk ?? 0))).toEqual([-15, -15]);
+  });
+  it('the same numbers for every card of a kind, stronger than a spell card, never permanent', () => {
+    for (const [o, text] of [[{ kind: 'heal', amount: 10 }, 'ฝ่ายเราทั้งกระดานฟื้น HP 30'], [{ kind: 'damage', amount: 5, target: 'enemy1' }, 'ศัตรูทั้งกระดานเสีย HP 20'], [{ amount: 5, perm: true }, 'ฝ่ายเราทั้งกระดาน ATK +15 ถึงจบเทิร์น']] as const)
+      expect(ultText(ultEffect({ ...ch(1), effects: [fx(o)] } as any))).toBe(text);
+  });
+  it('can be used once a game', () => {
+    let g = press(two(game(), 0));
+    g.players[0].partner!.points = ULT.need;
+    expect(legalActions(g).some(a => a.t === 'ult')).toBe(false);
+    expect(() => press(g)).toThrow();
+  });
+  it('a draw that would empty the deck is not offered', () => {
+    const g = game({ kind: 'draw', amount: 1 });
+    g.players[0].deck = g.players[0].deck.slice(0, 3);
+    expect(() => press(g)).toThrow();
+    expect(g.players[0].partner!.points).toBe(ULT.need);
   });
   it('charges +1 per own attack and +2 when an own unit is destroyed', () => {
     let g = unit(unit(game(), 0), 1);
@@ -67,8 +83,8 @@ describe('partner ultimate = the partner card\'s own ability (owner 2026-12-28)'
     expect(g.players[0].partner!.points).toBe(3);
   });
   it('says what it does', () => {
-    expect(ultText(ultEffect({ ...ch(1), effects: [fx({})] } as any))).toBe('ฝ่ายเราทั้งกระดาน ATK +10 ถึงจบเทิร์น');
-    expect(ultText(ultEffect({ ...ch(1), effects: [] } as any))).toBe('จั่ว 2 ใบ');
+    expect(ultText(ultEffect({ ...ch(1), effects: [fx({})] } as any))).toBe('ฝ่ายเราทั้งกระดาน ATK +15 ถึงจบเทิร์น');
+    expect(ultText(ultEffect({ ...ch(1), effects: [] } as any))).toBe('จั่ว 3 ใบ');
   });
   it('a game without a partner never offers it', () => {
     const g = createGame([deck, deck], 3, 0);

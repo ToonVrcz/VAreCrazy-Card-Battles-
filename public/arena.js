@@ -10,9 +10,9 @@ const card=id=>BY[id]||{},nm=id=>card(id).chainName||card(id).name||id,img=id=>c
 const usable=d=>!!d&&(d.type==='character'?+d.level===15:(d.type==='spell'||d.type==='trap')&&!(d.support&&(d.support.link||(d.support.ops||[]).some(o=>o.op==='board_element')))&&!/evolution|วิวัฒนาการ/i.test(d.text||''));
 const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${esc(id)}"><img src="${esc(img(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span>${card(id).type==='character'?`<i class="arut ${ult(id).kind}">${short(id)}</i>`:''}</button>`;
 /* the ultimate is the partner card's own ability */
-const ult=id=>E.ultEffect(card(id)),ultLine=id=>`<b>⚡ ท่าไม้ตาย</b> ${esc(E.ultText(ult(id)))}`;
+const ult=id=>E.ultEffect(card(id)),ultLine=id=>`<b>⚡ ท่าไม้ตาย</b> ${esc(E.ultText(ult(id)))} <small>(เกมละ 1 ครั้ง)</small>`;
 const ICN={damage:['💥','HP−'],heal:['💚','ฟื้น '],draw:['🃏','จั่ว '],protect:['🛡','กันเป้า'],atk:['⚔','ATK']};
-const short=id=>{const e=ult(id),v=ICN[e.kind]||ICN.atk;return`${v[0]} ${v[1]}${e.kind==='protect'?'':e.kind==='atk'?(e.amount<0?'−'+-e.amount:'+'+e.amount):e.full?'เต็ม':e.amount}${e.kind==='draw'?' ใบ':' ทุกตัว'}`};
+const short=id=>{const e=ult(id),v=ICN[e.kind]||ICN.atk;return`${v[0]} ${v[1]}${e.kind==='protect'?'':e.kind==='atk'?(e.amount<0?'−'+-e.amount:'+'+e.amount):e.amount}${e.kind==='draw'?' ใบ':' ทุกตัว'}`};
 function page(html){back=null;const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
 const head=(t,back)=>`<div class="arhd"><button type="button" class="arbk" data-back="${back}">‹ กลับ</button><h2>${t}</h2></div>`;
 const bindBack=m=>m.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='lobby'?(closeM(),lobby()):home());
@@ -37,7 +37,7 @@ function pick(s,first){
  const m=page(head(first?'เลือกคู่หู':'เปลี่ยนคู่หู',first?'lobby':'home')+
   `<p class="arsub">${first?'เลือกตัวละคร 1 ใบมายืนข้างสนาม แล้วรับการ์ดสุ่ม 40 ใบ (ได้ครั้งเดียว)':'เลือกได้จากตัวละครที่คุณมีในลานประลอง'}</p>
   <div class="argrid">${(first?s.characters:s.owned).map(id=>tile(id,id===p?'on':'')).join('')}</div>
-  <p class="arsub">ท่าไม้ตายติดมากับการ์ด · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้</p>
+  <p class="arsub">ท่าไม้ตายติดมากับการ์ด · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>
   <p class="arult" id="arult">${p?ultLine(p):'แตะตัวละครเพื่อดูท่าไม้ตาย'}</p>
   <button type="button" class="g arbig" id="arok" ${p?'':'disabled'}>${first?'เริ่ม รับการ์ด 40 ใบ':'ใช้คู่หูนี้'}</button>`);
  bindBack(m);const ok=$('#arok');
@@ -75,8 +75,8 @@ function end(){
 function hud(){
  const old=$('#ptn');if(old)old.remove();
  const p=G&&G.winner===null&&G.players[0].partner;if(!p||!document.body.classList.contains('ingame'))return;
- const ready=p.points>=5,my=G.active===0&&!G.pending&&ON&&!ON.spec,el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
- el.innerHTML=`<img src="${esc(img(p.id))}" alt=""><div><b>${esc(nm(p.id))}</b><i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i></div>${ready&&my?`<button type="button" id="ultb">⚡ ใช้<small>ท่าไม้ตาย</small></button>`:''}`;
+ const ready=!p.used&&p.points>=5,my=G.active===0&&!G.pending&&ON&&!ON.spec,el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
+ el.innerHTML=`<img src="${esc(img(p.id))}" alt=""><div><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}</div>${ready&&my?`<button type="button" id="ultb">⚡ ใช้<small>ท่าไม้ตาย</small></button>`:''}`;
  $('#app').appendChild(el);
  el.querySelector('img').onclick=()=>toast(`ท่าไม้ตาย: ${E.ultText(p.effect)} (แต้ม ${p.points}/5)`);
  const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(ON&&!ON.busy){b.disabled=true;sendAct({t:'ult'})}}}
