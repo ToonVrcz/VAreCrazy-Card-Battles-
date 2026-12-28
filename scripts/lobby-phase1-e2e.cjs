@@ -40,7 +40,7 @@ const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i=
   await p.click('[data-nav=shop]'); await p.waitForSelector('.shg');
   const dis=await p.locator('[data-b][disabled]').count(), txt=await p.innerText('#md'); ok('unaffordable item shows reason', /ขาดอีก/.test(txt)||dis===0, 'disabled='+dis);
  }
- await p.click('[data-nav=home]'); await p.waitForSelector('#lb'); await p.click('#lb'); await p.waitForSelector('#app .bar'); ok('bot game still starts', true);
+ await p.click('[data-nav=home]'); await p.waitForSelector('#lb'); await p.click('#lb'); /* tablet layout: this button is the bot game itself */ await p.waitForSelector('#app .bar'); ok('bot game still starts', true);
  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth); ok('no horizontal overflow', ov<=0, ov+'px');
  ok('no JS errors', errs.length===0, errs.join(' | ').slice(0,200));
  }catch(e){console.log('CRASH',e.message.slice(0,500));out.push(false)} finally{await b.close();srv.kill()}

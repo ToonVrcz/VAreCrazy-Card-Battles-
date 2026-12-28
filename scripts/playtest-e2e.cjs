@@ -20,12 +20,15 @@ function watch(page, tag) {
 const spy = ctx => ctx.addInitScript(() => { window.__nt = []; new MutationObserver(ms => ms.forEach(r => r.addedNodes.forEach(n => { const x = n.querySelector && n.querySelector('.x'); if (x && /^(n|n )/.test(n.className || '')) window.__nt.push(x.textContent); }))).observe(document, { subtree: true, childList: true }); });
 const turnOf = async page => +((await page.locator('#app .bar').first().innerText()).match(/เทิร์น\s+(\d+)/) || [0, 0])[1];
 
-/** Phone portrait keeps the play modes in a sheet behind the big Play button: open it so #lb / #lc are on screen. */
-const lobbyReady = async p => { await p.waitForSelector('#lb, #pvb'); if (await p.locator('#pvb').count() && !(await p.locator('#lb').count())) await p.click('#pvb'); await p.waitForSelector('#lb'); };
+/** The big Play Battle button opens a choice of modes; BOT BATTLE starts the game. */
+const lobbyReady = async p => { await p.waitForSelector('#lb, #pvb'); };
+const startBot = async p => { await lobbyReady(p); await p.click((await p.locator('#pvb').count()) ? '#pvb' : '#lb'); if (await p.locator('#psbot').count()) await p.click('#psbot'); };
+/** Phone portrait keeps "create room" behind Play Battle > ONLINE PVP; wider layouts have it on the lobby. */
+const openCreate = async p => { await lobbyReady(p); if (await p.locator('#pvb').count()) { await p.click('#pvb'); await p.click('#pspvp'); await p.click('#psc'); } else await p.click('#lc'); };
 
 /** Plays one game against the bot through the UI: summon, attack when possible, end turns. Returns 'finished' or 'stuck'. */
 async function playBot(page, tag, maxMs = 600000) {
-  await lobbyReady(page); await page.click('#lb');
+  await startBot(page);
   const t0 = Date.now(), summoned = new Set(), attacked = new Set(); let noticeChecked = false;
   while (Date.now() - t0 < maxMs) {
     if (await page.locator('#again').count()) return 'finished';
@@ -85,7 +88,7 @@ async function playBot(page, tag, maxMs = 600000) {
   { const nc = browser.newContext.bind(browser); browser.newContext = async o => { const c = await nc(o); await c.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); localStorage.setItem('vcz_pm', 'normal'); localStorage.setItem('vcz_cf', '{"a":0,"s":0,"p":0}'); /* this run plays the game, it does not test the beginner confirms */ } catch (e) {} }); return c; }; }   // first-time tutorial would cover the lobby buttons
   try {
     // ---- 0. new in-game views: graveyard of both sides, Evolution pile with card detail ----
-    { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'views'); await p.goto(BASE + '/play'); await lobbyReady(p); await p.click('#lb'); await p.waitForSelector('#nx');
+    { const ctx = await browser.newContext(), p = await ctx.newPage(); watch(p, 'views'); await p.goto(BASE + '/play'); await startBot(p); await p.waitForSelector('#nx');
       for (const side of ['0', '1']) {
         await p.click(`[data-g="${side}"]:visible`); await p.waitForSelector('#gx');
         ok(`graveyard button opens the ${side === '0' ? 'own' : 'opponent'} graveyard`, /สุสาน/.test(await p.locator('#md .box').innerText()));
@@ -123,7 +126,7 @@ async function playBot(page, tag, maxMs = 600000) {
       const overflow = async () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(`${name} (emulated): lobby fits the screen`, (await overflow()) <= 1, `overflow ${await overflow()}px`);
       await p.screenshot({ path: path.join(SHOTS, `${name.replace(' ', '')}-lobby.png`) });
-      await p.click('#lb'); await p.waitForSelector('#nx'); await p.waitForTimeout(800);
+      await startBot(p); await p.waitForSelector('#nx'); await p.waitForTimeout(800);
       ok(`${name} (emulated): board fits the screen`, (await overflow()) <= 1, `overflow ${await overflow()}px`);
       await p.screenshot({ path: path.join(SHOTS, `${name.replace(' ', '')}-board.png`) });
       await ctx.close();
@@ -132,7 +135,7 @@ async function playBot(page, tag, maxMs = 600000) {
     // ---- 4. PvP with two contexts: create, join by link, refresh mid-game (resume), surrender, no re-entry ----
     { const ca = await browser.newContext({ viewport: { width: 420, height: 900 } }), cb = await browser.newContext({ viewport: { width: 420, height: 900 } });
       await spy(ca); await spy(cb); const a = await ca.newPage(), b = await cb.newPage(); watch(a, 'pvpA'); watch(b, 'pvpB'); b.on('dialog', d => d.accept()); a.on('dialog', d => d.accept());
-      await a.goto(BASE + '/play'); await lobbyReady(a); await a.click('#lc'); await a.waitForSelector('#rgo'); await a.click('#rgo'); await a.waitForSelector('.box.wait');
+      await a.goto(BASE + '/play'); await openCreate(a); await a.waitForSelector('#rgo'); await a.click('#rgo'); await a.waitForSelector('.box.wait');
       const code = (await a.locator('.box.wait div').first().innerText()).trim(); ok('PvP: creator gets a 5-letter room code', /^[A-Z0-9]{5}$/.test(code), code);
       // creator refreshes while waiting -> back in the waiting room
       await a.reload(); await a.waitForSelector('.box.wait'); ok('PvP: refresh while waiting returns to the same waiting room', (await a.locator('.box.wait div').first().innerText()).trim() === code);
