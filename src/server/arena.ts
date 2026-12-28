@@ -9,15 +9,17 @@ type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> }
 
 export const ARENA = { deck: 40, chars: 16, copies: 3, dupCapPerDay: 200 } as const;
 const STYLES: UltStyle[] = ['atk', 'hold', 'luck'];
-const EVO_WORDS = /evolution|fusion|วิวัฒนาการ|ฟิวชัน|อีโว/i;
+const EVO_WORDS = /evolution|วิวัฒนาการ/i;   // cards that only matter with Evolution
+/** Closed here: Signature cards (tied to a Story link) and board-element cards. */
+const closed = (s: any) => !!s && (!!s.link || (s.ops ?? []).some((o: any) => o.op === 'board_element'));
 export interface ArenaResult { won: boolean; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
 export interface ArenaMeta { partner: string; style: UltStyle }
 
 interface PoolCard { id: string; name: string; type: string; tier: string }
-/** Cards the arena plays with: Lv.15 characters and plain spells / traps that need no Evolution or Fusion. */
-async function arenaPool(db: Db): Promise<PoolCard[]> {
-  const rows = (await db.query<any>(`SELECT character_id id, name, card_type type, draw_tier tier, rules_text FROM cards WHERE status='published' AND support IS NULL AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`)).rows;
-  return rows.filter(c => c.type === 'character' || !EVO_WORDS.test(c.rules_text ?? '')).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common' }));
+/** Cards the arena plays with: Lv.15 characters and generic spells / traps. */
+export async function arenaPool(db: Db): Promise<PoolCard[]> {
+  const rows = (await db.query<any>(`SELECT character_id id, name, card_type type, draw_tier tier, rules_text, support FROM cards WHERE status='published' AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`)).rows;
+  return rows.filter(c => c.type === 'character' || (!closed(c.support) && !EVO_WORDS.test(c.rules_text ?? ''))).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common' }));
 }
 /** One card, weighted by draw tier. */
 function roll(cards: PoolCard[]): PoolCard {

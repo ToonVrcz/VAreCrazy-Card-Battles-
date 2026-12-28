@@ -15,7 +15,8 @@ beforeAll(async () => {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
-  await db.query(`UPDATE cards SET status='published', in_draw=true WHERE support IS NULL AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15))`);
+  for (const f of ['signature-cards', 'element-cards', 'counter-trap', 'draw-cards']) await db.exec(readFileSync(`db/seed/${f}.sql`, 'utf8'));
+  await db.query(`UPDATE cards SET status='published', in_draw=true WHERE card_type IN ('spell','trap') OR (card_type='character' AND level=15)`);
   call = async (method: string, path: string, o: { key?: string; token?: string; body?: unknown; preview?: boolean } = {}) => {
     const headers: any = o.preview === false ? {} : { 'x-arena-preview': '1' };
     if (o.key) headers['x-player-key'] = o.key; if (o.token) headers.authorization = 'Bearer ' + o.token;
@@ -38,6 +39,14 @@ async function win(key: string, b: any) {
 describe('arena API', () => {
   it('is closed while the switch is off and there is no preview header', async () => {
     expect((await call('GET', '/api/play/arena', { key: await newKey(), preview: false })).status).toBe(404);
+  });
+  it('plays with generic spells and traps, without board, Signature or evolution cards', async () => {
+    const { arenaPool } = await import('../src/server/arena');
+    const ids = (await arenaPool(db as any)).map(c => c.id);
+    expect(ids).toContain('SPL-052');   // generic data-driven spell
+    expect(ids).toContain('SPL-001');   // plain spell
+    expect(ids).toContain('TRP-004');   // "summons or fuses": still works here
+    for (const no of ['SPL-011', 'TRP-011', 'SPL-036', 'TRP-025', 'TRP-005']) expect(ids).not.toContain(no);
   });
   it('a new player picks one partner and gets 40 cards, once', async () => {
     const key = await newKey(), all = await lv15(), partner = all[0];

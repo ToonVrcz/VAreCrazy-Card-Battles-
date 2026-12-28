@@ -8,7 +8,7 @@ if(on)show();API('/features').then(f=>{if(f&&f.arena)show()}).catch(()=>{});
 
 const STY={atk:['⚔ บุก','ตัวละครฝ่ายเรา ATK +10 จนจบเทิร์น'],hold:['🛡 ยื้อ','ฟื้น HP ตัวละครเรา 20 และ LP 10'],luck:['🎲 ดวง','สุ่ม: ฟาดศัตรูทุกตัว 15 / จั่ว 2 ใบ / พลาด']};
 const card=id=>BY[id]||{},nm=id=>card(id).chainName||card(id).name||id,img=id=>card(id).img||'';
-const usable=d=>!!d&&!d.support&&(d.type==='spell'||d.type==='trap'||(d.type==='character'&&+d.level===15))&&!(d.type!=='character'&&/evolution|fusion|วิวัฒนาการ|ฟิวชัน|อีโว/i.test(d.text||d.rulesText||''));
+const usable=d=>!!d&&(d.type==='character'?+d.level===15:(d.type==='spell'||d.type==='trap')&&!(d.support&&(d.support.link||(d.support.ops||[]).some(o=>o.op==='board_element')))&&!/evolution|วิวัฒนาการ/i.test(d.text||''));
 const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${esc(id)}"><img src="${esc(img(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span></button>`;
 const styles=sel=>`<div class="arsty">${Object.entries(STY).map(([k,v])=>`<button type="button" data-sty="${k}" class="${k===sel?'on':''}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>`;
 function page(html){const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
