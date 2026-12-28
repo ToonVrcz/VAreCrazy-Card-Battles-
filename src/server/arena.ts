@@ -176,11 +176,11 @@ async function prize(tx: Db, pid: string): Promise<ArenaResult> {
   const row = (await tx.query<any>(`SELECT free_base FROM players WHERE id=$1`, [pid])).rows[0];
   const dup = !!row?.free_base || !!(await tx.query(`SELECT 1 FROM player_cards WHERE player_id=$1 AND card_id=$2`, [pid, c.id])).rows.length;
   let refund = 0;
-  if (dup) {
+  if (dup && !row?.free_base) {   // accounts that already have every free card get no Point for duplicates (owner 2026-12-29: that was 200 a day for free)
     const used = Number((await tx.query<any>(`SELECT COALESCE(sum(points),0)::int n FROM economy_ledger WHERE player_id=$1 AND kind='arena_refund' AND (created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [pid])).rows[0].n);
     refund = Math.max(0, Math.min(DUP_REFUND[c.tier] ?? DUP_REFUND.common, ARENA.dupCapPerDay - used));
     if (refund) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_refund',$2,0,$3)`, [pid, refund, c.id]); }
-  } else {
+  } else if (!dup) {
     await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO NOTHING`, [pid, c.id]);
     await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_card',0,0,$2)`, [pid, c.id]);
   }

@@ -133,6 +133,16 @@ describe('arena API', () => {
     await call('POST', `/api/play/rooms/${b.code}/leave`, { token: b.token });
     expect(await pts()).toBe(before);
   });
+  it('an account with every free card gets the 10 Point only: its draws are all duplicates and pay nothing', async () => {
+    const key = await newKey(), pid = await pidOf(key);
+    await db.query(`UPDATE players SET free_base=true WHERE id=$1`, [pid]);
+    await call('POST', '/api/play/arena/start', { key });
+    const p0 = (await db.query<any>(`SELECT points FROM players WHERE id=$1`, [pid])).rows[0].points;
+    const res = (await win(key, (await call('POST', '/api/play/arena/battle', { key })).data)).data.view.arena.result;
+    expect(res.card).toMatchObject({ dup: true, refund: 0 });
+    expect(res.points).toBe(10);
+    expect((await db.query<any>(`SELECT points FROM players WHERE id=$1`, [pid])).rows[0].points).toBe(p0 + 10);
+  });
   it('leaving a battle gives no card', async () => {
     const key = await newKey(), all = await lv15();
     await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
