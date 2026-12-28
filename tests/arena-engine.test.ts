@@ -1,64 +1,78 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, act, legalActions, ULT, ultStyleOf } from '../src/engine/game';
+import { createGame, act, legalActions, ULT, ultEffect, ultText } from '../src/engine/game';
 
 const ch = (i: number) => ({ id: 'C' + i, name: 'C' + i, type: 'character' as const, level: 15, hp: 40, atk: 30, def: 5, chain: 'c' + i });
 const deck = Array.from({ length: 40 }, (_, i) => ch(i));
-const game = (style: 'atk' | 'hold' | 'luck', seed = 3) => {
-  const g = createGame([deck, deck], seed, 0);
-  g.players[0].partner = { id: 'C1', name: 'C1', style, points: ULT.need };
+const fx = (o: any) => ({ trigger: 'on_attack', target: 'self', kind: 'atk', amount: 10, limit: 'turn', text: 't', ...o });
+const game = (o: any = {}) => {
+  const g = createGame([deck, deck], 3, 0, { interactive: false });
+  g.players[0].partner = { id: 'C1', name: 'C1', effect: ultEffect({ ...ch(1), effects: [fx(o)] } as any), points: ULT.need };
   return g;
 };
 const unit = (g: any, p: number) => { let x = act({ ...g, active: p, phase: 'main' }, { t: 'summon', hand: 0, slot: 0 }); x.active = 0; x.players[p].summoned = false; return x; };
+const press = (g: any) => act(g, { t: 'ult' });
 
-describe('partner ultimate', () => {
-  it('atk: +10 ATK until the end of the turn, then points are spent', () => {
-    let g = unit(game('atk'), 0);
+describe('partner ultimate = the partner card\'s own ability (owner 2026-12-28)', () => {
+  const two = (g: any, p: number) => { let x = unit(g, p); x = act({ ...x, active: p, phase: 'main' }, { t: 'summon', hand: 0, slot: 1 }); x.active = 0; x.players[p].summoned = false; return x; };
+  it('an ATK buff covers the whole own board, then the points are spent', () => {
+    let g = two(game(), 0);
     expect(legalActions(g).some(a => a.t === 'ult')).toBe(true);
-    g = act(g, { t: 'ult' });
-    expect(g.players[0].field[0]!.bonusAtk).toBe(10);
+    g = press(g);
+    expect(g.players[0].field.slice(0, 2).map(u => u!.bonusAtk)).toEqual([10, 10]);
     expect(g.players[0].partner!.points).toBe(0);
-    expect(() => act(g, { t: 'ult' })).toThrow();
+    expect(() => press(g)).toThrow();
     g = act(act(g, { t: 'next' }), { t: 'next' });
     expect(g.players[0].field[0]!.bonusAtk).toBe(0);
   });
-  it('hold: heals own units (never above max) and gives LP (never above the start)', () => {
-    let g = unit(game('hold'), 0);
-    g.players[0].field[0]!.hp = 5; g.players[0].lp = 95;
-    g = act(g, { t: 'ult' });
-    expect(g.players[0].field[0]!.hp).toBe(25);
-    expect(g.players[0].lp).toBe(100);
+  it('a heal covers the whole own board; with nobody hurt it keeps its points', () => {
+    const o = { kind: 'heal', amount: 10, target: 'ally1' };
+    expect(() => press(two(game(o), 0))).toThrow();
+    let g = two(game(o), 0); g.players[0].field[0]!.hp = 5; g.players[0].field[1]!.hp = 8;
+    g = press(g);
+    expect(g.players[0].field.slice(0, 2).map(u => u!.hp)).toEqual([15, 18]);
   });
-  it('luck: exactly one of damage / draw / miss', () => {
-    const seen = new Set<string>();
-    for (let s = 1; s < 40; s++) {
-      let g = unit(unit(game('luck', s), 0), 1);
-      const hand = g.players[0].hand.length, hp = g.players[1].field[0]!.hp;
-      g = act(g, { t: 'ult' });
-      const dmg = hp - g.players[1].field[0]!.hp, drew = g.players[0].hand.length - hand;
-      expect([[15, 0], [0, 2], [0, 0]]).toContainEqual([dmg, drew]);
-      seen.add(`${dmg},${drew}`);
+  it('damage hits every enemy character', () => {
+    const g = two(game({ kind: 'damage', amount: 10, target: 'enemy1' }), 1);
+    expect(press(g).players[1].field.slice(0, 2).map(u => u!.hp)).toEqual([30, 30]);
+  });
+  it('without a board it is not offered', () => {
+    for (const o of [{}, { kind: 'damage', amount: 10, target: 'enemy1' }]) {
+      const g = game(o);
+      expect(legalActions(g).some(a => a.t === 'ult')).toBe(false);
+      expect(() => press(g)).toThrow();
     }
-    expect(seen.size).toBe(3);
   });
-  it('charges +1 per own attack and +2 when an own unit is destroyed, capped', () => {
-    let g = unit(unit(game('atk'), 0), 1);
+  it('draw cards draw one more and never discard; a search for Evolution draws 2', () => {
+    for (const [o, n] of [[{ kind: 'draw', amount: 1 }, 2], [{ kind: 'draw', amount: 1, cost: 'discard1' }, 2], [{ kind: 'search_evo', amount: 1, target: 'deck' }, 2]] as const) {
+      const g = game(o), grave = g.players[0].grave.length, out = press(g);
+      expect(out.players[0].hand.length).toBe(g.players[0].hand.length + n);
+      expect(out.players[0].grave.length).toBe(grave);
+    }
+  });
+  it('the defensive abilities cover the board and last through the enemy turn', () => {
+    let g = two(game({ kind: 'protect', amount: 0, trigger: 'on_summon' }), 0);
+    g = press(g);
+    expect(g.players[0].field.slice(0, 2).map(u => u!.untargetableTurn)).toEqual([g.turn + 1, g.turn + 1]);
+    let h = two(game({ kind: 'atk', amount: -10, target: 'enemy1' }), 1);
+    h = act(press(h), { t: 'next' }); h = act(h, { t: 'next' });
+    expect(h.active).toBe(1);
+    expect(h.players[1].field.slice(0, 2).map(u => u!.bonusAtk + (u!.auraAtk ?? 0))).toEqual([-10, -10]);
+  });
+  it('charges +1 per own attack and +2 when an own unit is destroyed', () => {
+    let g = unit(unit(game(), 0), 1);
     g.players[0].partner!.points = 0; g.turn = 3; g.phase = 'battle';
     g.players[0].field[0]!.summonedTurn = 1; g.players[0].field[0]!.hp = 1;
     g = act(g, { t: 'attack', from: 0, to: 0 });
     expect(g.players[0].field[0]).toBeNull();
     expect(g.players[0].partner!.points).toBe(3);
   });
+  it('says what it does', () => {
+    expect(ultText(ultEffect({ ...ch(1), effects: [fx({})] } as any))).toBe('ฝ่ายเราทั้งกระดาน ATK +10 ถึงจบเทิร์น');
+    expect(ultText(ultEffect({ ...ch(1), effects: [] } as any))).toBe('จั่ว 2 ใบ');
+  });
   it('a game without a partner never offers it', () => {
     const g = createGame([deck, deck], 3, 0);
     expect(legalActions(g).some(a => a.t === 'ult')).toBe(false);
     expect(() => act(g, { t: 'ult' })).toThrow();
-  });
-});
-
-describe('ultimate style belongs to the card (owner 2026-12-28)', () => {
-  it('comes from ATK, which never changes: 30+ attacks, 22 or less holds, the rest is luck', () => {
-    expect([50, 30].map(atk => ultStyleOf({ atk }))).toEqual(['atk', 'atk']);
-    expect([22, 10].map(atk => ultStyleOf({ atk }))).toEqual(['hold', 'hold']);
-    expect([23, 28].map(atk => ultStyleOf({ atk }))).toEqual(['luck', 'luck']);
   });
 });

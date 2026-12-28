@@ -4,7 +4,7 @@ import type { Caller } from './caller.ts';
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { parseEffect, type Effect } from '../engine/effects.ts';
 import { loadPlayConfig } from './play-config.ts';
-import { createGame, act, ultStyleOf, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
+import { createGame, act, ultEffect, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
 import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateFreeCopies, validateEvoDeck, deckFromIds, EVO_RULES } from '../engine/deck-view.ts';
 import { Economy, ECONOMY } from './economy.ts';
 import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
@@ -248,7 +248,7 @@ export class Rooms {
       Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
       let g = createGame([shuffled(deckFromIds(o.mine, byId)), shuffled(deckFromIds(o.bot, byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
       const pc = byId.get(o.meta.partner)!;
-      g.players[0].partner = { id: o.meta.partner, name: pc.chainName ?? pc.name, style: ultStyleOf(pc), points: 0 };
+      g.players[0].partner = { id: o.meta.partner, name: pc.chainName ?? pc.name, effect: ultEffect(pc), points: 0 };
       const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], arena: o.meta } as CampaignRoomMeta;
       g = advanceBot(g, meta, now);
       for (let i = 0; i < 8; i++) {

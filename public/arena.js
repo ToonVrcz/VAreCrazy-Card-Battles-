@@ -6,11 +6,13 @@ const H=on?{'x-arena-preview':'1'}:{},call=(p,method,body)=>API('/arena'+p,metho
 const show=()=>document.body.classList.add('arenaon');
 if(on)show();API('/features').then(f=>{if(f&&f.arena)show()}).catch(()=>{});
 
-const STY={atk:['⚔ บุก','ตัวละครฝ่ายเรา ATK +10 จนจบเทิร์น'],hold:['🛡 ยื้อ','ฟื้น HP ตัวละครเรา 20 และ LP 10'],luck:['🍀 ดวง','สุ่ม: ฟาดศัตรูทุกตัว 15 / จั่ว 2 ใบ / พลาด']};
 const card=id=>BY[id]||{},nm=id=>card(id).chainName||card(id).name||id,img=id=>card(id).img||'';
 const usable=d=>!!d&&(d.type==='character'?+d.level===15:(d.type==='spell'||d.type==='trap')&&!(d.support&&(d.support.link||(d.support.ops||[]).some(o=>o.op==='board_element')))&&!/evolution|วิวัฒนาการ/i.test(d.text||''));
-const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${esc(id)}"><img src="${esc(img(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span>${card(id).type==='character'?`<i class="arut ${styOf(id)}">${STY[styOf(id)][0]}</i>`:''}</button>`;
-const styOf=id=>E.ultStyleOf(card(id)),ultLine=id=>{const v=STY[styOf(id)];return`<b>${v[0]}</b> ${v[1]}`};
+const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${esc(id)}"><img src="${esc(img(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span>${card(id).type==='character'?`<i class="arut ${ult(id).kind}">${short(id)}</i>`:''}</button>`;
+/* the ultimate is the partner card's own ability */
+const ult=id=>E.ultEffect(card(id)),ultLine=id=>`<b>⚡ ท่าไม้ตาย</b> ${esc(E.ultText(ult(id)))}`;
+const ICN={damage:['💥','HP−'],heal:['💚','ฟื้น '],draw:['🃏','จั่ว '],protect:['🛡','กันเป้า'],atk:['⚔','ATK']};
+const short=id=>{const e=ult(id),v=ICN[e.kind]||ICN.atk;return`${v[0]} ${v[1]}${e.kind==='protect'?'':e.kind==='atk'?(e.amount<0?'−'+-e.amount:'+'+e.amount):e.full?'เต็ม':e.amount}${e.kind==='draw'?' ใบ':' ทุกตัว'}`};
 function page(html){back=null;const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
 const head=(t,back)=>`<div class="arhd"><button type="button" class="arbk" data-back="${back}">‹ กลับ</button><h2>${t}</h2></div>`;
 const bindBack=m=>m.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='lobby'?(closeM(),lobby()):home());
@@ -21,7 +23,7 @@ async function home(){
  let s;try{s=await call('')}catch(e){page(head('ลานประลอง','lobby')+`<p>${esc(e.message)}</p><button type="button" class="g arbig" id="arre">ลองใหม่</button>`);bindBack($('#md'));$('#arre').onclick=home;return}
  if(!s.started)return pick(s,true);
  const own=new Set(s.owned),m=page(head('ลานประลอง','lobby')+
-  `<div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${STY[s.style][0]} · ${STY[s.style][1]}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
+  `<div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
   <button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>ชนะ = สุ่มการ์ดตัวละคร 1 ใบ</small></button>
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
@@ -57,7 +59,7 @@ async function battle(){
 let back=null;
 function look(id){const m=$('#md'),cls=m.className,kids=[...m.childNodes];back=()=>{m.className=cls;m.replaceChildren(...kids)};detail({id},'col',0,true)}
 /* every character card says its ultimate */
-const _d=detail;detail=function(c){const x=_d.apply(this,arguments);try{const cl=back&&document.querySelector('#md #cl');if(cl){const f=document.querySelector('#md .dtf');if(f)f.remove();cl.onclick=()=>{const b=back;back=null;DST=[];b()}}const d=BY[c.id]||c,at=document.querySelector('#md .dtl .dts');if(document.body.classList.contains('arenaon')&&at&&d.type==='character'&&+d.level===15&&!document.querySelector('#md .arult'))at.insertAdjacentHTML('afterend',`<p class="arult"><small>ท่าไม้ตายคู่หู (ลานประลอง)</small>${ultLine(d.id)}</p>`)}catch(e){console.error(e)}return x};
+const _d=detail;detail=function(c){const x=_d.apply(this,arguments);try{const cl=back&&document.querySelector('#md #cl');if(cl){const f=document.querySelector('#md .dtf');if(f)f.remove();cl.onclick=()=>{const b=back;back=null;DST=[];b()}}const d=BY[c.id]||c,at=document.querySelector('#md .dtl .dts');if(document.body.classList.contains('arenaon')&&at&&d.type==='character'&&+d.level===15&&!document.querySelector('#md .arult'))at.insertAdjacentHTML('afterend',`<p class="arult"><small>เมื่อเป็นคู่หู (ลานประลอง)</small>${ultLine(d.id)}</p>`)}catch(e){console.error(e)}return x};
 
 /* the result: replaces the PvP end box */
 let ended='';
@@ -74,9 +76,9 @@ function hud(){
  const old=$('#ptn');if(old)old.remove();
  const p=G&&G.winner===null&&G.players[0].partner;if(!p||!document.body.classList.contains('ingame'))return;
  const ready=p.points>=5,my=G.active===0&&!G.pending&&ON&&!ON.spec,el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
- el.innerHTML=`<img src="${esc(img(p.id))}" alt=""><div><b>${esc(nm(p.id))}</b><i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i></div>${ready&&my?`<button type="button" id="ultb">${STY[p.style][0]}<small>ใช้ท่าไม้ตาย</small></button>`:''}`;
+ el.innerHTML=`<img src="${esc(img(p.id))}" alt=""><div><b>${esc(nm(p.id))}</b><i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i></div>${ready&&my?`<button type="button" id="ultb">⚡ ใช้<small>ท่าไม้ตาย</small></button>`:''}`;
  $('#app').appendChild(el);
- el.querySelector('img').onclick=()=>toast(`${STY[p.style][0]}: ${STY[p.style][1]} (แต้ม ${p.points}/5)`);
+ el.querySelector('img').onclick=()=>toast(`ท่าไม้ตาย: ${E.ultText(p.effect)} (แต้ม ${p.points}/5)`);
  const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(ON&&!ON.busy){b.disabled=true;sendAct({t:'ult'})}}}
 const _r=render;render=function(){const x=_r.apply(this,arguments);try{hud();if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
 

@@ -4,7 +4,7 @@ import { randomInt } from 'node:crypto';
 import { AppError, type CardService } from './service.ts';
 import { Economy, DRAW_POOL_SQL, DUP_REFUND, weightedTier, DRAW_TIERS, type DrawTier } from './economy.ts';
 import { Rooms } from './rooms.ts';
-import { ultStyleOf, type Game, type UltStyle } from '../engine/game.ts';
+import type { Game } from '../engine/game.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 
 export const ARENA = { deck: 40, chars: 16, copies: 3, dupCapPerDay: 200 } as const;
@@ -14,11 +14,11 @@ const closed = (s: any) => !!s && (!!s.link || (s.ops ?? []).some((o: any) => o.
 export interface ArenaResult { won: boolean; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
 export interface ArenaMeta { partner: string }
 
-interface PoolCard { id: string; name: string; type: string; tier: string; style: UltStyle }
+interface PoolCard { id: string; name: string; type: string; tier: string }
 /** Cards the arena plays with: Lv.15 characters and generic spells / traps. */
 export async function arenaPool(db: Db): Promise<PoolCard[]> {
-  const rows = (await db.query<any>(`SELECT character_id id, name, card_type type, draw_tier tier, atk, rules_text, support FROM cards WHERE status='published' AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`)).rows;
-  return rows.filter(c => c.type === 'character' || (!closed(c.support) && !EVO_WORDS.test(c.rules_text ?? ''))).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common', style: ultStyleOf({ atk: c.atk }) }));
+  const rows = (await db.query<any>(`SELECT character_id id, name, card_type type, draw_tier tier, rules_text, support FROM cards WHERE status='published' AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`)).rows;
+  return rows.filter(c => c.type === 'character' || (!closed(c.support) && !EVO_WORDS.test(c.rules_text ?? ''))).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common' }));
 }
 /** One card, weighted by draw tier. */
 function roll(cards: PoolCard[]): PoolCard {
@@ -42,7 +42,7 @@ export class Arena {
   async state(key?: string) {
     const pid = await this.eco.resolveRequired(key), row = await this.row(this.db, pid), pool = await arenaPool(this.db);
     const characters = pool.filter(c => c.type === 'character').map(c => c.id), mine = await this.owned(this.db, pid);
-    return { started: !!row?.partner, partner: row?.partner ?? null, style: pool.find(c => c.id === row?.partner)?.style ?? null, characters,
+    return { started: !!row?.partner, partner: row?.partner ?? null, characters,
       owned: row?.all_unlocked ? characters : characters.filter(id => mine.has(id)), cards: expand(mine) };
   }
   private check(partner: unknown, pool: PoolCard[]) {

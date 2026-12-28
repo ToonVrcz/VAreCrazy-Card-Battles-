@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
 import { Economy } from '../src/server/economy';
-import { ultStyleOf } from '../src/engine/game';
 import { dispatch } from '../src/server/api';
 
 const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
@@ -27,7 +26,6 @@ beforeAll(async () => {
 }, 120000);
 const newKey = async () => (await new Economy(svc).createProfile()).key;
 const lv15 = async () => (await db.query<any>(`SELECT character_id id FROM cards WHERE card_type='character' AND level=15 AND status='published' ORDER BY 1`)).rows.map(r => r.id);
-const styleOf = async (id: string) => ultStyleOf({ atk: (await db.query<any>(`SELECT atk FROM cards WHERE character_id=$1`, [id])).rows[0].atk });
 const pidOf = async (key: string) => (await new Economy(svc).resolve(key))!;
 /** Ends the running battle: the bot loses on the player's next action. */
 async function win(key: string, b: any) {
@@ -65,7 +63,7 @@ describe('arena API', () => {
     expect(chars).not.toContain(partner);
     for (const n of counts.values()) expect(n).toBeLessThanOrEqual(3);
     s = (await call('GET', '/api/play/arena', { key })).data;
-    expect(s).toMatchObject({ started: true, partner, style: await styleOf(partner) });
+    expect(s).toMatchObject({ started: true, partner });
     expect(s.owned).toContain(partner);
     expect((await call('POST', '/api/play/arena/start', { key, body: { partner } })).status).toBe(409);
     expect((await db.query<any>(`SELECT count(*)::int n FROM player_cards WHERE player_id=$1`, [await pidOf(key)])).rows[0].n).toBe(0);
@@ -82,14 +80,14 @@ describe('arena API', () => {
     if (not) expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: not } })).status).toBe(403);
     const other = owned.find(id => id !== all[0])!;
     expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: other } })).status).toBe(200);
-    expect((await call('GET', '/api/play/arena', { key })).data).toMatchObject({ partner: other, style: await styleOf(other) });
+    expect((await call('GET', '/api/play/arena', { key })).data).toMatchObject({ partner: other });
   });
   it('winning against the server bot draws one character; a duplicate pays Point, at most 200 a day', async () => {
     const key = await newKey(), all = await lv15();
     await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
     const b = (await call('POST', '/api/play/arena/battle', { key })).data;
     const view = (await call('GET', '/api/play/rooms/' + b.code, { token: b.token })).data;
-    expect(view.arena).toBeTruthy(); expect(view.game.players[0].partner).toMatchObject({ id: all[0], style: await styleOf(all[0]) });
+    expect(view.arena).toBeTruthy(); expect(view.game.players[0].partner.effect.kind).toBeTruthy(); expect(view.game.players[0].partner).toMatchObject({ id: all[0] });
     expect(view.game.cfg.elements).toEqual({});
     const before = (await call('GET', '/api/play/arena', { key })).data.owned.length;
     const done = await win(key, b); expect(done.status).toBe(200);

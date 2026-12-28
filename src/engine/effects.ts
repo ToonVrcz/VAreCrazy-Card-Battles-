@@ -4,7 +4,7 @@
 export type EffectTrigger = 'on_attack' | 'on_summon' | 'on_evolve' | 'on_destroyed' | 'to_graveyard' | 'turn_start' | 'turn_end' | 'passive';
 export interface Effect {
   trigger: EffectTrigger;
-  target: 'self' | 'allies' | 'ally1' | 'enemy1' | 'deck';   // allies = every character of the owner on the field (including the source); ally1/enemy1 = ONE character the owner chooses
+  target: 'self' | 'allies' | 'ally1' | 'enemy1' | 'enemies' | 'deck';   // enemies: partner ultimates only (never parsed from card text)   // allies = every character of the owner on the field (including the source); ally1/enemy1 = ONE character the owner chooses
   cond?: 'target_destroyed' | 'target_hp_lower' | 'ally_attacked';
   kind: 'atk' | 'heal' | 'draw' | 'maxhp' | 'damage' | 'protect' | 'search_evo';
   amount: number;                            // atk: negative = lowering ATK

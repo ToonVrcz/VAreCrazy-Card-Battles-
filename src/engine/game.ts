@@ -41,12 +41,36 @@ export class EngineError extends Error {}
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
 export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed' | 'equip'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
-/** Partner (owner 2026-12-28): a chosen character standing beside the field. Own attacks and lost units charge its ultimate. */
-export type UltStyle = 'atk' | 'hold' | 'luck';
-/** Every character has one ultimate style (owner 2026-12-28). Taken from ATK, which is never retuned, so a card keeps its style. */
-export const ultStyleOf = (c: { atk?: number }): UltStyle => ((c.atk ?? 0) >= 30 ? 'atk' : (c.atk ?? 0) <= 22 ? 'hold' : 'luck');
-export interface Partner { id: string; name: string; style: UltStyle; points: number }
-export const ULT = { need: 5, onAttack: 1, onLost: 2, atk: 10, heal: 20, lp: 10, damage: 15, draw: 2 };
+/** Partner (owner 2026-12-28): a chosen character standing beside the field. Own attacks and lost units charge its ultimate,
+ *  which is that card's own ability. */
+export interface Partner { id: string; name: string; effect: Effect; points: number }
+export const ULT = { need: 5, onAttack: 1, onLost: 2 };
+const ULT_DRAW: Effect = { trigger: 'on_summon', target: 'self', kind: 'draw', amount: 2, limit: 'none', text: 'จั่ว 2 ใบ' };
+/** The card's own ability, made stronger (owner 2026-12-28): ATK, heal, damage and protection cover the whole board;
+ *  draws give one card more and never ask for a discard; searching for an Evolution (none here) becomes a draw of 2.
+ *  Conditions, limits and caps are dropped: the charge is the limit. */
+export function ultEffect(card: CardDef): Effect {
+  const e = card.effects?.[0];
+  if (!e || e.kind === 'search_evo') return ULT_DRAW;
+  const base = { trigger: 'on_summon' as const, limit: 'none' as const, text: e.text };
+  if (e.kind === 'draw') return { ...base, target: 'self', kind: 'draw', amount: e.amount + 1 };
+  const kind = e.kind === 'maxhp' ? 'heal' : e.kind, foes = kind === 'damage' || (kind === 'atk' && e.amount < 0);
+  return { ...base, target: foes ? 'enemies' : 'allies', kind, amount: e.amount, ...(e.full ? { full: true } : {}), ...(e.perm ? { perm: true } : {}) };
+}
+export function ultText(e: Effect): string {
+  const who = e.target === 'enemies' ? 'ศัตรูทั้งกระดาน' : 'ฝ่ายเราทั้งกระดาน';
+  if (e.kind === 'draw') return `จั่ว ${e.amount} ใบ`;
+  if (e.kind === 'damage') return `${who}เสีย HP ${e.amount}`;
+  if (e.kind === 'heal') return `${who}ฟื้น HP ${e.full ? 'เต็ม' : e.amount}`;
+  if (e.kind === 'protect') return `${who} ศัตรูเลือกเป็นเป้าเอฟเฟกต์ไม่ได้ ถึงจบเทิร์นศัตรู`;
+  return e.amount < 0 ? `${who} ATK −${-e.amount} ถึงจบเทิร์นศัตรู` : `${who} ATK +${e.amount} ${e.perm ? 'ถาวร' : 'ถึงจบเทิร์น'}`;
+}
+/** Whether pressing it now would do anything (points are never spent on nothing). */
+function ultUsable(g: Game, pi: 0 | 1, e: Effect): boolean {
+  if (e.kind === 'draw') return true;
+  if (e.target === 'enemies') return units(g.players[other(pi)]).length > 0;
+  return units(g.players[pi]).some(u => e.kind !== 'heal' || u.hp < u.maxHp);
+}
 export interface Player { partner?: Partner; extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number; equip?: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard' | 'revive'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
@@ -372,7 +396,7 @@ function chooseDiscard(g: Game, owner: 0 | 1, e: Effect, u: Unit): number | null
   if (!options.includes(ans)) fail('เลือกการ์ดไม่ถูกต้อง'); return ans;
 }
 /** Runs the character abilities of `u` that match `trig` (abilities come from Admin card_effects, see effects.ts). */
-function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { target?: Unit; after?: boolean; manual?: boolean; only?: number } = {}) {
+function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { target?: Unit; after?: boolean; manual?: boolean; only?: number; ult?: boolean } = {}) {
   (u.card.effects ?? []).forEach((e, i) => {
     if (e.trigger !== trig) return;
     if (ctx.only !== undefined && ctx.only !== i) return;
@@ -386,6 +410,7 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     let ts: Unit[];
     if (e.target === 'self') ts = [u];
     else if (e.target === 'allies') ts = g.players[pi].field.filter((x): x is Unit => !!x);
+    else if (e.target === 'enemies') ts = units(g.players[other(pi)]);
     else if (e.target === 'deck') ts = [];
     else { const t = chooseTarget(g, pi, e, u); if (!t) return; ts = [t]; }   // nothing to target: the ability does not fire and is not used up
     if (e.cost === 'discard1') { const idx = chooseDiscard(g, pi, e, u); if (idx === null) return; const c = g.players[pi].hand.splice(idx, 1)[0]; g.players[pi].grave.push(c); log(g, `${u.card.name}: ทิ้ง ${c.name}`); emit(g, { t: 'discard', p: pi, card: u.card.name, to: c.name }); }
@@ -398,9 +423,10 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     if (e.kind === 'heal' && !ts.some(t => t.hp < t.maxHp)) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: 'ไม่มีเป้าหมายที่เลือดไม่เต็ม (ยังไม่ใช้สิทธิ์)' }); return; }   // nothing to heal: not used up
     emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     u.used[k] = e.limit === 'game' ? 1 : g.turn;
-    if (e.kind === 'protect') { u.untargetableTurn = g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'protect', p: pi, card: u.card.name }); return; }
+    if (e.kind === 'protect') { for (const t of ts) { t.untargetableTurn = g.turn + (ctx.ult ? 1 : 0); emit(g, { t: 'protect', p: pi, card: t.card.name }); } log(g, `${u.card.name}: ${e.text}`); return; }
     for (const t of ts) {
-      if (e.kind === 'atk') {
+      if (e.kind === 'atk' && ctx.ult && e.amount < 0) addMod(g, pi, t, 'atk', e.amount, 'opp_turn', u.card.name);
+      else if (e.kind === 'atk') {
         let amt = e.amount;
         if (e.perm && e.max !== undefined) { t.stacks ??= {}; amt = Math.min(amt, e.max - (t.stacks[k] ?? 0)); if (amt <= 0) continue; t.stacks[k] = (t.stacks[k] ?? 0) + amt; }
         t.bonusAtk += amt; if (!e.perm) t.tempAtk = (t.tempAtk ?? 0) + amt;
@@ -557,16 +583,10 @@ function step(g: Game, a: Action): Game {
     case 'respond': case 'pass': return fail('ไม่มีอะไรให้ตอบโต้');
     case 'ult': {
       const pt = me.partner; if (!pt || pt.points < ULT.need) fail('แต้มคู่หูยังไม่ครบ');
-      pt!.points = 0;
-      const say = (why: string) => { log(g, `ท่าไม้ตาย ${pt!.name}: ${why}`); emit(g, { t: 'ability', p: pi, card: pt!.name, why }); };
-      if (pt!.style === 'atk') { units(me).forEach(u => { u.bonusAtk += ULT.atk; u.tempAtk = (u.tempAtk ?? 0) + ULT.atk; }); say(`ฝ่ายเรา ATK +${ULT.atk} จนจบเทิร์น`); }
-      else if (pt!.style === 'hold') { units(me).forEach(u => { u.hp = Math.min(u.maxHp, u.hp + ULT.heal); }); me.lp = Math.max(me.lp, Math.min(RULES.lp, me.lp + ULT.lp)); say(`ฟื้น HP ${ULT.heal} และ LP ${ULT.lp}`); }
-      else {
-        const roll = Math.floor(rnd(g) * 3);
-        if (roll === 0) { say(`ดวงดี! ฝ่ายตรงข้ามโดนทุกตัว ${ULT.damage}`); en.field.forEach((u, i) => { if (u) damageUnit(g, opp, i, ULT.damage, pi, false, 'คู่หู'); }); }
-        else if (roll === 1) { say(`ดวงดี! จั่ว ${ULT.draw} ใบ`); for (let i = 0; i < ULT.draw && g.winner === null; i++) draw(g, pi); }
-        else say('พลาด!');
-      }
+      const e = pt!.effect; if (!ultUsable(g, pi, e)) fail('ยังใช้ท่าไม้ตายไม่ได้: ไม่มีเป้าหมาย');
+      const src = mk(g, { id: pt!.id, name: pt!.name, type: 'character', effects: [e] } as CardDef);   // stands in for the partner; never on the field
+      runEffects(g, pi, src, 'on_summon', { manual: true, ult: true });
+      if (src.used?.['0']) { pt!.points = 0; log(g, `ท่าไม้ตาย ${pt!.name}: ${ultText(e)}`); }
       return g;
     }
     case 'next':
@@ -700,7 +720,7 @@ function legalActions0(g: Game): Action[] {
   if (g.winner !== null) return [];
   if (g.pending) return [...g.pending.options.map(back => ({ t: 'respond', back }) as Action), { t: 'pass' }];
   const me = g.players[g.active], en = g.players[other(g.active)], out: Action[] = [{ t: 'next' }];
-  if ((me.partner?.points ?? 0) >= ULT.need) out.push({ t: 'ult' });
+  if (me.partner && me.partner.points >= ULT.need && ultUsable(g, g.active, me.partner.effect)) out.push({ t: 'ult' });
   if (g.phase === 'main') {
     const slot = me.field.findIndex(x => !x);
     me.hand.forEach((c, h) => {
