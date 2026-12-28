@@ -97,15 +97,15 @@ async function match(){
 function pick(s,first){
  let p=s.partner;
  const m=page(head(first?'เลือกคู่หู':'เปลี่ยนคู่หู',first?'lobby':'home')+
-  `<p class="arsub">${first?'เลือกตัวละคร 1 ใบมายืนข้างสนาม แล้วรับการ์ดสุ่ม 40 ใบ (ได้ครั้งเดียว)':'เลือกได้จากตัวละครที่คุณมีในลานประลอง'}</p>
+  `<p class="arsub">${first?(s.freeBase?'เลือกตัวละคร 1 ใบมายืนข้างสนาม':'เลือกตัวละคร 1 ใบมายืนข้างสนาม แล้วรับการ์ดรวม 40 ใบ (ได้ครั้งเดียว)'):'เลือกได้จากตัวละครที่คุณมีในลานประลอง'}</p>
   <div class="argrid">${(first?s.characters:s.owned).map(id=>tile(id,id===p?'on':'')).join('')}</div>
   <p class="arsub">ท่าไม้ตายติดมากับการ์ด · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>
   <p class="arult" id="arult">${p?ultLine(p):'แตะตัวละครเพื่อดูท่าไม้ตาย'}</p>
-  <button type="button" class="g arbig" id="arok" ${p?'':'disabled'}>${first?'เริ่ม รับการ์ด 40 ใบ':'ใช้คู่หูนี้'}</button>`);
+  <button type="button" class="g arbig" id="arok" ${p?'':'disabled'}>${first?(s.freeBase?'เริ่มเล่น':'เริ่ม รับการ์ด 40 ใบ'):'ใช้คู่หูนี้'}</button>`);
  bindBack(m);const ok=$('#arok');
  m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));ok.disabled=false;$('#arult').innerHTML=ultLine(p)});
  ok.onclick=async()=>{ok.disabled=true;try{
-  if(first){const r=await call('/start','POST',{partner:p});reveal(p,r.cards)}else{await call('/partner','PUT',{partner:p});home()}
+  if(first){const r=await call('/start','POST',{partner:p});if(r.cards.length)reveal(p,r.cards);else home()}else{await call('/partner','PUT',{partner:p});home()}
  }catch(e){toast(e.message);ok.disabled=false}}}
 
 function reveal(partner,cards){
