@@ -261,6 +261,34 @@ export class Rooms {
     });
   }
 
+  /** Arena PvP: same easy rules as the bot battle, two partners. A private room the main lobby list and quick match never show. */
+  async matchArena(o: { pid: string; deck: string[]; partner: string }): Promise<{ code: string; token: string; seat: 0 | 1; matched: boolean }> {
+    const { pool } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c])), tok = newToken(), now = Date.now();
+    return this.db.transaction(async (tx: Tx) => {
+      await this.abandonCampaign(tx, o.pid);
+      await tx.query(`DELETE FROM play_rooms WHERE status='waiting' AND meta->'arena' IS NOT NULL AND profiles->>0=$1`, [o.pid]);   // my own earlier wait
+      const wait = (await tx.query(`SELECT code, tokens, decks, profiles, meta FROM play_rooms WHERE status='waiting' AND meta->'arena'->>'pvp'='true' AND (meta->'seen'->>0)::bigint > $1 AND profiles->>0<>$2 ORDER BY updated_at ASC LIMIT 1 FOR UPDATE SKIP LOCKED`, [now - 20_000, o.pid])).rows[0];
+      if (!wait) {
+        const meta = { ...newMeta(now), kicked: [], arena: { partner: o.partner, pvp: true } } as CampaignRoomMeta;
+        for (let i = 0; i < 8; i++) {
+          const code = newCode();
+          const r = await tx.query(`INSERT INTO play_rooms(code,status,tokens,decks,profiles,is_public,meta) VALUES ($1,'waiting',$2::jsonb,$3::jsonb,$4::jsonb,false,$5::jsonb) ON CONFLICT DO NOTHING RETURNING code`,
+            [code, JSON.stringify([tok, null]), JSON.stringify([{ m: o.deck, e: null }, null]), JSON.stringify([o.pid, null]), JSON.stringify(meta)]);
+          if (r.rows.length) return { code, token: tok, seat: 0 as const, matched: false };
+        }
+        throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
+      }
+      const partners = [wait.meta.arena.partner as string, o.partner], cfg = await loadPlayConfig(tx);
+      Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
+      const g = createGame([shuffled(deckFromIds(asSeatDeck(wait.decks[0]).m!, byId)), shuffled(deckFromIds(o.deck, byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
+      partners.forEach((id, s) => { const c = byId.get(id)!; g.players[s].partner = { id, name: c.chainName ?? c.name, effect: ultEffect(c), points: 0 }; });
+      const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], arena: { partner: partners[0], pvp: true, partners } } as CampaignRoomMeta;
+      await tx.query(`UPDATE play_rooms SET status='playing', tokens=$2::jsonb, decks=$3::jsonb, profiles=$4::jsonb, meta=$5::jsonb, state=$6::jsonb, version=version+1, updated_at=now() WHERE code=$1`,
+        [wait.code, JSON.stringify([wait.tokens[0], tok]), JSON.stringify([wait.decks[0], { m: o.deck, e: null }]), JSON.stringify([wait.profiles[0], o.pid]), JSON.stringify(meta), JSON.stringify(g)]);
+      return { code: wait.code as string, token: tok, seat: 1 as const, matched: true };
+    });
+  }
+
   private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>, firstSeat?: 0 | 1) {
       const first = firstSeat ?? (rnd(2) as 0 | 1), pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
       // Build each seat: chosen main deck (else random), chosen evo deck (else every owned form that fits the main deck's chains, max 15)
@@ -452,7 +480,8 @@ export class Rooms {
     if (row.status === 'finished' && !spectator) { const rm = ((meta as any).rematch ?? [null, null]) as (number | null)[], live = (t: number | null) => !!t && now - t < REMATCH_MS; base.rematch = { you: live(rm[seat]), opp: live(rm[1 - seat]), declined: !!(meta as any).rematchNo && now - (meta as any).rematchNo < REMATCH_MS }; }
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
     const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item, ...(row.status === 'finished' && (meta as any).campaignResult ? { result: (meta as any).campaignResult } : {}) };
-    if ((meta as CampaignRoomMeta).arena) base.arena = row.status === 'finished' && (meta as CampaignRoomMeta).arenaResult ? { result: (meta as CampaignRoomMeta).arenaResult } : {};
+    const am = meta as CampaignRoomMeta;
+    if (am.arena) { const res = am.arena.pvp ? am.arenaResults?.[seat] : am.arenaResult; base.arena = { ...(am.arena.pvp ? { pvp: true } : {}), ...(row.status === 'finished' && res ? { result: res } : {}) }; }
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
 

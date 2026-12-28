@@ -24,3 +24,17 @@ export function arenaPick(cards: TierCard[], n: number, rnd: () => number, rule:
   }
   return out;
 }
+
+/** The partner is one of the 40 cards and stands beside the field, so the arena deck is the other 39. */
+export const ARENA_DECK = 39;
+/** `have(id)` = copies the player may put in the deck (partner copy already taken off). Returns what is wrong, or null. */
+export function arenaDeckProblem(ids: unknown, pool: Map<string, { name: string; type: string }>, have: (id: string) => number): string | null {
+  if (!Array.isArray(ids) || ids.length !== ARENA_DECK) return `เด็คลานประลองต้องมี ${ARENA_DECK} ใบ (ไม่นับคู่หู)`;
+  const n = new Map<string, number>(); let chars = 0;
+  for (const id of ids as string[]) {
+    const c = pool.get(id); if (!c) return 'มีการ์ดที่ใช้ในลานประลองไม่ได้';
+    n.set(id, (n.get(id) ?? 0) + 1); if (c.type === 'character') chars++;
+    if (n.get(id)! > Math.min(3, have(id))) return `${c.name}: มีไม่พอ`;
+  }
+  return chars < 3 ? 'ต้องมีตัวละครอย่างน้อย 3 ใบ' : null;
+}
