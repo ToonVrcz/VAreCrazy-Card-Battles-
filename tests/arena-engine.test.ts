@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, act, legalActions, ULT } from '../src/engine/game';
+import { createGame, act, legalActions, ULT, ultStyleOf } from '../src/engine/game';
 
 const ch = (i: number) => ({ id: 'C' + i, name: 'C' + i, type: 'character' as const, level: 15, hp: 40, atk: 30, def: 5, chain: 'c' + i });
 const deck = Array.from({ length: 40 }, (_, i) => ch(i));
@@ -52,5 +52,13 @@ describe('partner ultimate', () => {
     const g = createGame([deck, deck], 3, 0);
     expect(legalActions(g).some(a => a.t === 'ult')).toBe(false);
     expect(() => act(g, { t: 'ult' })).toThrow();
+  });
+});
+
+describe('ultimate style belongs to the card (owner 2026-12-28)', () => {
+  it('comes from ATK, which never changes: 30+ attacks, 22 or less holds, the rest is luck', () => {
+    expect([50, 30].map(atk => ultStyleOf({ atk }))).toEqual(['atk', 'atk']);
+    expect([22, 10].map(atk => ultStyleOf({ atk }))).toEqual(['hold', 'hold']);
+    expect([23, 28].map(atk => ultStyleOf({ atk }))).toEqual(['luck', 'luck']);
   });
 });

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { migrateUp } from '../db/migrate';
 import { CardService } from '../src/server/service';
 import { Economy } from '../src/server/economy';
+import { ultStyleOf } from '../src/engine/game';
 import { dispatch } from '../src/server/api';
 
 const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
@@ -26,6 +27,7 @@ beforeAll(async () => {
 }, 120000);
 const newKey = async () => (await new Economy(svc).createProfile()).key;
 const lv15 = async () => (await db.query<any>(`SELECT character_id id FROM cards WHERE card_type='character' AND level=15 AND status='published' ORDER BY 1`)).rows.map(r => r.id);
+const styleOf = async (id: string) => ultStyleOf({ atk: (await db.query<any>(`SELECT atk FROM cards WHERE character_id=$1`, [id])).rows[0].atk });
 const pidOf = async (key: string) => (await new Economy(svc).resolve(key))!;
 /** Ends the running battle: the bot loses on the player's next action. */
 async function win(key: string, b: any) {
@@ -53,7 +55,7 @@ describe('arena API', () => {
     let s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s.started).toBe(false); expect(s.characters).toEqual(all);
     expect((await call('POST', '/api/play/arena/battle', { key })).status).toBe(409);
-    const r = await call('POST', '/api/play/arena/start', { key, body: { partner, style: 'luck' } });
+    const r = await call('POST', '/api/play/arena/start', { key, body: { partner } });
     expect(r.status).toBe(201);
     expect(r.data.cards).toHaveLength(40);
     const counts = new Map<string, number>(); for (const id of r.data.cards) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -63,32 +65,31 @@ describe('arena API', () => {
     expect(chars).not.toContain(partner);
     for (const n of counts.values()) expect(n).toBeLessThanOrEqual(3);
     s = (await call('GET', '/api/play/arena', { key })).data;
-    expect(s).toMatchObject({ started: true, partner, style: 'luck' });
+    expect(s).toMatchObject({ started: true, partner, style: await styleOf(partner) });
     expect(s.owned).toContain(partner);
-    expect((await call('POST', '/api/play/arena/start', { key, body: { partner, style: 'luck' } })).status).toBe(409);
+    expect((await call('POST', '/api/play/arena/start', { key, body: { partner } })).status).toBe(409);
     expect((await db.query<any>(`SELECT count(*)::int n FROM player_cards WHERE player_id=$1`, [await pidOf(key)])).rows[0].n).toBe(0);
   });
-  it('rejects a partner that is not a Lv.15 character and an unknown style', async () => {
+  it('rejects a partner that is not a Lv.15 character', async () => {
     const key = await newKey(), all = await lv15();
     expect((await call('POST', '/api/play/arena/start', { key, body: { partner: 'SPL-001', style: 'atk' } })).status).toBe(400);
-    expect((await call('POST', '/api/play/arena/start', { key, body: { partner: all[0], style: 'x' } })).status).toBe(400);
   });
   it('the partner can change to an owned character only', async () => {
     const key = await newKey(), all = await lv15();
-    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0], style: 'atk' } });
+    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
     const owned = (await call('GET', '/api/play/arena', { key })).data.owned as string[];
     const not = all.find(id => !owned.includes(id));
-    if (not) expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: not, style: 'atk' } })).status).toBe(403);
+    if (not) expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: not } })).status).toBe(403);
     const other = owned.find(id => id !== all[0])!;
-    expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: other, style: 'hold' } })).status).toBe(200);
-    expect((await call('GET', '/api/play/arena', { key })).data).toMatchObject({ partner: other, style: 'hold' });
+    expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: other } })).status).toBe(200);
+    expect((await call('GET', '/api/play/arena', { key })).data).toMatchObject({ partner: other, style: await styleOf(other) });
   });
   it('winning against the server bot draws one character; a duplicate pays Point, at most 200 a day', async () => {
     const key = await newKey(), all = await lv15();
-    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0], style: 'atk' } });
+    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
     const b = (await call('POST', '/api/play/arena/battle', { key })).data;
     const view = (await call('GET', '/api/play/rooms/' + b.code, { token: b.token })).data;
-    expect(view.arena).toBeTruthy(); expect(view.game.players[0].partner).toMatchObject({ id: all[0], style: 'atk' });
+    expect(view.arena).toBeTruthy(); expect(view.game.players[0].partner).toMatchObject({ id: all[0], style: await styleOf(all[0]) });
     expect(view.game.cfg.elements).toEqual({});
     const before = (await call('GET', '/api/play/arena', { key })).data.owned.length;
     const done = await win(key, b); expect(done.status).toBe(200);
@@ -109,7 +110,7 @@ describe('arena API', () => {
   });
   it('leaving a battle gives no card', async () => {
     const key = await newKey(), all = await lv15();
-    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0], style: 'atk' } });
+    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
     const b = (await call('POST', '/api/play/arena/battle', { key })).data, n = (await call('GET', '/api/play/arena', { key })).data.owned.length;
     await call('POST', `/api/play/rooms/${b.code}/leave`, { token: b.token });
     expect((await call('GET', '/api/play/arena', { key })).data.owned.length).toBe(n);
@@ -119,7 +120,7 @@ describe('arena API', () => {
     await db.query(`INSERT INTO arena_players(player_id, all_unlocked) VALUES ($1,true)`, [pid]);
     const s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s.started).toBe(false); expect(s.owned).toEqual(all);
-    const r = await call('POST', '/api/play/arena/start', { key, body: { partner: all[1], style: 'atk' } });
+    const r = await call('POST', '/api/play/arena/start', { key, body: { partner: all[1] } });
     expect(r.status).toBe(201); expect(r.data.cards).toHaveLength(40);
     expect((await call('POST', '/api/play/arena/battle', { key })).status).toBe(201);
   });

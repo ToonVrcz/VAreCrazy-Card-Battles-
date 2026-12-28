@@ -3,7 +3,6 @@ CREATE TABLE arena_players (
   player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
   all_unlocked boolean NOT NULL DEFAULT false,   -- players who joined before the mode: every character is open to them
   partner text,
-  style text CHECK (style IN ('atk','hold','luck')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE arena_cards (

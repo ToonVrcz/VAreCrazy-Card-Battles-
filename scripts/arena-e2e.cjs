@@ -17,11 +17,14 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.goto(BASE + '/play?arena=1'); await p.waitForSelector(lb + ', #gsk'); if (await p.locator('#gsk').count()) await p.click('#gsk');
       await p.click(lb); await p.waitForSelector('.psh'); await shot('a0-sheet');
       await p.click('.psh [data-arena]'); await p.waitForSelector('.arbox .artl');
-      ok(tag + ': partner choice and three styles', (await p.locator('[data-sty]').count()) === 3 && (await p.locator('#arok').isDisabled()));
-      await p.locator('.arbox .artl').first().click(); await p.click('[data-sty="hold"]'); await shot('a1-pick');
+      ok(tag + ': every partner tile names its ultimate, none chosen yet', (await p.locator('.arbox .artl .arut').count()) === (await p.locator('.arbox .artl').count()) && (await p.locator('#arok').isDisabled()));
+      await p.locator('.arbox .artl').first().click(); ok(tag + ': choosing a card shows its ultimate', /บุก|ยื้อ|ดวง/.test(await p.innerText('#arult'))); await shot('a1-pick');
       await p.click('#arok'); await p.waitForSelector('#arin');
       ok(tag + ': got 40 cards', /40 ใบ/.test(await p.innerText('.arbox'))); await shot('a2-cards');
       await p.click('#arin'); await p.waitForSelector('#argo'); await shot('a3-home');
+      await p.locator('.arbox .artl:not(.no)').first().click(); await p.waitForSelector('.dtl .arult'); await shot('a3-detail');
+      ok(tag + ': card details say the ultimate', /ท่าไม้ตาย/.test(await p.innerText('.dtl')));
+      await p.click('#cl'); ok(tag + ': closing details returns to the arena page', await p.locator('#argo').isVisible());
       await p.click('#argo'); await p.waitForSelector('#app .bar'); await p.waitForSelector('#ptn', { timeout: 15000 });
       ok(tag + ': battle shows the partner', true); await p.waitForTimeout(1200); await shot('a4-battle');
       const box = await p.locator('#ptn img').boundingBox();

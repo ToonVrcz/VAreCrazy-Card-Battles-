@@ -68,8 +68,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
         if (!(await new Features(svc).open('arena', req.headers['x-arena-preview']))) return send(res, 404, { error: 'ลานประลองยังไม่เปิด' });
         const ar = new Arena(svc), b = m === 'GET' ? {} : JSON.parse((await body(req)).toString() || '{}');
         if (!a[1] && m === 'GET') return send(res, 200, await ar.state(pkey));
-        if (a[1] === 'start' && m === 'POST') return send(res, 201, await ar.start(pkey, b.partner, b.style));
-        if (a[1] === 'partner' && m === 'PUT') return send(res, 200, await ar.setPartner(pkey, b.partner, b.style));
+        if (a[1] === 'start' && m === 'POST') return send(res, 201, await ar.start(pkey, b.partner));
+        if (a[1] === 'partner' && m === 'PUT') return send(res, 200, await ar.setPartner(pkey, b.partner));
         if (a[1] === 'battle' && m === 'POST') return send(res, 201, await ar.battle(pkey));
       }
       if ((a = path.match(/^\/api\/play\/story(?:\/([a-z0-9-]+)(?:\/(duel|records|rare-draw|levels))?)?$/))) {   // Story Mode (campaign): list, one story, start a duel (then play it through /api/play/rooms/<code>)

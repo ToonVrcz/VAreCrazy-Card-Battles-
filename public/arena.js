@@ -6,12 +6,12 @@ const H=on?{'x-arena-preview':'1'}:{},call=(p,method,body)=>API('/arena'+p,metho
 const show=()=>document.body.classList.add('arenaon');
 if(on)show();API('/features').then(f=>{if(f&&f.arena)show()}).catch(()=>{});
 
-const STY={atk:['⚔ บุก','ตัวละครฝ่ายเรา ATK +10 จนจบเทิร์น'],hold:['🛡 ยื้อ','ฟื้น HP ตัวละครเรา 20 และ LP 10'],luck:['🎲 ดวง','สุ่ม: ฟาดศัตรูทุกตัว 15 / จั่ว 2 ใบ / พลาด']};
+const STY={atk:['⚔ บุก','ตัวละครฝ่ายเรา ATK +10 จนจบเทิร์น'],hold:['🛡 ยื้อ','ฟื้น HP ตัวละครเรา 20 และ LP 10'],luck:['🍀 ดวง','สุ่ม: ฟาดศัตรูทุกตัว 15 / จั่ว 2 ใบ / พลาด']};
 const card=id=>BY[id]||{},nm=id=>card(id).chainName||card(id).name||id,img=id=>card(id).img||'';
 const usable=d=>!!d&&(d.type==='character'?+d.level===15:(d.type==='spell'||d.type==='trap')&&!(d.support&&(d.support.link||(d.support.ops||[]).some(o=>o.op==='board_element')))&&!/evolution|วิวัฒนาการ/i.test(d.text||''));
-const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${esc(id)}"><img src="${esc(img(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span></button>`;
-const styles=sel=>`<div class="arsty">${Object.entries(STY).map(([k,v])=>`<button type="button" data-sty="${k}" class="${k===sel?'on':''}"><b>${v[0]}</b><small>${v[1]}</small></button>`).join('')}</div>`;
-function page(html){const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
+const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${esc(id)}"><img src="${esc(img(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span>${card(id).type==='character'?`<i class="arut ${styOf(id)}">${STY[styOf(id)][0]}</i>`:''}</button>`;
+const styOf=id=>E.ultStyleOf(card(id)),ultLine=id=>{const v=STY[styOf(id)];return`<b>${v[0]}</b> ${v[1]}`};
+function page(html){back=null;const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
 const head=(t,back)=>`<div class="arhd"><button type="button" class="arbk" data-back="${back}">‹ กลับ</button><h2>${t}</h2></div>`;
 const bindBack=m=>m.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='lobby'?(closeM(),lobby()):home());
 
@@ -26,32 +26,38 @@ async function home(){
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
  bindBack(m);$('#archg').onclick=()=>pick(s,false);
- m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>detail({id:b.dataset.id},'col',0,true));
+ m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));
  $('#argo').onclick=async e=>{e.currentTarget.disabled=true;await battle()}}
 
 /* first visit (first=true): partner + ultimate, then the 40 cards. Later: change partner among owned characters. */
 function pick(s,first){
- let p=s.partner,st=s.style||'atk';
+ let p=s.partner;
  const m=page(head(first?'เลือกคู่หู':'เปลี่ยนคู่หู',first?'lobby':'home')+
   `<p class="arsub">${first?'เลือกตัวละคร 1 ใบมายืนข้างสนาม แล้วรับการ์ดสุ่ม 40 ใบ (ได้ครั้งเดียว)':'เลือกได้จากตัวละครที่คุณมีในลานประลอง'}</p>
   <div class="argrid">${(first?s.characters:s.owned).map(id=>tile(id,id===p?'on':'')).join('')}</div>
-  <h3>ท่าไม้ตาย</h3><p class="arsub">โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้</p>${styles(st)}
+  <p class="arsub">ท่าไม้ตายติดมากับการ์ด · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้</p>
+  <p class="arult" id="arult">${p?ultLine(p):'แตะตัวละครเพื่อดูท่าไม้ตาย'}</p>
   <button type="button" class="g arbig" id="arok" ${p?'':'disabled'}>${first?'เริ่ม รับการ์ด 40 ใบ':'ใช้คู่หูนี้'}</button>`);
  bindBack(m);const ok=$('#arok');
- m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));ok.disabled=false});
- m.querySelectorAll('[data-sty]').forEach(b=>b.onclick=()=>{st=b.dataset.sty;m.querySelectorAll('[data-sty]').forEach(x=>x.classList.toggle('on',x===b))});
+ m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));ok.disabled=false;$('#arult').innerHTML=ultLine(p)});
  ok.onclick=async()=>{ok.disabled=true;try{
-  if(first){const r=await call('/start','POST',{partner:p,style:st});reveal(p,r.cards)}else{await call('/partner','PUT',{partner:p,style:st});home()}
+  if(first){const r=await call('/start','POST',{partner:p});reveal(p,r.cards)}else{await call('/partner','PUT',{partner:p});home()}
  }catch(e){toast(e.message);ok.disabled=false}}}
 
 function reveal(partner,cards){
  const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));
  const ids=[...n.keys()].sort((a,b)=>(card(a).type!=='character')-(card(b).type!=='character'));
  const m=page(`<h2>ได้การ์ด ${cards.length} ใบ</h2><p class="arsub">คู่หู: ${esc(nm(partner))}</p><div class="argrid">${ids.map(id=>tile(id).replace('</span>',n.get(id)>1?` ×${n.get(id)}</span>`:'</span>')).join('')}</div><button type="button" class="g arbig" id="arin">เข้าลานประลอง</button>`);
- m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>detail({id:b.dataset.id},'col',0,true));$('#arin').onclick=home}
+ m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));$('#arin').onclick=home}
 
 async function battle(){
  try{const r=await call('/battle','POST');ON={code:r.code,token:r.token,seat:r.seat,arena:{},deckName:'ลานประลอง'};saveRoom();closeM();startPoll()}catch(e){toast(e.message);home()}}
+
+/* card details opened from an arena page: closing them brings that page back */
+let back=null;
+function look(id){const m=$('#md'),cls=m.className,kids=[...m.childNodes];back=()=>{m.className=cls;m.replaceChildren(...kids)};detail({id},'col',0,true)}
+/* every character card says its ultimate */
+const _d=detail;detail=function(c){const x=_d.apply(this,arguments);try{const cl=back&&document.querySelector('#md #cl');if(cl){const f=document.querySelector('#md .dtf');if(f)f.remove();cl.onclick=()=>{const b=back;back=null;DST=[];b()}}const d=BY[c.id]||c,at=document.querySelector('#md .dtl .dts');if(document.body.classList.contains('arenaon')&&at&&d.type==='character'&&+d.level===15&&!document.querySelector('#md .arult'))at.insertAdjacentHTML('afterend',`<p class="arult"><small>ท่าไม้ตายคู่หู (ลานประลอง)</small>${ultLine(d.id)}</p>`)}catch(e){console.error(e)}return x};
 
 /* the result: replaces the PvP end box */
 let ended='';
