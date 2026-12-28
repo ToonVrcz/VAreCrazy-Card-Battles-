@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-28, bot surrender fix + bigger Adventure guide pictures DEPLOYED, web only)
+No migration, edge `api` v101 unchanged (next new migration = 108). (1) The flag button in a bot game reloaded the page without dropping the saved game, so `botResume` brought it back (player report); now `botQuit()` (`scripts/bot-resume-e2e.cjs`). (2) Adventure guide picker: the picture fills the card, upper half of the body (`scripts/adventure-e2e.cjs`); source art is only ~150 px wide, so it looks soft. Full suite 148 files / 1207 pass. Web rollback: `dpl_DEs2CRcjRChDkYSzdwPWfKK8EWss` (e73814f).
+
 ## Status (2026-12-28, PLAY BATTLE choices DEPLOYED, web only)
 No migration, edge `api` v101 unchanged (next new migration = 108). PLAY BATTLE (portrait and landscape) opens `pvSheet`: ONLINE PVP, STORY, BOT (difficulty), DECK; lobby otherwise unchanged, tablet layout has no Play Battle button. `feat/central-lobby` was rejected: do not merge it. Full suite 148 files / 1207 pass; `scripts/play-button-e2e.cjs`. Web rollback: `dpl_Fpo9bPdncEaTk5APca4VdYsfcQcq` (0b13572).
 
