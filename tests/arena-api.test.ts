@@ -12,6 +12,7 @@ beforeAll(async () => {
   db = new PGlite(); await migrateUp(db);
   await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('preview', true)`);
   svc = new CardService(db, '/tmp/vcz-test-storage');
+  await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('arena', true)`);   // accounts made now are new arena players
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
@@ -38,7 +39,7 @@ async function win(key: string, b: any) {
 
 describe('arena API', () => {
   it('is closed while the switch is off and there is no preview header', async () => {
-    expect((await call('GET', '/api/play/arena', { key: await newKey(), preview: false })).status).toBe(404);
+    expect((await (async () => { await db.query(`UPDATE feature_flags SET enabled=false WHERE key='arena'`); const r = await call('GET', '/api/play/arena', { key: await newKey(), preview: false }); await db.query(`UPDATE feature_flags SET enabled=true WHERE key='arena'`); return r; })()).status).toBe(404);
   });
   it('plays with generic spells and traps, without board, Signature or evolution cards', async () => {
     const { arenaPool } = await import('../src/server/arena');
@@ -60,7 +61,7 @@ describe('arena API', () => {
     const chars = [...counts.keys()].filter(id => all.includes(id));
     expect(chars.length).toBeGreaterThanOrEqual(Math.min(16, all.length - 1));
     for (const id of chars) expect(counts.get(id)).toBe(1);
-    expect(chars).not.toContain(partner);
+    expect(chars).toContain(partner);
     const tiers = new Map((await db.query<any>(`SELECT character_id id, draw_tier tier FROM cards`)).rows.map(r => [r.id, r.tier]));
     const of = (t: string) => (r.data.cards as string[]).filter(id => !all.includes(id) && tiers.get(id) === t).length;
     expect(of('legendary')).toBeLessThanOrEqual(1); expect(of('epic')).toBeLessThanOrEqual(2); expect(of('rare')).toBeLessThanOrEqual(4);
@@ -69,7 +70,6 @@ describe('arena API', () => {
     expect(s).toMatchObject({ started: true, partner });
     expect(s.owned).toContain(partner);
     expect((await call('POST', '/api/play/arena/start', { key, body: { partner } })).status).toBe(409);
-    expect((await db.query<any>(`SELECT count(*)::int n FROM player_cards WHERE player_id=$1`, [await pidOf(key)])).rows[0].n).toBe(0);
   });
   it('rejects a partner that is not a Lv.15 character', async () => {
     const key = await newKey(), all = await lv15();
@@ -100,7 +100,7 @@ describe('arena API', () => {
     expect(after).toBe(before + (res.card.dup ? 0 : 1));
     // everything owned: every win is a duplicate and Point stops at the daily cap
     const pid = await pidOf(key);
-    for (const id of all) await db.query(`INSERT INTO arena_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT DO NOTHING`, [pid, id]);
+    for (const id of all) await db.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO NOTHING`, [pid, id]);
     const pts = async () => (await db.query<any>(`SELECT points FROM players WHERE id=$1`, [pid])).rows[0].points;
     await db.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_refund',195,0,'x')`, [pid]);
     const p0 = await pts();
@@ -123,13 +123,13 @@ describe('arena API', () => {
     await call('POST', `/api/play/rooms/${b.code}/leave`, { token: b.token });
     expect((await call('GET', '/api/play/arena', { key })).data.owned.length).toBe(n);
   });
-  it('a player from before the mode has every character and needs no starter cards', async () => {
+  it('a player from before the mode has every character and gets no extra cards', async () => {
     const key = await newKey(), all = await lv15(), pid = await pidOf(key);
-    await db.query(`INSERT INTO arena_players(player_id, all_unlocked) VALUES ($1,true)`, [pid]);
+    await db.query(`UPDATE players SET free_base=true WHERE id=$1`, [pid]);
     const s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s.started).toBe(false); expect(s.owned).toEqual(all);
     const r = await call('POST', '/api/play/arena/start', { key, body: { partner: all[1] } });
-    expect(r.status).toBe(201); expect(r.data.cards).toHaveLength(40);
+    expect(r.status).toBe(201); expect(r.data.cards).toHaveLength(0);
     expect((await call('POST', '/api/play/arena/battle', { key })).status).toBe(201);
   });
 });

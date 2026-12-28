@@ -72,7 +72,7 @@ export class Rooms {
     const byId = new Map(pool.map(c => [c.id, c]));
     let m: string[] | null = null, e: string[] | null = null;
     if (deck !== undefined && deck !== null) { const err = validateDeck(deck, byId); if (err) throw new AppError(400, err); m = deck as string[];
-      const fe = scripted ? null : validateFreeCopies(m, byId, pid ? await this.eco.inventory(pid) : null); if (fe) throw new AppError(400, fe);
+      const fe = scripted ? null : validateFreeCopies(m, byId, pid ? await this.eco.inventory(pid) : null, pid ? await this.eco.freeBase(pid) : true); if (fe) throw new AppError(400, fe);
       const sig = m.filter(id => byId.get(id)?.support);                       // Signature Spell/Trap cards must be bought first (shop)
       if (sig.length) {
         if (!pid) throw new AppError(401, 'การ์ด Signature ต้องมีโปรไฟล์ผู้เล่นและซื้อจากร้านค้าก่อน');
@@ -269,7 +269,7 @@ export class Rooms {
         const inv = pids[s] ? await this.eco.inventory(pids[s], tx) : new Map<string, number>(), sd = seatDecks[s];
         const auto = (chains: string[]) => pool.filter(c => c.type === 'character' && (c.level ?? 0) > 15 && c.chain && chains.includes(c.chain) && inv.has(c.id)).sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
           .flatMap(c => Array.from({ length: Math.min(inv.get(c.id)!, ECONOMY.maxCopies) }, () => c)).slice(0, EVO_RULES.max);
-        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || (row.scripted && s === 0) || !validateFreeCopies(sd.m, byId, inv)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
+        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || (row.scripted && s === 0) || !validateFreeCopies(sd.m, byId, inv, pids[s] ? await this.eco.freeBase(pids[s]!, tx) : true)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
         if (row.tournament) {   // tournament seats are played exactly as saved: no random main deck, no auto-filled Evolution deck
           if (!mainOk) throw new AppError(409, 'เด็คของผู้เล่นใช้ไม่ได้แล้ว');
           if (sd.e && sd.e.length && !evoOk) throw new AppError(409, 'เด็คอีโวลูชันของผู้เล่นใช้ไม่ได้แล้ว');

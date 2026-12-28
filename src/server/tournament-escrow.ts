@@ -53,7 +53,7 @@ export async function settleEscrow(tx: Tx, tid: string): Promise<void> {
   for (const r of await held(tx, tid)) {
     const champ: string | null = t.status === 'finished' ? t.champ : null;
     if (champ && champ !== r.host) {
-      const c = (await tx.query<any>(`SELECT c.card_type type, (c.support IS NULL) free, coalesce((SELECT qty FROM player_cards WHERE player_id=$2 AND card_id=$1),0)::int qty FROM cards c WHERE c.character_id=$1`, [r.card, champ])).rows[0];
+      const c = (await tx.query<any>(`SELECT c.card_type type, (c.support IS NULL AND (SELECT free_base FROM players WHERE id=$2)) free, coalesce((SELECT qty FROM player_cards WHERE player_id=$2 AND card_id=$1),0)::int qty FROM cards c WHERE c.character_id=$1`, [r.card, champ])).rows[0];
       if (c && c.qty < copyCap(c.type, c.free)) {
         await addCopy(tx, champ, r.card);
         await book(tx, champ, 'prize_award', r.card);

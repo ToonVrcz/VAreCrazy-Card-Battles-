@@ -1,3 +1,4 @@
 DROP TABLE IF EXISTS arena_daily;
-DROP TABLE IF EXISTS arena_cards;
 DROP TABLE IF EXISTS arena_players;
+ALTER TABLE players DROP COLUMN IF EXISTS war_ready;
+ALTER TABLE players DROP COLUMN IF EXISTS free_base;
