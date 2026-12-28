@@ -58,7 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-28, learn-as-you-play: branch `feat/learn-as-you-play`, NOT deployed)
+## Status (2026-12-28, learn-as-you-play + picture mode page DEPLOYED, web only)
+Web rollback: `dpl_G7BT4GqS1UYqyasgV3ZGJfF9ZaVP` (e15dd57). Full suite 1214 pass, 1 skipped. Owner idea after it (not built): a permanent easy mode (characters + spells + traps) vs Hard mode (full rules).
 Web only (no migration, edge unchanged). A new player (no bot game, no match) gets a welcome screen (partner FOLLOW YOU / LALAPING / SATOSHI, the story characters, "เล่นเลย", tutorial, later) instead of the guide popup. Five real, losable bot games add one system each: characters, spells, traps, elements, Evolution/Fusion (`src/engine/learn.ts`, rebuild `public/engine.js`); game 1 enemy LP 40, no confirm taps. Progress in localStorage `vcz_learn`. `tests/learn-mode.test.ts`, `scripts/learn-mode-e2e.cjs`. After game 5 the result offers Story. Tutorial buttons are now "วิธีเล่น". The PLAY BATTLE sheet is a full-screen page of picture cards (Story first). Owner turns Adventure off in Admin himself. Not tested on a real phone.
 
 ## Status (2026-12-28, bot surrender fix + bigger Adventure guide pictures DEPLOYED, web only)
