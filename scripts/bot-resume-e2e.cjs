@@ -36,6 +36,22 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.waitForTimeout(600); await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => {}), p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && /^(ตกลง|ยืนยัน|ใช่)/.test(x.textContent.trim()))[0]; b && b.click() })]);
     await ready(); ok('after quitting, reload shows the lobby, not the old game', !(await inGame()));
 
+    // surrender with the flag button on the top bar (portrait phones), also mid bot turn on a slow connection
+    const flagQuit = async (botTurn) => {
+      await fresh();
+      await p.route(/\/play(\?.*)?$/, async r => { await new Promise(x => setTimeout(x, 2500)); await r.continue(); });
+      if (botTurn) await p.evaluate(() => { go({ t: 'next' }, true); go({ t: 'next' }, true) });
+      await p.waitForSelector('#lv', { timeout: 10000 }); await p.evaluate(() => document.querySelector('#lv').click()); await p.waitForTimeout(400);
+      const nav = p.waitForNavigation({ timeout: 15000 }).catch(() => {});
+      await p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && /^(ตกลง|ยืนยัน|ใช่)/.test(x.textContent.trim()))[0]; b && b.click() });
+      await p.evaluate(() => { try { render() } catch (e) {} }).catch(() => {});   // the old page is still running while the lobby loads
+      await nav; await ready(); await p.unroute(/\/play(\?.*)?$/);
+    };
+    await p.setViewportSize({ width: 390, height: 844 });
+    await flagQuit(false); ok('surrender with the flag goes to the lobby', !(await inGame()));
+    await flagQuit(true); ok('surrender during the bot turn goes to the lobby', !(await inGame()));
+    await p.setViewportSize({ width: 844, height: 390 });
+
     // a finished game does not come back
     await fresh(); await p.evaluate(() => { G.winner = 0; render() }); await p.waitForTimeout(500);
     await p.reload(); await ready(); ok('a finished game is not resumed', !(await inGame()));

@@ -759,7 +759,7 @@ body:not(.advon) [data-adv]{display:none!important}
 .adv-cardimg{width:100%;max-width:240px;border-radius:12px;border:3px solid #c9a24a}.adv-art.boss .adv-cardimg{box-shadow:0 0 30px #ff7a2d99}
 .adv-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
 .adv-pc{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#17110c;border:2px solid #c9a24a;border-radius:12px;padding:10px;color:#f1e6c8;cursor:pointer;font:inherit}.adv-pc p{font-size:13px;margin:4px 0 0;color:#cdbf9a}.adv-pc:hover,.adv-pc:focus-visible{box-shadow:0 0 18px #f3d584aa}
-.adv-body{height:190px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px}
+.adv-pc{padding:0 0 10px;overflow:hidden}.adv-pc b{margin-top:4px}.adv-pc p{padding:0 8px}.adv-body{width:100%;aspect-ratio:2/3;max-height:58vh;object-fit:cover;object-position:top;background:#fff}
 .adv-bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}.adv-bc{text-align:center}.adv-bc img{width:100%;border-radius:10px;border:2px solid #c9a24a}.adv-bc:not(.got) img{filter:brightness(0) opacity(.7)}.adv-bc small{display:block;color:#cdbf9a}
 @media(max-width:800px){.adv-lay{grid-template-columns:1fr}.adv-map{min-height:380px}.adv-det{grid-template-columns:1fr}.adv-face{width:68px;height:68px}}
 
@@ -786,7 +786,7 @@ body:not(.advon) [data-adv]{display:none!important}
 #stv.adv .stm-panel .stm-acts{margin:0;gap:6px}#stv.adv .stm-panel .stm-acts button{min-height:38px;padding:4px 14px;font-size:14px}
 #stv.adv .stm-panel .stm-note{font-size:11px;margin:0}
 #stv.adv .stm-h2{font-size:20px;margin:0 0 2px}#stv.adv .stm-sub{margin:0 0 4px;font-size:12px}
-#stv.adv .adv-pick{margin-top:4px;gap:8px;grid-template-columns:repeat(4,1fr)}#stv.adv .adv-pc{padding:6px;gap:2px}#stv.adv .adv-body{height:min(30vh,110px)}#stv.adv .adv-pc p{font-size:11px;margin:2px 0 0}
+#stv.adv .adv-pick{margin-top:4px;gap:8px;grid-template-columns:repeat(4,1fr)}#stv.adv .adv-pc{padding:0 0 6px;gap:1px}#stv.adv .adv-body{aspect-ratio:auto;height:max(130px,calc(100vh - 205px))}#stv.adv .adv-pc p{font-size:11px;margin:2px 0 0}
 #stv.adv .adv-bk{margin-top:4px;gap:8px;grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
 }
 
@@ -2622,9 +2622,9 @@ document.addEventListener('click',async ev=>{if(ev.target.closest('#dkb,[data-dk
   else if(id==='meco')toggleEco();
   else if(id==='mfs')toggleFs();
   else if(id==='mlv'||id==='mhome'){const sp=ON&&ON.spec;if(!await uiAsk(sp?'ออกจากห้อง?':id==='mlv'?'ยอมแพ้และกลับหน้าหลัก?':'กลับหน้าหลัก? (ถ้าเล่นออนไลน์อยู่จะนับเป็นแพ้)'))return;
-   if(sp){leaveRoom();return}if(ON&&G&&G.winner===null)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{}).finally(()=>{clearRoom();location.href=HOMEURL()});else{clearRoom();botDrop();location.href=HOMEURL()}}
+   if(sp){leaveRoom();return}if(ON&&G&&G.winner===null)OA('/'+ON.code+'/leave',{method:'POST'}).catch(()=>{}).finally(()=>{clearRoom();location.href=HOMEURL()});else{clearRoom();botQuit();location.href=HOMEURL()}}
   return}const el=ev.target.closest('[data-z]');
- if(ev.target.id==='cx'){mode=null;render();return}if(ev.target.id==='pmq'||ev.target.id==='pmn'){try{if(ev.target.id==='pmq'){localStorage.setItem('vcz_pm','fast');toast('โหมดเร็ว: ข้ามยืนยัน แตะการ์ดแล้วทำเลย')}else{localStorage.setItem('vcz_pmask','1');toast('ได้ครับ เปลี่ยนได้ที่ ตั้งค่า → โหมดเล่น')}}catch(e){}const q=ev.target.closest('.pmq');if(q)q.remove();return}if(ev.target.id==='nx'){if(ev.target.dataset.sb&&sbGo())return;tutNext();return}if(ev.target.id==='stb'){settingsM();return}{const q=ev.target.closest('#cfq');if(q){const on=!CFS().p;try{localStorage.setItem('vcz_pm',on?'guide':'fast')}catch(e){}q.classList.toggle('on',on);q.setAttribute('aria-pressed',on?'true':'false');const t='โหมดละเอียด (ถามยืนยัน): '+(on?'เปิด':'ปิด = กดน้อยสุด');toast(on?'โหมดละเอียด: ถามยืนยันทุกอย่าง':'โหมดเร็ว: ไม่ถามยืนยัน แตะแล้วทำเลย');q.setAttribute('aria-label',t);q.title=t;return}}if(ev.target.closest('#emb')){emoPick();return}if(ev.target.id==='lgb'){showLog=!showLog;render();return}if(ev.target.id==='exb'){extraView();return}if(ev.target.closest&&ev.target.closest('#lv')){if(!ON){if(await uiAsk('ยอมแพ้และกลับหน้าหลัก?')){clearRoom();location.href=HOMEURL()}return}if(ON&&ON.spec){leaveRoom();return}if(await uiAsk('ยอมแพ้และออกจากห้อง?')&&ON)OA('/'+ON.code+'/leave',{method:'POST'}).then(pollNow).catch(e=>toast(e.message));return}
+ if(ev.target.id==='cx'){mode=null;render();return}if(ev.target.id==='pmq'||ev.target.id==='pmn'){try{if(ev.target.id==='pmq'){localStorage.setItem('vcz_pm','fast');toast('โหมดเร็ว: ข้ามยืนยัน แตะการ์ดแล้วทำเลย')}else{localStorage.setItem('vcz_pmask','1');toast('ได้ครับ เปลี่ยนได้ที่ ตั้งค่า → โหมดเล่น')}}catch(e){}const q=ev.target.closest('.pmq');if(q)q.remove();return}if(ev.target.id==='nx'){if(ev.target.dataset.sb&&sbGo())return;tutNext();return}if(ev.target.id==='stb'){settingsM();return}{const q=ev.target.closest('#cfq');if(q){const on=!CFS().p;try{localStorage.setItem('vcz_pm',on?'guide':'fast')}catch(e){}q.classList.toggle('on',on);q.setAttribute('aria-pressed',on?'true':'false');const t='โหมดละเอียด (ถามยืนยัน): '+(on?'เปิด':'ปิด = กดน้อยสุด');toast(on?'โหมดละเอียด: ถามยืนยันทุกอย่าง':'โหมดเร็ว: ไม่ถามยืนยัน แตะแล้วทำเลย');q.setAttribute('aria-label',t);q.title=t;return}}if(ev.target.closest('#emb')){emoPick();return}if(ev.target.id==='lgb'){showLog=!showLog;render();return}if(ev.target.id==='exb'){extraView();return}if(ev.target.closest&&ev.target.closest('#lv')){if(!ON){if(await uiAsk('ยอมแพ้และกลับหน้าหลัก?')){clearRoom();botQuit();location.href=HOMEURL()}return}if(ON&&ON.spec){leaveRoom();return}if(await uiAsk('ยอมแพ้และออกจากห้อง?')&&ON)OA('/'+ON.code+'/leave',{method:'POST'}).then(pollNow).catch(e=>toast(e.message));return}
  if(!el||busy||G.pending)return;const z=el.dataset.z,s=+el.dataset.s,i=+el.dataset.i;
  if(mode){const T=targets(),k=mode.k;
   if(k==='attack'){if(z==='f'&&s===0&&i===mode.from){mode=null;render();return}if(z==='f'&&s===1&&T.f1.includes(i))go({t:'attack',from:mode.from,to:i});else if(z==='lp'&&s===1&&T.lp1)go({t:'attack',from:mode.from,to:'player'});return}
@@ -2919,6 +2919,7 @@ async function betaLab(){let ok=false;try{const r=await fetch('/api/play/beta?to
  $('#bq').oninput=e=>{q=e.target.value.trim();draw()};draw()}
 /* A bot game lives in this tab only; phone browsers reload background tabs, so it is kept in localStorage and picked up on the next load. */
 let BOTM=false;const BOTK='vcz_botg',BOTMAX=6*3600e3,botDrop=()=>{try{localStorage.removeItem(BOTK)}catch(e){}};
+const botQuit=()=>{BOTM=false;botDrop()};
 function botSave(){if(!BOTM||ON||!G||document.body.classList.contains('tutor')||/[?&](beta|test)=/.test(location.search))return;try{if(G.winner!==null)botDrop();else localStorage.setItem(BOTK,JSON.stringify({v:1,at:Date.now(),G,lv:GLV,key:BKEY,ch:CHAL}))}catch(e){}}
 function botResume(){let s=null;try{s=JSON.parse(localStorage.getItem(BOTK))}catch(e){}if(!s)return false;try{const g=s.G;if(s.v!==1||!(Date.now()-s.at<BOTMAX)||!g||g.winner!==null||!(g.players&&g.players.length===2&&g.players.every(p=>p.hand&&p.field&&p.deck)))throw 0;BOTM=true;G=g;GLV=s.lv;BKEY=s.key;CHAL=s.ch||null;REPLAY=CHAL?()=>startChallenge(CHAL):()=>start();TKST='bot:'+BKEY;HFK='';NC.reset('bot'+BKEY,G.evSeq);mode=null;sel=null;snap=take();closeM();render();drive();toast('เล่นต่อจากเกมที่ค้างไว้');return true}catch(e){botDrop();BOTM=false;G=null;document.body.classList.remove('ingame');return false}}
 {const _rb=render;render=function(){const x=_rb.apply(this,arguments);botSave();return x}}
@@ -3652,7 +3653,7 @@ function advBubble(g,key,face){const w=stE('div','adv-say');w.append(advFace(g,f
 function advGuidePick(){
  const r=stRoot('page m adv'),bar=stE('div','stm-bar');bar.append(stBtn('‹',()=>{stClose();lobby()},'stm-bk'),stE('div','stm-crumb','ADVENTURE'));r.append(bar);
  const m=stE('main','stm-main');m.append(stE('h2','stm-h2','เลือกไกด์ของคุณ'),stE('p','stm-sub','ไกด์เปลี่ยนแค่คำพูดและหน้าตา ไม่มีโบนัสต่อสู้หรือรางวัลต่างกัน'));
- const g=stE('div','adv-pick');['toon','nu','add','ball'].forEach(k=>{const c=stE('button','adv-pc');const im=stE('img','adv-body');im.alt='';im.draggable=false;im.src='/assets/adventure/guides/'+k+'-body-front.webp?v=1';im.onerror=()=>im.remove();
+ const g=stE('div','adv-pick');['toon','nu','add','ball'].forEach(k=>{const c=stE('button','adv-pc');const im=stE('img','adv-body');im.alt='';im.draggable=false;im.src='/assets/adventure/guides/'+k+'-body-front.webp?v=2';im.onerror=()=>im.remove();
   c.append(im,stE('b','',ADV_G[k][0]),stE('small','',ADV_G[k][1]),stE('p','',ADV_L[k].pick));c.onclick=()=>{advSet(k);track('adventure_guide_picked',{guide:k});advHome()};g.append(c)});
  m.append(g);r.append(m)}
 async function advHome(){
