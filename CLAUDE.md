@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-28, learn-as-you-play: branch `feat/learn-as-you-play`, NOT deployed)
+Web only (no migration, edge unchanged). A new player (no bot game, no match) gets a welcome screen (partner GUIDETEN / FOLLOW YOU / NORMAN, "เล่นเลย", tutorial, later) instead of the guide popup. Five real, losable bot games add one system each: characters, spells, traps, elements, Evolution/Fusion (`src/engine/learn.ts`, rebuild `public/engine.js`); game 1 enemy LP 40, no confirm taps. Progress in localStorage `vcz_learn`. `tests/learn-mode.test.ts`, `scripts/learn-mode-e2e.cjs`. Tutorial unchanged. Not tested on a real phone.
+
 ## Status (2026-12-28, bot surrender fix + bigger Adventure guide pictures DEPLOYED, web only)
 No migration, edge `api` v101 unchanged (next new migration = 108). (1) The flag button in a bot game reloaded the page without dropping the saved game, so `botResume` brought it back (player report); now `botQuit()` (`scripts/bot-resume-e2e.cjs`). (2) Adventure guide picker: the picture fills the card, upper half of the body (`scripts/adventure-e2e.cjs`); source art is only ~150 px wide, so it looks soft. Full suite 148 files / 1207 pass. Web rollback: `dpl_DEs2CRcjRChDkYSzdwPWfKK8EWss` (e73814f).
 
