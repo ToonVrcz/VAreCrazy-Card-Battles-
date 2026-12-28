@@ -58,8 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-29, ลานประลอง phase 2 on `feat/arena-inventory`, NOT deployed)
-Waiting for the owner's "Deploy". Deploy = migration 108 + edge `api` + web + turn the arena switch ON in Admin. Deploy this branch (it contains phase 1; do NOT deploy `feat/arena-mode` alone, its migration 108 differs).
+## Status (2026-12-29, ลานประลอง DEPLOYED: web + edge `api` v102 + migration 108; arena switch ON)
+Next new migration = 109. Edge `api` v102 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s88` (commit ec4f0e8); rollback refs, do not delete: `s87` (v101), `s86`. Web rollback: the Vercel production deployment before this merge. To close the mode use Admin "🏟 ลานประลอง เปิด/ปิด".
 One inventory. Accounts made while the switch is ON: `players.free_base=false`, see only the arena (lobby wrapped) until they win the last learn-mode game ("exam", client reported) or press ready (`/arena/ready`); 40 cards incl partner, partner and cards all drawn at random (no choosing, owner 2026-12-29). Arena: own 39-card deck builder (localStorage `vcz_arena_deck`, checked by `arenaDeckProblem`), card shop (draw price, never a useless copy), own PvP queue (`/arena/match`, winner draws a character after 6+ turns, no Point). Existing accounts see everything. Tests `tests/arena-*.test.ts`, `scripts/arena-e2e.cjs`, `scripts/arena-new-player-e2e.cjs`. Not done: PvP tried between two real browsers, real phone; arena PvP gives no Point. Bot wins pay 10 Point, max 100 a day, all accounts (owner approved 2026-12-29).
 
 ## Status (2026-12-28, ลานประลอง phase 1 on `feat/arena-mode`, NOT deployed)
