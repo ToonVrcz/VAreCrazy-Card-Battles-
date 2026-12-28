@@ -38,3 +38,12 @@ export function arenaDeckProblem(ids: unknown, pool: Map<string, { name: string;
   }
   return chars < 3 ? 'ต้องมีตัวละครอย่างน้อย 3 ใบ' : null;
 }
+
+/** What the arena plays with: Lv.15 characters and generic spells / traps. Closed there: Signature cards (tied to a Story link),
+ *  board-element cards, Evolution and Fusion. One rule for the server, the browser and the shop draw. */
+export function arenaUsable(c: { type: string; level?: number | null; support?: any; text?: string | null }): boolean {
+  if (c.type === 'character') return Number(c.level) === 15;
+  if (c.type !== 'spell' && c.type !== 'trap') return false;
+  if (c.support && (c.support.link || (c.support.ops ?? []).some((o: any) => o.op === 'board_element'))) return false;
+  return !/evolution|วิวัฒนาการ/i.test(c.text ?? '');   // cards that only matter with Evolution
+}

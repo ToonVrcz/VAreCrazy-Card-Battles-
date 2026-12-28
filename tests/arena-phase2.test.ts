@@ -53,16 +53,21 @@ describe('arena deck', () => {
   });
 });
 
-describe('arena shop', () => {
-  it('sells one card the player can still use for the draw price', async () => {
+describe('the normal shop draw for an account still in the arena', () => {
+  it('lists and gives only cards it can use there; a warrior draws from everything', async () => {
+    const { arenaUsable } = await import('../src/engine/arena-deck');
+    await db.query(`UPDATE cards SET in_draw=true, status='published'`);
+    const rows = (await db.query<any>(`SELECT character_id id, card_type type, level, support, rules_text text FROM cards`)).rows;
+    const usable = new Set(rows.filter(arenaUsable).map(r => r.id));
     const p = await player(), pid = await pidOf(p.key);
-    await db.query(`UPDATE players SET points=100 WHERE id=$1`, [pid]);
-    const before = await inv(p.key);
-    const r = await call('POST', '/api/play/arena/shop', p.key);
-    expect(r.status).toBe(201);
-    expect(r.data.points).toBe(0);
-    expect((await inv(p.key))[r.data.card.id]).toBe((before[r.data.card.id] ?? 0) + 1);
-    expect((await call('POST', '/api/play/arena/shop', p.key)).status).toBe(409);
+    await db.query(`UPDATE players SET points=100000 WHERE id=$1`, [pid]);
+    const info = (await call('GET', '/api/play/draw', p.key)).data;
+    expect(info.pool.length).toBeGreaterThan(0);
+    for (const c of info.pool) expect(usable.has(c.id)).toBe(true);
+    const got = (await call('POST', '/api/play/draw', p.key, { times: 10 })).data;
+    for (const c of got.cards ?? got.got) expect(usable.has(c.id)).toBe(true);
+    await call('POST', '/api/play/arena/ready', p.key);
+    expect((await call('GET', '/api/play/draw', p.key)).data.pool.length).toBeGreaterThan(info.pool.length);
   });
 });
 

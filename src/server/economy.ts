@@ -1,3 +1,4 @@
+import { arenaUsable } from '../engine/arena-deck.ts';
 import { CAMPAIGN, POINTS_BY_LEVEL } from './campaign-rules.ts';
 // Guest player profiles, wallet (points + Vrcoin), card inventory and the shop for Lv.40/70 cards.
 // Profiles are anonymous for now (a secret key kept in the browser); they are meant to be linked to Universe accounts later.
@@ -141,6 +142,13 @@ export class Economy {
   /** Whether the account has the free starter cards (accounts made before the arena do). Bots and beta testers always do. */
   async freeBase(playerId: string, db: Db = this.db): Promise<boolean> {
     return (await db.query(`SELECT free_base OR is_bot OR beta AS f FROM players WHERE id=$1`, [playerId])).rows[0]?.f !== false;
+  }
+
+  /** Card ids an account still in the arena may draw (only what it can use there, owner 2026-12-29); null = no limit. */
+  private async drawLimit(playerId: string, db: Db = this.db): Promise<Set<string> | null> {
+    if (!(await db.query(`SELECT 1 FROM players WHERE id=$1 AND NOT free_base AND NOT war_ready AND NOT is_bot AND NOT beta`, [playerId])).rows[0]) return null;
+    const rows = (await db.query(`SELECT character_id id, card_type type, level, support, rules_text text FROM cards WHERE status='published'`)).rows as any[];
+    return new Set(rows.filter(arenaUsable).map(r => r.id as string));
   }
 
   async me(key: string | undefined) {
@@ -304,7 +312,7 @@ export class Economy {
   }
   async drawInfo(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
-    const rows = (await this.db.query(DRAW_POOL_SQL)).rows, fb = id ? await this.freeBase(id) : true;
+    const only = id ? await this.drawLimit(id) : null, rows = (await this.db.query(DRAW_POOL_SQL)).rows.filter((c: any) => !only || only.has(c.id)), fb = id ? await this.freeBase(id) : true;
     const pr = id ? (await this.db.query(`SELECT draw_pity, draw_rare_pity FROM players WHERE id=$1`, [id])).rows[0] : null, pity = pr?.draw_pity ?? 0, rarePity = pr?.draw_rare_pity ?? 0;
     const freeAvailable = id ? (await this.db.query(`SELECT free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS ok FROM players WHERE id=$1`, [id])).rows[0]?.ok === true : false;
     return { price: await this.drawPrice(), pity, pityAt: PITY_AT, rarePity, rarePityAt: RARE_PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, pack: c.pack ?? null, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free && fb) })), packs: Object.entries(PACKS_SRV).map(([id, v]) => ({ id, coin: v.coin, count: v.count, points: v.points })) };
@@ -323,7 +331,8 @@ export class Economy {
       const price = byPoint ? pdef!.points : useFree || pdef ? 0 : await this.drawPrice(tx);
       if (pdef && !byPoint && p.vrcoin < pdef.coin) throw new AppError(402, `Coin ไม่พอ (ต้องการ ${pdef.coin} มี ${p.vrcoin})`);
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
-      const pool: { id: string; name: string; type: string; tier: string; pack?: string }[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((c: any) => !pk || c.pack === pk);
+      const only = await this.drawLimit(pid, tx);
+      const pool: { id: string; name: string; type: string; tier: string; pack?: string }[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((c: any) => (!pk || c.pack === pk) && (!only || only.has(c.id)));
       const fb = await this.freeBase(pid, tx), inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, rarePity: number = p.draw_rare_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
       for (let i = 0; i < n; i++) {
         const ok = pool;

@@ -26,6 +26,11 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.locator('.arbox .artl:not(.no)').first().click(); await p.waitForSelector('.dtl .arult'); await shot('a3-detail');
       ok(tag + ': card details say the ultimate', /ท่าไม้ตาย/.test(await p.innerText('.dtl')));
       await p.click('#cl'); ok(tag + ': closing details returns to the arena page', await p.locator('#argo').isVisible());
+      await p.click('#ardk'); await p.waitForSelector('#arcnt');
+      ok(tag + ': an existing account builds the arena deck in the war editor', /^39\/39/.test(await p.innerText('#arcnt')) && (await p.locator('#arsave').isEnabled()), await p.innerText('#arcnt'));
+      await p.click('#arsave'); await p.waitForSelector('#argo');
+      await p.click('#arsh'); await p.waitForSelector('.pk'); ok(tag + ': and its shop button opens the normal shop', true);
+      await p.evaluate(() => { closeM(); lobby(); }); await p.click(tag === 'small' ? '.arlb' : lb); if (tag !== 'small') await p.click('.psh [data-arena]'); await p.waitForSelector('#argo');
       await p.click('#argo'); await p.waitForSelector('#app .bar'); await p.waitForSelector('#ptn', { timeout: 15000 });
       ok(tag + ': battle shows the partner', true); await p.waitForTimeout(1200); await shot('a4-battle');
       const box = await p.locator('#ptn img').boundingBox();

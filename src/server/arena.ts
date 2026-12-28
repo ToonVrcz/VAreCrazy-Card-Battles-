@@ -5,14 +5,11 @@ import { AppError, type CardService } from './service.ts';
 import { Economy, DRAW_POOL_SQL, DUP_REFUND, weightedTier, DRAW_TIERS, type DrawTier } from './economy.ts';
 import { Rooms } from './rooms.ts';
 import type { Game } from '../engine/game.ts';
-import { arenaPick, arenaDeckProblem, ARENA_MAX } from '../engine/arena-deck.ts';
+import { arenaPick, arenaDeckProblem, arenaUsable, ARENA_MAX } from '../engine/arena-deck.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 
 export const ARENA = { deck: 40, chars: 16, dupCapPerDay: 200, winPoints: 10, winCapPerDay: 100 } as const;
 const luck = () => randomInt(1e9) / 1e9;
-const EVO_WORDS = /evolution|วิวัฒนาการ/i;   // cards that only matter with Evolution
-/** Closed here: Signature cards (tied to a Story link) and board-element cards. */
-const closed = (s: any) => !!s && (!!s.link || (s.ops ?? []).some((o: any) => o.op === 'board_element'));
 export interface ArenaResult { won: boolean; points?: number; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
 export interface ArenaMeta { partner: string; pvp?: boolean; partners?: string[] }
 
@@ -20,7 +17,7 @@ interface PoolCard { id: string; name: string; type: string; tier: string }
 /** Cards the arena plays with: Lv.15 characters and generic spells / traps. */
 export async function arenaPool(db: Db): Promise<PoolCard[]> {
   const rows = (await db.query<any>(`SELECT character_id id, name, card_type type, draw_tier tier, rules_text, support FROM cards WHERE status='published' AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15)) ORDER BY character_id`)).rows;
-  return rows.filter(c => c.type === 'character' || (!closed(c.support) && !EVO_WORDS.test(c.rules_text ?? ''))).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common' }));
+  return rows.filter(c => arenaUsable({ type: c.type, level: c.type === 'character' ? 15 : null, support: c.support, text: c.rules_text })).map(c => ({ id: c.id, name: c.name, type: c.type, tier: c.tier || 'common' }));
 }
 /** One card, weighted by draw tier. */
 function roll(cards: PoolCard[]): PoolCard {
@@ -119,23 +116,6 @@ export class Arena {
     const r = await new Rooms(this.svc).matchArena({ pid, deck: m.ids, partner: m.partner });
     if (r.matched) await this.counted();
     return r;
-  }
-  /** One random card the player can still use, for the normal draw price. */
-  async shop(key: string | undefined) {
-    const pid = await this.eco.resolveRequired(key), price = await this.eco.drawPrice();
-    return this.db.transaction(async (tx: any) => {
-      const p = (await tx.query(`SELECT points, free_base FROM players WHERE id=$1 FOR UPDATE`, [pid])).rows[0];
-      if (p.points < price) throw new AppError(409, `Point ไม่พอ (ต้องใช้ ${price})`);
-      const mine = await this.owned(tx, pid), pool = await arenaPool(tx);
-      // characters: one copy; spells and traps: up to 3 (an account with the free base cards starts with one of each)
-      const open = pool.filter(c => (mine.get(c.id) ?? 0) + (p.free_base ? 1 : 0) < (c.type === 'character' ? 1 : 3));
-      if (!open.length) throw new AppError(409, 'มีการ์ดของลานประลองครบแล้ว');
-      const id = arenaPick(open, 1, luck, { max: {}, copies: {} })[0], c = open.find(x => x.id === id)!;
-      await tx.query(`UPDATE players SET points=points-$2 WHERE id=$1`, [pid, price]);
-      await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, id]);
-      await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_shop',$2,0,$3)`, [pid, -price, id]);
-      return { card: { id, name: c.name, tier: c.tier }, points: p.points - price };
-    });
   }
   /** About 22 characters and the rest support; when one side runs short the other fills up (characters may then repeat up to 3 times). */
   private deckOf(chars: string[], support: string[]): string[] {
