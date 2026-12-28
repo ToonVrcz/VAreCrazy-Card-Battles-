@@ -76,9 +76,9 @@ function hud(){
  const old=$('#ptn');if(old)old.remove();
  const p=G&&G.winner===null&&G.players[0].partner;if(!p||!document.body.classList.contains('ingame'))return;
  const ready=!p.used&&p.points>=5,my=G.active===0&&!G.pending&&ON&&!ON.spec,el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
- el.innerHTML=`<img src="${esc(img(p.id))}" alt=""><div><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}</div>${ready&&my?`<button type="button" id="ultb">⚡ ใช้<small>ท่าไม้ตาย</small></button>`:''}`;
+ el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หู"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><div><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}</div>${ready&&my?`<button type="button" id="ultb">⚡ ใช้<small>ท่าไม้ตาย</small></button>`:''}`;
  $('#app').appendChild(el);
- el.querySelector('img').onclick=()=>toast(`ท่าไม้ตาย: ${E.ultText(p.effect)} (แต้ม ${p.points}/5)`);
+ el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true);   // the partner's card: stats, ability and its ultimate
  const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(ON&&!ON.busy){b.disabled=true;sendAct({t:'ult'})}}}
 const _r=render;render=function(){const x=_r.apply(this,arguments);try{hud();if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
 
