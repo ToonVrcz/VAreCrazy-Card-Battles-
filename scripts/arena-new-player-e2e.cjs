@@ -14,10 +14,12 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
       const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
       const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}-${tag}.png` }); };
-      await p.goto(BASE + '/play'); await p.waitForSelector('#gsk'); await p.click('#gsk');
-      await p.waitForSelector('.arbox .artl'); ok(tag + ': a new player lands on the arena, not the lobby', (await p.locator('#lb, #pvb, .lbmain').count()) === 0);
+      await p.goto(BASE + '/play'); await p.waitForSelector('#arok'); ok(tag + ': a new player lands on the arena, not the lobby', (await p.locator('#lb, #pvb, .lbmain').count()) === 0);
       ok(tag + ': no way back to the other modes before choosing', !(await p.locator('[data-back]').isVisible()));
-      await p.locator('.arbox .artl').first().click(); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
+      ok(tag + ': nothing to choose, the draw button is on screen without scrolling', (await p.locator('.artl').count()) === 0 && await p.evaluate(() => document.querySelector('#arok').getBoundingClientRect().bottom <= innerHeight)); await shot('n0-first');
+      await p.click('#arok'); await p.waitForSelector('#arin'); await shot('n0-reveal');
+      ok(tag + ': the drawn partner and the way in are on top', await p.evaluate(() => document.querySelector('#arin').getBoundingClientRect().bottom <= innerHeight) && /คู่หูของคุณ/.test(await p.innerText('.arbox')));
+      await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
       ok(tag + ': arena, PvP, deck, shop, exam and ready are offered', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex,#arrd').count()) === 6 && !(await p.locator('[data-back]').isVisible()));
       await p.click('#ardk'); await p.waitForSelector('#arsave'); await shot('n2-deck');
       ok(tag + ': the starting cards make a full deck', /^39\/39/.test(await p.innerText('#arcnt')) && (await p.locator('#arsave').isEnabled()), await p.innerText('#arcnt'));

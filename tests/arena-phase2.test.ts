@@ -27,8 +27,8 @@ const chars = async () => (await db.query<any>(`SELECT character_id id FROM card
 const inv = async (key: string) => (await call('GET', '/api/play/me', key)).data.inventory as Record<string, number>;
 const pidOf = async (key: string) => (await new Economy(svc).resolve(key))!;
 async function player() {
-  const key = (await new Economy(svc).createProfile()).key, partner = (await chars())[0];
-  await call('POST', '/api/play/arena/start', key, { partner });
+  const key = (await new Economy(svc).createProfile()).key;
+  const partner = (await call('POST', '/api/play/arena/start', key)).data.partner as string;
   const mine = Object.entries(await inv(key)).flatMap(([id, n]) => Array(id === partner ? n - 1 : n).fill(id)) as string[];
   return { key, partner, mine };
 }

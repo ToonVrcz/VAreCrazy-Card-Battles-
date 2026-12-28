@@ -49,48 +49,50 @@ describe('arena API', () => {
     expect(ids).toContain('TRP-004');   // "summons or fuses": still works here
     for (const no of ['SPL-011', 'TRP-011', 'SPL-036', 'TRP-025', 'TRP-005']) expect(ids).not.toContain(no);
   });
-  it('a new player picks one partner and gets 40 cards, once', async () => {
-    const key = await newKey(), all = await lv15(), partner = all[0];
+  it('a new player gets a random partner and 40 cards, once; nothing is chosen', async () => {
+    const key = await newKey(), all = await lv15();
     let s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s.started).toBe(false); expect(s.characters).toEqual(all);
     expect((await call('POST', '/api/play/arena/battle', { key })).status).toBe(409);
-    const r = await call('POST', '/api/play/arena/start', { key, body: { partner } });
+    const r = await call('POST', '/api/play/arena/start', { key, body: { partner: 'SPL-001' } });   // whatever is sent is ignored
     expect(r.status).toBe(201);
+    const partner = r.data.partner; expect(all).toContain(partner);
     expect(r.data.cards).toHaveLength(40);
     const counts = new Map<string, number>(); for (const id of r.data.cards) counts.set(id, (counts.get(id) ?? 0) + 1);
     const chars = [...counts.keys()].filter(id => all.includes(id));
     expect(chars.length).toBeGreaterThanOrEqual(Math.min(16, all.length - 1));
     for (const id of chars) expect(counts.get(id)).toBe(1);
     expect(chars).toContain(partner);
+    for (const n of counts.values()) expect(n).toBeLessThanOrEqual(3);
     const tiers = new Map((await db.query<any>(`SELECT character_id id, draw_tier tier FROM cards`)).rows.map(r => [r.id, r.tier]));
     const of = (t: string) => (r.data.cards as string[]).filter(id => !all.includes(id) && tiers.get(id) === t).length;
     expect(of('legendary')).toBeLessThanOrEqual(1); expect(of('epic')).toBeLessThanOrEqual(2); expect(of('rare')).toBeLessThanOrEqual(4);
-    for (const n of counts.values()) expect(n).toBeLessThanOrEqual(3);
     s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s).toMatchObject({ started: true, partner });
-    expect(s.owned).toContain(partner);
-    expect((await call('POST', '/api/play/arena/start', { key, body: { partner } })).status).toBe(409);
+    expect((await call('POST', '/api/play/arena/start', { key })).status).toBe(409);
   });
-  it('rejects a partner that is not a Lv.15 character', async () => {
-    const key = await newKey(), all = await lv15();
-    expect((await call('POST', '/api/play/arena/start', { key, body: { partner: 'SPL-001', style: 'atk' } })).status).toBe(400);
+  it('the partner is not always the same', async () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i++) seen.add((await call('POST', '/api/play/arena/start', { key: await newKey() })).data.partner);
+    expect(seen.size).toBeGreaterThan(1);
   });
   it('the partner can change to an owned character only', async () => {
     const key = await newKey(), all = await lv15();
-    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
+    const first = (await call('POST', '/api/play/arena/start', { key })).data.partner;
+    expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: 'SPL-001' } })).status).toBe(400);
     const owned = (await call('GET', '/api/play/arena', { key })).data.owned as string[];
     const not = all.find(id => !owned.includes(id));
     if (not) expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: not } })).status).toBe(403);
-    const other = owned.find(id => id !== all[0])!;
+    const other = owned.find(id => id !== first)!;
     expect((await call('PUT', '/api/play/arena/partner', { key, body: { partner: other } })).status).toBe(200);
     expect((await call('GET', '/api/play/arena', { key })).data).toMatchObject({ partner: other });
   });
   it('winning against the server bot draws one character; a duplicate pays Point, at most 200 a day', async () => {
     const key = await newKey(), all = await lv15();
-    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
+    const started = (await call('POST', '/api/play/arena/start', { key })).data.partner;
     const b = (await call('POST', '/api/play/arena/battle', { key })).data;
     const view = (await call('GET', '/api/play/rooms/' + b.code, { token: b.token })).data;
-    expect(view.arena).toBeTruthy(); expect(view.game.players[0].partner.effect.kind).toBeTruthy(); expect(view.game.players[0].partner).toMatchObject({ id: all[0] });
+    expect(view.arena).toBeTruthy(); expect(view.game.players[0].partner.effect.kind).toBeTruthy(); expect(view.game.players[0].partner).toMatchObject({ id: started });
     expect(view.game.cfg.elements).toEqual({});
     const before = (await call('GET', '/api/play/arena', { key })).data.owned.length;
     const done = await win(key, b); expect(done.status).toBe(200);
@@ -143,7 +145,7 @@ describe('arena API', () => {
     await db.query(`UPDATE players SET free_base=true WHERE id=$1`, [pid]);
     const s = (await call('GET', '/api/play/arena', { key })).data;
     expect(s.started).toBe(false); expect(s.owned).toEqual(all);
-    const r = await call('POST', '/api/play/arena/start', { key, body: { partner: all[1] } });
+    const r = await call('POST', '/api/play/arena/start', { key });
     expect(r.status).toBe(201); expect(r.data.cards).toHaveLength(0);
     expect((await call('POST', '/api/play/arena/battle', { key })).status).toBe(201);
   });

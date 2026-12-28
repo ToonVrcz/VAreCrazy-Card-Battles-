@@ -33,11 +33,11 @@ describe('one inventory (owner 2026-12-29)', () => {
     const key = await newKey(), all = await chars();
     expect((await me(key)).freeBase).toBe(false);
     expect(total((await me(key)).inventory)).toBe(0);
-    const r = await call('POST', '/api/play/arena/start', key, { partner: all[0] });
+    const r = await call('POST', '/api/play/arena/start', key);
     expect(r.status).toBe(201);
     const inv = (await me(key)).inventory;
     expect(total(inv)).toBe(40);
-    expect(inv[all[0]]).toBe(1);
+    expect(inv[r.data.partner]).toBe(1); expect(all).toContain(r.data.partner);
   });
   it('a player from before keeps every free card and gets no extra copies from starting', async () => {
     const all = await chars();

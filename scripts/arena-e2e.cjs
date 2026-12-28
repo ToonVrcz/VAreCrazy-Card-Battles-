@@ -17,11 +17,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.goto(BASE + '/play?arena=1'); await p.waitForSelector('#gsk'); await p.click('#gsk');   // a new browser always gets the welcome screen
       if (tag !== 'small') { await p.click(lb); await p.waitForSelector('.psh'); }
       await shot('a0-sheet');
-      await p.click(tag === 'small' ? '.arlb' : '.psh [data-arena]'); await p.waitForSelector('.arbox .artl');
-      ok(tag + ': every partner tile names its ultimate, none chosen yet', (await p.locator('.arbox .artl .arut').count()) === (await p.locator('.arbox .artl').count()) && (await p.locator('#arok').isDisabled()));
-      await p.locator('.arbox .artl').first().click(); ok(tag + ': choosing a card shows its ultimate', /ท่าไม้ตาย/.test(await p.innerText('#arult'))); await shot('a1-pick');
-      await p.click('#arok'); await p.waitForSelector('#argo');
-      ok(tag + ': an existing account goes straight to the arena (no empty card reveal)', (await p.locator('#arin').count()) === 0);
+      await p.click(tag === 'small' ? '.arlb' : '.psh [data-arena]');
+      await p.waitForSelector('#arok'); ok(tag + ': nothing to choose, one draw button', (await p.locator('.arbox .artl').count()) === 0); await shot('a1-pick');
+      await p.click('#arok'); await p.waitForSelector('#arin'); await p.click('#arin'); await p.waitForSelector('#argo');
+      
       await p.waitForSelector('#argo'); await shot('a3-home');
       if (width >= 1366) ok(tag + ': the arena page uses the PC width', (await p.locator('.arbox').boundingBox()).width >= width * 0.55);
       await p.locator('.arbox .artl:not(.no)').first().click(); await p.waitForSelector('.dtl .arult'); await shot('a3-detail');

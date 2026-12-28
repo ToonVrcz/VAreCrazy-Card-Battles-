@@ -21,7 +21,7 @@ const bindBack=m=>m.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.d
 let flag=false;
 const locked=()=>flag&&ME.ok&&ME.freeBase===false&&!ME.warReady;
 const lastStage=()=>VCZE.learn.LAST_STAGE,stageNow=()=>Math.min(lastStage(),Math.max(1,(lrn()||{}).stage||1));
-const guard=()=>{const l=locked();document.body.classList.toggle('arenalock',!!l);if(l&&!document.body.classList.contains('ingame')&&/\b(lbv|lbc|pvl)\b/.test($('#md').className))home()};
+const guard=()=>{const l=locked();document.body.classList.toggle('arenalock',!!l);if(l&&!document.body.classList.contains('ingame')&&(/\b(lbv|lbc|pvl)\b/.test($('#md').className)||$('#md .wel'))){guideDone();home()}};
 let state=null;
 async function load(title){
  page(head(title,'home')+'<p>กำลังโหลด…</p>');bindBack($('#md'));
@@ -30,14 +30,14 @@ async function load(title){
 async function home(){
  if(!ME.ok){toast('ลานประลองต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}
  const s=await load('ลานประลอง');if(!s)return;
- if(!s.started)return pick(s,true);
+ if(!s.started)return first(s);
  const own=new Set(s.owned),lk=locked(),m=page(head('ลานประลอง','lobby')+
   `<div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
   <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>${s.price} Point ได้ 1 ใบ</small></button></div>
   ${lk?`<div class="arwar"><h3>เข้าร่วมสมรภูมิ</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (ด่าน ${stageNow()}/${lastStage()})<small>ฝึกให้จบ แล้วชนะด่านสุดท้าย</small></button><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
- bindBack(m);$('#archg').onclick=()=>pick(s,false);
+ bindBack(m);$('#archg').onclick=()=>pick(s);
  m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));
  $('#argo').onclick=async e=>{e.currentTarget.disabled=true;await battle()};
  $('#arpvp').onclick=async e=>{e.currentTarget.disabled=true;await match()};
@@ -93,26 +93,32 @@ async function match(){
   stopWait();waiting={t:setInterval(async()=>{if(!document.querySelector('#arbot')){leave();return}try{const v=await API('/rooms/'+r.code,{},auth);if(v.status==='playing')go()}catch(e){}},3000)};
  }catch(e){toast(e.message);home()}}
 
-/* first visit (first=true): partner + ultimate, then the 40 cards. Later: change partner among owned characters. */
-function pick(s,first){
- let p=s.partner;
- const m=page(head(first?'เลือกคู่หู':'เปลี่ยนคู่หู',first?'lobby':'home')+
-  `<p class="arsub">${first?(s.freeBase?'เลือกตัวละคร 1 ใบมายืนข้างสนาม':'เลือกตัวละคร 1 ใบมายืนข้างสนาม แล้วรับการ์ดรวม 40 ใบ (ได้ครั้งเดียว)'):'เลือกได้จากตัวละครที่คุณมีในลานประลอง'}</p>
-  <div class="argrid">${(first?s.characters:s.owned).map(id=>tile(id,id===p?'on':'')).join('')}</div>
-  <p class="arsub">ท่าไม้ตายติดมากับการ์ด · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>
-  <p class="arult" id="arult">${p?ultLine(p):'แตะตัวละครเพื่อดูท่าไม้ตาย'}</p>
-  <button type="button" class="g arbig" id="arok" ${p?'':'disabled'}>${first?(s.freeBase?'เริ่มเล่น':'เริ่ม รับการ์ด 40 ใบ'):'ใช้คู่หูนี้'}</button>`);
+/* first visit: partner and cards are all drawn, nothing is chosen (owner 2026-12-29) */
+function first(s){
+ const m=page(head('ลานประลอง','lobby')+
+  `<button type="button" class="g arbig" id="arok">🎲 สุ่มคู่หูและการ์ด${s.freeBase?'':' 40 ใบ'}</button>
+  <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
+  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>`);
  bindBack(m);const ok=$('#arok');
- m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));ok.disabled=false;$('#arult').innerHTML=ultLine(p)});
- ok.onclick=async()=>{ok.disabled=true;try{
-  if(first){const r=await call('/start','POST',{partner:p});if(r.cards.length)reveal(p,r.cards);else home()}else{await call('/partner','PUT',{partner:p});home()}
- }catch(e){toast(e.message);ok.disabled=false}}}
+ ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
 
 function reveal(partner,cards){
  const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));
  const ids=[...n.keys()].sort((a,b)=>(card(a).type!=='character')-(card(b).type!=='character'));
- const m=page(`<h2>ได้การ์ด ${cards.length} ใบ</h2><p class="arsub">คู่หู: ${esc(nm(partner))}</p><div class="argrid">${ids.map(id=>tile(id).replace('</span>',n.get(id)>1?` ×${n.get(id)}</span>`:'</span>')).join('')}</div><button type="button" class="g arbig" id="arin">เข้าลานประลอง</button>`);
+ const m=page(`<button type="button" class="g arbig" id="arin">เข้าลานประลอง</button>
+  <div class="arget new"><small>คู่หูของคุณ</small><img src="${esc(img(partner))}" alt=""><b>${esc(nm(partner))}</b><span>${ultLine(partner)}</span></div>
+  ${cards.length?`<h3>ได้การ์ด ${cards.length} ใบ</h3><div class="argrid">${ids.map(id=>tile(id).replace('</span>',n.get(id)>1?` ×${n.get(id)}</span>`:'</span>')).join('')}</div>`:''}`);
  m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));$('#arin').onclick=home}
+
+/* later: the partner can be changed to an owned character; the confirm button stays on top */
+function pick(s){
+ let p=s.partner;
+ const m=page(head('เปลี่ยนคู่หู','home')+
+  `<div class="ardkbar"><p class="arult" id="arult">${ultLine(p)}</p><button type="button" class="g arbig" id="arok">ใช้คู่หูนี้</button></div>
+  <p class="arsub">เลือกได้จากตัวละครที่คุณมี</p><div class="argrid">${s.owned.map(id=>tile(id,id===p?'on':'')).join('')}</div>`);
+ bindBack(m);const ok=$('#arok');
+ m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));$('#arult').innerHTML=ultLine(p)});
+ ok.onclick=async()=>{ok.disabled=true;try{await call('/partner','PUT',{partner:p});home()}catch(e){toast(e.message);ok.disabled=false}}}
 
 async function battle(){
  try{const r=await call('/battle','POST',await sendDeck());ON={code:r.code,token:r.token,seat:r.seat,arena:{},deckName:'ลานประลอง'};saveRoom();closeM();startPoll()}catch(e){toast(e.message);home()}}
@@ -150,6 +156,7 @@ const _c=collection;collection=function(){const x=_c.apply(this,arguments);try{i
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-arena]');if(b){e.preventDefault();const s=b.closest('.psh');if(s)s.remove();home()}});
 /* a locked account's lobby is the arena */
+const _wc=welcome;welcome=function(){if(locked()){guideDone();home();return}return _wc.apply(this,arguments)};
 const _lb=lobby;lobby=function(){if(locked()){home();return}return _lb.apply(this,arguments)};
 /* the training is the exam: winning its last game makes a warrior */
 const _lo=lrnOver;lrnOver=function(w){const st=G.lrn;_lo.apply(this,arguments);if(!locked())return;

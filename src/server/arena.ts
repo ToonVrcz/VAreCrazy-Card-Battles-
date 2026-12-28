@@ -57,26 +57,27 @@ export class Arena {
   private check(partner: unknown, pool: PoolCard[]) {
     if (!pool.some(c => c.type === 'character' && c.id === partner)) throw new AppError(400, 'คู่หูต้องเป็นการ์ดตัวละคร Lv.15');
   }
-  /** First visit: a new account gets 40 cards into its one inventory, the chosen partner among them. Accounts from before the mode
-   *  already have every starter card, so they only pick a partner. */
-  async start(key: string | undefined, partner: unknown) {
+  /** First visit: everything is drawn, nothing is chosen (owner 2026-12-29). A new account gets 40 cards into its one inventory,
+   *  the drawn partner among them. Accounts from before the mode already have every starter card, so they only draw a partner. */
+  async start(key: string | undefined) {
     const pid = await this.eco.resolveRequired(key);
     return this.db.transaction(async (tx: any) => {
       await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid]);
       const row = await this.row(tx, pid);
       if (row.partner) throw new AppError(409, 'เริ่มลานประลองไปแล้ว');
-      const pool = await arenaPool(tx); this.check(partner, pool);
+      const pool = await arenaPool(tx), partner = arenaPick(pool.filter(c => c.type === 'character'), 1, luck, ARENA_MAX.characters)[0];
+      if (!partner) throw new AppError(409, 'ยังไม่มีการ์ดตัวละคร');
       const got = new Map<string, number>();
       if (!row.free_base) {
         const support = pool.filter(c => c.type !== 'character'), chars = pool.filter(c => c.type === 'character' && c.id !== partner);
-        got.set(partner as string, 1);
+        got.set(partner, 1);
         for (const id of arenaPick(chars, support.length ? Math.min(ARENA.chars - 1, chars.length) : chars.length, luck, ARENA_MAX.characters)) got.set(id, 1);
         for (const id of arenaPick(support, ARENA.deck - got.size, luck, ARENA_MAX.support)) got.set(id, (got.get(id) ?? 0) + 1);
         for (const [id, n] of got) await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,$3) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+$3`, [pid, id, n]);
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'arena_start',0,0,$2)`, [pid, partner]);
       }
       await tx.query(`INSERT INTO arena_players(player_id,partner) VALUES ($1,$2) ON CONFLICT (player_id) DO UPDATE SET partner=$2`, [pid, partner]);
-      return { ok: true, cards: expand(got) };
+      return { ok: true, partner, cards: expand(got) };
     });
   }
   async setPartner(key: string | undefined, partner: unknown) {

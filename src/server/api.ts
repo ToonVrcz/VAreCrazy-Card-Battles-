@@ -68,7 +68,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
         if (!(await new Features(svc).open('arena', req.headers['x-arena-preview']))) return send(res, 404, { error: 'ลานประลองยังไม่เปิด' });
         const ar = new Arena(svc), b = m === 'GET' ? {} : JSON.parse((await body(req)).toString() || '{}');
         if (!a[1] && m === 'GET') return send(res, 200, await ar.state(pkey));
-        if (a[1] === 'start' && m === 'POST') return send(res, 201, await ar.start(pkey, b.partner));
+        if (a[1] === 'start' && m === 'POST') return send(res, 201, await ar.start(pkey));
         if (a[1] === 'partner' && m === 'PUT') return send(res, 200, await ar.setPartner(pkey, b.partner));
         if (a[1] === 'ready' && m === 'POST') return send(res, 200, await ar.ready(pkey));
         if (a[1] === 'battle' && m === 'POST') return send(res, 201, await ar.battle(pkey, b.deck));
