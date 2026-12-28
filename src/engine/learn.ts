@@ -6,7 +6,7 @@ import { DEFAULT_CONFIG, type GameConfig } from './config';
 
 export const LAST_STAGE = 5;
 /** Partner choices: Lv.15 characters with an automatic, easy ability and a Lv.40 form for the last game. */
-export const PARTNERS = ['1GOKU-015', 'FOLLOW-YOU-015', 'NORMAN-015'];
+export const PARTNERS = ['FOLLOW-YOU-015', 'LALAPING-015', 'SATOSHI-015'];
 
 const NEW = ['', '', 'เวท', 'กับดัก', 'ธาตุ', 'วิวัฒนาการและ Fusion'];
 /** What the game of `stage` adds, for "next game opens ...". */

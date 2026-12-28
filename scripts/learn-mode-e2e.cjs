@@ -21,7 +21,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
       await p.locator('.wpc').nth(1).click(); await p.click('#wpl'); await p.waitForTimeout(1200);
       const st = () => p.evaluate(() => ({ lrn: G.lrn, hand: G.players[0].hand.map(c => c.id), types: [...new Set([...G.players[0].hand, ...G.players[0].deck, ...G.players[1].hand, ...G.players[1].deck].map(c => c.type))], lp: G.players[1].lp, el: Object.keys(G.cfg.elements).length }));
       let s = await st();
-      ok(s.lrn === 1 && s.hand.includes('FOLLOW-YOU-015'), name + ': game 1 starts with the chosen partner in hand');
+      ok(s.lrn === 1 && s.hand.includes('LALAPING-015'), name + ': game 1 starts with the chosen partner in hand');
       ok(s.types.join() === 'character' && s.lp === 40 && s.el === 0, name + ': game 1 is characters only, enemy 40 LP, no elements');
       await p.screenshot({ path: `/tmp/learn-game-${name}.png` });
       const shown = () => p.evaluate(() => ['evo', 'fuse', 'set'].map(k => { const i = document.querySelector('#ac .gb .ic-' + k); return !!i && getComputedStyle(i.parentElement).visibility !== 'hidden' }).join());

@@ -13,6 +13,7 @@ const count = (d: any[], t: string) => d.filter(c => c.type === t).length;
 
 describe('learn mode', () => {
   it('offers three partners that exist and can evolve later', () => {
+    expect(PARTNERS).toEqual(['FOLLOW-YOU-015', 'LALAPING-015', 'SATOSHI-015']); // owner 2026-12-28: the story characters
     expect(PARTNERS).toHaveLength(3);
     for (const id of PARTNERS) {
       const c = D.find(d => d.id === id);
