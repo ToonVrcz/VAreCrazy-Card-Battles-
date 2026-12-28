@@ -18,6 +18,7 @@ if (process.env.E2E_SIGNATURE_PUBLISHED) await db.exec("UPDATE cards SET status=
 if (process.env.E2E_EPIC) await db.exec(`UPDATE cards SET draw_tier='epic' WHERE character_id IN (SELECT character_id FROM cards WHERE card_type='spell' AND support IS NULL ORDER BY character_id LIMIT 3);
   CREATE FUNCTION e2e_epic() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN INSERT INTO player_cards(player_id,card_id,qty) SELECT NEW.id, character_id, 2 FROM cards WHERE draw_tier='epic'; RETURN NEW; END $f$;
   CREATE TRIGGER e2e_epic AFTER INSERT ON players FOR EACH ROW WHEN (NOT NEW.is_bot) EXECUTE FUNCTION e2e_epic();`);   // opt-in: every new profile owns Epic cards (card-prize test)
+if (process.env.E2E_ARENA) await db.exec(`UPDATE cards SET status='published', in_draw=true WHERE support IS NULL AND (card_type IN ('spell','trap') OR (card_type='character' AND level=15))`);   // opt-in: ลานประลอง needs published cards
 const handler = makeHandler(svc), port = Number(process.env.PORT ?? 8791);
 // Phones held upright get the "rotate your phone" cover (2026-12-21), which would swallow every click of the portrait e2e scripts.
 // The game has a "use portrait for now" choice; choose it for them here. Set E2E_ROTATE=1 to test the cover itself.

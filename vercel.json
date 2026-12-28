@@ -56,6 +56,10 @@
       "destination": "/public/admin-bulk.js"
     },
     {
+      "source": "/arena.js",
+      "destination": "/public/arena.js"
+    },
+    {
       "source": "/engine.js",
       "destination": "/public/engine.js"
     },
