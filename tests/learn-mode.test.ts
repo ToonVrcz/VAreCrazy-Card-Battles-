@@ -1,6 +1,6 @@
 /** Learn-as-you-play (owner 2026-12-28): a new player's bot games open one system at a time. */
 import { describe, expect, it } from 'vitest';
-import { LAST_STAGE, PARTNERS, learnCfg, learnDeck, learnFoeLp, learnNew, placePartner } from '../src/engine/learn';
+import { partnerChoices, LAST_STAGE, PARTNERS, learnCfg, learnDeck, learnFoeLp, learnNew, placePartner } from '../src/engine/learn';
 import { createGame, act } from '../src/engine/game';
 import { botPick } from '../src/engine/bot';
 import { DEFAULT_CONFIG } from '../src/engine/config';
@@ -69,6 +69,21 @@ describe('learn mode', () => {
       let n = 0, x = g;
       while (x.winner === null && n++ < 3000) x = act(x, botPick(x, 'normal'));
       expect(x.winner).not.toBeNull();
+    }
+  });
+});
+
+describe('starting partner: every Lv.15 character (owner 2026-12-28)', () => {
+  it('lists them all, the three story characters first', () => {
+    const ids = partnerChoices(D), all = D.filter(c => c.type === 'character' && c.level === 15).map(c => c.id);
+    expect(ids.slice(0, 3)).toEqual(PARTNERS);
+    expect([...ids].sort()).toEqual([...all].sort());
+  });
+  it('any of them is in the learn deck and the opening hand', () => {
+    for (const id of partnerChoices(D)) {
+      const g = createGame([deck(1, id), deck(1, PARTNERS[0], 3)], 5, 0, { cfg: learnCfg(1) });
+      placePartner(g, id);
+      expect(g.players[0].hand.some(c => c.id === id)).toBe(true);
     }
   });
 });

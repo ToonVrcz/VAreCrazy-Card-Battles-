@@ -2061,13 +2061,13 @@ function splash(go){const m=$('#md');m.className='on splash';m.innerHTML='<div c
 setInterval(()=>{try{const d=document.body,n=G&&G.lrn&&d.classList.contains('ingame')?G.lrn:0;if(n)d.dataset.lrn=n;else delete d.dataset.lrn}catch(e){}},250);
 const LRK='vcz_learn',lrn=()=>{try{return JSON.parse(localStorage.getItem(LRK))||null}catch(e){return null}},lrnSet=v=>{try{localStorage.setItem(LRK,JSON.stringify(v))}catch(e){}},lrnStage=()=>{const l=lrn();return l&&l.stage>=1&&l.stage<=VCZE.learn.LAST_STAGE&&!/[?&](beta|test)=/.test(location.search)?l.stage:0};
 let WPICK='';
-function welcome(){if(bgN()>0||+ME.matches>0)return guide(0);const L=VCZE.learn,ids=L.PARTNERS.filter(id=>BY[id]);if(!ids.includes(WPICK))WPICK=ids[0];$('#md').className='on gdv';
- $('#md').innerHTML=`<div class="box gdb wel" style="text-align:center"><img class="gdl" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle"><h3>เลือกคู่หูของคุณ</h3><div class="wpk">${ids.map(id=>`<button class="wpc" data-w="${esc(id)}" aria-pressed="${id===WPICK}"><img src="${esc(BY[id].img)}" alt=""><b>${esc(BY[id].chainName||BY[id].name)}</b></button>`).join('')}</div><div class="wga"><button class="g" id="wpl">▶ เล่นเลย</button><button id="gtu">📖 สอนเล่น (≈3 นาที)</button><button class="r" id="gsk">ไว้ทีหลัง</button></div></div>`;
+function welcome(){if(bgN()>0||+ME.matches>0)return guide(0);const L=VCZE.learn,ids=L.partnerChoices(DEFS);if(!ids.includes(WPICK))WPICK=ids[0];$('#md').className='on gdv';
+ $('#md').innerHTML=`<div class="box gdb wel" style="text-align:center"><img class="gdl" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle"><h3>เลือกคู่หูของคุณ</h3><div class="wpk">${ids.map(id=>`<button class="wpc" data-w="${esc(id)}" aria-pressed="${id===WPICK}"><img src="${esc(BY[id].img)}" alt="" loading="lazy"><b>${esc(BY[id].chainName||BY[id].name)}</b></button>`).join('')}</div><div class="wga"><button class="g" id="wpl">▶ เล่นเลย</button><button id="gtu">📖 สอนเล่น (≈3 นาที)</button><button class="r" id="gsk">ไว้ทีหลัง</button></div></div>`;
  const done=()=>{guideDone();lrnSet({stage:1,partner:WPICK})};
  $('#md').querySelectorAll('[data-w]').forEach(el=>el.onclick=()=>{WPICK=el.dataset.w;$('#md').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',String(x===el)))});
  $('#wpl').onclick=()=>{done();closeM();start()};$('#gtu').onclick=()=>{done();TUT.begin()};$('#gsk').onclick=()=>{done();lobby('')}}
 /* A learn game: the same bot game, with only the systems of this stage. */
-function startLearn(stage){const L=VCZE.learn,l=lrn(),me=L.PARTNERS.includes(l.partner)?l.partner:L.PARTNERS[0],foe=L.PARTNERS[Math.floor(Math.random()*L.PARTNERS.length)],last=stage>=L.LAST_STAGE,
+function startLearn(stage){const L=VCZE.learn,l=lrn(),me=L.partnerChoices(DEFS).includes(l.partner)?l.partner:L.PARTNERS[0],foe=L.PARTNERS[Math.floor(Math.random()*L.PARTNERS.length)],last=stage>=L.LAST_STAGE,
  mm=L.learnDeck(DEFS,me,stage,Math.random,PAIRS),bm=L.learnDeck(DEFS,foe,stage,Math.random,PAIRS),first=stage===1?0:Math.random()<.5?0:1;
  GLV='easy';G=E.createGame([mm,bm],Date.now()%1e9,first,{storyLinks:last?VCZE.story:[],fusionPairs:PAIRS,interactive:true,manualSkill:last,cfg:L.learnCfg(stage,BOTCFG||undefined),extras:last?[formsOf(chainsOf(mm),false),formsOf(chainsOf(bm),false)]:[[],[]]});
  L.placePartner(G,me);if(L.learnFoeLp(stage))G.players[1].lp=L.learnFoeLp(stage);G.lrn=stage;bgBump();trkStart('bot',stage===1);HINT.arm(G,stage===1?'start':'later');mode=null;sel=null;snap=take();render();drive();
@@ -3770,6 +3770,10 @@ body:not(.arenaon) [data-arena]{display:none!important}
 .cgrid [data-cd]{position:relative}.arlk{position:absolute;left:2px;right:2px;bottom:2px;background:#000c;color:#ffe9a8;font-size:10px;font-style:normal;text-align:center;border-radius:4px;padding:2px;pointer-events:none}
 @media(orientation:landscape){#ptn{left:19.5%;top:24%}}
 @media(orientation:portrait){#ptn img{width:44px;height:44px}#ultb{min-height:36px}#ultb small{display:none}}
+/* partner choice: every Lv.15 character, in a scrolling grid (owner 2026-12-28) */
+.wel .wpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:max(130px,calc(100dvh - 540px));overflow-y:auto;touch-action:pan-y;padding:4px}
+.wel .wpc{min-width:0;padding:4px}.wel .wpc img{width:100%;height:auto;aspect-ratio:1}.wel .wpc b{font-size:12px;overflow-wrap:anywhere;line-height:1.2}
+@media(orientation:landscape) and (max-height:560px){.wel .wpk{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));max-height:calc(100dvh - 190px)}.wel .wpc img{height:auto;aspect-ratio:1}.gdb.wel{width:min(720px,96vw)}}
 </style>
 <script src="/arena.js"></script>
 <script>(function(){try{if(localStorage.getItem('vcz_portrait')==='1')document.body.classList.add('vcz-pt')}catch(e){}var b=document.getElementById('rotx');if(b)b.onclick=function(){document.body.classList.add('vcz-pt');try{localStorage.setItem('vcz_portrait','1')}catch(e){}};function lk(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}document.addEventListener('click',lk,{once:true})})()</script>

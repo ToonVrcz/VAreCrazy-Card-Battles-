@@ -5,8 +5,14 @@ import type { CardDef, FusionPair, Game } from './game';
 import { DEFAULT_CONFIG, type GameConfig } from './config';
 
 export const LAST_STAGE = 5;
-/** Partner choices: Lv.15 characters with an automatic, easy ability and a Lv.40 form for the last game. */
+/** The story characters: shown first in the partner choice, and the only opponents of a learn game (automatic, easy abilities, Lv.40 forms). */
 export const PARTNERS = ['FOLLOW-YOU-015', 'LALAPING-015', 'SATOSHI-015'];
+
+/** Every Lv.15 character can be the player's partner (owner 2026-12-28); the story characters come first. */
+export function partnerChoices(defs: CardDef[]): string[] {
+  const all = defs.filter(c => c.type === 'character' && c.level === 15).map(c => c.id);
+  return [...PARTNERS.filter(id => all.includes(id)), ...all.filter(id => !PARTNERS.includes(id))];
+}
 
 const NEW = ['', '', 'เวท', 'กับดัก', 'ธาตุ', 'วิวัฒนาการและ Fusion'];
 /** What the game of `stage` adds, for "next game opens ...". */

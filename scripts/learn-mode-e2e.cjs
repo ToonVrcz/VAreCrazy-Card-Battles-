@@ -14,9 +14,10 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if
       await p.addInitScript(() => { try { localStorage.setItem('vcz_anim', 'off'); localStorage.setItem('vcz_portrait', '1') } catch (e) {} });
       await p.goto(B + '/play'); await p.waitForTimeout(800);
       await p.waitForSelector('.wel', { timeout: 15000 });
-      ok(await p.locator('.wpc').count() === 3, name + ': welcome offers three partners');
+      const n = await p.locator('.wpc').count(); ok(n > 3, name + ': welcome offers every character (' + n + ')');
+      ok(await p.locator('.wpk').evaluate(e => { e.scrollTop = 1e6; const l = e.lastElementChild.getBoundingClientRect(), b = e.getBoundingClientRect(); const r = l.bottom <= b.bottom + 2; e.scrollTop = 0; return r; }), name + ': the list scrolls to the last one');
       const inView = async s => { const r = await p.locator(s).boundingBox(); return !!r && r.y >= 0 && r.y + r.height <= h + 1 && r.x >= 0 && r.x + r.width <= w + 1; };
-      ok(await inView('#wpl') && await inView('#gtu') && await inView('#gsk'), name + ': all three buttons fit the screen');
+      ok(await inView('#wpl') && await inView('#gtu') && await inView('#gsk') && await p.locator('#gsk').evaluate(b => { const x = b.getBoundingClientRect(); return b.closest('.gdb').contains(document.elementFromPoint(x.x + x.width / 2, x.bottom - 3)); }), name + ': all three buttons fit the screen');
       await p.screenshot({ path: `/tmp/learn-welcome-${name}.png` });
       await p.locator('.wpc').nth(1).click(); await p.click('#wpl'); await p.waitForTimeout(1200);
       const st = () => p.evaluate(() => ({ lrn: G.lrn, hand: G.players[0].hand.map(c => c.id), types: [...new Set([...G.players[0].hand, ...G.players[0].deck, ...G.players[1].hand, ...G.players[1].deck].map(c => c.type))], lp: G.players[1].lp, el: Object.keys(G.cfg.elements).length }));
