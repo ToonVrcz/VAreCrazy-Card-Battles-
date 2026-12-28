@@ -32,6 +32,19 @@ export class Features {
     return { enabled: b.enabled };
   }
   async adventureStatus(u: any) { if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users'); return { enabled: await this.on('adventure') }; }
+  async setArena(u: any, b: { enabled?: unknown }) {
+    if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');
+    if (typeof b.enabled !== 'boolean') throw new AppError(422, 'enabled ต้องเป็น true/false');
+    await this.db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('arena', $1) ON CONFLICT (key) DO UPDATE SET enabled=$1, updated_at=now()`, [b.enabled]);
+    await this.svc.audit(u, 'feature.arena', 'arena', { enabled: b.enabled }, 'feature');
+    return { enabled: b.enabled };
+  }
+  /** Switch state plus the bot games started today and in the last 30 days (each one costs server calls). */
+  async arenaStatus(u: any) {
+    if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');
+    const r = (await this.db.query<any>(`SELECT COALESCE(sum(games) FILTER (WHERE day = (now() AT TIME ZONE 'Asia/Bangkok')::date),0)::int today, COALESCE(sum(games),0)::int AS "month" FROM arena_daily WHERE day > (now() AT TIME ZONE 'Asia/Bangkok')::date - 30`)).rows[0];
+    return { enabled: await this.on('arena'), today: r.today, month: r.month };
+  }
   async setSeasonRewards(u: any, b: { enabled?: unknown }) {
     if (!can(u, 'users')) throw new AppError(403, 'ไม่มีสิทธิ์: users');
     if (typeof b.enabled !== 'boolean') throw new AppError(422, 'enabled ต้องเป็น true/false');

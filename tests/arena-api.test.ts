@@ -109,6 +109,13 @@ describe('arena API', () => {
     expect(d2.data.view.arena.result.card.refund).toBeLessThanOrEqual(5);
     expect(await pts()).toBeLessThanOrEqual(p0 + 5);
   });
+  it('counts the bot games of the day', async () => {
+    const n = async () => (await db.query<any>(`SELECT COALESCE(sum(games),0)::int n FROM arena_daily`)).rows[0].n;
+    const key = await newKey(), all = await lv15(), before = await n();
+    await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });
+    await call('POST', '/api/play/arena/battle', { key });
+    expect(await n()).toBe(before + 1);
+  });
   it('leaving a battle gives no card', async () => {
     const key = await newKey(), all = await lv15();
     await call('POST', '/api/play/arena/start', { key, body: { partner: all[0] } });

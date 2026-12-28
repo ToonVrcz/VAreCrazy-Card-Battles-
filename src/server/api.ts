@@ -173,6 +173,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/admin/story' && m === 'PUT') return send(res, 200, await new Features(svc).setStory(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/adventure' && m === 'GET') return send(res, 200, await new Features(svc).adventureStatus(u));
       if (path === '/api/admin/adventure' && m === 'PUT') return send(res, 200, await new Features(svc).setAdventure(u, JSON.parse((await body(req)).toString() || '{}')));
+      if (path === '/api/admin/arena' && m === 'GET') return send(res, 200, await new Features(svc).arenaStatus(u));
+      if (path === '/api/admin/arena' && m === 'PUT') return send(res, 200, await new Features(svc).setArena(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/season-rewards' && m === 'GET') return send(res, 200, await new Features(svc).seasonRewardsStatus(u));
       if (path === '/api/admin/season-rewards' && m === 'PUT') return send(res, 200, await new Features(svc).setSeasonRewards(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);

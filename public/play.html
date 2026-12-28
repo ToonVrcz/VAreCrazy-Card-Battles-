@@ -1812,7 +1812,8 @@ new MutationObserver(()=>{const m=$('#md');if(!(ON&&ON.live&&G&&G.winner===null)
    against the monthly quota of the server plan. Close to the end of the turn time the normal pace is back. */
 function pollGap(o,g,hidden,now){if(!o||!o.live||!g){if(!g||g.winner===null||g.winner===undefined)return 1500;o.endAt??=now;return now-o.endAt>120000?30000:3000}/* a result screen left open: the rematch offer is long over */
  const mine=!o.spec&&(g.pending?g.pending.responder:g.active)===0,left=o.deadline?o.deadline-(now+(o.skew||0)):Infinity;
- return left<3000?1500:(mine?4500:2000)*(hidden?2:1)}
+ /* arena: the server bot answers inside my own action, so polling only watches the turn clock */
+ return left<3000?1500:(o.arena?12000:mine?4500:2000)*(hidden?2:1)}
 function pollTick(){if(ON&&Date.now()-(ON.pAt||0)>=pollGap(ON,G,document.hidden,Date.now())-60)pollNow()}
 function startPoll(){if(ON&&!ON.spec)trkStart('online',false);clearInterval(poll);pollNow();poll=setInterval(pollTick,500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON)pollNow()});

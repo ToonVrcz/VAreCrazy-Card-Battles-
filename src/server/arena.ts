@@ -87,6 +87,7 @@ export class Arena {
     const chars = team(allChars.filter(c => c.id !== row.partner && (row.all_unlocked || mine.has(c.id))));
     let support = shuffle(expand(mine).filter(id => type.has(id) && type.get(id) !== 'character'));
     if (row.all_unlocked && !support.length) support = shuffle(arenaPick(allSupport, 24, luck, ARENA_MAX.support));
+    await this.db.query(`INSERT INTO arena_daily(day, games) VALUES ((now() AT TIME ZONE 'Asia/Bangkok')::date, 1) ON CONFLICT (day) DO UPDATE SET games=arena_daily.games+1`);
     return new Rooms(this.svc).createArena({ pid, mine: this.deckOf(chars, support), bot: this.deckOf(team(allChars), shuffle(arenaPick(allSupport, 18, luck, ARENA_MAX.support))), meta: { partner: row.partner } });
   }
   /** About 22 characters and the rest support; when one side runs short the other fills up (characters may then repeat up to 3 times). */
