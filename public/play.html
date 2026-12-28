@@ -759,7 +759,7 @@ body:not(.advon) [data-adv]{display:none!important}
 .adv-cardimg{width:100%;max-width:240px;border-radius:12px;border:3px solid #c9a24a}.adv-art.boss .adv-cardimg{box-shadow:0 0 30px #ff7a2d99}
 .adv-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
 .adv-pc{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#17110c;border:2px solid #c9a24a;border-radius:12px;padding:10px;color:#f1e6c8;cursor:pointer;font:inherit}.adv-pc p{font-size:13px;margin:4px 0 0;color:#cdbf9a}.adv-pc:hover,.adv-pc:focus-visible{box-shadow:0 0 18px #f3d584aa}
-.adv-body{height:190px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px}
+.adv-pc{padding:0 0 10px;overflow:hidden}.adv-pc b{margin-top:4px}.adv-pc p{padding:0 8px}.adv-body{width:100%;aspect-ratio:2/3;max-height:58vh;object-fit:cover;object-position:top;background:#fff}
 .adv-bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}.adv-bc{text-align:center}.adv-bc img{width:100%;border-radius:10px;border:2px solid #c9a24a}.adv-bc:not(.got) img{filter:brightness(0) opacity(.7)}.adv-bc small{display:block;color:#cdbf9a}
 @media(max-width:800px){.adv-lay{grid-template-columns:1fr}.adv-map{min-height:380px}.adv-det{grid-template-columns:1fr}.adv-face{width:68px;height:68px}}
 
@@ -786,7 +786,7 @@ body:not(.advon) [data-adv]{display:none!important}
 #stv.adv .stm-panel .stm-acts{margin:0;gap:6px}#stv.adv .stm-panel .stm-acts button{min-height:38px;padding:4px 14px;font-size:14px}
 #stv.adv .stm-panel .stm-note{font-size:11px;margin:0}
 #stv.adv .stm-h2{font-size:20px;margin:0 0 2px}#stv.adv .stm-sub{margin:0 0 4px;font-size:12px}
-#stv.adv .adv-pick{margin-top:4px;gap:8px;grid-template-columns:repeat(4,1fr)}#stv.adv .adv-pc{padding:6px;gap:2px}#stv.adv .adv-body{height:min(30vh,110px)}#stv.adv .adv-pc p{font-size:11px;margin:2px 0 0}
+#stv.adv .adv-pick{margin-top:4px;gap:8px;grid-template-columns:repeat(4,1fr)}#stv.adv .adv-pc{padding:0 0 6px;gap:1px}#stv.adv .adv-body{aspect-ratio:auto;height:max(130px,calc(100vh - 205px))}#stv.adv .adv-pc p{font-size:11px;margin:2px 0 0}
 #stv.adv .adv-bk{margin-top:4px;gap:8px;grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
 }
 
@@ -3653,7 +3653,7 @@ function advBubble(g,key,face){const w=stE('div','adv-say');w.append(advFace(g,f
 function advGuidePick(){
  const r=stRoot('page m adv'),bar=stE('div','stm-bar');bar.append(stBtn('‹',()=>{stClose();lobby()},'stm-bk'),stE('div','stm-crumb','ADVENTURE'));r.append(bar);
  const m=stE('main','stm-main');m.append(stE('h2','stm-h2','เลือกไกด์ของคุณ'),stE('p','stm-sub','ไกด์เปลี่ยนแค่คำพูดและหน้าตา ไม่มีโบนัสต่อสู้หรือรางวัลต่างกัน'));
- const g=stE('div','adv-pick');['toon','nu','add','ball'].forEach(k=>{const c=stE('button','adv-pc');const im=stE('img','adv-body');im.alt='';im.draggable=false;im.src='/assets/adventure/guides/'+k+'-body-front.webp?v=1';im.onerror=()=>im.remove();
+ const g=stE('div','adv-pick');['toon','nu','add','ball'].forEach(k=>{const c=stE('button','adv-pc');const im=stE('img','adv-body');im.alt='';im.draggable=false;im.src='/assets/adventure/guides/'+k+'-body-front.webp?v=2';im.onerror=()=>im.remove();
   c.append(im,stE('b','',ADV_G[k][0]),stE('small','',ADV_G[k][1]),stE('p','',ADV_L[k].pick));c.onclick=()=>{advSet(k);track('adventure_guide_picked',{guide:k});advHome()};g.append(c)});
  m.append(g);r.append(m)}
 async function advHome(){
