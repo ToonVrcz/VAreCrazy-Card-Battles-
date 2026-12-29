@@ -3814,7 +3814,11 @@ body #md.on .box.arbox.arend{width:min(640px,90vw);max-width:min(640px,90vw)!imp
 /* still in the arena: what is closed stays on screen, greyed (owner 2026-12-29) */
 .arx img{filter:grayscale(1)!important;opacity:.45}
 /* Portrait lobby: the hero art is set in Admin and can carry its own logo, so the art is shown whole on top and the button, caption and bot levels sit under it (owner 2026-12-29). Locked bot levels are not drawn. */
-@media(orientation:portrait){.pvl .pvhero{padding-top:min(54vw,383px);background:linear-gradient(180deg,#0b041400 min(50vw,355px),#0b0414 min(58vw,412px)),var(--pvhero,url(/assets/lobby/pv-hero.jpg?v=1214)) center top/100% auto no-repeat,#0b0414}}
+@media(orientation:portrait){.pvl .pvhero{padding-top:min(54vw,383px);position:relative;isolation:isolate;overflow:hidden;background:#24103f}
+.pvl .pvhero::before{content:'';position:absolute;inset:-30px;background:var(--pvhero,url(/assets/lobby/pv-hero.jpg?v=1214)) center bottom/cover no-repeat;filter:blur(14px) brightness(.8) saturate(1.35);z-index:-1}
+.pvl .pvhero::after{content:'';position:absolute;left:0;right:0;top:0;height:min(58vw,412px);background:var(--pvhero,url(/assets/lobby/pv-hero.jpg?v=1214)) center top/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 80%,#0000);mask-image:linear-gradient(#000 80%,#0000);pointer-events:none}
+.pvl .pvhero .blv{background:#3a166399}
+body:not(.ingame) #md.on.pvn.pvl{background:linear-gradient(180deg,#2a1150,#3a1663 55%,#24103f)}}
 body.arenalock .pvhero .blv{display:none}
 body.arenalock :is(#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv){filter:grayscale(1);opacity:.4}
 .ardh{display:flex;align-items:center;gap:10px;justify-content:center;text-align:left}.ardh img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #c9a44c}
