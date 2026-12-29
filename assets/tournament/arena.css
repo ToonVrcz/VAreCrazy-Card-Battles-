@@ -77,7 +77,7 @@
 #tnv .ta-p.w{background:linear-gradient(90deg,#7a5410cc,#4a3208aa);color:#fff3c4;font-weight:700}#tnv .ta-p.w .sc{color:var(--ta-gold)}
 #tnv .ta-p.l,#tnv .ta-p.tbd{opacity:.6}
 #tnv .ta-mst{font-size:12px;color:var(--ta-muted);text-align:center}
-#tnv .ta-watch{display:block;width:100%;min-height:36px;margin-top:3px;border-radius:8px;border:1px solid var(--ta-live);background:linear-gradient(#c0223c,#7a1020);color:#fff;font:inherit;font-size:13px;font-weight:700}
+#tnv .ta-watch{display:block;width:100%;min-height:36px;margin-top:3px;border-radius:8px;border:1px solid var(--ta-live);background:linear-gradient(#4a2478,#1f0c3a);color:#ffe9a8;font:inherit;font-size:13px;font-weight:700}
 #tnv .ta-champ{text-align:center;margin-bottom:var(--ta-gap)}
 #tnv .ta-champ i{display:block;font-style:normal;font-size:46px;line-height:1.1;filter:drop-shadow(0 0 14px #ffc94d)}
 #tnv .ta-champ b{display:block;font-size:15px;color:var(--ta-gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
