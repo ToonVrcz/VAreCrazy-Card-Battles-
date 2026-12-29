@@ -72,7 +72,7 @@ export class Campaign {
 
   /** Starts a duel of a story: seat 0 is the player (own deck, or the script's fixed deck for the opening duel), seat 1 the server bot with the script's enemy deck. */
   async startDuel(key: string | undefined, storyId: string, duelId: string, deck?: unknown, evo?: unknown, level?: unknown) {
-    const pid = await this.eco.resolveRequired(key);
+    const pid = await this.eco.resolveRequired(key); await this.eco.needWar(pid);
     const s = getScript(storyId); if (!s) throw new AppError(404, 'ไม่พบเรื่องนี้');
     const duel = s.duels.find(d => d.id === duelId); if (!duel) throw new AppError(404, 'ไม่พบการดวลนี้');
     const tier = storyId === 'adventure' ? 'easy' as const : storyLevel(level), d0 = await new StoryDecks(this.svc).override(duel);

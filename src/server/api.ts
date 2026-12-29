@@ -29,9 +29,11 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
   try {
     let a: RegExpMatchArray | null;
       const token = (req.headers.authorization ?? '').replace(/^Bearer /, ''), pkey = (req.headers['x-player-key'] as string | undefined) || undefined;
+      /** The caller's arena deck and partner, for a room with arena rules. */
+      const arenaSeat = async (deck: unknown) => { if (!(await new Features(svc).open('arena', req.headers['x-arena-preview']))) throw new AppError(404, 'ลานประลองยังไม่เปิด'); return new Arena(svc).seat(pkey, deck); };
       // Public online-play endpoints (players are identified by a secret room token, not an admin login)
       if (path === '/api/play/rooms/quick' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await new Rooms(svc).quick(b.deck, b.evo, pkey, callerOf(req.headers))); }
-      if (path === '/api/play/rooms' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Rooms(svc).create(b.deck, b.evo, pkey, { name: b.name, public: b.public, turnSec: b.turnSec, caller: callerOf(req.headers) })); }
+      if (path === '/api/play/rooms' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 201, await new Rooms(svc).create(b.deck, b.evo, pkey, { name: b.name, public: b.public, turnSec: b.turnSec, caller: callerOf(req.headers), ...(b.mode === 'arena' ? { arena: await arenaSeat(b.arenaDeck) } : {}) })); }
       if (path === '/api/play/rooms/public' && m === 'GET') return send(res, 200, await new Rooms(svc).listPublic());
       // Guest profile, wallet and shop (Lv.40/70 cards)
       if (path === '/api/play/profile' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); const c = callerOf(req.headers); return send(res, 201, await new Economy(svc).createProfile(b.name, c.client || undefined, c.peer || undefined)); }
@@ -112,7 +114,7 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/shop/buy' && m === 'POST') return send(res, 200, await new Economy(svc).buy(pkey, JSON.parse((await body(req)).toString() || '{}').cardId));
       if ((a = path.match(/^\/api\/play\/rooms\/([A-Za-z0-9]{5})(?:\/(join|act|leave|ready|start|kick|spectate|emote|rematch))?$/))) {
         const rooms = new Rooms(svc);
-        if (a[2] === 'join' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await rooms.join(a[1], b.deck, b.evo, pkey)); }
+        if (a[2] === 'join' && m === 'POST') { const b = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, await rooms.join(a[1], b.deck, b.evo, pkey, (await rooms.modeOf(a[1])) === 'arena' ? await arenaSeat(b.arenaDeck) : undefined)); }
         if (a[2] === 'ready' && m === 'POST') return send(res, 200, await rooms.ready(a[1], token, JSON.parse((await body(req)).toString() || '{}').ready));
         if (a[2] === 'start' && m === 'POST') return send(res, 200, await rooms.start(a[1], token));
         if (a[2] === 'kick' && m === 'POST') return send(res, 200, await rooms.kick(a[1], token, JSON.parse((await body(req)).toString() || '{}').target));

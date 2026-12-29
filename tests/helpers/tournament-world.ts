@@ -18,6 +18,7 @@ export async function tournamentWorld(n: number) {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   const pool = seedPool(), deck = legalDeck(pool);
   const forms = [...pool.values()].filter(c => c.type === 'character' && (c.level ?? 0) > 15);
   const eco = new Economy(svc), players: { key: string; id: string; name: string }[] = [];

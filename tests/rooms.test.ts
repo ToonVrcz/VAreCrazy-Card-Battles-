@@ -14,6 +14,7 @@ async function world() {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const u = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) { const r = await svc.importCards(u, load(f)); expect(r.errors).toEqual([]); }
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   return { db, svc, rooms: new Rooms(svc) };
 }
 const code5 = /^[A-Z0-9]{5}$/;

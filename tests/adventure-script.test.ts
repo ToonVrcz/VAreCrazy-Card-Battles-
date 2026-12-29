@@ -32,6 +32,7 @@ describe('Adventure is always easy', () => {
     await svc.createUser('a@x.com', 'password123', 'super_admin');
     const admin = (await svc.login('a@x.com', 'password123')).user;
     for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, JSON.parse(rf2(`db/seed/${f}`, 'utf8')));
+    await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
     const eco = new Eco2(svc), p = await eco.createProfile(), camp = new Camp2(svc);
     const r = await camp.startDuel(p.key, 'adventure', 'a1-03', ld2(sp2()), undefined, 'hard');
     const row = (await db.query(`SELECT meta FROM play_rooms WHERE code=$1`, [r.code])).rows[0];

@@ -15,6 +15,7 @@ beforeAll(async () => {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   await db.query(`UPDATE cards SET status='published', in_draw=true WHERE card_type IN ('spell','trap') OR (card_type='character' AND level=15)`);
   legacyKey = (await new Economy(svc).createProfile()).key;       // made while the mode was still off
   await new Features(svc).setArena(admin, { enabled: true });
@@ -53,6 +54,8 @@ describe('one inventory (owner 2026-12-29)', () => {
     const inv = (await me(key)).inventory as Record<string, number>;
     const mine = Object.entries(inv).flatMap(([id, n]) => Array(n).fill(id));
     expect(mine).toHaveLength(40);
+    expect((await call('POST', '/api/play/rooms', key, { deck: mine })).status).toBe(403);   // full-rules PvP waits for the exam (owner 2026-12-29)
+    await call('POST', '/api/play/arena/ready', key);
     expect((await call('POST', '/api/play/rooms', key, { deck: mine })).status).toBe(201);
     const not = all.find(id => !inv[id])!;
     const bad = await call('POST', '/api/play/rooms', key, { deck: [not, ...mine.slice(1)] });

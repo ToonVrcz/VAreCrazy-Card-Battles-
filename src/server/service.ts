@@ -1,3 +1,4 @@
+import { KEEP_PUBLISHED } from './live-cards.ts';
 import type { Caller } from './caller.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { scryptSync, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
@@ -391,6 +392,7 @@ export class CardService {
       if (dead.length) throw new AppError(422, `ส่งต่อไม่ได้: เอฟเฟกต์ ${dead.map(({ e, n }) => `#${n} "${String(e.description).slice(0, 30)}"`).join(', ')} ยังไม่ทำงานในเอนจิน (แก้ให้เป็นค่าที่ Registry รองรับ หรือลบออก)`);
     }
     try {
+      if (cur.status === 'published' && to === 'draft') await this.db.query(KEEP_PUBLISHED, [id]);   // the game keeps playing this version while the card is edited
       await this.db.query(`UPDATE cards SET status=$1 WHERE id=$2`, [to, id]);
     } catch (e: any) {
       throw new AppError(422, e.message.replace(/^.*PUBLISH_RULE: /, ''));

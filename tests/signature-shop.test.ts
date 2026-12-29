@@ -44,7 +44,8 @@ describe('migration 029 + seed + shop', () => {
     expect((await db.query<any>(`SELECT points FROM players`)).rows[0].points).toBe(before - 300);
   });
   it('the room pool carries support, and auto-built decks never include signature cards', async () => {
-    const { db, rooms } = await world(); const { pool, pairs } = await (rooms as any).loadPool();
+    const { db, rooms } = await world(); expect((await rooms.loadPool()).pool.some((c: any) => c.support)).toBe(false);   // never published = not in the game
+    await db.query(`UPDATE cards SET status='published'`); const { pool, pairs } = await (rooms as any).loadPool();
     const s = pool.filter((c: any) => c.support); expect(s.length).toBe(39); expect(s[0].support.ops.length).toBeGreaterThan(0);
     const d = buildDeck(pool, pairs); expect(d.some((c: any) => c.support)).toBe(false);
   });

@@ -82,7 +82,7 @@ export class Tournaments {
 
   /** A player opens a friendly room: no prizes, the host is already inside, everybody else registers and presses ready (= check-in with a deck); the host starts when it is full and all are ready. */
   async createFriendly(pkey: string, b: { name?: unknown; size?: unknown; maxLevel?: unknown; maxEvoCards?: unknown; banned?: unknown; prepSeconds?: unknown }): Promise<{ id: string }> {
-    const pid = await this.eco.resolveRequired(pkey);
+    const pid = await this.eco.resolveRequired(pkey); await this.eco.needWar(pid);
     const name = String(b.name ?? '').trim().replace(/\s+/g, ' ').slice(0, 40), size = Number(b.size);
     if (!name) throw new AppError(422, 'ต้องตั้งชื่อห้อง');
     if (!(TOURNAMENT_SIZES as readonly number[]).includes(size)) throw new AppError(422, `จำนวนผู้เล่นต้องเป็น ${TOURNAMENT_SIZES.join('/')}`);
@@ -245,7 +245,7 @@ export class Tournaments {
   }
 
   async register(pkey: string, id: string): Promise<{ ok: true }> {
-    const pid = await this.eco.resolveRequired(pkey);
+    const pid = await this.eco.resolveRequired(pkey); await this.eco.needWar(pid);
     return this.db.transaction(async (tx: Tx) => {
       const t = await this.lock(tx, id);
       if (t.status !== 'registration' && t.status !== 'checkin') throw new AppError(409, 'ตอนนี้ยังไม่เปิดรับสมัคร หรือปิดรับสมัครแล้ว');

@@ -16,6 +16,7 @@ async function world(all = false) {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   if (all) { for (const f of ['signature-cards', 'element-cards', 'signature-cards-b', 'counter-trap', 'draw-cards']) await db.exec(readFileSync(`db/seed/${f}.sql`, 'utf8')); await db.exec("UPDATE cards SET status='published' WHERE support IS NOT NULL"); }
   const p = await new Economy(svc).createProfile();
   const call = async (method: string, path: string, o: { key?: string; token?: string; body?: unknown; raw?: string } = {}) => {

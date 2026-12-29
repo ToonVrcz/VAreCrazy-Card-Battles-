@@ -17,6 +17,7 @@ async function world() {
   await svc.createUser('e@x.com', 'password123', 'card_editor');
   const admin = (await svc.login('a@x.com', 'password123')).user, editor = (await svc.login('e@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, JSON.parse(readFileSync(`db/seed/${f}`, 'utf8')));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   return { db, svc, admin, editor, eco: new Economy(svc), rooms: new Rooms(svc) };
 }
 type W = Awaited<ReturnType<typeof world>>;

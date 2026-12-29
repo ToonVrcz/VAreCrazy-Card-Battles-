@@ -1,3 +1,4 @@
+import { LIVE_CARDS } from './live-cards.ts';
 import { arenaUsable } from '../engine/arena-deck.ts';
 import { CAMPAIGN, POINTS_BY_LEVEL } from './campaign-rules.ts';
 // Guest player profiles, wallet (points + Vrcoin), card inventory and the shop for Lv.40/70 cards.
@@ -144,6 +145,15 @@ export class Economy {
     return (await db.query(`SELECT free_base OR is_bot OR beta AS f FROM players WHERE id=$1`, [playerId])).rows[0]?.f !== false;
   }
 
+  /** The war modes (full-rules PvP, Story, tournaments) open when the account passed the exam or said it is ready (owner 2026-12-29: checked here, not only on the screen).
+   *  Accounts from before the arena, beta testers and bots are always in. While the arena is on, playing without an account is no way around it. */
+  async needWar(playerId: string | null): Promise<void> {
+    const r = (await this.db.query(`SELECT EXISTS(SELECT 1 FROM feature_flags WHERE key='arena' AND enabled) AS on, (SELECT free_base OR war_ready OR is_bot OR beta FROM players WHERE id=$1) AS ok`, [playerId])).rows[0];
+    if (!r.on || r.ok) return;
+    if (!playerId) throw new AppError(401, 'ต้องมีโปรไฟล์ผู้เล่นก่อน ลองโหลดหน้าเกมใหม่');
+    throw new AppError(403, 'โหมดนี้ใช้กติกาสมรภูมิ ต้องสอบเข้าสมรภูมิก่อน หรือกด "ฉันพร้อมแล้ว" ในหน้าสอบ');
+  }
+
   /** Card ids an account still in the arena may draw (only what it can use there, owner 2026-12-29); null = no limit. */
   private async drawLimit(playerId: string, db: Db = this.db): Promise<Set<string> | null> {
     if (!(await db.query(`SELECT 1 FROM players WHERE id=$1 AND NOT free_base AND NOT war_ready AND NOT is_bot AND NOT beta`, [playerId])).rows[0]) return null;
@@ -271,11 +281,11 @@ export class Economy {
 
   async prices() { return (await this.db.query(`SELECT level, currency, price FROM shop_prices ORDER BY level`)).rows; }
 
-  /** Cards on sale: every non-archived character above Lv.15, with its price (null = not for sale yet) and how many the player owns. */
+  /** Cards on sale: every character above Lv.15 the game plays with (never a card that was not published yet), with its price (null = not for sale yet) and how many the player owns. */
   async shop(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
     const pr = new Map((await this.prices()).map((p: any) => [p.level, p]));
-    const rows = (await this.db.query(`SELECT character_id id, name, level, card_type, shop_price_points sp, (support IS NOT NULL OR card_type IN ('evolution','fusion')) sig FROM cards WHERE status<>'archived' AND ((card_type='character' AND level>15) OR ((support IS NOT NULL OR card_type IN ('evolution','fusion')) AND shop_price_points IS NOT NULL AND status='published')) ORDER BY sig, level, character_id`)).rows;
+    const rows = (await this.db.query(`SELECT character_id id, name, level, card_type, shop_price_points sp, (support IS NOT NULL OR card_type IN ('evolution','fusion')) sig FROM ${LIVE_CARDS} c WHERE ((card_type='character' AND level>15) OR ((support IS NOT NULL OR card_type IN ('evolution','fusion')) AND shop_price_points IS NOT NULL AND status='published')) ORDER BY sig, level, character_id`)).rows;
     return { items: rows.map((c: any) => { const p: any = c.sig ? { currency: 'points', price: c.sp } : pr.get(c.level); return { id: c.id, name: c.name, level: c.level, type: c.card_type, price: p ? { currency: p.currency, amount: p.price } : null, owned: inv.get(c.id) ?? 0, ...(c.card_type === 'evolution' || c.card_type === 'fusion' ? { cap: FREE_EXTRA } : {}) }; }), maxCopies: ECONOMY.maxCopies };
   }
 
@@ -283,7 +293,7 @@ export class Economy {
     const pid = await this.need(key);
     if (typeof cardId !== 'string') throw new AppError(400, 'ไม่ระบุการ์ด');
     return this.db.transaction(async (tx: Db) => {
-      const c = (await tx.query(`SELECT character_id id, name, level, shop_price_points sp, (support IS NOT NULL OR card_type IN ('evolution','fusion')) sig FROM cards WHERE character_id=$1 AND status<>'archived' AND ((card_type='character' AND level>15) OR ((support IS NOT NULL OR card_type IN ('evolution','fusion')) AND shop_price_points IS NOT NULL AND status='published'))`, [cardId])).rows[0];
+      const c = (await tx.query(`SELECT character_id id, name, level, shop_price_points sp, (support IS NOT NULL OR card_type IN ('evolution','fusion')) sig FROM ${LIVE_CARDS} c WHERE character_id=$1 AND ((card_type='character' AND level>15) OR ((support IS NOT NULL OR card_type IN ('evolution','fusion')) AND shop_price_points IS NOT NULL AND status='published'))`, [cardId])).rows[0];
       if (!c) throw new AppError(404, 'ไม่พบการ์ดนี้ในร้านค้า');
       const pr = c.sig ? { currency: 'points', price: c.sp } : (await tx.query(`SELECT currency, price FROM shop_prices WHERE level=$1`, [c.level])).rows[0];
       if (!pr) throw new AppError(409, `การ์ดเลเวล ${c.level} ยังไม่เปิดขาย`);
@@ -467,7 +477,7 @@ export class Economy {
   async ledger(key: string | undefined, limit = 50) {
     const id = await this.need(key), n = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 50));
     const rows = (await this.db.query(`SELECT l.id, l.kind, l.points, l.vrcoin, l.ref, l.created_at, c.name card FROM economy_ledger l
-      LEFT JOIN cards c ON l.kind='buy' AND c.character_id=l.ref WHERE l.player_id=$1 ORDER BY l.id DESC LIMIT $2`, [id, n])).rows;
+      LEFT JOIN cards c ON l.kind='buy' AND c.character_id=l.ref WHERE l.player_id=$1 AND l.kind<>'arena_pvp' ORDER BY l.id DESC LIMIT $2`, [id, n])).rows;
     return { items: rows.map((r: any) => ({ id: Number(r.id), kind: r.kind, points: r.points, vrcoin: r.vrcoin, card: r.card ?? null, at: r.created_at })) };
   }
 

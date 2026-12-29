@@ -1,3 +1,4 @@
+import { LIVE_CARDS } from './live-cards.ts';
 import { CardService, AppError, can } from './service.ts';
 import { Economy } from './economy.ts';
 import { validateDeck, validateFreeCopies, isForm, EVO_RULES } from '../engine/deck-view.ts';
@@ -12,7 +13,7 @@ export class SharedDecks {
   private get db() { return this.svc.db; }
 
   private async pool(): Promise<Map<string, CardDef>> {
-    const rows = (await this.db.query<any>(`SELECT c.character_id id, c.name, c.card_type type, c.level, ch.key chain FROM cards c LEFT JOIN evolution_chains ch ON ch.id=c.chain_id WHERE c.status<>'archived'`)).rows;
+    const rows = (await this.db.query<any>(`SELECT c.character_id id, c.name, c.card_type type, c.level, ch.key chain FROM ${LIVE_CARDS} c LEFT JOIN evolution_chains ch ON ch.id=c.chain_id`)).rows;
     return new Map(rows.map((r: any) => [r.id, { id: r.id, name: r.name, type: r.type, level: r.level ?? null, chain: r.chain ?? null, hp: null, atk: null, def: 0, element: null } as CardDef]));
   }
 

@@ -2,15 +2,15 @@
 // The only opponent with a reward is the server bot (a play_rooms row with meta.arena), so a win cannot be faked by the browser.
 import { randomInt } from 'node:crypto';
 import { AppError, type CardService } from './service.ts';
-import { Economy, DRAW_POOL_SQL, DUP_REFUND, weightedTier, DRAW_TIERS, type DrawTier } from './economy.ts';
-import { Rooms } from './rooms.ts';
+import { Economy, ECONOMY, DRAW_POOL_SQL, DUP_REFUND, weightedTier, DRAW_TIERS, type DrawTier } from './economy.ts';
+import { Rooms, type ArenaSeat } from './rooms.ts';
 import type { Game } from '../engine/game.ts';
 import { arenaPick, arenaDeckProblem, arenaUsable, ARENA_MAX } from '../engine/arena-deck.ts';
 type Db = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
 
 export const ARENA = { deck: 40, chars: 16, dupCapPerDay: 200, winPoints: 10, winCapPerDay: 100 } as const;
 const luck = () => randomInt(1e9) / 1e9;
-export interface ArenaResult { won: boolean; points?: number; card?: { id: string; name: string; tier: string; dup: boolean; refund: number } }
+export interface ArenaResult { won: boolean; points?: number; card?: { id: string; name: string; tier: string; dup: boolean; refund: number }; /** the winner had no draw left today */ capped?: boolean }
 export interface ArenaMeta { partner: string; pvp?: boolean; partners?: string[] }
 
 interface PoolCard { id: string; name: string; type: string; tier: string }
@@ -101,6 +101,11 @@ export class Arena {
     if (row.free_base && !support.length) support = shuffle(arenaPick(allSupport, 24, luck, ARENA_MAX.support));
     return { partner: row.partner as string, ids: this.deckOf(chars, support), pool };
   }
+  /** A seat for a player-made arena room (owner 2026-12-29): the same checks as the queue. */
+  async seat(key: string | undefined, deck?: unknown): Promise<ArenaSeat> {
+    const pid = await this.eco.resolveRequired(key), m = await this.deckFor(pid, deck);
+    return { pid, ids: m.ids, partner: m.partner };
+  }
   private async counted() { await this.db.query(`INSERT INTO arena_daily(day, games) VALUES ((now() AT TIME ZONE 'Asia/Bangkok')::date, 1) ON CONFLICT (day) DO UPDATE SET games=arena_daily.games+1`); }
   async battle(key: string | undefined, deck?: unknown) {
     const pid = await this.eco.resolveRequired(key), m = await this.deckFor(pid, deck);
@@ -137,8 +142,20 @@ export async function settleArena(tx: Db, profiles: (string | null)[], g: Game, 
   }
   // PvP: only the winner draws, and only from a real game (6 turns, like the normal match reward), so two accounts cannot farm it
   const w = g.winner as 0 | 1, out: ArenaResult[] = [{ won: w === 0 }, { won: w === 1 }];
-  if (profiles?.[w] && g.turn >= 6) out[w] = await prize(tx, profiles[w]!);
+  if (profiles?.[w] && profiles[1 - w] && g.turn >= 6) out[w] = (await pvpDrawLeft(tx, profiles[w]!, profiles[1 - w]!)) ? await prize(tx, profiles[w]!) : { won: true, capped: true };
   meta.arenaResults = out;
+}
+/** The same daily limits as war PvP (owner 2026-12-29): 10 paid wins a player, 3 between the same two players (Asia/Bangkok). Counts and books in one step:
+ *  each paid win is a ledger row of kind 'arena_pvp' whose ref is the loser (never shown to players). */
+async function pvpDrawLeft(tx: Db, winner: string, loser: string): Promise<boolean> {
+  const pair = [winner, loser].sort().join(':');
+  await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, ['arena-pair:' + pair]);
+  await tx.query(`SELECT 1 FROM players WHERE id=$1 FOR UPDATE`, [winner]);
+  const r = (await tx.query<any>(`SELECT count(*) FILTER (WHERE player_id=$1::uuid)::int mine, count(*) FILTER (WHERE (player_id=$1::uuid AND ref=$4) OR (player_id=$2::uuid AND ref=$3))::int pair
+    FROM economy_ledger WHERE kind='arena_pvp' AND player_id IN ($1::uuid,$2::uuid) AND (created_at AT TIME ZONE 'Asia/Bangkok')::date = (now() AT TIME ZONE 'Asia/Bangkok')::date`, [winner, loser, winner, loser])).rows[0];
+  if (r.mine >= ECONOMY.maxRewardedPerDay || r.pair >= ECONOMY.maxPairMatchesPerDay) return false;
+  await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1::uuid,'arena_pvp',0,0,$2)`, [winner, loser]);
+  return true;
 }
 /** Point for beating the arena bot (owner 2026-12-29: the only steady way a new account earns Point). Call after `prize`, which locks the player row. */
 async function winPoint(tx: Db, pid: string): Promise<number> {
