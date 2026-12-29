@@ -23,7 +23,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const bg = q => p.evaluate(q => getComputedStyle(document.querySelector(q)).backgroundImage, q), fit = tag === 'port' ? 'war-exam-wide' : 'war-exam-tall';
       ok(tag + ': the exam card carries the war picture, the arena card keeps its own', (await bg('.psh .arexam')).includes(fit) && (await bg('.psh .md-ar')).includes('arena-card'));
       await p.evaluate(() => { document.body.classList.add('storyon'); closeM(); return eventsPage(); }); await p.waitForSelector('.evfs [data-evgo="story"]');
-      const modes = ['story', 'pvp', 'bots', 'rank'], seen = [];
+      const modes = ['story', 'bots', 'rank'], seen = [];
       for (const k of modes) if (!(await grey(`.evfs [data-evgo="${k}"]`))) seen.push(k);
       ok(tag + ': the events page shows the closed modes greyed', seen.length === 0, seen.join());
       const leaked = [];
@@ -42,6 +42,12 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok(tag + ': arena, PvP, deck, shop and exam are offered, the skip button is not here', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex').count()) === 5 && (await p.locator('#arrd').count()) === 0);
       ok(tag + ': the exam button is seen without scrolling, above the modes', await p.evaluate(() => { const x = document.querySelector('#arex').getBoundingClientRect(), m = document.querySelector('.armodes').getBoundingClientRect(); return x.bottom <= innerHeight && x.top < m.top; }));
       ok(tag + ': the exam block on the arena page shows the war picture', (await p.evaluate(() => getComputedStyle(document.querySelector('.arwar')).backgroundImage)).includes('war-exam-wide'));
+      // drawn: Online PvP is open to a new player (owner 2026-12-29)
+      await p.evaluate(() => { closeM(); lobby(); }); await p.click(PB); await p.waitForSelector('.psh');
+      ok(tag + ': after drawing Online PvP is open, Story and bots stay closed', !(await grey('#pspvp')) && (await grey('#psbot')));
+      await p.click('#pspvp', { force: true }); await p.click('#psq', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
+      ok(tag + ': a new player can start a quick match with the cards they own', await p.evaluate(() => !!ON && !!ON.code), await p.evaluate(() => (document.querySelector('#md').innerText || '').slice(0, 120)));
+      await p.evaluate(async () => { try { await OA('/' + ON.code + '/leave', { method: 'POST' }); } catch (e) {} clearRoom(); closeM(); lobby(); }); await toArena(); await p.waitForSelector('#arpvp');
       await p.click('#ardk'); await p.waitForSelector('#arcnt'); await p.waitForTimeout(400); await shot('n2-deck');
       ok(tag + ': cards are visible without scrolling', await p.evaluate(() => { const c = document.querySelector('#dl .dcg img'); return c.getBoundingClientRect().top < innerHeight - 40; }), await p.evaluate(() => String(Math.round(document.querySelector('#dl .dcg img').getBoundingClientRect().top))));
       ok(tag + ': the war deck editor with the partner on top and a full deck', /^39\/39/.test(await p.innerText('#arcnt')) && (await p.locator('.ardh img').count()) === 1 && (await p.locator('#arsave').isEnabled()), await p.innerText('#arcnt'));
@@ -104,6 +110,21 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.evaluate(() => { closeM(); lobby(); }); await p.click(PB); await p.waitForSelector('.psh');
       ok(tag + ': and every mode is open again', !(await grey('#pspvp')) && !(await grey('#psbot')) && (await p.evaluate(() => !document.body.classList.contains('arenalock'))));
       await c.close();
+    }
+    {
+      const two = [];
+      for (let i = 0; i < 2; i++) {
+        const c = await br.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
+        const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push('pair: ' + e.message));
+        await p.goto(BASE + '/play'); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
+        await p.click('#pvb'); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); two.push(p);
+      }
+      for (const p of two) { await p.evaluate(() => { closeM(); return quickMatch(); }); await p.waitForTimeout(800); }
+      await two[1].click('#rrd'); await two[0].waitForSelector('#rst:not([disabled])', { timeout: 20000 }).catch(() => {}); await two[0].click('#rst');
+      for (const p of two) await p.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 25000 }).catch(() => {});
+      await two[0].waitForTimeout(3000);
+      const hands = await Promise.all(two.map(p => p.evaluate(() => document.querySelectorAll('#app .hand > *').length)));
+      ok('two new players are matched and start a game with their own cards', (await Promise.all(two.map(p => p.evaluate(() => document.body.classList.contains('ingame') && !!G && G.players[0].hand.length >= 5)))).every(Boolean), hands.join('/'));
     }
     ok('no JS errors', errs.length === 0, errs.join(' | ').slice(0, 400));
   } catch (e) { console.log('CRASH', e.message.slice(0, 500)); out.push(false); } finally { await br.close(); stop(); }

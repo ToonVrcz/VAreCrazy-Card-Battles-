@@ -30,8 +30,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const sh=b.closest('.psh');if(sh)sh.remove();examPage()});
 const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
-const CLOSED='#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv,[data-evgo="story"],[data-evgo="pvp"],[data-evgo="bots"],[data-evgo="rank"]';
-document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: กดปุ่มสอบเข้าสมรภูมิ');home()}},true);
+/* Online PvP opens to a new player as soon as they have their cards (owner 2026-12-29); the rest waits for the exam. */
+const PVP='#pspvp,#lq,#lc,#lrl,#ljo,[data-evgo="pvp"]';
+const CLOSED='#psbot,#psst,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv,[data-evgo="story"],[data-evgo="bots"],[data-evgo="rank"]';
+const shut=t=>t.closest(CLOSED)||(!document.body.classList.contains('arstarted')&&t.closest(PVP));
+document.addEventListener('click',e=>{if(locked()&&e.target.closest&&shut(e.target)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: กดปุ่มสอบเข้าสมรภูมิ');home()}},true);
 let state=null;
 async function load(title){
  page(head(title,'home')+'<p>กำลังโหลด…</p>');bindBack($('#md'));
@@ -42,7 +45,7 @@ async function home(){
  const s=await load('ลานประลอง');if(!s)return;
  if(!s.started)return first(s);
  const own=new Set(s.owned),lk=locked(),m=page(head('ลานประลอง','lobby')+
-  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด Story · PvP · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (บท ${lessonNow()}/${VCZE.exam.LESSONS.length})<small>เรียนการ์ดทีละประเภท แล้วชนะบอท</small></button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
+  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด Story · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (บท ${lessonNow()}/${VCZE.exam.LESSONS.length})<small>เรียนการ์ดทีละประเภท แล้วชนะบอท</small></button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
   <div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
   <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>${s.freeBase?'ชนะ = 10 Point (วันละไม่เกิน 100)':'ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)'}</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>ร้านค้า · ${s.price} Point ได้ 1 ใบ</small></button></div>
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
@@ -101,9 +104,9 @@ function first(s){
  const m=page(head('ลานประลอง','lobby')+
   `<button type="button" class="g arbig" id="arok">🎲 สุ่มคู่หูและการ์ด${s.freeBase?'':' 40 ใบ'}</button>
   <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
-  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ อยากเข้าสมรภูมิ (Story · PvP · Bot): สุ่มก่อน แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
+  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ สุ่มแล้วเล่น Online PvP ได้เลย · Story และ Bot ต้องสอบก่อน: สุ่ม แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
  bindBack(m);const ok=$('#arok');
- ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
+ ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});await refreshMe();reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
 
 function reveal(partner,cards){
  const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));
