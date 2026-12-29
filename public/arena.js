@@ -14,8 +14,37 @@ const ult=id=>E.ultEffect(card(id)),ultLine=id=>`<b>⚡ ท่าไม้ตา
 const ICN={damage:['💥','HP−'],heal:['💚','ฟื้น '],draw:['🃏','จั่ว '],protect:['🛡','กันเป้า'],atk:['⚔','ATK']};
 const short=id=>{const e=ult(id),v=ICN[e.kind]||ICN.atk;return`${v[0]} ${v[1]}${e.kind==='protect'?'':e.kind==='atk'?(e.amount<0?'−'+-e.amount:'+'+e.amount):e.amount}${e.kind==='draw'?' ใบ':' ทุกตัว'}`};
 function page(html){back=null;const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
-const head=(t,back)=>`<div class="arhd"><button type="button" class="arbk" data-back="${back}">‹ กลับ</button><h2>${t}</h2></div>`;
+const head=(t,back)=>`<div class="arhd"><button type="button" class="arbk" data-back="${back}">‹ กลับ</button><h2>${t}</h2>${t==='ลานประลอง'&&back==='lobby'?'<button type="button" class="mq" data-argd aria-label="วิธีเล่นลานประลอง">?</button>':''}</div>`;
 const bindBack=m=>m.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='lobby'?(closeM(),lobby()):home());
+
+/* ---- guides (player review 2026-12-29): every mode says why / how / what you get; the arena explains itself before the first fight ---- */
+let gdKey=null;
+function gdClose(){const e=$('#mgd');if(e)e.remove();if(gdKey){document.removeEventListener('keydown',gdKey,true);gdKey=null}}
+function gdOpen(title,body,foot){gdClose();const e=document.createElement('div');e.id='mgd';e.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="gdb">${body}</div>${foot}</div>`;
+ document.body.appendChild(e);gdKey=v=>{if(v.key==='Escape'){v.stopPropagation();gdClose()}};document.addEventListener('keydown',gdKey,true);const g=e.querySelector('.gdf .g');if(g)g.focus({preventScroll:true});return e}
+const row=(k,v)=>`<div class="gdr"><b>${k}</b><span>${v}</span></div>`;
+const MODES={
+ ar:()=>['ลานประลอง','โหมดเริ่มต้น กติกาง่าย จบในเกมเดียว เหมาะกับเล่นสนุกและเก็บการ์ด','ใช้ตัวละคร เวท และกับดัก ตีพลังชีวิต (LP) ของคู่ต่อสู้ให้หมด มีคู่หูยืนข้างสนามที่กดใช้ท่าไม้ตายได้เกมละ 1 ครั้ง',ME.freeBase===false?'ชนะบอท: สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100) · ชนะผู้เล่นในเกม 6 เทิร์นขึ้นไป: สุ่มตัวละคร 1 ใบ':'ชนะบอท: 10 Point (วันละไม่เกิน 100)'],
+ ex:()=>['สอบเข้าสมรภูมิ','เรียนการ์ดทุกประเภททีละบท ผ่านแล้วเปิด Story และ Bot','อ่านสั้นๆ แล้วลองสู้บอทง่ายด้วยเด็คที่เกมให้ยืม ใช้การ์ดของบทนั้นแล้วชนะ = ผ่าน มี '+VCZE.exam.LESSONS.length+' บท พร้อมแล้วจะข้ามก็ได้','เปิดโหมดที่ยังล็อกทั้งหมด'],
+ st:()=>['STORY MODE','เล่นตามเนื้อเรื่องของตัวละคร ค่อยๆ เจอคู่ต่อสู้ทีละคน','เลือกเรื่องและระดับ อ่านเนื้อเรื่อง แล้วสู้ด้วยเด็คของคุณเอง แพ้แล้วจัดเด็คใหม่และลองอีกได้','ชนะ: 10 / 20 / 35 Point ตามระดับ (วันละไม่เกิน 200) · จบทั้งเรื่อง: สุ่มการ์ด 1 ใบ'],
+ pvp:()=>['ONLINE PVP','สู้กับผู้เล่นจริงด้วยกติกาเต็ม และไต่อันดับประจำซีซัน','กด "จับคู่ด่วน" เพื่อหาคู่ทันที หรือสร้างห้องแล้วส่งรหัสให้เพื่อน ใช้เด็คของคุณเอง มีเวลา 90 วินาทีต่อเทิร์น','ชนะ 50 · แพ้ 10 Point เมื่อเล่น 6 เทิร์นขึ้นไป (วันละไม่เกิน 10 เกม) ยอมแพ้ไม่ได้ Point'],
+ bot:()=>['BOT BATTLE','ฝึกมือและลองเด็คใหม่ แพ้ก็ไม่เสียอะไร','เลือกระดับง่าย / กลาง / ยาก แล้วสู้ด้วยเด็คของคุณเอง กติกาเต็มเหมือน PvP','ไม่มีรางวัลประจำ (ชนะเกมแรกของบัญชีได้ 50 Point ครั้งเดียว)'],
+ dk:()=>['DECK','จัดชุดการ์ดที่จะพาไปสู้','เด็คหลักมี 40 ใบ ต้องมีตัวละคร Lv.15 อย่างน้อย 3 ใบ การ์ดซ้ำใส่ได้เท่าที่มี สูงสุด 3 ใบ ไม่อยากจัดเองกด "เติมให้ครบ"','ใช้ได้ทั้ง Story, PvP และ Bot ส่วนลานประลองมีเด็คแยก 39 ใบ + คู่หู']};
+function modeHelp(k){const m=MODES[k];if(!m)return;const [t,why,how,get]=m(),e=gdOpen(t,row('เล่นทำไม',esc(why))+row('เล่นยังไง',esc(how))+row(k==='dk'?'ใช้ที่ไหน':'ได้อะไร',esc(get)),`<div class="gdf">${k==='ar'?'<button type="button" data-gx="2">ดูวิธีเล่น</button>':''}<button type="button" class="g" data-gx="1">เข้าใจแล้ว</button></div>`);
+ e.onclick=v=>{const b=v.target.closest('[data-gx]');if(b&&b.dataset.gx==='2')arenaGuide();else if(b||v.target===e)gdClose()}}
+const GSEEN='vcz_arena_guide',seenG=()=>{try{return localStorage.getItem(GSEEN)==='1'}catch(e){return true}},markG=()=>{try{localStorage.setItem(GSEEN,'1')}catch(e){}};
+/* three short pages; `then` = start the fight afterwards (first time), both buttons lead there */
+function arenaGuide(then){
+ const pid=state&&state.partner,pages=[
+  ['1. ตี LP ให้หมดก่อน',()=>`<div class="gdl"><span>คุณ</span><i><u style="width:100%"></u></i>100</div><div class="gdl fo"><span>คู่ต่อสู้</span><i><u style="width:12%"></u></i>→ 0</div><p>ทั้งสองฝ่ายมี LP 100 ใครเหลือ 0 ก่อนแพ้</p><p>${ME.freeBase===false?'ชนะบอทได้สุ่มตัวละคร 1 ใบ + 10 Point':'ชนะบอทได้ 10 Point'}</p>`],
+  ['2. ในเทิร์นของคุณ',()=>`<ol><li><b>วางตัวละคร</b> เทิร์นละ 1 ตัว วางฟรี</li><li><b>ใช้เวท / หมอบกับดัก</b> เวทเห็นผลทันที กับดักรอทำงานตอนคู่ต่อสู้เล่น</li><li><b>โจมตี</b> สนามเขามีตัวละคร ตีตัวนั้น ถ้าว่าง ตี LP ได้ตรงๆ</li></ol><p>ความเสียหาย = ATK ของเรา − DEF ของเขา · คนเริ่มก่อนยังโจมตีไม่ได้ในเทิร์นแรก</p>`],
+  ['3. คู่หูช่วยได้ อย่าลืมกด!',()=>`<div class="gdp">${pid?`<img src="${esc(img(pid))}" alt="">`:''}<div><b>${pid?esc(nm(pid)):'คู่หูของคุณ'}</b>${pid?`<p>${ultLine(pid)}</p>`:''}</div></div><p>สะสมแต้มให้ครบ 5 แล้วกดปุ่ม <b>⚡</b> ใต้รูปคู่หู ใช้ได้เกมละ 1 ครั้ง</p><div class="gdc"><span>เราโจมตี <b>+1</b></span><span>ตัวละครเราตาย <b>+2</b></span></div>`]];
+ let i=0;const draw=()=>{const last=i===pages.length-1,e=gdOpen(pages[i][0],pages[i][1](),`<div class="gdt">${pages.map((x,n)=>`<i class="${n===i?'on':''}"></i>`).join('')}</div><div class="gdf"><button type="button" data-gx="0">${i?'‹ ก่อนหน้า':then?'ข้าม':'ปิด'}</button><button type="button" class="g" data-gx="1">${last?(then?'⚔ เริ่มสู้':'เข้าใจแล้ว'):'ถัดไป ›'}</button></div>`),
+  done=()=>{gdClose();markG();if(then)then()};
+  e.onclick=v=>{const b=v.target.closest('[data-gx]');if(!b)return;if(b.dataset.gx==='1'){if(last)done();else{i++;draw()}}else if(i){i--;draw()}else done()}};
+ draw()}
+const guided=f=>seenG()?f():arenaGuide(f);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mq],[data-argd]');if(!t)return;e.preventDefault();e.stopPropagation();if(t.dataset.mq)modeHelp(t.dataset.mq);else arenaGuide()},true);
 
 /* New accounts (no free base cards) live in the arena until they pass the training or say they are ready. */
 let flag=false;
@@ -52,8 +81,8 @@ async function home(){
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
  bindBack(m);$('#archg').onclick=()=>pick(s);
  m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));
- $('#argo').onclick=async e=>{e.currentTarget.disabled=true;await battle()};
- $('#arpvp').onclick=async e=>{e.currentTarget.disabled=true;await match()};
+ $('#argo').onclick=e=>{const b=e.currentTarget;guided(async()=>{b.disabled=true;await battle()})};
+ $('#arpvp').onclick=e=>{const b=e.currentTarget;guided(async()=>{b.disabled=true;await match()})};
  $('#ardk').onclick=()=>arenaDeck();$('#arsh').onclick=shopPacks;
  if(lk){$('#arex').onclick=()=>exam();
   $('#arac').onclick=()=>goTo('profile');
@@ -73,7 +102,7 @@ async function arenaDeck(){
  if(!s.started){home();return}
  const pool=poolOf(s),have=haveOf(s),size=VCZE.arena.ARENA_DECK,cap=id=>pool.has(id)?Math.max(0,Math.min(3,have(id))):0;
  const list=()=>[...pool.keys()].filter(id=>cap(id)>0);
- const ar={size,ok:c=>usable(c),cap,
+ const ar={size,partner:s.partner,ok:c=>usable(c),cap,
   head:(ids,el)=>{const bad=VCZE.arena.arenaDeckProblem(ids,pool,have);
    el.innerHTML=`<div class="ardh"><img src="${esc(img(s.partner))}" alt=""><div><b>คู่หู: ${esc(nm(s.partner))}</b><small>${esc(E.ultText(ult(s.partner)))}</small></div><button type="button" class="g" id="arsave">บันทึก</button><button type="button" id="archg">เปลี่ยน</button></div><div class="ardcnt" id="arcnt">${ids.length}/${size} ใบ + คู่หู 1</div>`;
    el.querySelector('#archg').onclick=()=>pick(s);const sv=el.querySelector('#arsave');sv.disabled=!!bad;sv.title=bad||'';sv.onclick=()=>ar.save(ids)},
@@ -146,15 +175,22 @@ function end(){
  $('#aragain').onclick=()=>{stLeave();pvp?match():battle()};$('#arhome').onclick=()=>{stLeave();home()};const lb=$('#arlob');if(lb)lb.onclick=()=>{stLeave();lobby()};
  m.querySelector('.arbox').classList.add('arend');if(c&&!c.dup)m.querySelector('.arget').classList.add('new')}
 
+/* a bubble beside the button, each once per browser: what it is (first battle), and when it can be pressed */
+let tipT=0;
+function tipOff(){clearTimeout(tipT);const e=$('#ultt');if(e)e.remove()}
+function tip(key,html,ms){try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
+ tipOff();const b=$('#ultb');if(!b)return;const r=b.getBoundingClientRect(),e=document.createElement('div');e.id='ultt';e.setAttribute('role','status');e.innerHTML=html;document.body.appendChild(e);
+ e.style.left=Math.max(6,Math.min(innerWidth-e.offsetWidth-6,r.right+8))+'px';e.style.top=Math.max(6,Math.min(innerHeight-e.offsetHeight-6,r.top))+'px';tipT=setTimeout(tipOff,ms)}
 /* partner badge in the battle */
 function hud(){
  const old=$('#ptn');if(old)old.remove();
- const p=G&&G.winner===null&&G.players[0].partner;if(!p||!document.body.classList.contains('ingame'))return;
+ const p=G&&G.winner===null&&G.players[0].partner;if(!p||!document.body.classList.contains('ingame')){tipOff();return}
  const ready=!p.used&&p.points>=5,my=G.active===0&&!G.pending&&ON&&!ON.spec,el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
- el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หู"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><div><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}</div>${ready&&my?`<button type="button" id="ultb">⚡ ใช้<small>ท่าไม้ตาย</small></button>`:''}`;
+ el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หู"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><div><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}</div>${p.used?'':`<button type="button" id="ultb" class="${ready&&my?'':'off'}" aria-label="ท่าไม้ตายคู่หู ${ready?'พร้อมใช้':`${+p.points} จาก 5 แต้ม`}">⚡ ${ready?(my?'ใช้':'รอ'):`${+p.points}/5`}<small>ท่าไม้ตาย</small></button>`}`;
  $('#app').appendChild(el);
  el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true);   // the partner's card: stats, ability and its ultimate
- const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(ON&&!ON.busy){b.disabled=true;sendAct({t:'ult'})}}}
+ const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(!ready||!my){toast(ready?'ท่าไม้ตายพร้อมแล้ว กดใช้ได้ในเทิร์นของคุณ':`ท่าไม้ตายต้องมี 5 แต้ม ตอนนี้ ${p.points} · โจมตี +1 · ตัวละครเราตาย +2`);return}if(ON&&!ON.busy){tipOff();b.disabled=true;sendAct({t:'ult'})}};
+ if(ready&&my)tip('vcz_ult_tip2','<b>⚡ ท่าไม้ตายพร้อมแล้ว!</b><br>กดปุ่มที่คู่หูได้เลย ใช้ได้เกมละ 1 ครั้ง',9000);else if(b&&my)tip('vcz_ult_tip1','<b>⚡ ท่าไม้ตายคู่หู</b><br>ครบ 5 แต้มแล้วกดปุ่มนี้',7000)}
 const _r=render;render=function(){const x=_r.apply(this,arguments);try{hud();if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
 
 /* collection: mark what cannot be used in this mode */

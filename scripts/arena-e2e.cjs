@@ -11,7 +11,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   try {
     for (const [tag, width, height, lb] of [['android', 890, 400, '#lb'], ['small', 667, 375, '.arlb'], ['land', 844, 390, '#lb'], ['port', 390, 844, '#pvb'], ['desk', 1280, 720, '#lb'], ['pc1366', 1366, 768, '#lb'], ['pc1920', 1920, 1080, '#lb']]) {
       const c = await br.newContext({ viewport: { width, height } });
-      await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
+      await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); localStorage.setItem('vcz_arena_guide', '1'); } catch (e) {} });
       const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
       const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}-${tag}.png` }); };
       await p.goto(BASE + '/play?arena=1'); await p.waitForSelector('#gsk'); await p.click('#gsk');   // a new browser always gets the welcome screen
