@@ -4,7 +4,7 @@
 let on=false;try{if(/[?&]arena=1\b/.test(location.search))localStorage.setItem('vcz_arena_on','1');on=localStorage.getItem('vcz_arena_on')==='1'}catch(e){}
 const H=on?{'x-arena-preview':'1'}:{},call=(p,method,body)=>API('/arena'+p,method?{method,body:JSON.stringify(body||{})}:{},H);
 const show=()=>document.body.classList.add('arenaon');
-if(on)show();API('/features').then(f=>{if(f&&f.arena)show()}).catch(()=>{});/* lock state is read again below, once /me is known */
+if(on)show();API('/features').then(f=>{if(f&&f.arena)show();window.arRooms=!!(f&&f.arenaRooms)}).catch(()=>{});/* lock state is read again below, once /me is known */
 
 const card=id=>BY[id]||{},nm=id=>card(id).chainName||card(id).name||id,img=id=>card(id).img||'';
 const usable=d=>!!d&&VCZE.arena.arenaUsable(d);
@@ -24,10 +24,10 @@ function gdOpen(title,body,foot){gdClose();const e=document.createElement('div')
  document.body.appendChild(e);gdKey=v=>{if(v.key==='Escape'){v.stopPropagation();gdClose()}};document.addEventListener('keydown',gdKey,true);const g=e.querySelector('.gdf .g');if(g)g.focus({preventScroll:true});return e}
 const row=(k,v)=>`<div class="gdr"><b>${k}</b><span>${v}</span></div>`;
 const MODES={
- ar:()=>['ลานประลอง','โหมดเริ่มต้น กติกาง่าย จบในเกมเดียว เหมาะกับเล่นสนุกและเก็บการ์ด','ใช้ตัวละคร เวท และกับดัก ตีพลังชีวิต (LP) ของคู่ต่อสู้ให้หมด มีคู่หูยืนข้างสนามที่กดใช้ท่าไม้ตายได้เกมละ 1 ครั้ง',ME.freeBase===false?'ชนะบอท: สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100) · ชนะผู้เล่นในเกม 6 เทิร์นขึ้นไป: สุ่มตัวละคร 1 ใบ':'ชนะบอท: 10 Point (วันละไม่เกิน 100)'],
- ex:()=>['สอบเข้าสมรภูมิ','เรียนการ์ดทุกประเภททีละบท ผ่านแล้วเปิด Story และ Bot','อ่านสั้นๆ แล้วลองสู้บอทง่ายด้วยเด็คที่เกมให้ยืม ใช้การ์ดของบทนั้นแล้วชนะ = ผ่าน มี '+VCZE.exam.LESSONS.length+' บท พร้อมแล้วจะข้ามก็ได้','เปิดโหมดที่ยังล็อกทั้งหมด'],
+ ar:()=>['ลานประลอง','โหมดเริ่มต้น กติกาง่าย จบในเกมเดียว เหมาะกับเล่นสนุกและเก็บการ์ด','ใช้ตัวละคร เวท และกับดัก ตีพลังชีวิต (LP) ของคู่ต่อสู้ให้หมด มีคู่หูยืนข้างสนามที่กดใช้ท่าไม้ตายได้เกมละ 1 ครั้ง',ME.freeBase===false?'ชนะบอท: สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100) · ชนะผู้เล่นในเกม 6 เทิร์นขึ้นไป: สุ่มตัวละคร 1 ใบ (วันละไม่เกิน 10 เกม)':'ชนะบอท: 10 Point (วันละไม่เกิน 100)'],
+ ex:()=>['สอบเข้าสมรภูมิ','เรียนการ์ดทุกประเภททีละบท ผ่านแล้วเปิด PvP สมรภูมิ Story และ Bot','อ่านสั้นๆ แล้วลองสู้บอทง่ายด้วยเด็คที่เกมให้ยืม ใช้การ์ดของบทนั้นแล้วชนะ = ผ่าน มี '+VCZE.exam.LESSONS.length+' บท พร้อมแล้วจะข้ามก็ได้','เปิดโหมดที่ยังล็อกทั้งหมด'],
  st:()=>['STORY MODE','เล่นตามเนื้อเรื่องของตัวละคร ค่อยๆ เจอคู่ต่อสู้ทีละคน','เลือกเรื่องและระดับ อ่านเนื้อเรื่อง แล้วสู้ด้วยเด็คของคุณเอง แพ้แล้วจัดเด็คใหม่และลองอีกได้','ชนะ: 10 / 20 / 35 Point ตามระดับ (วันละไม่เกิน 200) · จบทั้งเรื่อง: สุ่มการ์ด 1 ใบ'],
- pvp:()=>['ONLINE PVP','สู้กับผู้เล่นจริงด้วยกติกาเต็ม และไต่อันดับประจำซีซัน','กด "จับคู่ด่วน" เพื่อหาคู่ทันที หรือสร้างห้องแล้วส่งรหัสให้เพื่อน ใช้เด็คของคุณเอง มีเวลา 90 วินาทีต่อเทิร์น','ชนะ 50 · แพ้ 10 Point เมื่อเล่น 6 เทิร์นขึ้นไป (วันละไม่เกิน 10 เกม) ยอมแพ้ไม่ได้ Point'],
+ pvp:()=>['ONLINE PVP','สู้กับผู้เล่นจริง เลือกกติกาได้: ลานประลอง (ง่าย) หรือ สมรภูมิ (กติกาเต็ม และไต่อันดับประจำซีซัน)','เลือกกติกา แล้วกด "จับคู่ด่วน" เพื่อหาคู่ทันที หรือสร้างห้องแล้วส่งรหัสให้เพื่อน มีเวลา 90 วินาทีต่อเทิร์น','ลานประลอง: ชนะได้สุ่มตัวละคร 1 ใบ · สมรภูมิ: ชนะ 50 · แพ้ 10 Point เมื่อเล่น 6 เทิร์นขึ้นไป (วันละไม่เกิน 10 เกม) ยอมแพ้ไม่ได้ Point'],
  bot:()=>['BOT BATTLE','ฝึกมือและลองเด็คใหม่ แพ้ก็ไม่เสียอะไร','เลือกระดับง่าย / กลาง / ยาก แล้วสู้ด้วยเด็คของคุณเอง กติกาเต็มเหมือน PvP','ไม่มีรางวัลประจำ (ชนะเกมแรกของบัญชีได้ 50 Point ครั้งเดียว)'],
  dk:()=>['DECK','จัดชุดการ์ดที่จะพาไปสู้','เด็คหลักมี 40 ใบ ต้องมีตัวละคร Lv.15 อย่างน้อย 3 ใบ การ์ดซ้ำใส่ได้เท่าที่มี สูงสุด 3 ใบ ไม่อยากจัดเองกด "เติมให้ครบ"','ใช้ได้ทั้ง Story, PvP และ Bot ส่วนลานประลองมีเด็คแยก 39 ใบ + คู่หู']};
 function modeHelp(k){const m=MODES[k];if(!m)return;const [t,why,how,get]=m(),e=gdOpen(t,row('เล่นทำไม',esc(why))+row('เล่นยังไง',esc(how))+row(k==='dk'?'ใช้ที่ไหน':'ได้อะไร',esc(get)),`<div class="gdf">${k==='ar'?'<button type="button" data-gx="2">ดูวิธีเล่น</button>':''}<button type="button" class="g" data-gx="1">เข้าใจแล้ว</button></div>`);
@@ -63,8 +63,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const sh=b.closest('.psh');if(sh)sh.remove();examPage()});
 const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(flag&&ME.ok)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
-/* Online PvP opens to a new player as soon as they have their cards (owner 2026-12-29); the rest waits for the exam. */
-const PVP='#pspvp,#lq,#lc,#lrl,#ljo,[data-evgo="pvp"]';
+/* Online PvP with the arena rules opens to a new player as soon as they have their cards; war PvP and the rest wait for the exam (owner 2026-12-29). */
+const PVP='#pspvp,#lq,#lc,#lrl,#ljo,[data-evgo="pvp"]';   // the arena rules only: war PvP needs the exam (rulePick in play.html, and the server)
 const CLOSED='#psbot,#psst,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv,[data-evgo="story"],[data-evgo="bots"],[data-evgo="rank"]';
 const shut=t=>t.closest(CLOSED)||(!document.body.classList.contains('arstarted')&&t.closest(PVP));
 document.addEventListener('click',e=>{if(locked()&&e.target.closest&&shut(e.target)){e.preventDefault();e.stopPropagation();if(!document.body.classList.contains('arstarted')){toast('🔒 กด "ลานประลอง" เพื่อสุ่มการ์ดก่อน');return}const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: กดปุ่มสอบเข้าสมรภูมิ');home()}},true);
@@ -78,9 +78,9 @@ async function home(){
  const s=await load('ลานประลอง');if(!s)return;
  if(!s.started)return first(s);
  const own=new Set(s.owned),lk=locked(),m=page(head('ลานประลอง','lobby')+
-  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด Story · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (บท ${lessonNow()}/${VCZE.exam.LESSONS.length})<small>เรียนการ์ดทีละประเภท แล้วชนะบอท</small></button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
+  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด PvP สมรภูมิ · Story · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (บท ${lessonNow()}/${VCZE.exam.LESSONS.length})<small>เรียนการ์ดทีละประเภท แล้วชนะบอท</small></button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
   <div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
-  <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>${s.freeBase?'ชนะ = 10 Point (วันละไม่เกิน 100)':'ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)'}</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>ร้านค้า · ${s.price} Point ได้ 1 ใบ</small></button></div>
+  <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>${s.freeBase?'ชนะ = 10 Point (วันละไม่เกิน 100)':'ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)'}</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด (วันละไม่เกิน 10)</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>ร้านค้า · ${s.price} Point ได้ 1 ใบ</small></button></div>
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
  bindBack(m);$('#archg').onclick=()=>pick(s);
@@ -100,6 +100,10 @@ const haveOf=s=>{const n={};s.cards.forEach(id=>n[id]=(n[id]||0)+1);if(s.freeBas
  return id=>(n[id]||0)+(n['~'+id]||0)-(!s.freeBase&&id===s.partner?1:0)};
 const okDeck=(s,d)=>d&&!VCZE.arena.arenaDeckProblem(d,poolOf(s),haveOf(s))?d:null;
 const sendDeck=async()=>{const d=saved();if(!d)return{};const s=await call('');return okDeck(s,d)?{deck:d}:{}};
+/* for player-made rooms (play.html): the saved deck when it is legal, or {first:true} when the cards are not drawn yet */
+window.arDeck=async()=>{const s=await call('');if(!s.started)return{first:true};const d=okDeck(s,saved());return d?{deck:d}:{}};
+/* an invited player who has no cards yet draws them, then goes on to the room */
+let pend=null;window.arFirst=code=>{pend=code||null;toast('สุ่มการ์ดก่อน แล้วไปต่อได้เลย');home()};window.arMatch=()=>guided(()=>match());
 /* the war deck editor, with the partner on top and everything the arena cannot use greyed out */
 async function arenaDeck(){
  let s;try{s=await call('')}catch(e){toast(e.message);return}
@@ -137,7 +141,7 @@ function first(s){
  const m=page(head('ลานประลอง','lobby')+
   `<button type="button" class="g arbig" id="arok">🎲 สุ่มคู่หูและการ์ด${s.freeBase?'':' 40 ใบ'}</button>
   <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
-  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ สุ่มแล้วเล่น Online PvP ได้เลย · Story และ Bot ต้องสอบก่อน: สุ่ม แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
+  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ สุ่มแล้วเล่น PvP ลานประลองได้เลย · PvP สมรภูมิ Story และ Bot ต้องสอบก่อน: สุ่ม แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
  bindBack(m);const ok=$('#arok');
  if(s.freeBase){const c=document.createElement('button');c.type='button';c.id='archoose';c.className='arbig';c.textContent='👤 เลือกคู่หูเอง';ok.after(c);c.onclick=()=>choose(s)}
  ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});await refreshMe();reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
@@ -145,10 +149,10 @@ function first(s){
 function reveal(partner,cards){
  const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));
  const ids=[...n.keys()].sort((a,b)=>(card(a).type!=='character')-(card(b).type!=='character'));
- const m=page(`<button type="button" class="g arbig" id="arin">เข้าลานประลอง</button>
+ const m=page(`<button type="button" class="g arbig" id="arin">${pend?'ไปที่ห้องของเพื่อน':'เข้าลานประลอง'}</button>
   <div class="arget new"><small>คู่หูของคุณ</small><img src="${esc(img(partner))}" alt=""><b>${esc(nm(partner))}</b><span>${ultLine(partner)}</span></div>
   ${cards.length?`<h3>ได้การ์ด ${cards.length} ใบ</h3><div class="argrid">${ids.map(id=>tile(id).replace('</span>',n.get(id)>1?` ×${n.get(id)}</span>`:'</span>')).join('')}</div>`:''}`);
- m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));$('#arin').onclick=home}
+ m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));$('#arin').onclick=()=>{const c=pend;pend=null;if(c)joinRoom(c);else home()}}
 
 /* accounts from before the arena have every character, so they may name their partner (owner 2026-12-29). The server only
    draws at the start: draw, then put the chosen one in its place. */
@@ -185,10 +189,10 @@ let ended='';
 function end(){
  const res=ON.arena&&ON.arena.result;if(!res||ended===ON.code)return;ended=ON.code;
  const w=G.winner===0,c=res.card,pvp=!!ON.arena.pvp,m=page(`<h2>${w?'🎉 ชนะ!':'💀 แพ้'}</h2>
-  ${c?`<div class="arget"><img src="${esc(img(c.id))}" alt=""><b>${esc(nm(c.id)||c.name)}</b><span>${c.dup?(c.refund?`มีแล้ว เปลี่ยนเป็น +${c.refund} Point`:ME.freeBase!==false?'คุณมีตัวละครนี้แล้ว':'มีแล้ว (Point จากการ์ดซ้ำวันนี้เต็ม 200 แล้ว)'):'✨ การ์ดใหม่!'}</span></div>`:`<p class="arsub">${!pvp?'ชนะบอทจะได้สุ่มการ์ดตัวละคร 1 ใบ':w?'เกมสั้นกว่า 6 เทิร์น จึงไม่ได้สุ่มการ์ด':'ชนะผู้เล่นจะได้สุ่มการ์ด 1 ใบ'}</p>`}
+  ${c?`<div class="arget"><img src="${esc(img(c.id))}" alt=""><b>${esc(nm(c.id)||c.name)}</b><span>${c.dup?(c.refund?`มีแล้ว เปลี่ยนเป็น +${c.refund} Point`:ME.freeBase!==false?'คุณมีตัวละครนี้แล้ว':'มีแล้ว (Point จากการ์ดซ้ำวันนี้เต็ม 200 แล้ว)'):'✨ การ์ดใหม่!'}</span></div>`:`<p class="arsub">${!pvp?'ชนะบอทจะได้สุ่มการ์ดตัวละคร 1 ใบ':w&&res.capped?'วันนี้ได้การ์ดจาก PvP ลานประลองครบแล้ว (วันละ 10 เกม และคู่เดิม 3 เกม)':w?'เกมสั้นกว่า 6 เทิร์น จึงไม่ได้สุ่มการ์ด':'ชนะผู้เล่นจะได้สุ่มการ์ด 1 ใบ'}</p>`}
   ${w&&!pvp?`<p class="arsub">${res.points?`+${res.points} Point`:'Point จากการชนะบอทวันนี้เต็ม 100 แล้ว'}</p>`:''}
-  <button type="button" class="g arbig" id="aragain">สู้อีกครั้ง</button><div class="acts"><button type="button" id="arhome">กลับลานประลอง</button>${locked()?'':'<button type="button" id="arlob">ไปที่ Lobby</button>'}</div>`);
- $('#aragain').onclick=()=>{stLeave();pvp?match():battle()};$('#arhome').onclick=()=>{stLeave();home()};const lb=$('#arlob');if(lb)lb.onclick=()=>{stLeave();lobby()};
+  <div id="rmx"></div>${ON.arena.room?'':'<button type="button" class="g arbig" id="aragain">สู้อีกครั้ง</button>'}<div class="acts"><button type="button" id="arhome">กลับลานประลอง</button>${locked()?'':'<button type="button" id="arlob">ไปที่ Lobby</button>'}</div>`);
+ if($('#aragain'))$('#aragain').onclick=()=>{stLeave();pvp?match():battle()};else rmRender();$('#arhome').onclick=()=>{stLeave();home()};const lb=$('#arlob');if(lb)lb.onclick=()=>{stLeave();lobby()};
  m.querySelector('.arbox').classList.add('arend');if(c&&!c.dup)m.querySelector('.arget').classList.add('new')}
 
 /* a bubble beside the button, each once per browser: what it is (first battle), and when it can be pressed */
@@ -221,7 +225,7 @@ function hud(){
  el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true);   // the partner's card: stats, ability and its ultimate
  const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(!ready||!my){toast(ready?'ท่าไม้ตายพร้อมแล้ว กดใช้ได้ในเทิร์นของคุณ':`ท่าไม้ตายต้องมี 5 แต้ม ตอนนี้ ${p.points} · โจมตี +1 · ตัวละครเราตาย +2`);return}if(ON){if(!ON.busy){tipOff();b.disabled=true;sendAct({t:'ult'})}}else{tipOff();go({t:'ult'})}};
  if(ready&&my)tip('vcz_ult_tip2','<b>⚡ ท่าไม้ตายพร้อมแล้ว!</b><br>กดปุ่มที่คู่หูได้เลย ใช้ได้เกมละ 1 ครั้ง',9000);else if(b&&my)tip('vcz_ult_tip1','<b>⚡ ท่าไม้ตายคู่หู</b><br>ครบ 5 แต้มแล้วกดปุ่มนี้',7000)}
-const _r=render;render=function(){const x=_r.apply(this,arguments);try{foeHud();hud();if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{foeHud();hud();if(G&&G.winner===null)ended='';if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
 
 /* collection: mark what cannot be used in this mode */
 const _c=collection;collection=function(){const x=_c.apply(this,arguments);try{if(locked())document.querySelectorAll('#md .cgrid [data-cd]').forEach(e=>{if(!usable(card(e.dataset.cd))&&!e.querySelector('.arlk')){e.classList.add('arx');const s=document.createElement('em');s.className='arlk';s.textContent='ใช้ได้ในสมรภูมิ';e.appendChild(s)}})}catch(e){}return x};

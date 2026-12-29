@@ -46,7 +46,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.evaluate(() => { closeM(); lobby(); }); await p.click(PB); await p.waitForSelector('.psh');
       ok(tag + ': after drawing Online PvP is open, Story and bots stay closed', !(await grey('#pspvp')) && (await grey('#psbot')));
       await p.click('#pspvp', { force: true }); await p.click('#psq', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(1500);
-      ok(tag + ': a new player can start a quick match with the cards they own', await p.evaluate(() => !!ON && !!ON.code), await p.evaluate(() => (document.querySelector('#md').innerText || '').slice(0, 120)));
+      // PvP of a new player uses the arena rules (owner 2026-12-29): the short guide first, then the arena queue; never a war room
+      if (await p.locator('.gdf, .gdf .g').count()) await p.evaluate(() => { localStorage.setItem('vcz_arena_guide', '1'); gdClose(); return arMatch(); }); await p.waitForSelector('#arbot', { timeout: 8000 }).catch(() => {});
+      ok(tag + ': a new player waits for an arena opponent with the cards they own', (await p.locator('#arbot').count()) === 1 && await p.evaluate(() => !ON), await p.evaluate(() => (document.querySelector('#md').innerText || '').slice(0, 120)));
+      if (await p.locator('#arno').count()) { await p.click('#arno'); await p.waitForSelector('#argo'); }
       await p.evaluate(async () => { try { await OA('/' + ON.code + '/leave', { method: 'POST' }); } catch (e) {} clearRoom(); closeM(); lobby(); }); await toArena(); await p.waitForSelector('#arpvp');
       await p.click('#ardk'); await p.waitForSelector('#arcnt'); await p.waitForTimeout(400); await shot('n2-deck');
       ok(tag + ': cards are visible without scrolling', await p.evaluate(() => { const c = document.querySelector('#dl .dcg img'); return c.getBoundingClientRect().top < innerHeight - 40; }), await p.evaluate(() => String(Math.round(document.querySelector('#dl .dcg img').getBoundingClientRect().top))));
@@ -127,7 +130,8 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
         await p.goto(BASE + '/play'); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
         await p.click('#pvb'); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); two.push(p);
       }
-      for (const p of two) { await p.evaluate(() => { closeM(); return quickMatch(); }); await p.waitForTimeout(800); }
+      // full-rules PvP needs the exam or "ready" (checked on the server)
+      for (const p of two) { await p.evaluate(async () => { await API('/arena/ready', { method: 'POST', body: '{}' }); await refreshMe(); closeM(); return quickMatch(); }); await p.waitForTimeout(800); }
       await two[1].click('#rrd'); await two[0].waitForSelector('#rst:not([disabled])', { timeout: 20000 }).catch(() => {}); await two[0].click('#rst');
       for (const p of two) await p.waitForFunction(() => document.body.classList.contains('ingame'), null, { timeout: 25000 }).catch(() => {});
       await two[0].waitForTimeout(3000);

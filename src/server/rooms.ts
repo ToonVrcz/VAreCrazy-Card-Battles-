@@ -8,6 +8,7 @@ import { createGame, act, ultEffect, EngineError, STATS_VERSION, type Action, ty
 import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateFreeCopies, validateEvoDeck, deckFromIds, EVO_RULES } from '../engine/deck-view.ts';
 import { Economy, ECONOMY } from './economy.ts';
 import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
+import { LIVE_CARDS, LIVE_EFFECTS } from './live-cards.ts';
 import { AppError, type CardService } from './service.ts';
 import { advanceBot, openBot, hasBot, botSeat, type RoomBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
 import { settleCampaign } from './campaign-settle.ts';
@@ -27,6 +28,10 @@ export const ROOM = { spectatorMax: 10, nameMax: 24, lobbyPresenceMs: 30_000, li
 export { buildDeck, buildSet, viewFor };
 
 type Tx = { query: <T = any>(sql: string, p?: any[]) => Promise<{ rows: T[] }> };
+/** The rules of a player-made room: the easy arena game or the full war game (owner 2026-12-29). A room without a mode is a war room. */
+export type RoomMode = 'arena' | 'war';
+/** One checked arena seat (Arena.seat): the 39 cards and the partner. */
+export interface ArenaSeat { pid: string; ids: string[]; partner: string }
 interface SeatDeck { m: string[] | null; e: string[] | null }
 const asSeatDeck = (x: any): SeatDeck => (Array.isArray(x) ? { m: x, e: null } : x && typeof x === 'object' ? { m: x.m ?? null, e: x.e ?? null } : { m: null, e: null });
 
@@ -53,9 +58,9 @@ export class Rooms {
   }
   async loadPool() {
     const rows = (await this.db.query<any>(`SELECT c.character_id id, c.name, c.card_type type, c.level, ch.key chain, ch.name chain_name, c.hp, c.atk, c.def, el.key element, c.support
-      FROM cards c LEFT JOIN evolution_chains ch ON ch.id=c.chain_id LEFT JOIN taxonomy_values el ON el.id=c.element_id WHERE c.status<>'archived'`)).rows;
+      FROM ${LIVE_CARDS} c LEFT JOIN evolution_chains ch ON ch.id=c.chain_id LEFT JOIN taxonomy_values el ON el.id=c.element_id`)).rows;
     const fxRows = (await this.db.query<any>(`SELECT c.character_id id, e.trigger, e.target_text, e.action_text, e.condition_text, e.cost_text, e.duration, e.use_limit, e.description
-      FROM card_effects e JOIN cards c ON c.id=e.card_id WHERE c.status<>'archived' ORDER BY c.character_id, e.sort_order`)).rows;
+      FROM ${LIVE_EFFECTS} e JOIN cards c ON c.id=e.card_id ORDER BY c.character_id, e.sort_order`)).rows;
     const fx = new Map<string, Effect[]>();
     for (const r of fxRows) { const e = parseEffect(r); if (e) fx.set(r.id, [...(fx.get(r.id) ?? []), e]); }   // only abilities the engine understands exactly
     const pool: CardDef[] = rows.map(r => ({ id: r.id, name: r.name, type: r.type, level: r.level ?? null, chain: r.chain ?? null, chainName: r.chain_name ?? null, hp: r.hp ?? null, atk: r.atk ?? null, def: r.def ?? 0, element: r.element ?? null, effects: fx.get(r.id), ...(r.support ? { support: typeof r.support === 'string' ? JSON.parse(r.support) : r.support } : {}) }));
@@ -66,7 +71,8 @@ export class Rooms {
 
   /** Checks the chosen decks (main: 40 ids, evo: <=15 owned forms). null = let the server pick. Returns the profile id (null = guest). */
   private async checkDecks(deck: unknown, evo: unknown, key: string | undefined, pool: CardDef[]): Promise<{ pid: string | null; d: SeatDeck }> {
-    return this.checkDecksFor(await this.eco.resolve(key), deck, evo, pool);
+    const pid = await this.eco.resolve(key); await this.eco.needWar(pid);
+    return this.checkDecksFor(pid, deck, evo, pool);
   }
   async checkDecksFor(pid: string | null, deck: unknown, evo: unknown, pool: CardDef[], scripted = false): Promise<{ pid: string | null; d: SeatDeck }> {
     const byId = new Map(pool.map(c => [c.id, c]));
@@ -94,16 +100,16 @@ export class Rooms {
     return ms === TIMING.turnMs ? null : ms;
   }
 
-  async create(deck?: unknown, evo?: unknown, key?: string, opts: { name?: unknown; public?: unknown; turnSec?: unknown; caller?: Caller } = {}) {
+  async create(deck?: unknown, evo?: unknown, key?: string, opts: { name?: unknown; public?: unknown; turnSec?: unknown; caller?: Caller; arena?: ArenaSeat } = {}) {
     await this.floodGuard(opts.caller);
     await this.db.query(`DELETE FROM play_rooms WHERE updated_at < now() - interval '1 day'`);
     const turnMs = this.turnMsOf(opts.turnSec), name = this.roomName(opts.name), isPublic = opts.public === true;
-    const { pid, d } = await this.checkDecks(deck, evo, key, (await this.loadPool()).pool);
+    const ar = opts.arena, { pid, d } = ar ? { pid: ar.pid as string | null, d: { m: ar.ids, e: null } as SeatDeck } : await this.checkDecks(deck, evo, key, (await this.loadPool()).pool);
     const tok = newToken(), now = Date.now();
     for (let i = 0; i < 8; i++) {
       const code = newCode();
       const r = await this.db.query(`INSERT INTO play_rooms(code,tokens,decks,profiles,name,is_public,turn_ms,meta) VALUES ($1,$2::jsonb,$3::jsonb,$4::jsonb,$5,$6,$7,$8::jsonb) ON CONFLICT DO NOTHING RETURNING code`,
-        [code, JSON.stringify([tok, null]), JSON.stringify([d, null]), JSON.stringify([pid, null]), name, isPublic, turnMs, JSON.stringify({ seen: [now, null], kicked: [], ...(opts.caller?.client ? { src: opts.caller.client, peer: opts.caller.peer } : {}) })]);
+        [code, JSON.stringify([tok, null]), JSON.stringify([d, null]), JSON.stringify([pid, null]), name, isPublic, turnMs, JSON.stringify({ seen: [now, null], kicked: [], ...(ar ? { mode: 'arena', partners: [ar.partner, null] } : {}), ...(opts.caller?.client ? { src: opts.caller.client, peer: opts.caller.peer } : {}) })]);
       if (r.rows.length) return { code, token: tok, seat: 0 };
     }
     throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
@@ -197,7 +203,7 @@ export class Rooms {
   }
 
   async quick(deck?: unknown, evo?: unknown, key?: string, caller?: Caller) {
-    const cands = (await this.db.query<any>(`SELECT code FROM play_rooms WHERE is_public AND status='waiting' AND updated_at > now() - interval '10 minutes' ORDER BY updated_at ASC LIMIT 10`)).rows;
+    const cands = (await this.db.query<any>(`SELECT code FROM play_rooms WHERE is_public AND status='waiting' AND meta->>'mode' IS DISTINCT FROM 'arena' AND updated_at > now() - interval '10 minutes' ORDER BY updated_at ASC LIMIT 10`)).rows;
     for (const c of cands) {
       try { return { ...(await this.join(c.code, deck, evo, key)), matched: true }; }
       catch (e: any) { if (!(e instanceof AppError) || ![404, 409].includes(e.status)) throw e; }
@@ -205,12 +211,18 @@ export class Rooms {
     return { ...(await this.create(deck, evo, key, { name: 'Quick Match', public: true })), matched: false };
   }
 
+  /** Which rules a room uses, so the caller knows which deck to bring. */
+  async modeOf(code: string): Promise<RoomMode> {
+    const r = (await this.db.query<any>(`SELECT meta->>'mode' m FROM play_rooms WHERE code=$1`, [code.toUpperCase()])).rows[0];
+    return r?.m === 'arena' ? 'arena' : 'war';
+  }
+
   /** The guest takes seat 1 and the room enters the lobby. The game does NOT start: the host starts it (start()). */
-  async join(code: string, deck?: unknown, evo?: unknown, key?: string) {
+  async join(code: string, deck?: unknown, evo?: unknown, key?: string, ar?: ArenaSeat) {
     code = code.toUpperCase();
     const { pool } = await this.loadPool();
     if (pool.filter(c => c.type === 'character' && c.level === 15).length < 3) throw new AppError(409, 'ยังมีการ์ดไม่พอสำหรับเล่น');
-    const mine = await this.checkDecks(deck, evo, key, pool), tok = newToken();
+    const mine = ar ? { pid: ar.pid as string | null, d: { m: ar.ids, e: null } as SeatDeck } : await this.checkDecks(deck, evo, key, pool), tok = newToken();
     return this.db.transaction(async (tx: Tx) => {
       const row = (await tx.query(`SELECT status, tokens, decks, profiles, meta FROM play_rooms WHERE code=$1 FOR UPDATE`, [code])).rows[0];
       if (!row) throw new AppError(404, 'ไม่พบห้องนี้');
@@ -218,6 +230,8 @@ export class Rooms {
       if (row.status !== 'waiting') throw new AppError(409, 'ห้องนี้เริ่มเล่นแล้ว');
       if (mine.pid && mine.pid === row.profiles?.[0]) throw new AppError(409, 'เข้าห้องของตัวเองไม่ได้');
       const meta = (row.meta ?? {}) as any; meta.seen = [meta.seen?.[0] ?? null, Date.now()];
+      if ((meta.mode === 'arena') !== !!ar) throw new AppError(409, 'กติกาของห้องนี้ไม่ตรงกับเด็คที่ส่งมา ลองเข้าห้องใหม่');
+      if (ar) meta.partners = [meta.partners?.[0] ?? null, ar.partner];
       await tx.query(`UPDATE play_rooms SET status='lobby', tokens=$2::jsonb, decks=$3::jsonb, profiles=$4::jsonb, ready='[false,false]'::jsonb, meta=$5::jsonb, version=version+1, updated_at=now() WHERE code=$1`,
         [code, JSON.stringify([row.tokens[0], tok]), JSON.stringify([asSeatDeck(row.decks?.[0]), mine.d]), JSON.stringify([row.profiles?.[0] ?? null, mine.pid]), JSON.stringify(meta)]);
       return { code, token: tok, seat: 1 };
@@ -278,16 +292,24 @@ export class Rooms {
         }
         throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
       }
-      const partners = [wait.meta.arena.partner as string, o.partner], cfg = await loadPlayConfig(tx);
-      Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
-      const g = createGame([shuffled(deckFromIds(asSeatDeck(wait.decks[0]).m!, byId)), shuffled(deckFromIds(o.deck, byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
-      partners.forEach((id, s) => { const c = byId.get(id)!; g.players[s].partner = { id, name: c.chainName ?? c.name, effect: ultEffect(c), points: 0 }; });
+      const partners = [wait.meta.arena.partner as string, o.partner], g = await this.arenaGame(tx, [wait.decks[0], { m: o.deck, e: null }], partners, byId);
       const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], arena: { partner: partners[0], pvp: true, partners } } as CampaignRoomMeta;
       await tx.query(`UPDATE play_rooms SET status='playing', tokens=$2::jsonb, decks=$3::jsonb, profiles=$4::jsonb, meta=$5::jsonb, state=$6::jsonb, version=version+1, updated_at=now() WHERE code=$1`,
         [wait.code, JSON.stringify([wait.tokens[0], tok]), JSON.stringify([wait.decks[0], { m: o.deck, e: null }]), JSON.stringify([wait.profiles[0], o.pid]), JSON.stringify(meta), JSON.stringify(g)]);
       return { code: wait.code as string, token: tok, seat: 1 as const, matched: true };
     });
   }
+
+  /** A two-player arena game (queue, room or rematch): easy rules, both partners beside the field. */
+  private async arenaGame(tx: Tx, decks: unknown[], partners: string[], byId: Map<string, CardDef>): Promise<Game> {
+    const cfg = await loadPlayConfig(tx), seat = [0, 1].map(s => asSeatDeck(decks?.[s]).m ?? []);
+    if ([...seat.flat(), ...partners].some(id => !byId.has(id))) throw new AppError(409, 'มีการ์ดในเด็คที่ถูกถอดออกจากเกมแล้ว ตั้งห้องใหม่อีกครั้ง');
+    Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
+    const g = createGame([shuffled(deckFromIds(seat[0], byId)), shuffled(deckFromIds(seat[1], byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
+    partners.forEach((id, s) => { const c = byId.get(id)!; g.players[s].partner = { id, name: c.chainName ?? c.name, effect: ultEffect(c), points: 0 }; });
+    return g;
+  }
+  private arenaMeta(partners: string[]) { return { mode: 'arena' as const, partners, arena: { partner: partners[0], pvp: true, partners } as ArenaMeta }; }
 
   private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>, firstSeat?: 0 | 1) {
       const first = firstSeat ?? (rnd(2) as 0 | 1), pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
@@ -338,10 +360,11 @@ export class Rooms {
       if (!row.ready?.[1]) throw new AppError(409, 'ผู้เล่นอีกคนยังไม่กด Ready');
       const now = Date.now(), meta0 = (row.meta ?? {}) as any, seen1 = meta0.seen?.[1];
       if (!seen1 || now - seen1 > ROOM.lobbyPresenceMs) throw new AppError(409, 'ผู้เล่นอีกคนหลุดการเชื่อมต่อ รอให้กลับมาก่อน');
-      const g = await this.buildGame(tx, row, pool, pairs, story, byId);
-      await this.givePartners(tx, g, row.profiles, byId);
-      const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta0.kicked ?? [] };
-      await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=1, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta)]);
+      const arena = meta0.mode === 'arena', g = arena ? await this.arenaGame(tx, row.decks, meta0.partners, byId) : await this.buildGame(tx, row, pool, pairs, story, byId);
+      if (!arena) await this.givePartners(tx, g, row.profiles, byId);   // arena games bring their own partners
+      const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta0.kicked ?? [], ...(arena ? this.arenaMeta(meta0.partners) : {}) };
+      // the version must go on counting: a guest who still holds an old number would be told "unchanged" and stay in the lobby (QA NT-06)
+      await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=version+1, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta)]);
       return { ok: true };
     });
   }
@@ -387,11 +410,11 @@ export class Rooms {
 
   /** Public rooms that can still be joined or watched (waiting rooms must have been active in the last 10 minutes). */
   async listPublic() {
-    const rows = (await this.db.query<any>(`SELECT code, name, status, turn_ms, jsonb_array_length(spectators) sp, profiles FROM play_rooms
+    const rows = (await this.db.query<any>(`SELECT code, name, status, turn_ms, jsonb_array_length(spectators) sp, profiles, meta->>'mode' mode FROM play_rooms
       WHERE is_public AND (status='playing' AND updated_at > now() - interval '2 hours' OR status IN ('waiting','lobby') AND updated_at > now() - interval '10 minutes')
       ORDER BY (status='waiting') DESC, updated_at DESC LIMIT 30`)).rows;
     const out = [];
-    for (const r of rows) { const nm = await this.names(r.profiles); out.push({ code: r.code, name: r.name, host: nm[0], status: r.status, turnSec: Math.round((r.turn_ms ?? TIMING.turnMs) / 1000), spectators: r.sp, spectatorMax: ROOM.spectatorMax, canJoin: r.status === 'waiting', canWatch: r.sp < ROOM.spectatorMax }); }
+    for (const r of rows) { const nm = await this.names(r.profiles); out.push({ code: r.code, mode: r.mode === 'arena' ? 'arena' : 'war', name: r.name, host: nm[0], status: r.status, turnSec: Math.round((r.turn_ms ?? TIMING.turnMs) / 1000), spectators: r.sp, spectatorMax: ROOM.spectatorMax, canJoin: r.status === 'waiting', canWatch: r.sp < ROOM.spectatorMax }); }
     return { rooms: out };
   }
 
@@ -495,7 +518,7 @@ export class Rooms {
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
     const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item, ...(row.status === 'finished' && (meta as any).campaignResult ? { result: (meta as any).campaignResult } : {}) };
     const am = meta as CampaignRoomMeta;
-    if (am.arena) { const res = am.arena.pvp ? am.arenaResults?.[seat] : am.arenaResult; base.arena = { ...(am.arena.pvp ? { pvp: true } : {}), ...(row.status === 'finished' && res ? { result: res } : {}) }; }
+    if (am.arena) { const res = am.arena.pvp ? am.arenaResults?.[seat] : am.arenaResult; base.arena = { ...(am.arena.pvp ? { pvp: true } : {}), ...((meta as any).mode === 'arena' ? { room: true } : {}), ...(row.status === 'finished' && res ? { result: res } : {}) }; }
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
 
@@ -510,7 +533,7 @@ export class Rooms {
   private async lobbyShape(code: string, row: any, who: { seat?: 0 | 1; spectator?: boolean }, now: number) {
     const nm = await this.names(row.profiles), av = await this.eco.avatarPaths(row.profiles ?? []).catch(() => [null, null] as (string | null)[]), meta = (row.meta ?? {}) as any, here = (s: 0 | 1) => !!meta.seen?.[s] && now - meta.seen[s] < ROOM.lobbyPresenceMs;
     return { status: row.status, seat: who.seat ?? 0, version: row.version, spectator: !!who.spectator, serverNow: now,
-      room: { code, name: row.name ?? null, isPublic: !!row.is_public, turnSec: Math.round((row.turn_ms ?? TIMING.turnMs) / 1000), ready: row.ready ?? [false, false],
+      room: { code, mode: meta.mode === 'arena' ? 'arena' : 'war', name: row.name ?? null, isPublic: !!row.is_public, turnSec: Math.round((row.turn_ms ?? TIMING.turnMs) / 1000), ready: row.ready ?? [false, false],
         players: [{ name: nm[0] ?? 'ผู้เล่น', avatar: av[0], here: here(0) }, row.tokens?.[1] ? { name: nm[1] ?? 'ผู้เล่น', avatar: av[1], here: here(1) } : null],
         spectators: (row.spectators ?? []).length, spectatorMax: ROOM.spectatorMax } };
   }
@@ -581,16 +604,16 @@ export class Rooms {
       const seat = this.seatOf(row.tokens, token), now = Date.now(), meta = (row.meta ?? {}) as any;
       if (row.status !== 'finished') throw new AppError(409, 'ขอเล่นอีกรอบได้เมื่อเกมจบแล้วเท่านั้น');
       if (meta.campaign) throw new AppError(409, 'ดวลสตอรี่เล่นซ้ำจากหน้าสตอรี่');
-      if (meta.arena) throw new AppError(409, 'เริ่มเกมใหม่จากหน้าลานประลอง');
+      if (meta.arena && meta.mode !== 'arena') throw new AppError(409, 'เริ่มเกมใหม่จากหน้าลานประลอง');
       if (meta.tournament) throw new AppError(409, 'เกมทัวร์นาเมนต์เล่นซ้ำเองไม่ได้ รอรอบถัดไปจากหน้าทัวร์นาเมนต์');
       const rm = meta.rematch ?? [null, null];
       if (accept !== true) { meta.rematch = [null, null]; meta.rematchNo = now; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }
       rm[seat] = now; delete meta.rematchNo;
       const live = (t: number | null) => !!t && now - t < REMATCH_MS;
       if (!(live(rm[0]) && live(rm[1]))) { meta.rematch = rm; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }
-      const g = await this.buildGame(tx, row, pool, pairs, story, byId);
-      await this.givePartners(tx, g, row.profiles, byId);
-      const nm = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta.kicked ?? [] } as any;
+      const arena = meta.mode === 'arena', g = arena ? await this.arenaGame(tx, row.decks, meta.partners, byId) : await this.buildGame(tx, row, pool, pairs, story, byId);
+      if (!arena) await this.givePartners(tx, g, row.profiles, byId);   // arena games bring their own partners
+      const nm = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta.kicked ?? [], ...(arena ? this.arenaMeta(meta.partners) : {}) } as any;
       await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=$4, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(nm), row.version + 1]);
       return { ok: true, started: true };
     });

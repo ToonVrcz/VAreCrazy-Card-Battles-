@@ -15,6 +15,7 @@ async function world() {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, JSON.parse(readFileSync(`db/seed/${f}`, 'utf8')));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   const rooms = new Rooms(svc), { pool } = await rooms.loadPool(), byId = new Map(pool.map(c => [c.id, c]));
   const deck = pool.filter(c => !c.support && (c.type === 'spell' || c.type === 'trap' || (c.type === 'character' && c.level === 15))).slice(0, 40).map(c => c.id);
   return { db, rooms, byId, deck };

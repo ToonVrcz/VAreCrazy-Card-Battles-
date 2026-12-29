@@ -15,6 +15,7 @@ async function world() {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   const eco = new Economy(svc), p = await eco.createProfile(), id = await eco.resolveRequired(p.key);
   return { db, svc, eco, rooms: new Rooms(svc), key: p.key, id };
 }

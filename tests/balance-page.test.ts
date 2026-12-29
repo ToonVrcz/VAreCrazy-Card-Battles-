@@ -11,6 +11,7 @@ const setup = async () => {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const u = (await svc.login('a@x.com', 'password123')).user;
   expect((await svc.importCards(u, JSON.parse(readFileSync('db/seed/toon-cards.json', 'utf8')))).errors).toEqual([]);
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   return { db, bal, u };
 };
 

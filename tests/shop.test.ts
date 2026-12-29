@@ -17,6 +17,7 @@ async function world() {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const admin = (await svc.login('a@x.com', 'password123')).user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   const forms = (await db.query<any>(`SELECT character_id id, level, chain_id FROM cards WHERE status<>'archived' AND card_type='character' AND level>15 ORDER BY level, character_id`)).rows;
   const lv15 = (await db.query<any>(`SELECT character_id id FROM cards WHERE status<>'archived' AND card_type='character' AND level=15 ORDER BY character_id`)).rows.map(r => r.id as string);
   const others = (await db.query<any>(`SELECT character_id id FROM cards WHERE status<>'archived' AND card_type<>'character' ORDER BY character_id`)).rows.map(r => r.id as string);

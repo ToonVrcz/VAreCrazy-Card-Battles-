@@ -13,6 +13,7 @@ async function world() {
   await svc.createUser('a@x.com', 'password123', 'super_admin');
   const login = await svc.login('a@x.com', 'password123'), admin = login.user;
   for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  await db.query(`UPDATE cards SET status='published'`);   // the game plays published cards only
   const p = await new Economy(svc).createProfile();
   const call = async (method: string, path: string, o: { key?: string; token?: string; body?: unknown; headers?: Record<string, string> } = {}) => {
     const headers: any = { ...(o.headers ?? {}) }; if (o.key) headers['x-player-key'] = o.key; if (o.token) headers.authorization = 'Bearer ' + o.token;

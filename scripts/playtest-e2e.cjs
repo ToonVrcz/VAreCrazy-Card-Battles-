@@ -28,6 +28,7 @@ const openCreate = async p => { await lobbyReady(p); if (await p.locator('#pvb')
 
 /** Plays one game against the bot through the UI: summon, attack when possible, end turns. Returns 'finished' or 'stuck'. */
 async function playBot(page, tag, maxMs = 600000) {
+  await page.addLocatorHandler(page.locator('#bigpop'), async () => { await page.locator('#bigpop').click({ timeout: 2000 }).catch(() => {}); });   // an effect pop-up can cover a button at any moment: tap it away as a player does
   await startBot(page);
   const t0 = Date.now(), summoned = new Set(), attacked = new Set(); let noticeChecked = false;
   while (Date.now() - t0 < maxMs) {
@@ -48,9 +49,9 @@ async function playBot(page, tag, maxMs = 600000) {
       const n = await page.locator('.hand .c:not(.nt)').count();
       for (let i = 0; i < n; i++) {
         await page.locator('.hand .c:not(.nt)').nth(i).click();
-        if (!noticeChecked) {   // first card opened: a character with abilities must list them
+        if (!noticeChecked) {   // first card with effects opened (character, spell or trap): it must list them
           const txt = await page.locator('#md .box').textContent();   // abilities sit in their own tab
-          if (/•/.test(txt)) { noticeChecked = true; ok(`${tag}: character detail lists its abilities (not-yet-supported ones are marked)`, /⚠ ยังไม่เปิดใช้งาน/.test(txt) || /เมื่อ|ตอน|ทุก/.test(txt)); }
+          if (/•/.test(txt)) { noticeChecked = true; ok(`${tag}: card detail lists its abilities / effects`, /(ความสามารถ|ผลของเวทมนตร์|เงื่อนไขและผลของกับดัก|ข้อความการ์ด)[^•]*•[\s\u200b]*[^\s\u200b•]/.test(txt)); }
         }
         const b = page.locator('#md button[data-k]', { hasText: 'เรียก' });
         if (await b.count()) { await b.first().click(); break; }
