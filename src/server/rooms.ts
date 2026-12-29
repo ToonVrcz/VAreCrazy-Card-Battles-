@@ -312,6 +312,19 @@ export class Rooms {
       return createGame([shuffled(sets[0].main), shuffled(sets[1].main)], randomInt(2 ** 31), first, { storyLinks: story, fusionPairs: pairs, interactive: true, manualSkill: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
   }
 
+  /** Partner and ultimate in the main PvP game (owner 2026-12-30), while the arena is on: each seat gets the partner chosen in the arena (if the
+   *  player may still use it), else a Lv.15 character of its own deck, so both sides always have one. Not used by tournaments or the story. */
+  private async givePartners(tx: Tx, g: Game, profiles: (string | null)[] | null, byId: Map<string, CardDef>) {
+    if (!(await tx.query(`SELECT 1 FROM feature_flags WHERE key='arena' AND enabled`)).rows.length) return;
+    for (const s of [0, 1] as const) {
+      const pid = profiles?.[s] ?? null, p = g.players[s];
+      const row = pid ? (await tx.query(`SELECT p.free_base, a.partner FROM players p JOIN arena_players a ON a.player_id=p.id WHERE p.id=$1`, [pid])).rows[0] : undefined;
+      let card = row?.partner && (row.free_base || (await this.eco.inventory(pid!, tx)).has(row.partner)) ? byId.get(row.partner) : undefined;
+      if (!card) { const own = [...p.hand, ...p.deck].filter(c => c.type === 'character' && c.level === 15); card = own[rnd(own.length)]; }
+      if (card) p.partner = { id: card.id, name: card.chainName ?? card.name, effect: ultEffect(card), points: 0 };
+    }
+  }
+
   /** Host starts the game. Checked on the server: both seats taken, guest ready, both still connected, both decks still valid. */
   async start(code: string, token: string) {
     code = code.toUpperCase();
@@ -326,6 +339,7 @@ export class Rooms {
       const now = Date.now(), meta0 = (row.meta ?? {}) as any, seen1 = meta0.seen?.[1];
       if (!seen1 || now - seen1 > ROOM.lobbyPresenceMs) throw new AppError(409, 'ผู้เล่นอีกคนหลุดการเชื่อมต่อ รอให้กลับมาก่อน');
       const g = await this.buildGame(tx, row, pool, pairs, story, byId);
+      await this.givePartners(tx, g, row.profiles, byId);
       const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta0.kicked ?? [] };
       await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=1, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta)]);
       return { ok: true };
@@ -575,6 +589,7 @@ export class Rooms {
       const live = (t: number | null) => !!t && now - t < REMATCH_MS;
       if (!(live(rm[0]) && live(rm[1]))) { meta.rematch = rm; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }
       const g = await this.buildGame(tx, row, pool, pairs, story, byId);
+      await this.givePartners(tx, g, row.profiles, byId);
       const nm = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: meta.kicked ?? [] } as any;
       await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, version=$4, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(nm), row.version + 1]);
       return { ok: true, started: true };

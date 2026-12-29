@@ -1,0 +1,62 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { migrateUp } from '../db/migrate';
+import { CardService } from '../src/server/service';
+import { Economy } from '../src/server/economy';
+import { dispatch } from '../src/server/api';
+
+const load = (f: string) => JSON.parse(readFileSync(`db/seed/${f}`, 'utf8'));
+let db: PGlite, svc: CardService, call: any;
+beforeAll(async () => {
+  db = new PGlite(); await migrateUp(db);
+  await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('preview', true)`);
+  svc = new CardService(db, '/tmp/vcz-test-storage');
+  await db.query(`INSERT INTO feature_flags(key, enabled) VALUES ('arena', true)`);   // accounts made now are new arena players
+  await svc.createUser('a@x.com', 'password123', 'super_admin');
+  const admin = (await svc.login('a@x.com', 'password123')).user;
+  for (const f of ['toon-cards.json', 'support-cards.json', 'spell-cards.json', 'trap-cards.json']) await svc.importCards(admin, load(f));
+  for (const f of ['signature-cards', 'element-cards', 'counter-trap', 'draw-cards']) await db.exec(readFileSync(`db/seed/${f}.sql`, 'utf8'));
+  await db.query(`UPDATE cards SET status='published', in_draw=true WHERE card_type IN ('spell','trap') OR (card_type='character' AND level=15)`);
+  call = async (method: string, path: string, o: { key?: string; token?: string; body?: unknown; preview?: boolean } = {}) => {
+    const headers: any = o.preview === false ? {} : { 'x-arena-preview': '1' };
+    if (o.key) headers['x-player-key'] = o.key; if (o.token) headers.authorization = 'Bearer ' + o.token;
+    const r = await dispatch(svc, { method, path, query: new URLSearchParams(), headers, body: async () => Buffer.from(JSON.stringify(o.body ?? {})) });
+    return { status: r.status, data: r.data as any };
+  };
+}, 120000);
+const lv15 = async () => (await db.query<any>(`SELECT character_id id FROM cards WHERE card_type='character' AND level=15 AND status='published' ORDER BY 1`)).rows.map(r => r.id);
+/** Partner and ultimate in the main PvP game (owner 2026-12-30): each seat gets the partner chosen in the arena, else one of its own characters. */
+const account = async () => { // an account from before the arena: it has the starter cards
+  await db.query(`UPDATE feature_flags SET enabled=false WHERE key='arena'`); const k = (await new Economy(svc).createProfile()).key; await db.query(`UPDATE feature_flags SET enabled=true WHERE key='arena'`); return k; };
+const stateOf = async (code: string) => (await db.query<any>(`SELECT state FROM play_rooms WHERE code=$1`, [code])).rows[0].state;
+async function game(a: string, b: string) {
+  const room = (await call('POST', '/api/play/rooms', { key: a, body: {} })).data;
+  const guest = (await call('POST', `/api/play/rooms/${room.code}/join`, { key: b, body: {} })).data;
+  await call('POST', `/api/play/rooms/${room.code}/ready`, { token: guest.token, body: { ready: true } });
+  const s = await call('POST', `/api/play/rooms/${room.code}/start`, { token: room.token, body: {} });
+  expect(s.status).toBeLessThan(300);
+  return stateOf(room.code);
+}
+const chainCards = (p: any) => [...p.deck, ...p.hand].filter((c: any) => c.type === 'character' && c.level === 15).map((c: any) => c.id);
+
+describe('partner in the main PvP game', () => {
+  it('uses the partner chosen in the arena, and gives one from the own deck to a player who never chose', async () => {
+    const a = await account(), b = await account(), want = (await lv15())[3];
+    expect((await call('POST', '/api/play/arena/start', { key: a, body: {} })).status).toBeLessThan(300);
+    expect((await call('PUT', '/api/play/arena/partner', { key: a, body: { partner: want } })).status).toBeLessThan(300);
+    const g = await game(a, b);
+    expect(g.players[0].partner).toMatchObject({ id: want, points: 0 });
+    expect(g.players[0].partner.effect.kind).toBeTruthy();
+    expect(chainCards(g.players[1])).toContain(g.players[1].partner.id);
+  });
+
+  it('gives no partner while the arena is switched off', async () => {
+    const a = await account(), b = await account();
+    await db.query(`UPDATE feature_flags SET enabled=false WHERE key='arena'`);
+    const g = await game(a, b);
+    await db.query(`UPDATE feature_flags SET enabled=true WHERE key='arena'`);
+    expect(g.players[0].partner).toBeUndefined();
+    expect(g.players[1].partner).toBeUndefined();
+  });
+});
