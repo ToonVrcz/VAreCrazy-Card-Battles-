@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, card strip in the compact deck view + purple and gold buttons DEPLOYED, web only)
+No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 166df28. (1) Compact deck view: strip `.ks` at the bottom shows the last tapped card (name, numbers, ability) with + and -; tapping it opens the big details, "กลับไปจัดเด็ค" returns. (2) Owner: buttons follow the dark fantasy theme, no plain green or red ones. `.g` = gold with dark text (main action), `.r` = dark plum, others purple with a gold edge, battle phase button gold. Check any new button with `scripts/button-theme-e2e.cjs` (colour + contrast on every page). Not tested: real phone.
+
 ## Status (2026-12-29, compact deck view DEPLOYED, web only)
 No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 33e3d5e. Button "▦ แบบย่อ" in the deck editor (war + arena) opens `#dkc` (`compact()` inside `deckEditor`): pictures only, deck pane + owned pane, tap = add / take out, hold or right click = read the card. It sits over the normal editor, uses the same counts and presses the normal editor's own buttons (`#dau`, `#dx`, `#dsv`, `#dcl`, `#dat`, `[data-tab]`): keep those ids. Choice remembered in localStorage `vcz_deck_view` (`c`/`n`, default normal). Do not use `data-z` outside the battle board (its click handler is on document). Test `scripts/deck-compact-e2e.cjs`. Not tested: real phone.
 
