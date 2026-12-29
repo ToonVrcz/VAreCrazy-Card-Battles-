@@ -153,8 +153,8 @@ export class Tournaments {
       await replacePrizes(tx, id, pid, cards as string[]);
       // the deck the host already checked in with must still be playable without the cards put up
       const e = (await tx.query<EntryRow>(`SELECT deck, evo FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2`, [id, pid])).rows[0];
-      const inv = await this.eco.inventory(pid, tx), short = (d: string[]) => d.some(id => byId.get(id)?.support && d.filter(x => x === id).length > (inv.get(id) ?? 0));
-      if (cards.length && e?.deck && (validateFreeCopies(e.deck, byId, inv) || short(e.deck) || validateTournamentDeck(e.deck, e.evo ?? [], byId, inv, t.config.cardRules)))
+      const fb = await this.eco.freeBase(pid, tx), inv = await this.eco.inventory(pid, tx), short = (d: string[]) => d.some(id => byId.get(id)?.support && d.filter(x => x === id).length > (inv.get(id) ?? 0));
+      if (cards.length && e?.deck && (validateFreeCopies(e.deck, byId, inv, fb) || short(e.deck) || validateTournamentDeck(e.deck, e.evo ?? [], byId, inv, t.config.cardRules)))
         throw new AppError(409, 'การ์ดรางวัลอยู่ในเด็คที่คุณใช้แข่ง เปลี่ยนเด็คก่อน');
       return { ok: true as const };
     });

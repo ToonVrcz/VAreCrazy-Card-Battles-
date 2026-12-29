@@ -16,7 +16,7 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const me = G.players[0], hi = me.hand.findIndex(c => c.type === 'character' && c.level === 15); if (hi < 0) return { err: 'no lv15 in hand' };
       go({ t: 'summon', hand: hi, slot: 0 }, true); return { ok: 1, f: G.players[0].field.filter(x => x).length } });
     await p.waitForTimeout(2500);
-    const a = await p.evaluate(() => { const u = G.players[0].field.find(x => x); if (!u) return { err: 'no unit' }; u.card = { ...u.card, effects: [{ text: 'สกิลทดสอบ' }] }; u.pend = [{ i: 0, trig: 'on_summon' }]; render(); return { ok: 1 } });
+    const a = await p.evaluate(() => { const u = G.players[0].field.find(x => x); if (!u) return { err: 'no unit' }; u.card = { ...u.card, effects: [{ text: 'สกิลทดสอบ' }] }; u.pend = [{ i: 0, trig: 'on_summon' }]; document.getElementById('skp')?.remove(); /* the dealt character may already show its own skill */ render(); return { ok: 1 } });
     await p.waitForTimeout(1000);
     ok('prompt appears with use + later buttons', await p.evaluate(() => { const d = document.getElementById('skp'); return !!d && d.querySelectorAll('button').length === 2 && /สกิลทดสอบ/.test(d.textContent) }), JSON.stringify([r, a]));
     await p.evaluate(() => { [...document.querySelectorAll('#skp button')].find(b => b.textContent === 'ไว้ก่อน').click() }); await p.waitForTimeout(200);

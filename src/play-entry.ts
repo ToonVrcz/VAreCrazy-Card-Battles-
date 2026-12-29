@@ -36,3 +36,7 @@ import * as perfGovernor from './engine/perf-governor';
 export { perfGovernor };
 import * as assetPlan from './engine/asset-plan';
 export { assetPlan };
+import * as learn from './engine/learn';
+export { learn };
+import * as arena from './engine/arena-deck';
+export { arena };

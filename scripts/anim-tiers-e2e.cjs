@@ -15,7 +15,7 @@ const ok = (n, p, i = '') => { res.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     await p.evaluate(() => start()); await p.waitForTimeout(3500);
     ok('board art prefetched (1-2 files)', boards.length >= 1 && boards.length <= 2 && boards.every(u => /-land\.jpg$/.test(u)), boards.join(','));
     const out = await p.evaluate(async () => {
-      await new Promise(r => { const t = setInterval(() => { if (window.VGFX) { clearInterval(t); r() } }, 100) });
+      await new Promise(r => { const t = setInterval(() => { if (window.VGFX && !ANQ.busy()) { clearInterval(t); r() } /* the opening draw must finish first */ }, 100) });
       const o = {}; let settled = 0, ran = 0; fxLevel(70, 'X', '#fff');
       ANQ.add({ kind: 'c', tier: 'cinematic', ms: 1500, run: () => { ran++ }, settle: () => { settled++; fxLvClear() } });
       o.before = document.querySelectorAll('.fxlv').length; document.dispatchEvent(new Event('pointerdown', { bubbles: true }));

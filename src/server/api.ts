@@ -7,6 +7,7 @@ import { Rooms } from './rooms.ts';
 import { Campaign } from './campaign.ts';
 import { Beta } from './beta.ts';
 import { Features } from './features.ts';
+import { Arena } from './arena.ts';
 import { StoryDecks } from './story-decks.ts';
 import { SharedDecks } from './shared-decks.ts';
 import { GfxConfig } from './gfx-config.ts';
@@ -63,6 +64,16 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/play/gfx-config' && m === 'GET') return send(res, 200, await new GfxConfig(svc).get());
       if (path === '/api/play/config' && m === 'GET') return send(res, 200, await new GameData(svc).playConfig());
       if (path === '/api/play/features' && m === 'GET') return send(res, 200, await new Features(svc).publicFlags());
+      if ((a = path.match(/^\/api\/play\/arena(?:\/(start|partner|battle|ready|match))?$/))) {   // Arena mode (ลานประลอง): own collection, partner, battles against the server bot
+        if (!(await new Features(svc).open('arena', req.headers['x-arena-preview']))) return send(res, 404, { error: 'ลานประลองยังไม่เปิด' });
+        const ar = new Arena(svc), b = m === 'GET' ? {} : JSON.parse((await body(req)).toString() || '{}');
+        if (!a[1] && m === 'GET') return send(res, 200, await ar.state(pkey));
+        if (a[1] === 'start' && m === 'POST') return send(res, 201, await ar.start(pkey));
+        if (a[1] === 'partner' && m === 'PUT') return send(res, 200, await ar.setPartner(pkey, b.partner));
+        if (a[1] === 'ready' && m === 'POST') return send(res, 200, await ar.ready(pkey));
+        if (a[1] === 'battle' && m === 'POST') return send(res, 201, await ar.battle(pkey, b.deck));
+        if (a[1] === 'match' && m === 'POST') return send(res, 201, await ar.match(pkey, b.deck));
+      }
       if ((a = path.match(/^\/api\/play\/story(?:\/([a-z0-9-]+)(?:\/(duel|records|rare-draw|levels))?)?$/))) {   // Story Mode (campaign): list, one story, start a duel (then play it through /api/play/rooms/<code>)
         if (!(await new Features(svc).open('story', req.headers['x-story-preview']))) return send(res, 404, { error: 'Story Mode ยังไม่เปิด' });   // owner switch (Admin); the header lets the owner preview while it is OFF
         const camp = new Campaign(svc);
@@ -164,6 +175,8 @@ export async function dispatch(svc: CardService, rq: Rq): Promise<Rs> {
       if (path === '/api/admin/story' && m === 'PUT') return send(res, 200, await new Features(svc).setStory(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/adventure' && m === 'GET') return send(res, 200, await new Features(svc).adventureStatus(u));
       if (path === '/api/admin/adventure' && m === 'PUT') return send(res, 200, await new Features(svc).setAdventure(u, JSON.parse((await body(req)).toString() || '{}')));
+      if (path === '/api/admin/arena' && m === 'GET') return send(res, 200, await new Features(svc).arenaStatus(u));
+      if (path === '/api/admin/arena' && m === 'PUT') return send(res, 200, await new Features(svc).setArena(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/admin/season-rewards' && m === 'GET') return send(res, 200, await new Features(svc).seasonRewardsStatus(u));
       if (path === '/api/admin/season-rewards' && m === 'PUT') return send(res, 200, await new Features(svc).setSeasonRewards(u, JSON.parse((await body(req)).toString() || '{}')));
       if (path === '/api/me') return send(res, 200, u);

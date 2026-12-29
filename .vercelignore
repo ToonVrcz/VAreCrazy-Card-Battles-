@@ -4,6 +4,7 @@ db
 docs
 tests
 scripts
+ops
 design
 card-data-export
 CLAUDE.md

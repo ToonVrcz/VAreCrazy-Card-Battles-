@@ -3,7 +3,7 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('node:fs');
 const PORT = process.env.PORT || 8821, BASE = `http://127.0.0.1:${PORT}`, OUT = process.env.OUT || '/tmp/pk'; fs.mkdirSync(OUT, { recursive: true });
 let bad = 0; const ok = (n, p, i = '') => { if (!p) bad++; console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' | ' + i : '')); };
-const up = fs.readFileSync('db/migrations/108_lalaping_pack.up.sql', 'utf8'), ids = [...new Set([...up.matchAll(/'((?:SPL|TRP|FUS)-\d{3}|[A-Z-]+-015)'/g)].map(m => m[1]))];
+const up = fs.readFileSync('db/migrations/110_lalaping_pack.up.sql', 'utf8'), ids = [...new Set([...up.matchAll(/'((?:SPL|TRP|FUS)-\d{3}|[A-Z-]+-015)'/g)].map(m => m[1]))];
 (async () => {
   const br = await chromium.launch(), errs = [], miss = [];
   try { for (const [nm, vp] of Object.entries({ land: { width: 844, height: 390 }, port: { width: 390, height: 844 }, pc: { width: 1366, height: 768 } })) {
@@ -16,11 +16,11 @@ const up = fs.readFileSync('db/migrations/108_lalaping_pack.up.sql', 'utf8'), id
     const shot = n => p.screenshot({ path: `${OUT}/${nm}-${n}.png` });
     await p.evaluate(async () => { SHCAT = 'packs'; await shop(40); }); await p.waitForSelector('.pkb'); await p.waitForTimeout(600); ok(nm + ': three draw banners', await p.locator('.pkb').count() === 3); await shot('shop');
     await p.locator('.pkb', { hasText: 'LALAPING' }).first().click(); await p.waitForSelector('.drbox'); await p.waitForTimeout(700); ok(nm + ': pack page title', /แพ็ก LALAPING/.test(await p.innerText('.drbox')) && await p.evaluate(() => { const b = document.querySelector('#drh').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector('.drbox h3')); return r.getBoundingClientRect().left >= b.right; })); await shot('pack');
-    const all = await p.evaluate(async l => (await Promise.all(l.map(i => fetch('/assets/cards/' + i + '.jpg').then(r => r.ok && BY[i] ? null : i)))).filter(Boolean), [...ids, 'FUSR-006', 'FUSR-007', 'FUSR-008', 'FUSR-009']); ok(nm + ': every card is known and has a picture', !all.length, all.join(' '));
+    const all = await p.evaluate(async l => (await Promise.all(l.map(i => fetch('/assets/cards/' + i + '.jpg').then(r => r.ok && BY[i] ? null : i)))).filter(Boolean), [...ids]); ok(nm + ': every card is known and has a picture', !all.length, all.join(' '));
     packs = ['follow-you']; await p.evaluate(async () => { SHCAT = 'packs'; await shop(40); }); await p.waitForTimeout(400); ok(nm + ': no banner while the server does not sell it', await p.locator('.pkb').count() === 2);
     await p.evaluate(async () => { PKS = null; COLPK = ''; }); await p.evaluate(() => deckEditor({ name: 't', cards: [], evo: null }));
     if (await p.locator('[data-dpk]').count()) { await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-dpk=lalaping]').click()); await p.waitForTimeout(500); ok(nm + ': deck filter shows the pack', await p.evaluate(() => COLPK === 'lalaping' && document.querySelector('[data-dpk=lalaping]').getAttribute('aria-pressed') === 'true')); await shot('deck'); } else console.log('NOTE deck page not opened', nm);
-    for (const i of ['CRYSTAL-WARDEN-015', 'FUS-006', 'FUS-002']) { await p.evaluate(i => detail(BY[i], 'shop', 0), i); await p.waitForTimeout(400); await shot('card-' + i); if (/^FUS/.test(i)) console.log(i, (await p.innerText('#md')).match(/ยังไม่เปิดใช้งาน[^\n]*/)?.[0] ?? 'clean'); }
+    for (const i of ['CRYSTAL-WARDEN-015', 'TRP-075', 'FUS-002']) { await p.evaluate(i => detail(BY[i], 'shop', 0), i); await p.waitForTimeout(400); await shot('card-' + i); if (/^FUS/.test(i)) console.log(i, (await p.innerText('#md')).match(/ยังไม่เปิดใช้งาน[^\n]*/)?.[0] ?? 'clean'); }
     await c.close(); }
     ok('no page errors', !errs.length, errs.slice(0, 3).join(' ; ')); ok('no missing pictures', !miss.length, miss.slice(0, 3).join(' '));
   } catch (e) { ok('script', false, e.message.slice(0, 400)); } finally { await br.close(); process.exit(bad ? 1 : 0); }

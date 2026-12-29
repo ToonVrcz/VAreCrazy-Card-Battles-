@@ -1,3 +1,4 @@
+import { arenaUsable } from '../engine/arena-deck.ts';
 import { CAMPAIGN, POINTS_BY_LEVEL } from './campaign-rules.ts';
 // Guest player profiles, wallet (points + Vrcoin), card inventory and the shop for Lv.40/70 cards.
 // Profiles are anonymous for now (a secret key kept in the browser); they are meant to be linked to Universe accounts later.
@@ -103,7 +104,8 @@ export class Economy {
     }
     const key = randomBytes(24).toString('hex'), nm = String(name ?? '').trim().slice(0, 24) || 'ผู้เล่น';
     const out = await this.db.transaction(async (tx: Db) => {
-      const r = (await tx.query(`INSERT INTO players(key_hash,name,points) VALUES ($1,$2,$3) RETURNING *`, [hash(key), nm, ECONOMY.starterPoints])).rows[0];
+      // accounts made while the arena is open own only what they are given or draw
+      const r = (await tx.query(`INSERT INTO players(key_hash,name,points,free_base) VALUES ($1,$2,$3,NOT EXISTS(SELECT 1 FROM feature_flags WHERE key='arena' AND enabled)) RETURNING *`, [hash(key), nm, ECONOMY.starterPoints])).rows[0];
       if (ECONOMY.starterPoints) await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,ref) VALUES ($1,'starter',$2,'welcome')`, [r.id, ECONOMY.starterPoints]);
       return { key, ...this.wallet(r) };
     });
@@ -137,10 +139,22 @@ export class Economy {
     return new Map((await db.query(`SELECT card_id, qty FROM player_cards WHERE player_id=$1`, [playerId])).rows.map((r: any) => [r.card_id as string, r.qty as number]));
   }
 
+  /** Whether the account has the free starter cards (accounts made before the arena do). Bots and beta testers always do. */
+  async freeBase(playerId: string, db: Db = this.db): Promise<boolean> {
+    return (await db.query(`SELECT free_base OR is_bot OR beta AS f FROM players WHERE id=$1`, [playerId])).rows[0]?.f !== false;
+  }
+
+  /** Card ids an account still in the arena may draw (only what it can use there, owner 2026-12-29); null = no limit. */
+  private async drawLimit(playerId: string, db: Db = this.db): Promise<Set<string> | null> {
+    if (!(await db.query(`SELECT 1 FROM players WHERE id=$1 AND NOT free_base AND NOT war_ready AND NOT is_bot AND NOT beta`, [playerId])).rows[0]) return null;
+    const rows = (await db.query(`SELECT character_id id, card_type type, level, support, rules_text text FROM cards WHERE status='published'`)).rows as any[];
+    return new Set(rows.filter(arenaUsable).map(r => r.id as string));
+  }
+
   async me(key: string | undefined) {
     const id = await this.need(key);
     const row = (await this.db.query(`SELECT * FROM players WHERE id=$1`, [id])).rows[0], w = this.wallet(row);
-    return { ...w, avatar: await this.avatarOf(row.avatar_id), inventory: Object.fromEntries(await this.inventory(id)), rules: { winPoints: ECONOMY.winPoints, losePoints: ECONOMY.losePoints, vrcoinEvery: ECONOMY.vrcoinEvery, vrcoinBatch: ECONOMY.vrcoinBatch, maxCopies: ECONOMY.maxCopies },
+    return { ...w, freeBase: row.free_base !== false, warReady: !!row.war_ready || row.free_base !== false, avatar: await this.avatarOf(row.avatar_id), inventory: Object.fromEntries(await this.inventory(id)), rules: { winPoints: ECONOMY.winPoints, losePoints: ECONOMY.losePoints, vrcoinEvery: ECONOMY.vrcoinEvery, vrcoinBatch: ECONOMY.vrcoinBatch, maxCopies: ECONOMY.maxCopies },
       trophies: await this.trophies(id) };
   }
 
@@ -215,10 +229,10 @@ export class Economy {
   private async seasonV2(db: Db) { return !!(await db.query<any>(`SELECT enabled FROM feature_flags WHERE key='season_rewards'`)).rows[0]?.enabled; }
   /** One rare-tier card for the top season tier: prefers a card the player can still gain; a duplicate pays the Point refund instead. */
   private async grantSeasonCard(tx: Db, pid: string, season: string) {
-    const inv = await this.inventory(pid, tx), pool: any[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((x: any) => x.tier === 'rare');
+    const inv = await this.inventory(pid, tx), fb = await this.freeBase(pid, tx), pool: any[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((x: any) => x.tier === 'rare');
     if (!pool.length) return null;
-    const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type, c.free)), ok = under.length ? under : pool, c = ok[randomInt(ok.length)];
-    const have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type, c.free), refund = dup ? DUP_REFUND.rare : 0;
+    const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type, c.free && fb)), ok = under.length ? under : pool, c = ok[randomInt(ok.length)];
+    const have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type, c.free && fb), refund = dup ? DUP_REFUND.rare : 0;
     if (dup) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]); }
     else await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);
     await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'season_card',0,0,$2)`, [pid, c.id + '@' + season]);
@@ -298,10 +312,10 @@ export class Economy {
   }
   async drawInfo(key?: string) {
     const id = key ? await this.resolve(key) : null, inv = id ? await this.inventory(id) : new Map<string, number>();
-    const rows = (await this.db.query(DRAW_POOL_SQL)).rows;
+    const only = id ? await this.drawLimit(id) : null, rows = (await this.db.query(DRAW_POOL_SQL)).rows.filter((c: any) => !only || only.has(c.id)), fb = id ? await this.freeBase(id) : true;
     const pr = id ? (await this.db.query(`SELECT draw_pity, draw_rare_pity FROM players WHERE id=$1`, [id])).rows[0] : null, pity = pr?.draw_pity ?? 0, rarePity = pr?.draw_rare_pity ?? 0;
     const freeAvailable = id ? (await this.db.query(`SELECT free_draw_day IS DISTINCT FROM (now() AT TIME ZONE 'Asia/Bangkok')::date AS ok FROM players WHERE id=$1`, [id])).rows[0]?.ok === true : false;
-    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, rarePity, rarePityAt: RARE_PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, pack: c.pack ?? null, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free) })), packs: Object.entries(PACKS_SRV).map(([id, v]) => ({ id, coin: v.coin, count: v.count, points: v.points })) };
+    return { price: await this.drawPrice(), pity, pityAt: PITY_AT, rarePity, rarePityAt: RARE_PITY_AT, freeAvailable, maxCopies: ECONOMY.maxCopies, pool: rows.map((c: any) => ({ id: c.id, name: c.name, type: c.type, tier: c.tier, pack: c.pack ?? null, owned: inv.get(c.id) ?? 0, cap: copyCap(c.type, c.free && fb) })), packs: Object.entries(PACKS_SRV).map(([id, v]) => ({ id, coin: v.coin, count: v.count, points: v.points })) };
   }
   /** times = 1 or 10. A card the player already holds at its cap is not added again: its Point refund (DUP_REFUND) is paid instead. */
   async draw(key: string | undefined, times: unknown, free?: unknown, pack?: unknown, pay?: unknown) {
@@ -317,8 +331,9 @@ export class Economy {
       const price = byPoint ? pdef!.points : useFree || pdef ? 0 : await this.drawPrice(tx);
       if (pdef && !byPoint && p.vrcoin < pdef.coin) throw new AppError(402, `Coin ไม่พอ (ต้องการ ${pdef.coin} มี ${p.vrcoin})`);
       if (p.points < price * n) throw new AppError(402, `Point ไม่พอ (ต้องการ ${price * n} มี ${p.points})`);
-      const pool: { id: string; name: string; type: string; tier: string; pack?: string }[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((c: any) => !pk || c.pack === pk);
-      const inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, rarePity: number = p.draw_rare_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
+      const only = await this.drawLimit(pid, tx);
+      const pool: { id: string; name: string; type: string; tier: string; pack?: string }[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((c: any) => (!pk || c.pack === pk) && (!only || only.has(c.id)));
+      const fb = await this.freeBase(pid, tx), inv = await this.inventory(pid, tx), got: { id: string; name: string; type: string; tier: string; owned: number; dup?: boolean; refund?: number }[] = []; let pity: number = p.draw_pity ?? 0, rarePity: number = p.draw_rare_pity ?? 0, refunded = 0; const rates = await this.drawRates(tx);
       for (let i = 0; i < n; i++) {
         const ok = pool;
         if (!ok.length) throw new AppError(409, 'ยังไม่มีการ์ดในพูลสุ่ม');
@@ -333,7 +348,7 @@ export class Economy {
         const c = from[randomInt(from.length)]; if (!pdef) { pity = c.tier === 'epic' || c.tier === 'legendary' ? 0 : pity + 1; rarePity = c.tier === 'common' || c.tier === 'uncommon' ? rarePity + 1 : 0; }
         const have = inv.get(c.id) ?? 0;
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,$4,$2,0,$3)`, [pid, -price, c.id, pdef ? 'pack_card' : useFree ? 'draw_free' : 'draw']);
-        if (have >= copyCap(c.type, (c as any).free)) {   // already at the cap: no card, Point back instead
+        if (have >= copyCap(c.type, (c as any).free && fb)) {   // already at the cap: no card, Point back instead
           const refund = DUP_REFUND[c.tier] ?? DUP_REFUND.common; refunded += refund;
           await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]);
           got.push({ ...c, owned: have, dup: true, refund });

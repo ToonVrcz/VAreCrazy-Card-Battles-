@@ -1,0 +1,60 @@
+// Local-only: a brand new player while ลานประลอง is ON sees only the arena, builds a deck, buys a card, waits for PvP, sits the exam or says they are ready.
+const { chromium } = require('playwright');
+const { spawn } = require('node:child_process');
+const PORT = process.env.PORT || 8815, BASE = `http://127.0.0.1:${PORT}`, SHOTS = process.env.SHOTS; const out = [];
+const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
+(async () => {
+  const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT), E2E_ARENA: 'open' }, stdio: ['ignore', 'pipe', 'ignore'], detached: true });
+  const stop = () => { try { process.kill(-srv.pid); } catch (e) {} };
+  await new Promise((res, rej) => { srv.stdout.on('data', d => /READY/.test(String(d)) && res()); srv.on('exit', c => rej(new Error('exit ' + c))); setTimeout(() => rej(new Error('timeout')), 90000); });
+  const br = await chromium.launch(), errs = [];
+  try {
+    for (const [tag, width, height] of [['land', 844, 390], ['port', 390, 844], ['pc', 1920, 1080]]) {
+      const c = await br.newContext({ viewport: { width, height } });
+      await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
+      const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
+      const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}-${tag}.png` }); };
+      const PB = tag === 'port' ? '#pvb' : '#lb', toArena = async () => { await p.click(PB); await p.click('.psh [data-arena]'); };
+      await p.goto(BASE + '/play'); await p.waitForSelector(PB); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
+      const grey = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).filter.includes('grayscale'); }, s);
+      await shot('n0-lobby'); await p.click(PB); await p.waitForSelector('.psh');
+      ok(tag + ': the normal lobby, closed modes greyed, ลานประลอง open', await grey('#pspvp') && await grey('#psbot') && !(await grey('.psh [data-arena]')) && !(await grey('#psdk'))); await shot('n0-sheet');
+      await p.click('#psbot', { force: true }); ok(tag + ': a closed mode only says why', (await p.locator('#app .bar').count()) === 0 && (await p.locator('.psh').count()) === 1);
+      await p.click('.psh [data-arena]'); await p.waitForSelector('#arok'); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
+      ok(tag + ': arena, PvP, deck, shop, exam and ready are offered', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex,#arrd').count()) === 6);
+      await p.click('#ardk'); await p.waitForSelector('#arcnt'); await p.waitForTimeout(400); await shot('n2-deck');
+      ok(tag + ': cards are visible without scrolling', await p.evaluate(() => { const c = document.querySelector('#dl .dcg img'); return c.getBoundingClientRect().top < innerHeight - 40; }), await p.evaluate(() => String(Math.round(document.querySelector('#dl .dcg img').getBoundingClientRect().top))));
+      ok(tag + ': the war deck editor with the partner on top and a full deck', /^39\/39/.test(await p.innerText('#arcnt')) && (await p.locator('.ardh img').count()) === 1 && (await p.locator('#arsave').isEnabled()), await p.innerText('#arcnt'));
+      ok(tag + ': cards the arena cannot use are greyed and cannot be added', await p.evaluate(() => { const x = document.querySelector('#dl .dcg.arx'); return !!x && x.querySelector('[data-p]').disabled; }));
+      await p.locator('#dl .dcg:not(.lk) [data-m]').first().click(); ok(tag + ': taking a card out blocks saving', /^38\/39/.test(await p.innerText('#arcnt')) && (await p.locator('#arsave').isDisabled()), await p.innerText('#arcnt'));
+      await p.click('#dau'); await p.click('#arsave'); await p.waitForSelector('#argo');
+      await p.click('#arsh'); await p.waitForSelector('.pk'); await shot('n3-shop'); ok(tag + ': the normal shop opens on the draws', true);
+      await p.evaluate(() => { SHCAT = 'cards'; shop(40); }); await p.waitForSelector('.shc'); await shot('n3-cards');
+      ok(tag + ': shop cards for the war are greyed', await p.evaluate(() => [...document.querySelectorAll('.shc')].every(e => e.classList.contains('arx') && e.querySelector('.shbuy').disabled)));
+      await p.evaluate(() => { closeM(); collection('e40'); }); await p.waitForSelector('.cgrid [data-cd]');
+      ok(tag + ': war cards in the collection are greyed', await p.evaluate(() => { const a = [...document.querySelectorAll('.cgrid [data-cd]')]; return a.length > 0 && a.every(e => e.classList.contains('arx')); }));
+      await p.evaluate(() => { closeM(); lobby(); }); await toArena(); await p.waitForSelector('#arpvp');
+      await p.click('#arpvp'); await p.waitForSelector('#arbot'); await shot('n4-wait');
+      ok(tag + ': PvP waits for an opponent', true); await p.click('#arno'); await p.waitForSelector('#argo');
+      await p.click('#argo'); await p.waitForSelector('#ptn'); ok(tag + ': a bot battle starts with the saved deck', true);
+      await p.evaluate(() => OA('/' + ON.code + '/leave', { method: 'POST' }).then(() => pollNow())); await p.waitForSelector('#aragain');
+      await p.click('#arhome');
+      await p.waitForSelector('#arex'); await p.click('#arex'); await p.waitForSelector('#app .bar'); ok(tag + ': the exam starts a training game', await p.evaluate(() => !!G && G.lrn >= 1));
+      // win the last exam game
+      await p.evaluate(() => { G.lrn = VCZE.learn.LAST_STAGE; G.winner = 0; lrnOver(true); }); await p.waitForSelector('#arbk2'); await shot('n5-pass');
+      ok(tag + ': passing the last exam says so', /สอบผ่าน/.test(await p.innerText('#md')));
+      await p.click('#arbk2'); await p.waitForSelector('#argo'); ok(tag + ': a warrior has no exam left', (await p.locator('#arex').count()) === 0);
+      await p.click('[data-back="lobby"]'); await p.waitForSelector(PB); await p.click(PB); await p.waitForSelector('.psh'); await shot('n6-lobby');
+      await p.evaluate(() => { closeM(); collection(); }); await p.waitForSelector('.cgrid [data-cd]'); await p.waitForTimeout(300);
+      const free = await p.evaluate(() => ({ badges: [...document.querySelectorAll('.cgrid .bd')].filter(b => /ฟรี/.test(b.textContent)).length, text: /ใช้ได้ฟรี/.test(document.querySelector('#md').innerText) }));
+      ok(tag + ': even as a warrior nothing is called free: only what was farmed is owned', free.badges === 0 && !free.text, JSON.stringify(free));
+      await p.evaluate(() => { closeM(); deckEditor({ id: null, name: 'x', cards: [], evo: [] }); }); await p.waitForSelector('#dl .dcg');
+      ok(tag + ': the war deck editor blocks cards not owned', await p.evaluate(() => [...document.querySelectorAll('#dl .dcg')].filter(e => { const id = e.dataset.id; return !(ME.inv[id] > 0); }).every(e => e.classList.contains('lk') && e.querySelector('[data-p]').disabled)));
+      await p.evaluate(() => { closeM(); lobby(); }); await p.click(PB); await p.waitForSelector('.psh');
+      ok(tag + ': and every mode is open again', !(await grey('#pspvp')) && !(await grey('#psbot')) && (await p.evaluate(() => !document.body.classList.contains('arenalock'))));
+      await c.close();
+    }
+    ok('no JS errors', errs.length === 0, errs.join(' | ').slice(0, 400));
+  } catch (e) { console.log('CRASH', e.message.slice(0, 500)); out.push(false); } finally { await br.close(); stop(); }
+  console.log(out.filter(Boolean).length + '/' + out.length); process.exit(out.every(Boolean) ? 0 : 1);
+})();

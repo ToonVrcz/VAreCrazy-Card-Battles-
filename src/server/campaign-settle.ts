@@ -38,7 +38,8 @@ export async function settleCampaign(tx: Db, profiles: (string | null)[], g: Gam
     const cd = (await tx.query<any>(`SELECT card_type AS type, draw_tier AS tier FROM cards WHERE character_id=$1`, [c.rewardCard])).rows[0];
     if (cd) {
       const have = Number((await tx.query<any>(`SELECT qty FROM player_cards WHERE player_id=$1 AND card_id=$2`, [pid, c.rewardCard])).rows[0]?.qty ?? 0);
-      if (have >= copyCap(cd.type)) {
+      const fb = (await tx.query<any>(`SELECT free_base FROM players WHERE id=$1`, [pid])).rows[0]?.free_base !== false;
+      if (have >= copyCap(cd.type, fb && cd.type === 'character')) {
         const refund = DUP_REFUND[cd.tier] ?? DUP_REFUND.common;
         await tx.query(`UPDATE players SET points = points + $2 WHERE id=$1`, [pid, refund]);
         await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'story_card_refund',$2,0,$3)`, [pid, refund, c.rewardCard]);

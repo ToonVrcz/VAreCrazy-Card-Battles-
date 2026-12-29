@@ -2,14 +2,16 @@ const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i='')=>{out.push(p);console.log((p?'PASS ':'FAIL ')+n+(i?' — '+i:''))};
 (async()=>{
- const srv=spawn('npx',['tsx','scripts/playtest-server.ts'],{cwd:'/home/claude/varecrazy-card-battles-',env:{...process.env,PORT:String(PORT)},stdio:['ignore','pipe','inherit']});
+ const srv=spawn('npx',['tsx','scripts/playtest-server.ts'],{cwd:require('path').join(__dirname,'..'),env:{...process.env,PORT:String(PORT)},stdio:['ignore','pipe','inherit']});
  await new Promise((res,rej)=>{srv.stdout.on('data',d=>/READY/.test(String(d))&&res());srv.on('exit',c=>rej(new Error('exit '+c)));setTimeout(()=>rej(new Error('timeout')),90000)});
  const b=await chromium.launch(); const errs=[];
  try{
  const ctx=await b.newContext({viewport:{width:960,height:800}}) /* tablet layout: lobby buttons on the page */; const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'&&!/favicon/.test(m.text()))errs.push(m.text())});
  await p.goto(BASE+'/play'); await p.waitForSelector('#md.on');
- ok('first visit shows tutorial step 1', /1\/4/.test(await p.innerText('#md')));
+ ok('first visit shows the welcome screen', await p.locator('.wel').count()===1);
+ await p.click('#gsk'); await p.waitForSelector('#lb');
+ await p.click('#lgd'); ok('guide opens at step 1', /1\/4/.test(await p.innerText('#md')));
  await p.click('#gnx');await p.click('#gnx');await p.click('#gnx');
  ok('tutorial last step has close', (await p.innerText('#md')).includes('4/4'));
  await p.click('#gsk'); await p.waitForSelector('#lb');
@@ -40,7 +42,7 @@ const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i=
   await p.click('[data-nav=shop]'); await p.waitForSelector('.shg');
   const dis=await p.locator('[data-b][disabled]').count(), txt=await p.innerText('#md'); ok('unaffordable item shows reason', /ขาดอีก/.test(txt)||dis===0, 'disabled='+dis);
  }
- await p.click('[data-nav=home]'); await p.waitForSelector('#lb'); await p.click('#lb'); await p.waitForSelector('#app .bar'); ok('bot game still starts', true);
+ await p.click('[data-nav=home]'); await p.waitForSelector('#lb'); await p.click('#lb'); /* tablet layout: this button is the bot game itself */ await p.waitForSelector('#app .bar'); ok('bot game still starts', true);
  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth); ok('no horizontal overflow', ov<=0, ov+'px');
  ok('no JS errors', errs.length===0, errs.join(' | ').slice(0,200));
  }catch(e){console.log('CRASH',e.message.slice(0,500));out.push(false)} finally{await b.close();srv.kill()}

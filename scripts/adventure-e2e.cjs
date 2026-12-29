@@ -10,10 +10,11 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   const mk = async (vp) => { const c = await br.newContext({ ...devices['Pixel 5'], ...(vp ? { viewport: vp, isMobile: false } : {}) }); await c.addInitScript(() => { try { localStorage.setItem('vcz_guide', '1'); localStorage.setItem('vcz_tut', '1'); } catch (e) {} }); const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(BASE + '/play?adv=1&story=1'); await p.waitForFunction(() => typeof advEntry === 'function' && document.body.innerText.length > 40, null, { timeout: 30000 }); await p.waitForTimeout(1500); return p; };
   const shot = async (p, n) => { await p.waitForTimeout(700); await p.screenshot({ path: `/tmp/adv-${n}.png` }); };
   try {
-    for (const [tag, vp] of [['land', { width: 1280, height: 720 }], ['port', null]]) {
+    for (const [tag, vp] of [['land', { width: 1280, height: 720 }], ['port', null], ['phoneland', { width: 844, height: 390 }]]) {
       const p = await mk(vp);
       ok(tag + ': Adventure button is visible with ?adv=1', await p.evaluate(() => [...document.querySelectorAll('[data-adv]')].some(b => b.offsetParent !== null)));
       await p.evaluate(() => advEntry()); await p.waitForSelector('#stv .adv-pick', { timeout: 15000 }); ok(tag + ': guide picker shows 4 guides', (await p.locator('#stv .adv-pc').count()) === 4); await shot(p, tag + '-pick');
+      ok(tag + ': guide picture fills the card, upper half shown', await p.evaluate(() => [...document.querySelectorAll('#stv .adv-pc')].every(c => { const i = c.querySelector('.adv-body'), a = i.getBoundingClientRect(), b = c.getBoundingClientRect(), s = getComputedStyle(i); return a.width >= b.width - 6 && s.objectFit === 'cover' && s.objectPosition.split(' ')[1] === '0%' && a.height >= 130; })));
       await p.locator('#stv .adv-pc').first().click(); await p.waitForSelector('#stv .adv-map', { timeout: 15000 }); ok(tag + ': map shows 6 stages', (await p.locator('#stv .adv-nd').count()) === 6);
       ok(tag + ': only stage 1-01 is open at first', (await p.locator('#stv .adv-nd:not([disabled])').count()) === 1); await shot(p, tag + '-map');
       await p.locator('#stv .adv-nd.cur').click(); await p.waitForSelector('#stv .adv-det'); await shot(p, tag + '-stage');

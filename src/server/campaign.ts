@@ -8,6 +8,9 @@ import { StoryDecks } from './story-decks.ts';
 import { getScript, listScripts, publicScript } from './campaign-script.ts';
 import type { Script } from '../engine/story-types.ts';
 
+/** The duels a run needs for its reward. A fixed-deck opening duel is part of the telling, pays nothing and is not in the quick duel list, so it is not required (player report 2026-12-29: 6/7 could never be finished). */
+const runDuels = (s: Script) => s.duels.filter(d => !d.playerDeck);
+const finished = (s: Script, done: string[]) => runDuels(s).length > 0 && runDuels(s).every(d => done.includes(d.id));
 const itemsOf = (s: Script, cleared: string[]) => s.duels.filter(d => d.item && cleared.includes(d.id)).map(d => d.item as string);
 
 /** Story reward draw tier for a roll in [0,100): 90% rare, +10% higher tier (7.5% epic, 2.5% legendary; owner 2026-12-14). */
@@ -53,7 +56,7 @@ export class Campaign {
     const out: Record<string, { cleared: number; total: number; ready: boolean; draws: number }> = {};
     for (const lv of ['easy', 'normal', 'hard'] as const) {
       const c = await this.runCleared(pid, storyId, lv), draws = Number((await this.db.query(`SELECT count(*)::int n FROM campaign_rewards WHERE player_id=$1 AND story_id=$2 AND kind='rare_draw' AND level=$3`, [pid, storyId, lv])).rows[0].n);
-      out[lv] = { cleared: c.length, total: s.duels.length, ready: s.duels.every(d => c.includes(d.id)), draws };
+      out[lv] = { cleared: runDuels(s).filter(d => c.includes(d.id)).length, total: runDuels(s).length, ready: finished(s, c), draws };
     }
     return { levels: out };
   }
@@ -88,7 +91,7 @@ export class Campaign {
   async rareDraw(key: string | undefined, storyId: string, level?: unknown) {
     const pid = await this.eco.resolveRequired(key);
     const s = getScript(storyId); if (!s) throw new AppError(404, 'ไม่พบเรื่องนี้');
-    const lv = storyLevel(level), c = await this.runCleared(pid, storyId, lv), eligible = s.duels.length > 0 && s.duels.every(d => c.includes(d.id));
+    const lv = storyLevel(level), c = await this.runCleared(pid, storyId, lv), eligible = finished(s, c);
     const row = (await this.db.query(`SELECT r.card_id, c.name, c.card_type type, c.draw_tier tier FROM campaign_rewards r LEFT JOIN cards c ON c.character_id=r.card_id WHERE r.player_id=$1 AND r.story_id=$2 AND r.kind='rare_draw' AND r.level=$3 ORDER BY r.run DESC LIMIT 1`, [pid, storyId, lv])).rows[0];
     return { eligible, level: lv, claimed: !!row, card: row ? { id: row.card_id, name: row.name, type: row.type, tier: row.tier } : null };
   }
@@ -99,14 +102,14 @@ export class Campaign {
     return this.db.transaction(async (tx: any) => {
       await tx.query(`SELECT id FROM players WHERE id=$1 FOR UPDATE`, [pid]);
       const done = (await tx.query(`SELECT duel_id FROM campaign_run WHERE player_id=$1 AND story_id=$2 AND level=$3`, [pid, storyId, lv])).rows.map((r: any) => r.duel_id);
-      if (!s.duels.length || !s.duels.every(d => done.includes(d.id))) throw new AppError(403, 'ต้องเล่น Story ระดับนี้ให้จบก่อนถึงจะสุ่มได้');
-      const inv = await this.eco.inventory(pid, tx);
+      if (!finished(s, done)) throw new AppError(403, 'ต้องเล่น Story ระดับนี้ให้จบก่อนถึงจะสุ่มได้');
+      const inv = await this.eco.inventory(pid, tx), fb = await this.eco.freeBase(pid, tx);
       const pool: any[] = (await tx.query(DRAW_POOL_SQL)).rows.filter((x: any) => ['common', 'uncommon', 'rare', 'epic', 'legendary'].includes(x.tier));
       if (!pool.length) throw new AppError(409, 'ยังไม่มีการ์ดในพูลสุ่ม');
-      const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type, c.free)), ok = under.length ? under : pool;   // prefer a card the player can still gain; with none left the draw pays the duplicate refund
+      const under = pool.filter(c => (inv.get(c.id) ?? 0) < copyCap(c.type, c.free && fb)), ok = under.length ? under : pool;   // prefer a card the player can still gain; with none left the draw pays the duplicate refund
       const tiers = storyTiersFor(lv, randomInt(10000) / 100), first = tiers.find(t => ok.some(x => x.tier === t)) ?? ok[0].tier;
       const cand = ok.filter(c => c.tier === first);
-      const c = cand[randomInt(cand.length)], have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type, c.free), owned = dup ? have : have + 1, refund = dup ? (DUP_REFUND[c.tier] ?? DUP_REFUND.common) : 0;
+      const c = cand[randomInt(cand.length)], have = inv.get(c.id) ?? 0, dup = have >= copyCap(c.type, c.free && fb), owned = dup ? have : have + 1, refund = dup ? (DUP_REFUND[c.tier] ?? DUP_REFUND.common) : 0;
       const run = Number((await tx.query(`SELECT COALESCE(max(run),0)+1 AS n FROM campaign_rewards WHERE player_id=$1 AND story_id=$2 AND kind='rare_draw' AND level=$3`, [pid, storyId, lv])).rows[0].n);
       if (dup) { await tx.query(`UPDATE players SET points=points+$2 WHERE id=$1`, [pid, refund]); await tx.query(`INSERT INTO economy_ledger(player_id,kind,points,vrcoin,ref) VALUES ($1,'draw_refund',$2,0,$3)`, [pid, refund, c.id]); }
       else await tx.query(`INSERT INTO player_cards(player_id,card_id,qty) VALUES ($1,$2,1) ON CONFLICT (player_id,card_id) DO UPDATE SET qty=player_cards.qty+1`, [pid, c.id]);

@@ -4,13 +4,15 @@ import type { Caller } from './caller.ts';
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { parseEffect, type Effect } from '../engine/effects.ts';
 import { loadPlayConfig } from './play-config.ts';
-import { createGame, act, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
+import { createGame, act, ultEffect, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
 import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateFreeCopies, validateEvoDeck, deckFromIds, EVO_RULES } from '../engine/deck-view.ts';
 import { Economy, ECONOMY } from './economy.ts';
 import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
 import { AppError, type CardService } from './service.ts';
 import { advanceBot, openBot, hasBot, botSeat, type RoomBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
 import { settleCampaign } from './campaign-settle.ts';
+import { settleArena, type ArenaMeta } from './arena.ts';
+import { DEFAULT_CONFIG } from '../engine/config.ts';
 import { settleTournament } from './tournament-settle.ts';
 import type { DuelDef } from '../engine/story-types.ts';
 
@@ -70,7 +72,7 @@ export class Rooms {
     const byId = new Map(pool.map(c => [c.id, c]));
     let m: string[] | null = null, e: string[] | null = null;
     if (deck !== undefined && deck !== null) { const err = validateDeck(deck, byId); if (err) throw new AppError(400, err); m = deck as string[];
-      const fe = scripted ? null : validateFreeCopies(m, byId, pid ? await this.eco.inventory(pid) : null); if (fe) throw new AppError(400, fe);
+      const fe = scripted ? null : validateFreeCopies(m, byId, pid ? await this.eco.inventory(pid) : null, pid ? await this.eco.freeBase(pid) : true); if (fe) throw new AppError(400, fe);
       const sig = m.filter(id => byId.get(id)?.support);                       // Signature Spell/Trap cards must be bought first (shop)
       if (sig.length) {
         if (!pid) throw new AppError(401, 'การ์ด Signature ต้องมีโปรไฟล์ผู้เล่นและซื้อจากร้านค้าก่อน');
@@ -178,7 +180,7 @@ export class Rooms {
 
   /** Ends every running story duel of this player as a loss (they started another one, so the old one can never be finished). */
   private async abandonCampaign(tx: Tx, pid: string) {
-    const rows = (await tx.query<any>(`SELECT code, state, meta, profiles, version FROM play_rooms WHERE status='playing' AND meta->'campaign' IS NOT NULL AND profiles->>0 = $1 FOR UPDATE`, [pid])).rows;
+    const rows = (await tx.query<any>(`SELECT code, state, meta, profiles, version FROM play_rooms WHERE status='playing' AND (meta->'campaign' IS NOT NULL OR meta->'arena' IS NOT NULL) AND profiles->>0 = $1 FOR UPDATE`, [pid])).rows;
     for (const r of rows) {
       const g = r.state as Game, meta = r.meta as RoomMeta; forfeit(g, 0, 'left', meta); await this.settle(tx, r.code, r.profiles, g, meta);
       await tx.query(`UPDATE play_rooms SET state=$2::jsonb, meta=$3::jsonb, status='finished', version=$4, updated_at=now() WHERE code=$1`, [r.code, JSON.stringify(g), JSON.stringify(meta), r.version + 1]);
@@ -237,6 +239,56 @@ export class Rooms {
   }
 
   /** Builds a fresh game for the two seats of a room row (decks/profiles as stored). Used by Start and Rematch. */
+  /** Arena battle (ลานประลอง): no elements, Synergy, Story links, Evolution or Fusion; the player's partner stands beside the field. Decks are dealt by arena.ts. */
+  async createArena(o: { pid: string; mine: string[]; bot: string[]; meta: ArenaMeta }): Promise<{ code: string; token: string; seat: 0 }> {
+    const { pool } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c])), tok = newToken(), now = Date.now();
+    return this.db.transaction(async (tx: Tx) => {
+      await this.abandonCampaign(tx, o.pid);
+      const cfg = await loadPlayConfig(tx);
+      Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
+      let g = createGame([shuffled(deckFromIds(o.mine, byId)), shuffled(deckFromIds(o.bot, byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
+      const pc = byId.get(o.meta.partner)!;
+      g.players[0].partner = { id: o.meta.partner, name: pc.chainName ?? pc.name, effect: ultEffect(pc), points: 0 };
+      const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], arena: o.meta } as CampaignRoomMeta;
+      g = advanceBot(g, meta, now);
+      for (let i = 0; i < 8; i++) {
+        const code = newCode();
+        const r = await tx.query(`INSERT INTO play_rooms(code,status,tokens,decks,profiles,is_public,meta,state,version) VALUES ($1,'playing',$2::jsonb,$3::jsonb,$4::jsonb,false,$5::jsonb,$6::jsonb,1) ON CONFLICT DO NOTHING RETURNING code`,
+          [code, JSON.stringify([tok, null]), JSON.stringify([null, null]), JSON.stringify([o.pid, null]), JSON.stringify(meta), JSON.stringify(g)]);
+        if (r.rows.length) return { code, token: tok, seat: 0 as const };
+      }
+      throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
+    });
+  }
+
+  /** Arena PvP: same easy rules as the bot battle, two partners. A private room the main lobby list and quick match never show. */
+  async matchArena(o: { pid: string; deck: string[]; partner: string }): Promise<{ code: string; token: string; seat: 0 | 1; matched: boolean }> {
+    const { pool } = await this.loadPool(), byId = new Map(pool.map(c => [c.id, c])), tok = newToken(), now = Date.now();
+    return this.db.transaction(async (tx: Tx) => {
+      await this.abandonCampaign(tx, o.pid);
+      await tx.query(`DELETE FROM play_rooms WHERE status='waiting' AND meta->'arena' IS NOT NULL AND profiles->>0=$1`, [o.pid]);   // my own earlier wait
+      const wait = (await tx.query(`SELECT code, tokens, decks, profiles, meta FROM play_rooms WHERE status='waiting' AND meta->'arena'->>'pvp'='true' AND (meta->'seen'->>0)::bigint > $1 AND profiles->>0<>$2 ORDER BY updated_at ASC LIMIT 1 FOR UPDATE SKIP LOCKED`, [now - 20_000, o.pid])).rows[0];
+      if (!wait) {
+        const meta = { ...newMeta(now), kicked: [], arena: { partner: o.partner, pvp: true } } as CampaignRoomMeta;
+        for (let i = 0; i < 8; i++) {
+          const code = newCode();
+          const r = await tx.query(`INSERT INTO play_rooms(code,status,tokens,decks,profiles,is_public,meta) VALUES ($1,'waiting',$2::jsonb,$3::jsonb,$4::jsonb,false,$5::jsonb) ON CONFLICT DO NOTHING RETURNING code`,
+            [code, JSON.stringify([tok, null]), JSON.stringify([{ m: o.deck, e: null }, null]), JSON.stringify([o.pid, null]), JSON.stringify(meta)]);
+          if (r.rows.length) return { code, token: tok, seat: 0 as const, matched: false };
+        }
+        throw new AppError(500, 'สร้างห้องไม่สำเร็จ ลองใหม่');
+      }
+      const partners = [wait.meta.arena.partner as string, o.partner], cfg = await loadPlayConfig(tx);
+      Object.assign(cfg, { elements: {}, synergy: { cap: { hp: 0, def: 0, atk: 0 }, groups: {}, members: {} }, fusionAny: null });
+      const g = createGame([shuffled(deckFromIds(asSeatDeck(wait.decks[0]).m!, byId)), shuffled(deckFromIds(o.deck, byId))], randomInt(2 ** 31), rnd(2) as 0 | 1, { interactive: true, manualSkill: true, cfg });
+      partners.forEach((id, s) => { const c = byId.get(id)!; g.players[s].partner = { id, name: c.chainName ?? c.name, effect: ultEffect(c), points: 0 }; });
+      const meta = { ...newMeta(now), matchId: randomUUID(), startedAt: now, kicked: [], arena: { partner: partners[0], pvp: true, partners } } as CampaignRoomMeta;
+      await tx.query(`UPDATE play_rooms SET status='playing', tokens=$2::jsonb, decks=$3::jsonb, profiles=$4::jsonb, meta=$5::jsonb, state=$6::jsonb, version=version+1, updated_at=now() WHERE code=$1`,
+        [wait.code, JSON.stringify([wait.tokens[0], tok]), JSON.stringify([wait.decks[0], { m: o.deck, e: null }]), JSON.stringify([wait.profiles[0], o.pid]), JSON.stringify(meta), JSON.stringify(g)]);
+      return { code: wait.code as string, token: tok, seat: 1 as const, matched: true };
+    });
+  }
+
   private async buildGame(tx: Tx, row: any, pool: CardDef[], pairs: FusionPair[], story: StoryLink[], byId: Map<string, CardDef>, firstSeat?: 0 | 1) {
       const first = firstSeat ?? (rnd(2) as 0 | 1), pids = [row.profiles?.[0] ?? null, row.profiles?.[1] ?? null], seatDecks = [asSeatDeck(row.decks?.[0]), asSeatDeck(row.decks?.[1])];
       // Build each seat: chosen main deck (else random), chosen evo deck (else every owned form that fits the main deck's chains, max 15)
@@ -245,7 +297,7 @@ export class Rooms {
         const inv = pids[s] ? await this.eco.inventory(pids[s], tx) : new Map<string, number>(), sd = seatDecks[s];
         const auto = (chains: string[]) => pool.filter(c => c.type === 'character' && (c.level ?? 0) > 15 && c.chain && chains.includes(c.chain) && inv.has(c.id)).sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
           .flatMap(c => Array.from({ length: Math.min(inv.get(c.id)!, ECONOMY.maxCopies) }, () => c)).slice(0, EVO_RULES.max);
-        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || (row.scripted && s === 0) || !validateFreeCopies(sd.m, byId, inv)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
+        const mainOk = sd.m && !validateDeck(sd.m, byId) && (!pids[s] || (row.scripted && s === 0) || !validateFreeCopies(sd.m, byId, inv, pids[s] ? await this.eco.freeBase(pids[s]!, tx) : true)), evoOk = sd.e && !validateEvoDeck(sd.e, byId, inv);
         if (row.tournament) {   // tournament seats are played exactly as saved: no random main deck, no auto-filled Evolution deck
           if (!mainOk) throw new AppError(409, 'เด็คของผู้เล่นใช้ไม่ได้แล้ว');
           if (sd.e && sd.e.length && !evoOk) throw new AppError(409, 'เด็คอีโวลูชันของผู้เล่นใช้ไม่ได้แล้ว');
@@ -344,6 +396,7 @@ export class Rooms {
     if (g.winner === null || meta.rewarded) return;
     meta.rewarded = true;
     if ((meta as CampaignRoomMeta).campaign) { await settleCampaign(tx, profiles, g, meta as any); return; }   // story duels are not PvP: no pvp_matches row, no PvP reward
+    if ((meta as CampaignRoomMeta).arena) { await settleArena(tx, profiles, g, meta as CampaignRoomMeta); return; }
     if ((meta as any).tournament) { await settleTournament(tx, profiles, g, meta as any); return; }   // tournament games: no pvp_matches row, no PvP reward (prizes come from the tournament)
     if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code, g.winner);
     await this.record(tx, code, profiles ?? [null, null], g, meta);   // history only: never changes rewards (anti-farming phase 1)
@@ -427,6 +480,8 @@ export class Rooms {
     if (row.status === 'finished' && !spectator) { const rm = ((meta as any).rematch ?? [null, null]) as (number | null)[], live = (t: number | null) => !!t && now - t < REMATCH_MS; base.rematch = { you: live(rm[seat]), opp: live(rm[1 - seat]), declined: !!(meta as any).rematchNo && now - (meta as any).rematchNo < REMATCH_MS }; }
     if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
     const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item, ...(row.status === 'finished' && (meta as any).campaignResult ? { result: (meta as any).campaignResult } : {}) };
+    const am = meta as CampaignRoomMeta;
+    if (am.arena) { const res = am.arena.pvp ? am.arenaResults?.[seat] : am.arenaResult; base.arena = { ...(am.arena.pvp ? { pvp: true } : {}), ...(row.status === 'finished' && res ? { result: res } : {}) }; }
     return full ? { ...base, game: spectator ? viewSpectator(row.state as Game) : viewFor(row.state as Game, seat) } : { ...base, unchanged: true };
   }
 
@@ -512,6 +567,7 @@ export class Rooms {
       const seat = this.seatOf(row.tokens, token), now = Date.now(), meta = (row.meta ?? {}) as any;
       if (row.status !== 'finished') throw new AppError(409, 'ขอเล่นอีกรอบได้เมื่อเกมจบแล้วเท่านั้น');
       if (meta.campaign) throw new AppError(409, 'ดวลสตอรี่เล่นซ้ำจากหน้าสตอรี่');
+      if (meta.arena) throw new AppError(409, 'เริ่มเกมใหม่จากหน้าลานประลอง');
       if (meta.tournament) throw new AppError(409, 'เกมทัวร์นาเมนต์เล่นซ้ำเองไม่ได้ รอรอบถัดไปจากหน้าทัวร์นาเมนต์');
       const rm = meta.rematch ?? [null, null];
       if (accept !== true) { meta.rematch = [null, null]; meta.rematchNo = now; await tx.query(`UPDATE play_rooms SET meta=$2::jsonb WHERE code=$1`, [code, JSON.stringify(meta)]); return { ok: true, started: false }; }

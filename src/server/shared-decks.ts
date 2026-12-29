@@ -29,7 +29,7 @@ export class SharedDecks {
     if (!name) throw new AppError(422, 'ตั้งชื่อเด็คก่อน');
     const byId = await this.pool(), err = validateDeck(b.cards, byId);
     if (err) throw new AppError(400, err);
-    const fe = validateFreeCopies(b.cards as string[], byId, await this.eco.inventory(pid)); if (fe) throw new AppError(400, fe);
+    const fe = validateFreeCopies(b.cards as string[], byId, await this.eco.inventory(pid), await this.eco.freeBase(pid)); if (fe) throw new AppError(400, fe);
     let evo: string[] | null = null;
     if (b.evo !== undefined && b.evo !== null) {
       if (!Array.isArray(b.evo) || b.evo.length > EVO_RULES.max || b.evo.some(x => typeof x !== 'string' || !byId.has(x) || !isForm(byId.get(x)!))) throw new AppError(400, 'เด็คอีโวไม่ถูกต้อง');

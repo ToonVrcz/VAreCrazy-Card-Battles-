@@ -43,7 +43,35 @@ export class EngineError extends Error {}
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
 export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed' | 'equip'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
-export interface Player { extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number; equip?: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
+/** Partner (owner 2026-12-28): a chosen character standing beside the field. Own attacks and lost units charge its ultimate,
+ *  which is that card's own ability. */
+export interface Partner { id: string; name: string; effect: Effect; points: number; used?: boolean }
+export const ULT = { need: 5, onAttack: 1, onLost: 2, heal: 30, damage: 20, atk: 15, draw: 3 };
+const ULT_DRAW: Effect = { trigger: 'on_summon', target: 'self', kind: 'draw', amount: ULT.draw, limit: 'none', text: `จั่ว ${ULT.draw} ใบ` };
+/** The kind of the card's own ability, made clearly stronger than a spell card and usable once a game (owner 2026-12-28):
+ *  the whole board, one fixed number per kind (`ULT`), nothing permanent, no discard. Searching for an Evolution (none here) draws. */
+export function ultEffect(card: CardDef): Effect {
+  const e = card.effects?.[0];
+  if (!e || e.kind === 'search_evo' || e.kind === 'draw') return ULT_DRAW;
+  const kind = e.kind === 'maxhp' ? 'heal' : e.kind, foes = kind === 'damage' || (kind === 'atk' && e.amount < 0);
+  const amount = kind === 'heal' ? ULT.heal : kind === 'damage' ? ULT.damage : kind === 'atk' ? (e.amount < 0 ? -ULT.atk : ULT.atk) : 0;
+  return { trigger: 'on_summon', target: foes ? 'enemies' : 'allies', kind, amount, limit: 'none', text: e.text };
+}
+export function ultText(e: Effect): string {
+  const who = e.target === 'enemies' ? 'ศัตรูทั้งกระดาน' : 'ฝ่ายเราทั้งกระดาน';
+  if (e.kind === 'draw') return `จั่ว ${e.amount} ใบ`;
+  if (e.kind === 'damage') return `${who}เสีย HP ${e.amount}`;
+  if (e.kind === 'heal') return `${who}ฟื้น HP ${e.amount}`;
+  if (e.kind === 'protect') return `${who} ศัตรูเลือกเป็นเป้าเอฟเฟกต์ไม่ได้ ถึงจบเทิร์นศัตรู`;
+  return e.amount < 0 ? `${who} ATK −${-e.amount} ถึงจบเทิร์นศัตรู` : `${who} ATK +${e.amount} ถึงจบเทิร์น`;
+}
+/** Whether pressing it now would do anything (points are never spent on nothing). */
+function ultUsable(g: Game, pi: 0 | 1, e: Effect): boolean {
+  if (e.kind === 'draw') return g.players[pi].deck.length > e.amount;   // drawing the last card loses
+  if (e.target === 'enemies') return units(g.players[other(pi)]).length > 0;
+  return units(g.players[pi]).some(u => e.kind !== 'heal' || u.hp < u.maxHp);
+}
+export interface Player { partner?: Partner; extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number; equip?: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard' | 'revive'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
 export interface Pending { responder: 0 | 1; event: string; options: number[]; base: Game; action: Action; answers: number[]; info?: TargetInfo }
 export interface Game { manualSkill?: boolean; interactive?: boolean; pending?: Pending; players: [Player, Player]; turn: number; active: 0 | 1; phase: 'main' | 'battle'; winner: 0 | 1 | null; log: string[]; seed: number; uid: number; fusion: { pairs: FusionPair[]; topPct: number; bottomPct: number }; story?: StoryLink[]; stats?: [PlayerStats, PlayerStats]; events?: GameEvent[]; evSeq?: number; synUsed?: Record<string, number>; cfg?: GameConfig; boardEl?: { element: string; atk: number; def: number; name: string } | null }
@@ -80,6 +108,7 @@ export type Action =
   | { t: 'attack'; from: number; to: number | 'player' }
   | { t: 'respond'; back: number }
   | { t: 'pass' }
+  | { t: 'ult' }
   | { t: 'next' };
 
 const rnd = (g: Game) => { let t = (g.seed += 0x6D2B79F5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -318,6 +347,7 @@ export function fusionBonus(g: Game, x: CardDef, y: CardDef) {
   const m = g.fusion.pairs.filter(p => (p.a === x.chain && p.b === y.chain) || (p.a === y.chain && p.b === x.chain)); if (!m.length) return g.cfg?.fusionAny ? { ...g.cfg.fusionAny } : null;   // not ticked in the CMS: any two Lv15 characters of different chains may still fuse with the standard bonus (rule fusion_any_pair)
   return { hp: Math.max(...m.map(p => p.hp)), atk: Math.max(...m.map(p => p.atk)), def: Math.max(...m.map(p => p.def)) };
 }
+const charge = (g: Game, pi: 0 | 1, n: number) => { const pt = g.players[pi].partner; if (pt) pt.points = Math.min(ULT.need, pt.points + n); };
 /** `by` = the player the damage is credited to in the stats; `delayed` = caused by a lingering effect rather than by the action being resolved. */
 function damageUnit(g: Game, pi: 0 | 1, slot: number, amount: number, by: 0 | 1, delayed = false, src?: string) {
   const p = g.players[pi], u = p.field[slot]; if (!u) return;
@@ -328,7 +358,7 @@ function damageUnit(g: Game, pi: 0 | 1, slot: number, amount: number, by: 0 | 1,
   for (const { team, sk, units } of synTeams(g, pi, 'survive')) if (units.includes(u) && (!sk.once || synOnce(g, pi, team, 'survive'))) { u.hp = 1; log(g, `ทักษะทีม ${g.cfg?.synergy.names?.[team] ?? team}: ${u.card.name} รอดที่ HP 1`); emit(g, { t: 'ability', p: pi, card: g.cfg?.synergy.names?.[team] ?? team, why: 'รอดที่ HP 1' }); return; }
   if ((delayed || (src !== undefined && src !== 'สวนกลับ')) && fire(g, pi, 'effect_destroy', u)) { u.hp = 1; return; }      // destroyed by an effect (not battle): Signature trap may leave it at 1 HP
   if (fire(g, pi, 'on_destroyed')) { u.hp = 1; return; }
-  p.field[slot] = null; toGrave(g, pi, u); log(g, `${u.card.name} ถูกทำลาย`); emit(g, { t: 'destroyed', p: pi, card: u.card.name });
+  p.field[slot] = null; charge(g, pi, ULT.onLost); toGrave(g, pi, u); log(g, `${u.card.name} ถูกทำลาย`); emit(g, { t: 'destroyed', p: pi, card: u.card.name });
   runEffects(g, pi, u, 'on_destroyed');
   if (fire(g, pi, 'self_destroyed', u) && FIRED) runOps(g, pi, FIRED, { unit: u });
   if (fire(g, pi, 'to_graveyard')) draw(g, pi);
@@ -366,7 +396,7 @@ function chooseDiscard(g: Game, owner: 0 | 1, e: Effect, u: Unit): number | null
   if (!options.includes(ans)) fail('เลือกการ์ดไม่ถูกต้อง'); return ans;
 }
 /** Runs the character abilities of `u` that match `trig` (abilities come from Admin card_effects, see effects.ts). */
-function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { target?: Unit; after?: boolean; manual?: boolean; only?: number } = {}) {
+function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { target?: Unit; after?: boolean; manual?: boolean; only?: number; ult?: boolean } = {}) {
   (u.card.effects ?? []).forEach((e, i) => {
     if (e.trigger !== trig) return;
     if (ctx.only !== undefined && ctx.only !== i) return;
@@ -380,6 +410,7 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     let ts: Unit[];
     if (e.target === 'self') ts = [u];
     else if (e.target === 'allies') ts = g.players[pi].field.filter((x): x is Unit => !!x);
+    else if (e.target === 'enemies') ts = units(g.players[other(pi)]);
     else if (e.target === 'deck') ts = [];
     else { const t = chooseTarget(g, pi, e, u); if (!t) return; ts = [t]; }   // nothing to target: the ability does not fire and is not used up
     if (e.cost === 'discard1') { const idx = chooseDiscard(g, pi, e, u); if (idx === null) return; const c = g.players[pi].hand.splice(idx, 1)[0]; g.players[pi].grave.push(c); log(g, `${u.card.name}: ทิ้ง ${c.name}`); emit(g, { t: 'discard', p: pi, card: u.card.name, to: c.name }); }
@@ -392,9 +423,10 @@ function runEffects(g: Game, pi: 0 | 1, u: Unit, trig: EffectTrigger, ctx: { tar
     if (e.kind === 'heal' && !ts.some(t => t.hp < t.maxHp)) { emit(g, { t: 'ability', p: pi, card: u.card.name, why: 'ไม่มีเป้าหมายที่เลือดไม่เต็ม (ยังไม่ใช้สิทธิ์)' }); return; }   // nothing to heal: not used up
     emit(g, { t: 'ability', p: pi, card: u.card.name, why: e.text });
     u.used[k] = e.limit === 'game' ? 1 : g.turn;
-    if (e.kind === 'protect') { u.untargetableTurn = g.turn; log(g, `${u.card.name}: ${e.text}`); emit(g, { t: 'protect', p: pi, card: u.card.name }); return; }
+    if (e.kind === 'protect') { for (const t of ts) { t.untargetableTurn = g.turn + (ctx.ult ? 1 : 0); emit(g, { t: 'protect', p: pi, card: t.card.name }); } log(g, `${u.card.name}: ${e.text}`); return; }
     for (const t of ts) {
-      if (e.kind === 'atk') {
+      if (e.kind === 'atk' && ctx.ult && e.amount < 0) addMod(g, pi, t, 'atk', e.amount, 'opp_turn', u.card.name);
+      else if (e.kind === 'atk') {
         let amt = e.amount;
         if (e.perm && e.max !== undefined) { t.stacks ??= {}; amt = Math.min(amt, e.max - (t.stacks[k] ?? 0)); if (amt <= 0) continue; t.stacks[k] = (t.stacks[k] ?? 0) + amt; }
         t.bonusAtk += amt; if (!e.perm) t.tempAtk = (t.tempAtk ?? 0) + amt;
@@ -515,7 +547,7 @@ function validateAction(a: Action) {
       }
       break;
     }
-    case 'pass': case 'next': break;
+    case 'pass': case 'next': case 'ult': break;
     default: fail('คำสั่งไม่ถูกต้อง');
   }
 }
@@ -549,6 +581,14 @@ function step(g: Game, a: Action): Game {
   const sendTo = (c: CardDef) => me.grave.push(c);
   switch (a.t) {
     case 'respond': case 'pass': return fail('ไม่มีอะไรให้ตอบโต้');
+    case 'ult': {
+      const pt = me.partner; if (!pt || pt.points < ULT.need) fail('แต้มคู่หูยังไม่ครบ'); if (pt!.used) fail('ท่าไม้ตายใช้ได้เกมละครั้ง');
+      const e = pt!.effect; if (!ultUsable(g, pi, e)) fail('ยังใช้ท่าไม้ตายไม่ได้: ไม่มีเป้าหมาย');
+      const src = mk(g, { id: pt!.id, name: pt!.name, type: 'character', effects: [e] } as CardDef);   // stands in for the partner; never on the field
+      runEffects(g, pi, src, 'on_summon', { manual: true, ult: true });
+      if (src.used?.['0']) { pt!.points = 0; pt!.used = true; log(g, `ท่าไม้ตาย ${pt!.name}: ${ultText(e)}`); }
+      return g;
+    }
     case 'next':
       if (g.phase === 'main') { g.phase = 'battle'; emit(g, { t: 'phase_battle', p: pi }); } else endTurn(g);
       return g;
@@ -645,7 +685,7 @@ function step(g: Game, a: Action): Game {
       const u = mine(a.from); if (u.attacked) fail('ตัวนี้โจมตีแล้ว'); if (u.summonedTurn === g.turn) fail('ตัวที่เพิ่งถูกเรียกโจมตีไม่ได้'); if (g.turn < u.lockedUntil) fail('ตัวนี้ถูกห้ามโจมตี');
       const direct = a.to === 'player';
       if (direct && units(en).length) fail('โจมตีผู้เล่นได้เมื่อฝั่งตรงข้ามไม่มีตัวละคร');
-      const tgt = direct ? null : theirs(a.to as number); u.attacked = true; if (tgt) tgt.hitTurn = true; active(g, pi, 'attack'); if (direct) bump(g, pi, 'attackDirect');
+      const tgt = direct ? null : theirs(a.to as number); u.attacked = true; if (tgt) tgt.hitTurn = true; active(g, pi, 'attack'); charge(g, pi, ULT.onAttack); if (direct) bump(g, pi, 'attackDirect');
       emit(g, { t: 'attack', p: pi, card: u.card.name, cid: u.card.id, to: tgt ? tgt.card.name : null });
       const mods: BattleMods = [], done = () => { for (const [x, st, n] of mods) { if (st === 'atk') x.bonusAtk -= n; else x.bonusDef -= n; } return g; };   // battle-long Signature buffs end with the battle
       if (u.nextAtk) { if (u.nextAtk.turn === g.turn) addMod(g, pi, u, 'atk', u.nextAtk.amount, 'battle', 'ATK', mods); u.nextAtk = undefined; }   // "for its next attack this turn"
@@ -680,6 +720,7 @@ function legalActions0(g: Game): Action[] {
   if (g.winner !== null) return [];
   if (g.pending) return [...g.pending.options.map(back => ({ t: 'respond', back }) as Action), { t: 'pass' }];
   const me = g.players[g.active], en = g.players[other(g.active)], out: Action[] = [{ t: 'next' }];
+  if (me.partner && !me.partner.used && me.partner.points >= ULT.need && ultUsable(g, g.active, me.partner.effect)) out.push({ t: 'ult' });
   if (g.phase === 'main') {
     const slot = me.field.findIndex(x => !x);
     me.hand.forEach((c, h) => {

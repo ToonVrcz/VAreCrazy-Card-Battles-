@@ -7,14 +7,16 @@ import { parseEffect } from '../src/engine/effects.ts';
 import { PACKS_SRV } from '../src/server/economy.ts';
 
 const J = (f: string) => JSON.parse(readFileSync(`db/seed/${f}.json`, 'utf8'));
-const up = readFileSync('db/migrations/108_lalaping_pack.up.sql', 'utf8');
+const up = readFileSync('db/migrations/110_lalaping_pack.up.sql', 'utf8');
 const ids = [...new Set([...up.matchAll(/'((?:SPL|TRP|FUS)-\d{3}|[A-Z-]+-015)'/g)].map(m => m[1]))].filter(x => !['LALAPING-015', 'SPL-020'].includes(x));
 const sup = [...J('draw-cards'), ...J('signature-cards')].filter((c: any) => ids.includes(c.character_id));
 const chars = J('toon-cards').filter((c: any) => ids.includes(c.character_id));
 
 describe('LALAPING pack', () => {
-  it('38 new cards = 10 characters, 24 spell/trap, 4 Fusion, each with art', () => {
-    expect(ids).toHaveLength(38); expect(chars).toHaveLength(10); expect(sup).toHaveLength(24);
+  it('27 new cards now = 10 characters, 17 spell/trap, each with art; 11 wait for their pictures and are nowhere in the game data', () => {
+    expect(ids).toHaveLength(27); expect(chars).toHaveLength(10); expect(sup).toHaveLength(17);
+    const held = [...new Set([...readFileSync('db/pending/lalaping_pack_part2.up.sql', 'utf8').matchAll(/'((?:SPL|TRP|FUS)-\d{3})'/g)].map(m => m[1]))], seed = ['draw-cards', 'signature-cards', 'support-cards', 'toon-cards'].flatMap(f => J(f).map((c: any) => c.character_id));
+    expect(held).toHaveLength(11); for (const h of held) { expect(ids).not.toContain(h); expect(seed).not.toContain(h); }
     for (const i of ids) expect(existsSync(`assets/cards/${i}.jpg`), i).toBe(true);
     for (const r of ['FUS-006', 'FUS-007', 'FUS-008', 'FUS-009']) expect(existsSync(`assets/cards/${FUSION_RESULT[r].id}.jpg`)).toBe(true);
   });

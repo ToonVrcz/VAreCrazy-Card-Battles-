@@ -1,5 +1,5 @@
 // Local-only check: the shop shows a Signature tab with the Signature Spell/Trap cards and they can be bought.
-// Run: E2E_SIGNATURE=1 PORT=8798 npx tsx scripts/playtest-server.ts  (background), then E2E_NOSPAWN=1 PORT=8798 node scripts/shop-signature-e2e.cjs
+// Run: E2E_SIGNATURE=1 E2E_SIGNATURE_PUBLISHED=1 PORT=8798 npx tsx scripts/playtest-server.ts  (background), then E2E_NOSPAWN=1 PORT=8798 node scripts/shop-signature-e2e.cjs
 const { chromium, devices } = require('playwright');
 const BASE = `http://127.0.0.1:${process.env.PORT || 8798}`; const out = []; const ok = (n, p, i = '') => { out.push(p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
 (async () => {
