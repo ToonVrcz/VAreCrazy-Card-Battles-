@@ -2210,7 +2210,7 @@ function comboSets(g){const CB=[],chr=c=>c.type==='character',L15=ch=>DEFS.find(
  if(g==='fus'&&BOTCFG&&BOTCFG.fusionAny&&fusC)CB.push({n:'Fusionได้ทุกคู่',d:'ตัวละคร Lv.15 ทุกตัวFusionกันได้ (คู่ที่ไม่มีโบนัสเฉพาะใช้โบนัสพื้นฐาน)',ids:[fusC.id,...DEFS.filter(d=>chr(d)&&d.level===15).map(d=>d.id)]});
  if(g==='fus')PAIRS.forEach(p=>{const a=L15(p.a),b=L15(p.b);if(a&&b)CB.push({n:dn(a)+' + '+dn(b),d:'โบนัสคู่ HP +'+p.hp+' · ATK +'+p.atk+' · DEF +'+p.def,ids:fusC?[a.id,b.id,fusC.id]:[a.id,b.id]})});
  if(g==='sty')(VCZE.story||[]).forEach(x=>{const a=L15(x.a),b=L15(x.b);if(a&&b)CB.push({n:(x.name||'Story')+' ('+dn(a)+' + '+dn(b)+')',d:(x.mods||[]).map(m=>String(m.stat).toUpperCase()+' '+(m.amount>0?'+':'')+m.amount).join(' · '),ids:[a.id,b.id]})});
- const S=BOTCFG&&BOTCFG.synergy;if(g==='syn'&&S&&S.groups)Object.keys(S.groups).forEach(gr=>{const tiers=S.groups[gr]||[],mn=Math.max(2,Math.min(...tiers.map(t=>t.min||2))),ms=Object.keys(S.members||{}).filter(id=>(S.members[id]||[]).includes(gr)&&BY[id]&&BY[id].level===15);if(ms.length)CB.push({n:synN(S,gr),d:'ลงสนามให้ครบ '+mn+' ตัวขึ้นไป: '+synTxt(S,gr),ids:ms})});
+ const S=BOTCFG&&BOTCFG.synergy;if(g==='syn'&&S&&S.groups)Object.keys(S.groups).forEach(gr=>{const tiers=S.groups[gr]||[],mn=Math.max(2,Math.min(...tiers.map(t=>t.min||2))),ms=Object.keys(S.members||{}).filter(id=>(S.members[id]||[]).includes(gr)&&BY[id]&&BY[id].level===15);if(ms.length>=mn)CB.push({n:synN(S,gr),d:'ลงสนามให้ครบ '+mn+' ตัวขึ้นไป: '+synTxt(S,gr),ids:ms})});
  if(g==='sig')DEFS.filter(c=>KIND(c)==='sig').forEach(c=>{const o=L15(c.support.link);if(o)CB.push({n:dn(c),d:'ต้องมี '+dn(o)+' ในสนาม',ids:[o.id,c.id]})});
  if(g==='elem')DEFS.filter(c=>KIND(c)==='elem').forEach(c=>{const op=(c.support.ops||[]).find(o=>o.op==='board_element');if(!op)return;const ms=DEFS.filter(d=>chr(d)&&d.level===15&&d.element===op.element);CB.push({n:dn(c),d:'ธาตุ'+(EN2[op.element]||op.element)+' ATK +'+op.amount+' · DEF +'+(op.def||0),ids:[c.id,...ms.map(x=>x.id)]})});
  return CB}
@@ -2401,7 +2401,7 @@ function relatedCards(d){const out=[],add=(t,list)=>{const seen=new Set(),l=list
   const ck=String(d.chain).toLowerCase();add('การ์ด Fusion เฉพาะคู่นี้',Object.keys(TFUS).filter(k=>TFUS[k].includes(ck)).map(k=>BY[k]));
   const fp=new Set();PAIRS.forEach(x=>{const o=x.a===d.chain?x.b:x.b===d.chain?x.a:null;if(o&&o!==d.chain)fp.add(o)});add('Fusion ได้กับ',[...fp].map(l15));
   const sp=new Set();(VCZE.story||[]).forEach(x=>{if(x.a===d.chain)sp.add(x.b);else if(x.b===d.chain)sp.add(x.a)});add('คู่ Story',[...sp].map(l15));
-  const S=(BOTCFG||RL()||{}).synergy||{},gs=(S.members||{})[d.id]||[];if(gs.length)add('กลุ่ม Synergy เดียวกัน',DEFS.filter(x=>x.id!==d.id&&((S.members||{})[x.id]||[]).some(k=>gs.includes(k))&&x.level===15))}
+  const S=(BOTCFG||RL()||{}).synergy||{},gs=(S.members||{})[d.id]||[];[...gs].sort().forEach(k=>add('ทีม Synergy: '+synN(S,k),DEFS.filter(x=>x.id!==d.id&&((S.members||{})[x.id]||[]).includes(k)&&x.level===15)))}
  else if(TFUS[d.id])add('ตัวละครที่ใช้คู่กัน (ได้โบนัสพิเศษ)',TFUS[d.id].map(l15));
  else if(d.support&&d.support.link)add('ตัวละครเจ้าของ Signature',[l15(String(d.support.link))].concat(DEFS.filter(x=>x.type==='character'&&x.chain&&String(x.chain).toLowerCase()===String(d.support.link).toLowerCase()&&x.level>15)));
  return out}

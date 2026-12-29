@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-29, pack Synergy teams READY, NOT deployed: branch `feat/pack-synergy`, needs migration 111 + web, no edge change)
+Owner "ตกลง Synergy": every pack is a SECOND team of its characters (keys `pack-follow-you`, `pack-lalaping`, `pack-satoshi`), the 7 adventure teams stay; the per-unit cap covers both. Skills from 4 units: LP damage 3 / LP heal 5 / draw 1. SATOSHI's team has one member until his pack exists: that pack's migration must add `card_affiliations` rows (and re-run `scripts/pack-synergy-sim.ts`). Arena mode does not use Synergy. Web: the Synergy list hides teams that cannot be formed yet, card detail lists team mates per team. Tests `tests/pack-synergy.test.ts`. Preview branch `preview/pack-synergy` patches the config in the browser: NEVER merge it.
+
 ## Status (2026-12-29, lock leaks on events page closed + skip button on the exam page DEPLOYED, web only)
 No migration, edge `api` v105 unchanged (next new migration = 111). Arena-locked accounts: events cards and announcement links into Story/PvP/bots/rank are greyed and lead to the arena page. "ฉันพร้อมแล้ว เข้าสมรภูมิเลย" now sits at the bottom of the exam page (owner 2026-12-29). The lock stays client-side guidance (owner chose this; the server does not check `war_ready` for modes and `/ready` checks nothing). Not closed: a friend's invite link (`?join=`) still lets a new account into a PvP room. Web rollback: the production deployment of commit 206ca42.
 
