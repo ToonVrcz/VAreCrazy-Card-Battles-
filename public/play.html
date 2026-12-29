@@ -95,6 +95,12 @@ body:not(.ingame) #md.on .box{position:relative;z-index:1;max-width:min(520px,10
 body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-wide.webp) center/cover no-repeat,#0b0716}
 @media (orientation:portrait){body:not(.ingame) #md.on.drstage{background:radial-gradient(75% 55% at 50% 55%,#0000 35%,#0b0716d9),url(/assets/draw/draw-bg-tall.webp) center/cover no-repeat,#0b0716}}
 body:not(.ingame) #md.on.drstage::before{display:none}
+/* Short landscape screens: the last button row of a pop-up stays on screen while its content scrolls (owner 2026-12-30). Long menus of buttons are left alone. */
+@media(orientation:landscape) and (max-height:560px){#eli .box>.acts:last-child,#md.on:not(.pg):not(.lbc) .box:not(.drbox)>.acts:last-child:not(:has(>:nth-child(5))){position:sticky;bottom:-12px;z-index:5;margin:8px -8px -8px;padding:6px 8px 10px;background:#1b0b2e;border-top:1px solid #6b4a9a88;box-shadow:0 40px 0 #1b0b2e}#md.on:not(.pg):not(.lbc) .box.gdb:not(.drbox)>.acts:last-child:not(:has(>:nth-child(5))){bottom:-24px;padding-bottom:20px}#md .arend h2{margin:0 0 4px}#md .arend .arget{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 14px;margin:4px 0}#md .arend .arget img{grid-row:1/3;width:auto;max-height:28dvh}#md .arend .arget b{align-self:end}#md .arend .arget span{align-self:start}#md .arend .arsub{margin:2px 0}#md .arend .arbig{min-height:46px;margin:6px auto;font-size:18px}}
+#md .lsm button.g small{color:#3a1a50!important}body.ingame .acts button.r{border:1.5px solid #8d6a35;border-radius:10px}
+/* Story reward card: picture beside the text on a landscape phone, so the buttons are always on screen */
+.srw img{display:block;margin:8px auto;border-radius:12px;width:auto;max-width:min(52vw,210px);max-height:42dvh}.srw .srn{font-size:18px;font-weight:700;color:#ffe9a8}.srw p{margin:6px 0}
+@media(orientation:landscape) and (max-height:560px){body:not(.ingame) #md.on.drstage .box.srw{max-width:min(620px,94vw)!important;max-height:calc(100dvh - 16px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i h" "i t";grid-template-rows:auto 1fr;align-items:center;gap:4px 18px}.srw h3{grid-area:h;margin:4px 0}.srw img{grid-area:i;margin:0;max-width:34vw;max-height:calc(100dvh - 60px)}.srw .srt{grid-area:t}}
 /* Landscape draw page (owner 2026-12-20): left = Point + draw buttons + pity, right = full-height card grid */
 .drpg{display:none}.drp{height:8px;background:#0d0618;border:1px solid #6b4a9a;border-radius:6px;overflow:hidden}.drp i{display:block;height:100%;background:linear-gradient(90deg,#b8892f,#ffd54a)}.drp.g i{background:linear-gradient(90deg,#2f8f4e,#7dffa0)}
 @media(orientation:landscape){
@@ -3674,9 +3680,9 @@ async function stRareDraw(sid,lvIn){const lv=lvIn||stLvOf(sid),q='?level='+lv;
  stClose();const m=$('#md');m.className='on drstage';m.textContent='';
  const box=stE('div','box');box.style.cssText='max-width:420px;text-align:center';m.append(box);
  const back=()=>{closeM();storyHome()},mk=(t,fn,g)=>{const b=stE('button',g?'g':'',t);b.onclick=fn;return b};
- const done=c=>{box.textContent='';box.append(stE('h3','','🎁 รางวัลจบเรื่อง'));const x=BY[c.id]||{};
-  if(x.img){const im=stE('img','');im.src=x.img;im.alt=c.name;im.style.cssText='width:min(52vw,210px);border-radius:12px;margin:8px auto;display:block';box.append(im)}
-  box.append(stE('p','',c.name),stE('p','',c.dup?'การ์ดนี้มีครบลิมิตแล้ว ได้ Point คืน +'+esc(c.refund)+' Ⓟ · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้':'ได้รับการ์ดแล้ว · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้'));const a=stE('div','acts');a.append(mk('จัดเด็ค',()=>deckList(),true),mk('กลับ',back));box.append(a)};
+ const done=c=>{box.textContent='';box.classList.add('srw');box.append(stE('h3','','🎁 รางวัลจบเรื่อง'));const x=BY[c.id]||{},tx=stE('div','srt');
+  if(x.img){const im=stE('img','');im.src=x.img;im.alt=c.name;box.append(im)}
+  tx.append(stE('p','srn',c.name),stE('p','',c.dup?'การ์ดนี้มีครบลิมิตแล้ว ได้ Point คืน +'+esc(c.refund)+' Ⓟ · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้':'ได้รับการ์ดแล้ว · เล่นเรื่องนี้ให้จบอีกรอบเพื่อสุ่มใหม่ได้'));const a=stE('div','acts');a.append(mk('จัดเด็ค',()=>deckList(),true),mk('กลับ',back));tx.append(a);box.append(tx)};
  try{const st=await API('/story/'+encodeURIComponent(sid)+'/rare-draw'+q);
   if(!st.eligible){box.append(stE('h3','','🎁 รางวัลจบเรื่อง'),stE('p','','เล่น Story ระดับ'+stLv[lv]+'ให้จบก่อน แล้วจะสุ่มการ์ดได้ (กลับมาเล่นกี่รอบก็ได้)'));const a=stE('div','acts');a.append(mk('กลับ',back));box.append(a);return}
   box.append(stE('h3','','🎁 สุ่มการ์ดรางวัล · ระดับ'+stLv[lv]),stE('p','','ขอบคุณที่เล่น Story จนจบ! สุ่มได้ 1 ครั้งต่อการเล่นจบ 1 รอบ'),stE('p','','ได้แบบสุ่ม: '+ST_LVINFO[lv].r));
