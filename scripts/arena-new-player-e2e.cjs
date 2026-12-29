@@ -39,7 +39,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.waitForSelector('#arok'); await p.waitForTimeout(600); await shot('n1-first');
       ok(tag + ': the arena page keeps its own background', !(await p.evaluate(() => getComputedStyle(document.querySelector('#md')).backgroundImage)).includes('war-exam'));
       ok(tag + ': the first screen tells where the exam will be', /สอบเข้าสมรภูมิ/.test(await p.innerText('#md'))); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
-      ok(tag + ': arena, PvP, deck, shop, exam and ready are offered', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex,#arrd').count()) === 6);
+      ok(tag + ': arena, PvP, deck, shop and exam are offered, the skip button is not here', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex').count()) === 5 && (await p.locator('#arrd').count()) === 0);
       ok(tag + ': the exam button is seen without scrolling, above the modes', await p.evaluate(() => { const x = document.querySelector('#arex').getBoundingClientRect(), m = document.querySelector('.armodes').getBoundingClientRect(); return x.bottom <= innerHeight && x.top < m.top; }));
       ok(tag + ': the exam block on the arena page shows the war picture', (await p.evaluate(() => getComputedStyle(document.querySelector('.arwar')).backgroundImage)).includes('war-exam-wide'));
       await p.click('#ardk'); await p.waitForSelector('#arcnt'); await p.waitForTimeout(400); await shot('n2-deck');
@@ -63,6 +63,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok(tag + ': after drawing the exam card is in colour', !(await grey('.psh .arexam')) && !/สุ่มคู่หู/.test(await p.innerText('.psh .arexam')));
       await p.click('.psh .arexam'); await p.waitForSelector('.exrow', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(6000); await shot('e1-exam');
       ok(tag + ': the exam card opens the exam itself with 8 lessons, not the arena page', (await p.locator('.exrow').count()) === 8 && (await p.locator('.psh, #argo').count()) === 0);
+      ok(tag + ': the skip button is at the very bottom of the exam page', await p.evaluate(() => { const b = document.querySelector('#arrd'); return !!b && b === [...document.querySelectorAll('.arbox button')].pop() && b.getBoundingClientRect().top >= document.querySelector('.exnow').getBoundingClientRect().bottom - 2; }));
+      await p.locator('#arrd').click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(400);
+      ok(tag + ': it asks before skipping', /เข้าสมรภูมิเลยหรือไม่/.test(await p.innerText('body')));
+      await p.locator('button', { hasText: /ยกเลิก|ไม่/ }).last().click({ timeout: 4000 }).catch(() => {});
       ok(tag + ': the fight waits until the lesson is taught', (await p.locator('#exfight').isDisabled()) && (await p.locator('#exlearn').isEnabled()));
       // learn: the tutorial chapters of lesson 1 lead back to the exam
       await p.click('#exlearn'); await p.waitForSelector('#tut');

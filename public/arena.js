@@ -31,7 +31,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
 const CLOSED='#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv,[data-evgo="story"],[data-evgo="pvp"],[data-evgo="bots"],[data-evgo="rank"]';
-document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: สอบผ่าน หรือกดว่าพร้อม ที่หน้านี้');home()}},true);
+document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: กดปุ่มสอบเข้าสมรภูมิ');home()}},true);
 let state=null;
 async function load(title){
  page(head(title,'home')+'<p>กำลังโหลด…</p>');bindBack($('#md'));
@@ -42,7 +42,7 @@ async function home(){
  const s=await load('ลานประลอง');if(!s)return;
  if(!s.started)return first(s);
  const own=new Set(s.owned),lk=locked(),m=page(head('ลานประลอง','lobby')+
-  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด Story · PvP · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (บท ${lessonNow()}/${VCZE.exam.LESSONS.length})<small>เรียนการ์ดทีละประเภท แล้วชนะบอท</small></button><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
+  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด Story · PvP · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (บท ${lessonNow()}/${VCZE.exam.LESSONS.length})<small>เรียนการ์ดทีละประเภท แล้วชนะบอท</small></button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
   <div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
   <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>${s.freeBase?'ชนะ = 10 Point (วันละไม่เกิน 100)':'ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)'}</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>ร้านค้า · ${s.price} Point ได้ 1 ใบ</small></button></div>
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
@@ -54,7 +54,7 @@ async function home(){
  $('#ardk').onclick=()=>arenaDeck();$('#arsh').onclick=shopPacks;
  if(lk){$('#arex').onclick=()=>exam();
   $('#arac').onclick=()=>goTo('profile');
-  $('#arrd').onclick=async()=>{if(!await uiAsk('เข้าสมรภูมิเลยหรือไม่? คุณจะเจอผู้เล่นที่มีระบบธาตุ คอมโบ และวิวัฒนาการครบ'))return;try{await ready();home();toast('ยินดีต้อนรับสู่สมรภูมิ')}catch(e){toast(e.message)}}}}
+}}
 async function ready(){await call('/ready','POST');ME.warReady=true;document.body.classList.remove('arenalock')}
 
 /* ---- arena deck: the player's own 39 cards, saved in this browser and checked again by the server ---- */
@@ -174,10 +174,12 @@ function examPage(){
  const L=VCZE.exam.LESSONS,n=lessonNow(),now=L[n-1],m=page(head('สอบเข้าสมรภูมิ','home')+
   `<p class="arsub">เรียนการ์ดทีละประเภท แล้วสู้บอทง่ายด้วยเด็คที่ให้ยืม ผ่านครบ ${L.length} บท ได้เข้าสมรภูมิ</p>`+
   L.map((l,i)=>`<div class="exrow ${i<passed()?'ok':i===n-1?'now':'later'}"><i>${i<passed()?'✓':i+1}</i><div><b>บท ${i+1}: ${esc(l.title)}</b><small>${esc(l.goal)}</small></div></div>`).join('')+
-  `<div class="exnow">${now.chapters.length?`<button type="button" class="arbig${taught(now)?'':' g'}" id="exlearn">📖 ${taught(now)?'เรียนซ้ำ':'1. เรียน'}</button>`:'<span></span>'}<button type="button" class="arbig${taught(now)?' g':''}" id="exfight"${taught(now)?'':' disabled'}>⚔ ${now.chapters.length?'2. สู้บอท':'สอบจริง'}</button></div>`);
+  `<div class="exnow">${now.chapters.length?`<button type="button" class="arbig${taught(now)?'':' g'}" id="exlearn">📖 ${taught(now)?'เรียนซ้ำ':'1. เรียน'}</button>`:'<span></span>'}<button type="button" class="arbig${taught(now)?' g':''}" id="exfight"${taught(now)?'':' disabled'}>⚔ ${now.chapters.length?'2. สู้บอท':'สอบจริง'}</button></div>${locked()?'<div class="exskip"><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button></div>':''}`);
  bindBack(m);m.querySelector('.exrow.now').scrollIntoView({block:'center'});
  if($('#exlearn'))$('#exlearn').onclick=()=>{window.EXQ=now.chapters;closeM();TUT.begin(now.chapters[0])};
- $('#exfight').onclick=()=>startExam(n)}
+ $('#exfight').onclick=()=>startExam(n);
+ if($('#arrd'))$('#arrd').onclick=skipExam}
+async function skipExam(){if(!await uiAsk('เข้าสมรภูมิเลยหรือไม่? คุณจะเจอผู้เล่นที่มีระบบธาตุ คอมโบ และวิวัฒนาการครบ'))return;try{await ready();home();toast('ยินดีต้อนรับสู่สมรภูมิ')}catch(e){toast(e.message)}}
 function startExam(n){
  const X=VCZE.exam,l=X.LESSONS[n-1],mm=X.examDeck(DEFS,n,Math.random,PAIRS),bm=X.examDeck(DEFS,n,Math.random,PAIRS),last=n===X.LESSONS.length;
  try{ANQ.skip()}catch(e){}guideDone();closeM();window.EXQ=null;BOTM=true;SIMPASS=false;GLV='easy';REPLAY=()=>startExam(n);BKEY=Date.now();CHAL=null;HFK='';NC.reset('bot'+BKEY,0);loadCfg();
