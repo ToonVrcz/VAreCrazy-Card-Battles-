@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-29, draw list names, branch `fix/draw-list-names`, WAITING FOR DEPLOY: web only)
+Draw pages list characters by their own name (not the class) and as "ตัวละคร Lv.15" / "ฟิวชั่น" instead of "เวทมนตร์". Check: `scripts/lalaping-pack-e2e.cjs`.
+
 ## Status (2026-12-29, LALAPING pack part 1 (29 of 40 cards) DEPLOYED: web + edge `api` v105 + migration 110)
 Next new migration = 111. Edge `api` v105 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s91` (commit 46be3a1); rollback refs, do not delete: `s90` (v104), `s89`. Web rollback: the Vercel production deployment of 2cd013b. Full rollback order: web, edge s90, then down migration 110 (deletes the drawn copies). Full suite 156 files / 1257 pass, 1 skipped. Not tested: real phone.
 Owner 2026-12-29: open with the cards whose art is done, add the other 11 later. Migration 110 = 27 new cards (10 characters, 10 Signature, 7 spells) + LALAPING-015 + SPL-020 = 29 in the pack. Held back (no art): SPL-105, TRP-080..085, FUS-006..009, listed in `HOLD` of the generator, SQL ready in `db/pending/lalaping_pack_part2.*.sql` (NOT a migration; give it the next number when the art is in). Themed Fusion of the four pairs does not exist until then. The 27 pictures are 256 px originals scaled up: replace with the full-size Figma files. Preview branch `preview/lalaping-pack` fakes the draw API in the browser: NEVER merge it. Full notes of the 40-card build:
