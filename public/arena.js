@@ -135,6 +135,7 @@ function first(s){
   <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
   <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ สุ่มแล้วเล่น Online PvP ได้เลย · Story และ Bot ต้องสอบก่อน: สุ่ม แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
  bindBack(m);const ok=$('#arok');
+ if(s.freeBase){const c=document.createElement('button');c.type='button';c.id='archoose';c.className='arbig';c.textContent='👤 เลือกคู่หูเอง';ok.after(c);c.onclick=()=>choose(s)}
  ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});await refreshMe();reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
 
 function reveal(partner,cards){
@@ -144,6 +145,17 @@ function reveal(partner,cards){
   <div class="arget new"><small>คู่หูของคุณ</small><img src="${esc(img(partner))}" alt=""><b>${esc(nm(partner))}</b><span>${ultLine(partner)}</span></div>
   ${cards.length?`<h3>ได้การ์ด ${cards.length} ใบ</h3><div class="argrid">${ids.map(id=>tile(id).replace('</span>',n.get(id)>1?` ×${n.get(id)}</span>`:'</span>')).join('')}</div>`:''}`);
  m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>look(b.dataset.id));$('#arin').onclick=home}
+
+/* accounts from before the arena have every character, so they may name their partner (owner 2026-12-29). The server only
+   draws at the start: draw, then put the chosen one in its place. */
+function choose(s){
+ let p=null;
+ const m=page(head('เลือกคู่หู','home')+
+  `<div class="ardkbar"><p class="arult" id="arult">แตะตัวละครเพื่อดูท่าไม้ตาย</p><button type="button" class="g arbig" id="arok" disabled>ใช้คู่หูนี้</button></div>
+  <div class="argrid">${s.characters.map(id=>tile(id)).join('')}</div>`);
+ bindBack(m);const ok=$('#arok');
+ m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));$('#arult').innerHTML=ultLine(p);ok.disabled=false});
+ ok.onclick=async()=>{ok.disabled=true;try{await call('/start','POST').catch(e=>{if(!/เริ่มลานประลองไปแล้ว/.test(e.message))throw e});drawn({started:true});await call('/partner','PUT',{partner:p});await refreshMe();home()}catch(e){toast(e.message);ok.disabled=false}}}
 
 /* later: the partner can be changed to an owned character; the confirm button stays on top */
 function pick(s){
