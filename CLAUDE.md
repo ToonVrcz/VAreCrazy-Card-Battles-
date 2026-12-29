@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, one-tap attack on a lone target + choose your arena partner DEPLOYED, web only)
+No migration, no edge change. (1) Tapping an attacker when only one thing can be attacked opens "attack or not" at once (fast mode attacks; confirm off outside fast mode = still tap the target). `scripts/attack-lone-target-e2e.cjs`. (2) Accounts from before the arena may pick their partner on the first arena screen (client: `/start` then `/partner`). Owner then asked for partner + ultimate in MAIN bot and PvP games (ข2), not built yet. Web rollback: the production deployment before this merge.
+
 ## Status (2026-12-30, card strip in the compact deck view + purple and gold buttons DEPLOYED, web only)
 No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 166df28. (1) Compact deck view: strip `.ks` at the bottom shows the last tapped card (name, numbers, ability) with + and -; tapping it opens the big details, "กลับไปจัดเด็ค" returns. (2) Owner: buttons follow the dark fantasy theme, no plain green or red ones. `.g` = gold with dark text (main action), `.r` = dark plum, others purple with a gold edge, battle phase button gold. Check any new button with `scripts/button-theme-e2e.cjs` (colour + contrast on every page). Not tested: real phone.
 

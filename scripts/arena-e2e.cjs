@@ -19,7 +19,15 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await shot('a0-sheet');
       await p.click(tag === 'small' ? '.arlb' : '.psh [data-arena]');
       await p.waitForSelector('#arok'); ok(tag + ': nothing to choose, one draw button', (await p.locator('.arbox .artl').count()) === 0); await shot('a1-pick');
-      await p.click('#arok'); await p.waitForSelector('#arin'); await p.click('#arin'); await p.waitForSelector('#argo');
+      ok(tag + ': an existing account can also choose its partner itself', (await p.locator('#archoose').count()) === 1);
+      if ((tag === 'port' || tag === 'land') && (await p.locator('#archoose').count())) {
+        await p.click('#archoose'); await p.waitForSelector('.arbox .artl'); await shot('a1-choose');
+        ok(tag + ': nothing is chosen for the player, the confirm waits', (await p.locator('.arbox .artl.on').count()) === 0 && (await p.locator('#arok').isDisabled()));
+        const last = p.locator('.arbox .artl').last(), want = await last.getAttribute('data-id');
+        await last.click(); await p.click('#arok'); await p.waitForSelector('#argo');
+        const name = await p.evaluate(id => (DEFS.find(c => c.id === id).chainName || DEFS.find(c => c.id === id).name), want);
+        ok(tag + ': the chosen character is the partner', (await p.innerText('.arhero b')).trim() === name, (await p.innerText('.arhero b')) + ' / ' + name);
+      } else { await p.click('#arok'); await p.waitForSelector('#arin'); await p.click('#arin'); await p.waitForSelector('#argo'); }
       
       await p.waitForSelector('#argo'); await shot('a3-home');
       if (width >= 1366) ok(tag + ': the arena page uses the PC width', (await p.locator('.arbox').boundingBox()).width >= width * 0.55);
