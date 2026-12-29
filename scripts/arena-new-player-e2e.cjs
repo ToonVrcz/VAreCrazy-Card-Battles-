@@ -20,14 +20,17 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await shot('n0-lobby'); await p.click(PB); await p.waitForSelector('.psh');
       ok(tag + ': the normal lobby, closed modes greyed, ลานประลอง open', await grey('#pspvp') && await grey('#psbot') && !(await grey('.psh [data-arena]')) && !(await grey('#psdk'))); await shot('n0-sheet');
       ok(tag + ': the mode page says how to open the closed modes', await p.locator('.psh .arexam').isVisible() && /สอบเข้าสมรภูมิ/.test(await p.innerText('.psh .arexam')));
+      const bg = q => p.evaluate(q => getComputedStyle(document.querySelector(q)).backgroundImage, q), fit = tag === 'port' ? 'war-exam-wide' : 'war-exam-tall';
+      ok(tag + ': the exam card carries the war picture, the arena card keeps its own', (await bg('.psh .arexam')).includes(fit) && (await bg('.psh .md-ar')).includes('arena-card'));
       await p.click('#psbot', { force: true }); await p.waitForSelector('#arok', { timeout: 5000 }).catch(() => {});
       ok(tag + ': tapping a closed mode goes to the arena, where the exam is', (await p.locator('#app .bar').count()) === 0 && (await p.locator('#arok').count()) === 1 && (await p.locator('.psh').count()) === 0);
       if (!(await p.locator('#arok').count())) await p.click('.psh [data-arena]');
       await p.waitForSelector('#arok'); await p.waitForTimeout(600); await shot('n1-first');
-      ok(tag + ': the arena pages show the arena picture that fits the screen', (await p.evaluate(() => getComputedStyle(document.querySelector('#md')).backgroundImage)).includes(tag === 'port' ? 'arena-bg-tall' : 'arena-bg-wide'));
+      ok(tag + ': the arena page keeps its own background', !(await p.evaluate(() => getComputedStyle(document.querySelector('#md')).backgroundImage)).includes('war-exam'));
       ok(tag + ': the first screen tells where the exam will be', /สอบเข้าสมรภูมิ/.test(await p.innerText('#md'))); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
       ok(tag + ': arena, PvP, deck, shop, exam and ready are offered', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex,#arrd').count()) === 6);
       ok(tag + ': the exam button is seen without scrolling, above the modes', await p.evaluate(() => { const x = document.querySelector('#arex').getBoundingClientRect(), m = document.querySelector('.armodes').getBoundingClientRect(); return x.bottom <= innerHeight && x.top < m.top; }));
+      ok(tag + ': the exam block on the arena page shows the war picture', (await p.evaluate(() => getComputedStyle(document.querySelector('.arwar')).backgroundImage)).includes('war-exam-wide'));
       await p.click('#ardk'); await p.waitForSelector('#arcnt'); await p.waitForTimeout(400); await shot('n2-deck');
       ok(tag + ': cards are visible without scrolling', await p.evaluate(() => { const c = document.querySelector('#dl .dcg img'); return c.getBoundingClientRect().top < innerHeight - 40; }), await p.evaluate(() => String(Math.round(document.querySelector('#dl .dcg img').getBoundingClientRect().top))));
       ok(tag + ': the war deck editor with the partner on top and a full deck', /^39\/39/.test(await p.innerText('#arcnt')) && (await p.locator('.ardh img').count()) === 1 && (await p.locator('#arsave').isEnabled()), await p.innerText('#arcnt'));
