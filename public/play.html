@@ -2023,7 +2023,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  <section class="cp c-st" data-story aria-label="Story Mode"><div class="c-stx"><h4><i class="vi vi-news"></i> Story Mode</h4><p>Follow You · LALAPING · ผจญภัยตามเนื้อเรื่อง ดวลเก็บไอเท็ม ชนะรับ Point</p><button class="cg" data-story>เข้าสู่ Story ›</button> <button class="cg" data-adv>🗺 Adventure ›</button></div></section>
  <section class="cp c-ms" aria-label="สุ่มการ์ด"><div class="row"><h4><i class="vi vi-gem"></i> สุ่มการ์ด</h4><span><button class="cg" data-go="draw">สุ่มเลย ›</button></span></div><div class="c-fc">${featCards().map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.name)}"><figcaption>${x.t==='rare'?'💎 หายาก':'🗺️ กระดาน'}</figcaption></figure>`).join('')}</div></section>
  <button class="c-play" id="lb" aria-label="Play Battle เลือกโหมด"></button>${botLvHtml('c-blv')}
- <div class="c-fb">${FB()}</div><button class="c-b c-b4" id="lq" style="left:412px"><i class="vi vi-swords"></i> จับคู่ด่วน</button><button class="c-b c-b4" id="ljo" style="left:628px"><i class="vi vi-key"></i> เข้าห้องด้วยรหัส</button><button class="c-b c-b4" id="lc" style="left:844px"><i class="vi vi-room"></i> สร้างห้อง</button><button class="c-b c-b4" id="lrl" style="left:1060px"><i class="vi vi-globe"></i> ห้องสาธารณะ</button><p class="c-hint">เล่นกับบอท = ฝึก ไม่มีรางวัล · จับคู่/ห้อง = สู้คนจริง ได้ Point</p></div>`;
+ <div class="c-fb">${FB()}</div></div>`;
  lobbyK();
  document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{goTo(el.dataset.go)});
  /* the whole news panel opens the events hub (its pictures included); only the ‹ › arrows keep their own job */
@@ -2031,8 +2031,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  document.querySelectorAll('.cp[data-go]').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goTo(el.dataset.go)}});
  $('#lgd').onclick=()=>guide(0);sndWire($('.c-top'));$('#lb').onclick=()=>pvSheet($('#md'));
  if(!ME.ok&&!lobby.tried){lobby.tried=1;refreshMe().then(()=>{if($('#lb'))lobby(msg)})}
- $('#lq').onclick=()=>quickMatch();$('#lc').onclick=()=>createRoom();$('#lrl').onclick=()=>roomList();$('#ljo').onclick=()=>joinPop();
- if(!msg&&!guideSeen())welcome()}
+ if(!msg&&!guideSeen())welcome()}   /* quick match / rooms live behind PLAY BATTLE > ONLINE PVP (owner 2026-12-29) */
 addEventListener('resize',()=>{const m=$('#md');if(!m||document.body.classList.contains('ingame'))return;if(m.classList.contains('pvf')){if(!pvOn())(PVRE[m.dataset.pv]||lobby)();else pvK();return}if(m.classList.contains('pvl')){if(!pvOn())lobby();else pvK();return}if(m.classList.contains('lbv')&&pvOn()){lobby();return}if(m.classList.contains('pg')){if(!lobbyWide())({profile:()=>profile(),hist:()=>matchHistory(),shop:()=>shop(),col:()=>collection(),rank:()=>ranking(),deck:()=>deckList()})[m.dataset.pg]?.();else lobbyK();return}if(lobbyWide())pgWrap();const c=m.classList.contains('lbc');if((c||m.classList.contains('lbv'))&&c!==lobbyWide())lobby();else if(c)lobbyK()});
 function lobby(msg=''){document.body.classList.remove('ingame');$('#md').className='on lbv';
  const ad=activeDeck(),hint=!ME.ok?'ยังเชื่อมต่อโปรไฟล์ไม่ได้ จึงยังซื้อการ์ดและรับรางวัลไม่ได้ (เล่นกับบอทได้ตามปกติ)':!ad?'ยังไม่ได้เลือกเด็ค ใช้ ⭐ เด็คมือใหม่ (เด็คสำเร็จ) ให้ก่อน — จัดเด็คของคุณเองได้ที่แท็บ "เด็ค"':ME.points>0&&!ownedForms()?'ยังไม่มีการ์ดอีโว ลองดูที่ร้านค้าได้ (ซื้อด้วย Point หรือ Coin)':'';

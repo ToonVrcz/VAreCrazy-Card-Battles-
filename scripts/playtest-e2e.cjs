@@ -24,7 +24,7 @@ const turnOf = async page => +((await page.locator('#app .bar').first().innerTex
 const lobbyReady = async p => { await p.waitForSelector('#lb, #pvb'); };
 const startBot = async p => { await lobbyReady(p); await p.click((await p.locator('#pvb').count()) ? '#pvb' : '#lb'); if (await p.locator('#psbot').count()) await p.click('#psbot'); };
 /** Phone portrait keeps "create room" behind Play Battle > ONLINE PVP; wider layouts have it on the lobby. */
-const openCreate = async p => { await lobbyReady(p); if (await p.locator('#pvb').count()) { await p.click('#pvb'); await p.click('#pspvp'); await p.click('#psc'); } else await p.click('#lc'); };
+const openCreate = async p => { await lobbyReady(p); if (await p.locator('#pvb').count()) { await p.click('#pvb'); await p.click('#pspvp'); await p.click('#psc'); } else if (await p.locator('#lb.lbmain').count()) await p.click('#lc'); else { await p.click('#lb'); await p.click('#pspvp'); await p.click('#psc'); } };
 
 /** Plays one game against the bot through the UI: summon, attack when possible, end turns. Returns 'finished' or 'stuck'. */
 async function playBot(page, tag, maxMs = 600000) {
