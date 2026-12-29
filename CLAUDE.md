@@ -58,8 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-29, mode guides + ultimate button + deck counts on `feat/mode-guides`, NOT deployed, web only)
-Waiting for the owner's "Deploy" (merge to main; no migration, edge `api` v105 unchanged). From a player review. (1) "?" on every card of the mode sheet: why / how / what you get (`MODES` in `public/arena.js`; reward numbers are typed there, change them with the economy). (2) ลานประลอง: three-page guide before the first fight (`arenaGuide`, localStorage `vcz_arena_guide`), "?" on the arena page opens it again. (3) `#ultb` is always on screen (grey x/5, gold when usable), one-time bubbles `vcz_ult_tip1/2`. (4) Deck editor (war + arena): "ในเด็ค n · มี k/3" on every card, + past the limit says why. Test `scripts/mode-guides-e2e.cjs`. Not tested: real phone. Later (owner to decide): compact pictures-only deck view.
+## Status (2026-12-29, mode guides + ultimate button + deck counts DEPLOYED, web only)
+No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 3ff6a4f. From a player review. (1) "?" on every card of the mode sheet: why / how / what you get (`MODES` in `public/arena.js`; reward numbers are typed there, change them with the economy). (2) ลานประลอง: three-page guide before the first fight (`arenaGuide`, localStorage `vcz_arena_guide`), "?" on the arena page opens it again. (3) `#ultb` is always on screen (grey x/5, gold when usable), one-time bubbles `vcz_ult_tip1/2`. (4) Deck editor (war + arena): "ในเด็ค n · มี k/3" on every card, + past the limit says why. Test `scripts/mode-guides-e2e.cjs`. Not tested: real phone. Later (owner to decide): compact pictures-only deck view.
 
 ## Status (2026-12-29, pack Synergy teams DEPLOYED: web + migration 111, edge `api` v105 unchanged)
 Next new migration = 112. Full suite 158 files / 1265 pass. Rollback: down migration 111 (web may stay).
