@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, partner + ultimate in the main bot and PvP games DEPLOYED: web + edge `api` v107, no migration)
+Next new migration = 112. Edge `api` v107 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s93`; rollback refs, do not delete: `s92` (v106). Web rollback: the production deployment of commit fbf9462. While the arena switch is on, war bot games (client, `botPartners`) and war PvP rooms (server, `givePartners` at start and rematch) give each side a partner: the one chosen in the arena, else a Lv.15 of its own deck. Not in tutorial, exam, Story, tournament; arena rooms keep their own. The opponent's partner is shown (`#ptnf`). Sim 300 bot games: one side only 53%, both 48.7%, none 48%. Tests `tests/partner-main.test.ts`, `scripts/partner-bot-e2e.cjs`. Known: `popup-fit` e2e "story win" sometimes fails on main too.
+
 ## Status (2026-12-30, PvP by rules + server locks + Draft leak + stuck lobby DEPLOYED: edge v106, then web)
 No migration (next = 112). Edge `api` v106 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s92` (commit cb000d5); rollback refs, do not delete: `s91` (v105), `s90`. Web rollback: the production deployment of commit 4b33a0f (roll the web back before the edge).
 PvP is chosen by rules: ลานประลอง (`mode:'arena'` rooms: `Rooms.create/join` with an `ArenaSeat` from `Arena.seat`, rematch, lobby label) or สมรภูมิ (full rules). `rulePick`/`pvpRule` in play.html; the arena room form waits for `features.arenaRooms`, so the web on an old edge only offers the arena queue.
