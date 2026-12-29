@@ -34,7 +34,7 @@ window.arLocked=locked;
 const PVP='#pspvp,#lq,#lc,#lrl,#ljo,[data-evgo="pvp"]';
 const CLOSED='#psbot,#psst,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv,[data-evgo="story"],[data-evgo="bots"],[data-evgo="rank"]';
 const shut=t=>t.closest(CLOSED)||(!document.body.classList.contains('arstarted')&&t.closest(PVP));
-document.addEventListener('click',e=>{if(locked()&&e.target.closest&&shut(e.target)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: กดปุ่มสอบเข้าสมรภูมิ');home()}},true);
+document.addEventListener('click',e=>{if(locked()&&e.target.closest&&shut(e.target)){e.preventDefault();e.stopPropagation();if(!document.body.classList.contains('arstarted')){toast('🔒 กด "ลานประลอง" เพื่อสุ่มการ์ดก่อน');return}const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: กดปุ่มสอบเข้าสมรภูมิ');home()}},true);
 let state=null;
 async function load(title){
  page(head(title,'home')+'<p>กำลังโหลด…</p>');bindBack($('#md'));

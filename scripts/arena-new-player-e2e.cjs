@@ -27,14 +27,14 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       for (const k of modes) if (!(await grey(`.evfs [data-evgo="${k}"]`))) seen.push(k);
       ok(tag + ': the events page shows the closed modes greyed', seen.length === 0, seen.join());
       const leaked = [];
-      for (const k of modes) { await p.evaluate(() => { closeM(); return eventsPage(); }); await p.click(`.evfs [data-evgo="${k}"]`, { force: true }); await p.waitForSelector('#arok', { timeout: 4000 }).catch(() => {}); if (!(await p.locator('#arok').count())) leaked.push(k); }
-      ok(tag + ': no events card gets a new player into a closed mode', leaked.length === 0, leaked.join());
+      for (const k of modes) { await p.evaluate(() => { closeM(); return eventsPage(); }); await p.click(`.evfs [data-evgo="${k}"]`, { force: true }); await p.waitForTimeout(500); if ((await p.locator('#arok, #app .bar').count()) || !(await p.locator('.evfs').count())) leaked.push(k); }
+      ok(tag + ': before drawing no events card leaves the page or opens the draw screen', leaked.length === 0, leaked.join());
       await p.evaluate(() => { closeM(); lobby(); }); await p.click(PB); await p.waitForSelector('.psh');
       ok(tag + ': before drawing the exam card is black and white and says to draw first', await grey('.psh .arexam') && /สุ่มคู่หู/.test(await p.innerText('.psh .arexam')));
       await p.click('.psh .arexam', { force: true }); await p.waitForTimeout(600);
       ok(tag + ': before drawing the exam card goes nowhere', (await p.locator('.psh').count()) === 1 && (await p.locator('#arok').count()) === 0 && (await p.locator('#app .bar').count()) === 0);
-      await p.click('#psbot', { force: true }); await p.waitForSelector('#arok', { timeout: 5000 }).catch(() => {});
-      ok(tag + ': tapping a closed mode goes to the arena, where the exam is', (await p.locator('#app .bar').count()) === 0 && (await p.locator('#arok').count()) === 1 && (await p.locator('.psh').count()) === 0);
+      await p.click('#psbot', { force: true }); await p.waitForTimeout(800);
+      ok(tag + ': before drawing a closed mode only says why: the draw screen waits for the arena button', (await p.locator('#arok').count()) === 0 && (await p.locator('#app .bar').count()) === 0 && (await p.locator('.psh').count()) === 1);
       if (!(await p.locator('#arok').count())) await p.click('.psh [data-arena]');
       await p.waitForSelector('#arok'); await p.waitForTimeout(600); await shot('n1-first');
       ok(tag + ': the arena page keeps its own background', !(await p.evaluate(() => getComputedStyle(document.querySelector('#md')).backgroundImage)).includes('war-exam'));
