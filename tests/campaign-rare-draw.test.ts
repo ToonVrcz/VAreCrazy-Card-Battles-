@@ -53,6 +53,13 @@ describe('story reward draw (one per finished run, repeatable)', () => {
     expect((await w.camp.rareDraw(w.key, 'follow-you', 'hard')).eligible).toBe(false);
     await expect(w.camp.claimRareDraw(w.key, 'follow-you', 'hard')).rejects.toMatchObject({ code: 403 });
   }, 60000);
+  it('the fixed-deck opening duel is not required: the six paying duels of the quick list finish a run (player report 2026-12-29)', async () => {
+    const w = await world(); await seed(w.db);
+    await run(w.db, w.id, 'hard', ['opening-godwa']);
+    expect((await w.camp.levels(w.key, 'follow-you')).levels.hard).toMatchObject({ cleared: 6, total: 6, ready: true });
+    expect((await w.camp.rareDraw(w.key, 'follow-you', 'hard')).eligible).toBe(true);
+    expect((await w.camp.claimRareDraw(w.key, 'follow-you', 'hard')).ok).toBe(true);
+  });
   it('each level keeps its own run: finishing easy does not unlock the hard draw', async () => {
     const w = await world(); await run(w.db, w.id, 'easy');
     expect((await w.camp.rareDraw(w.key, 'follow-you', 'easy')).eligible).toBe(true);
