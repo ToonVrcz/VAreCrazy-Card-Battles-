@@ -64,6 +64,9 @@ Owner 2026-12-29: open with the cards whose art is done, add the other 11 later.
 - Sim (production snapshot + 108, 120-200 games per card): new characters 39-56%, LALAPING 58% before / 55% after. DEF raised from the doc: Bubble Sprite 9 -> 11, Pilgrim 12 -> 13.
 - ART IS TEMPORARY: 27 cards use 256 px thumbnails of the final art, 11 use crops of story scenes (SPL-105, TRP-080..085, FUS-006..009; FUSR = copies). Final art: Figma file `c4cyftjKvSsH86w6eRb6ms`, nodes 6:2..6:16 = TRP-075, SPL-095, TRP-076, TRP-077, TRP-078, SPL-096, TRP-079, SPL-097..SPL-104 (1024 px, download links expire 2027-01-02). AI credits reset 2027-01-01 07:00 Bangkok, then make the 11 missing ones.
 - Shop/deck pack lists are generic now (`PKN` in play.html); the banner shows only when the server sells the pack. Also fixed: themed Fusion cards no longer say "not active yet". Check: `scripts/lalaping-pack-e2e.cjs`.
+## Status (2026-12-29, portrait lobby without bottom bar + arena card art DEPLOYED, web only)
+No migration, edge `api` v104 unchanged (next new migration = 110). Portrait lobby only: `.pvnav` hidden (tiles cover it), the lobby scrolls, events panel reachable. Mode sheet arena card uses `assets/lobby/arena-card.webp`. Test `scripts/lobby-tall-hero-e2e.cjs`. Web rollback: the production deployment of commit 37ed1b2.
+
 ## Status (2026-12-29, tall lobby hero art DEPLOYED: web + migration 109)
 Edge `api` v104 unchanged; next new migration = 110. Owner's tall art `assets/lobby/pv-hero-arena-full.webp` (1024x1536) is in the `lobby_hero` slot (portrait lobby only; landscape does not use it). Rollback: down migration 109 (back to the 2026-12-01 upload).
 
