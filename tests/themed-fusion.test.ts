@@ -9,7 +9,7 @@ describe('themed fusion bonus', () => {
   it('gives nothing for other pairs or the plain Fusion card', () => {
     expect(themedFusionBonus(c('FUS-002', ''), c('A', 'copter'), c('B', 'wolf-cub'))).toBeNull();
     expect(themedFusionBonus(c('FUS-001', ''), c('A', 'copter'), c('B', 'follow-you'))).toBeNull();
-    expect(Object.keys(THEMED_FUSION)).toHaveLength(4);
+    expect(Object.keys(THEMED_FUSION)).toHaveLength(8);
   });
 });
 

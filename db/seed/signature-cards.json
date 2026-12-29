@@ -1614,5 +1614,281 @@
       ]
     },
     "in_draw": false
+  },
+  {
+    "character_id": "SPL-093",
+    "name": "หัวใจเมืองคริสตัล",
+    "card_type": "spell",
+    "linked_character": "CRYSTAL-WARDEN-015",
+    "rules_text": "ต้องมี Crystal Warden Lv.15 ในสนาม: ฟื้น LP 20 และตัวละครฝ่ายเรา 1 ตัว ATK +8 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-093.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "crystal-warden",
+      "ops": [
+        {
+          "op": "heal_lp",
+          "amount": 20
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 8
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-094",
+    "name": "โคมไม่มีวันดับ",
+    "card_type": "spell",
+    "linked_character": "LANTERN-CHILD-015",
+    "rules_text": "ต้องมี Lantern Child Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25 และ Lantern Child DEF ขึ้นเป็นอย่างน้อย 12 จนจบเทิร์นของฝ่ายตรงข้าม",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-094.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "lantern-child",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 25
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "opp_turn",
+          "to": 12
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-075",
+    "name": "บทสวดส่งวิญญาณ",
+    "card_type": "trap",
+    "linked_character": "CHOIR-SISTER-015",
+    "rules_text": "เมื่อ Choir Sister ถูกทำลาย: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-075.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "choir-sister",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ],
+      "trigger": "self_destroyed"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-095",
+    "name": "เส้นทางแสวงบุญ",
+    "card_type": "spell",
+    "linked_character": "PILGRIM-015",
+    "rules_text": "ต้องมี Pilgrim Lv.15 ในสนาม: จั่ว 1 ใบ และ Pilgrim ATK ขึ้นเป็นอย่างน้อย 32 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-095.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "pilgrim",
+      "ops": [
+        {
+          "op": "draw",
+          "amount": 1
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "to": 32
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-076",
+    "name": "ฟองน้ำพันชั้น",
+    "card_type": "trap",
+    "linked_character": "BUBBLE-SPRITE-015",
+    "rules_text": "เมื่อ Bubble Sprite ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี ATK −10 และ Bubble Sprite DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-076.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "bubble-sprite",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "battle",
+          "to": 14
+        }
+      ],
+      "trigger": "self_attacked"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-077",
+    "name": "จานใหญ่ใจนักรบ",
+    "card_type": "trap",
+    "linked_character": "FEAST-KNIGHT-015",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้ (ต้องมี Feast Knight Lv.15 ในสนาม): ลดความเสียหายนั้น 10 และ Feast Knight ฟื้นฟู HP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-077.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "feast-knight",
+      "ops": [
+        {
+          "op": "reduce_battle_damage",
+          "amount": 10
+        },
+        {
+          "op": "heal",
+          "who": "link",
+          "amount": 10
+        }
+      ],
+      "trigger": "ally_battle_damage"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-078",
+    "name": "ของปลอมเกรดเอ",
+    "card_type": "trap",
+    "linked_character": "SHADE-BROKER-015",
+    "rules_text": "เมื่อมีตัวละครฝ่ายตรงข้ามประกาศโจมตี (ต้องมี Shade Broker Lv.15 ในสนาม): ผู้โจมตี ATK −10 และ DEF −5 จนจบการต่อสู้นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-078.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "shade-broker",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "def",
+          "until": "battle",
+          "amount": -5
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-096",
+    "name": "ค้อนแรกของศิษย์",
+    "card_type": "spell",
+    "linked_character": "FORGE-APPRENTICE-015",
+    "rules_text": "ต้องมี Forge Apprentice Lv.15 ในสนาม: Forge Apprentice ATK +12 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้ และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-096.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "forge-apprentice",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "next_attack",
+          "amount": 12
+        },
+        {
+          "op": "damage_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-079",
+    "name": "ก้าวในสายหมอก",
+    "card_type": "trap",
+    "linked_character": "MIST-WALKER-015",
+    "rules_text": "เมื่อศัตรูเลือก Mist Walker เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-079.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "mist-walker",
+      "ops": [
+        {
+          "op": "negate_target"
+        }
+      ],
+      "trigger": "enemy_target"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-097",
+    "name": "ชื่อที่ไม่ถูกลืม",
+    "card_type": "spell",
+    "linked_character": "LOST-SOUL-015",
+    "rules_text": "ต้องมี Lost Soul Lv.15 ในสนาม: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-097.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "lost-soul",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
   }
 ]
