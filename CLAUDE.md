@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-29, portrait lobby without bottom bar + arena card art DEPLOYED, web only)
+No migration, edge `api` v104 unchanged (next new migration = 110). Portrait lobby only: `.pvnav` hidden (tiles cover it), the lobby scrolls, events panel reachable. Mode sheet arena card uses `assets/lobby/arena-card.webp`. Test `scripts/lobby-tall-hero-e2e.cjs`. Web rollback: the production deployment of commit 37ed1b2.
+
 ## Status (2026-12-29, tall lobby hero art DEPLOYED: web + migration 109)
 Edge `api` v104 unchanged; next new migration = 110. Owner's tall art `assets/lobby/pv-hero-arena-full.webp` (1024x1536) is in the `lobby_hero` slot (portrait lobby only; landscape does not use it). Rollback: down migration 109 (back to the 2026-12-01 upload).
 
