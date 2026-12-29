@@ -12,7 +12,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const c = await br.newContext({ viewport: { width, height } });
       await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
       const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
-      const home = async () => { await p.goto(BASE + '/play?story=1'); await p.waitForSelector(btn + ', #gsk'); if (await p.locator('#gsk').count()) await p.click('#gsk'); await p.waitForSelector(btn); await p.waitForTimeout(500); };
+      const home = async () => { await p.goto(BASE + '/play?story=1'); await p.waitForFunction(() => window.arKnown); await p.waitForSelector(btn + ', #gsk'); if (await p.locator('#gsk').count()) await p.click('#gsk'); await p.waitForSelector(btn); await p.waitForTimeout(500); };
       const open = async () => { await p.click(btn); await p.waitForSelector('.psh'); };
       await home(); await open();
       ok(tag + ': PLAY BATTLE shows choices and no game starts', (await p.locator('#app .bar').count()) === 0);

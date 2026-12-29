@@ -15,7 +15,7 @@ const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" heig
       const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
       await p.route('**/api/play/images', r => r.fulfill({ json: { items: { lobby_hero: { path: '/media/e2e-hero.img' } } } }));
       await p.route('**/media/e2e-hero.img', r => tall && TALL ? r.fulfill({ path: TALL, contentType: 'image/webp' }) : r.fulfill({ body: tall ? svg(1024, 1536) : svg(1536, 874), contentType: 'image/svg+xml' }));
-      await p.goto(BASE + '/play'); await p.waitForSelector('#pvb, #gsk'); if (await p.locator('#gsk').count()) await p.click('#gsk');
+      await p.goto(BASE + '/play'); await p.waitForFunction(() => window.arKnown); await p.waitForSelector('#pvb, #gsk'); if (await p.locator('#gsk').count()) await p.click('#gsk');
       await p.waitForSelector('#pvb'); await p.waitForTimeout(1500);
       const s = await p.evaluate(() => { const m = document.querySelector('#md'), hero = m.querySelector('.pvhero'); return { tall: m.classList.contains('pvtall'), layer: getComputedStyle(hero, '::after').display, pic: getComputedStyle(hero).backgroundImage.includes('e2e-hero') }; });
       if (tall) ok(tag + ': tall picture is the hero background itself', s.tall && s.pic && s.layer === 'none', JSON.stringify(s));

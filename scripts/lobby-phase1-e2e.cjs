@@ -9,7 +9,8 @@ const PORT=8795, BASE=`http://127.0.0.1:${PORT}`; const out=[]; const ok=(n,p,i=
  const ctx=await b.newContext({viewport:{width:960,height:800}}) /* tablet layout: lobby buttons on the page */; const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'&&!/favicon/.test(m.text()))errs.push(m.text())});
  await p.goto(BASE+'/play'); await p.waitForSelector('#md.on');
- ok('first visit shows the welcome screen', await p.locator('.wel').count()===1);
+ await p.waitForSelector('.wel', { timeout: 15000 }).catch(() => {});
+ok('first visit shows the welcome screen', await p.locator('.wel').count()===1);
  await p.click('#gsk'); await p.waitForSelector('#lb');
  await p.click('#lgd'); ok('guide opens at step 1', /1\/4/.test(await p.innerText('#md')));
  await p.click('#gnx');await p.click('#gnx');await p.click('#gnx');
