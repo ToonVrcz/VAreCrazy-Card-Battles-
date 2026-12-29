@@ -203,11 +203,13 @@ function foeHud(){
  const p=G&&G.winner===null&&G.players[1].partner;if(!p||!document.body.classList.contains('ingame'))return;
  const el=document.createElement('div');el.id='ptnf';
  el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หูฝ่ายตรงข้าม"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}`;
- /* sideways the board is a scaled canvas: place the badge in screen pixels, just under the enemy's LP box */
+ /* It lives inside the board, like mine, so pop-ups cover it. Sideways the board is a scaled canvas: measure the enemy's LP box on screen
+  and turn that back into the board's own pixels. */
+ const app=$('#app');app.appendChild(el);
  const lp=innerWidth>innerHeight&&$('#app [data-z="lp"][data-s="1"]');
- (lp?document.body:$('#app')).appendChild(el);
- if(lp){const r=lp.getBoundingClientRect(),size=Math.round(Math.min(56,Math.max(34,innerHeight*.11)));el.classList.add('land');const menu=document.getElementById('mlg'),edge=menu&&menu.getBoundingClientRect().width?menu.getBoundingClientRect().left:innerWidth;   // short screens: keep left of the side menu
-  el.style.left=Math.round(Math.min(r.left,edge-70))+'px';el.style.top=Math.round(r.bottom+8)+'px';el.querySelector('img').style.cssText=`width:${size}px;height:${size}px`}
+ if(lp){const a=app.getBoundingClientRect(),k=a.width/(app.offsetWidth||a.width),r=lp.getBoundingClientRect(),size=Math.round(Math.min(56,Math.max(34,innerHeight*.11))/k);
+  const menu=document.getElementById('mlg'),edge=menu&&menu.getBoundingClientRect().width?menu.getBoundingClientRect().left:innerWidth;   // short screens: keep left of the side menu
+  el.classList.add('land');el.style.left=Math.round((Math.min(r.left,edge-70*k)-a.left)/k)+'px';el.style.top=Math.round((r.bottom+8-a.top)/k)+'px';el.querySelector('img').style.cssText=`width:${size}px;height:${size}px`}
  el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true)}
 /* partner badge in the battle */
 function hud(){
