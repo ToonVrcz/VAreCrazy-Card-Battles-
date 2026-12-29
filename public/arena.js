@@ -30,7 +30,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const sh=b.closest('.psh');if(sh)sh.remove();examPage()});
 const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
-const CLOSED='#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv';
+const CLOSED='#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv,[data-evgo="story"],[data-evgo="pvp"],[data-evgo="bots"],[data-evgo="rank"]';
 document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: สอบผ่าน หรือกดว่าพร้อม ที่หน้านี้');home()}},true);
 let state=null;
 async function load(title){

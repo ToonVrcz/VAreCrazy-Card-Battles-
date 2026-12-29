@@ -22,6 +22,14 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok(tag + ': the mode page says how to open the closed modes', await p.locator('.psh .arexam').isVisible() && /สอบเข้าสมรภูมิ/.test(await p.innerText('.psh .arexam')));
       const bg = q => p.evaluate(q => getComputedStyle(document.querySelector(q)).backgroundImage, q), fit = tag === 'port' ? 'war-exam-wide' : 'war-exam-tall';
       ok(tag + ': the exam card carries the war picture, the arena card keeps its own', (await bg('.psh .arexam')).includes(fit) && (await bg('.psh .md-ar')).includes('arena-card'));
+      await p.evaluate(() => { document.body.classList.add('storyon'); closeM(); return eventsPage(); }); await p.waitForSelector('.evfs [data-evgo="story"]');
+      const modes = ['story', 'pvp', 'bots', 'rank'], seen = [];
+      for (const k of modes) if (!(await grey(`.evfs [data-evgo="${k}"]`))) seen.push(k);
+      ok(tag + ': the events page shows the closed modes greyed', seen.length === 0, seen.join());
+      const leaked = [];
+      for (const k of modes) { await p.evaluate(() => { closeM(); return eventsPage(); }); await p.click(`.evfs [data-evgo="${k}"]`, { force: true }); await p.waitForSelector('#arok', { timeout: 4000 }).catch(() => {}); if (!(await p.locator('#arok').count())) leaked.push(k); }
+      ok(tag + ': no events card gets a new player into a closed mode', leaked.length === 0, leaked.join());
+      await p.evaluate(() => { closeM(); lobby(); }); await p.click(PB); await p.waitForSelector('.psh');
       ok(tag + ': before drawing the exam card is black and white and says to draw first', await grey('.psh .arexam') && /สุ่มคู่หู/.test(await p.innerText('.psh .arexam')));
       await p.click('.psh .arexam', { force: true }); await p.waitForTimeout(600);
       ok(tag + ': before drawing the exam card goes nowhere', (await p.locator('.psh').count()) === 1 && (await p.locator('#arok').count()) === 0 && (await p.locator('#app .bar').count()) === 0);
