@@ -19,6 +19,15 @@ const server = async (port, env) => { const s = spawn('npx', ['tsx', 'scripts/pl
       ok(tag + ': the partner badge and its ultimate button are shown', (await p.locator('#ptn #ultb').count()) === 1);
       await p.evaluate(() => { const me = G.players[0]; me.partner.points = 5; me.partner.effect = { trigger: 'on_summon', target: 'self', kind: 'draw', amount: 3, limit: 'none', text: 'จั่ว 3 ใบ' }; G.phase = 'main'; render(); });
       await p.waitForTimeout(500); if (SHOTS) await p.screenshot({ path: `${SHOTS}/partner-${tag}.png` });
+      // the opponent's partner is shown too, on the other side, without a button of mine on it
+      const foe = async () => p.evaluate(() => { const e = document.querySelector('#ptnf'); if (!e) return null; const r = e.getBoundingClientRect(); const hit = x => { const q = x.getBoundingClientRect(); return q.width > 0 && q.height > 0 && q.left < r.right - 2 && q.right > r.left + 2 && q.top < r.bottom - 2 && q.bottom > r.top + 2; };
+        return { name: e.querySelector('b').innerText, want: G.players[1].partner.name, buttons: e.querySelectorAll('#ultb').length, right: r.left > innerWidth / 2, inside: r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, over: [...document.querySelectorAll('#app button, #lm button, #app .hand .c, #app [data-z="lp"], #ptn')].filter(x => !e.contains(x) && hit(x)).map(x => x.id || x.className || x.textContent.slice(0, 12)) }; });
+      let f = await foe();
+      ok(tag + ': the opponent partner is shown on the other side, look only', !!f && f.name.trim() === f.want && f.buttons === 0 && f.right && f.inside, JSON.stringify(f));
+      ok(tag + ': it covers no button, card in hand or LP box', !!f && f.over.length === 0, f && f.over.join(' | '));
+      for (const [ww, hh] of tag === 'land' ? [[667, 375], [890, 400], [1366, 768]] : [[360, 640], [412, 915]]) { await p.setViewportSize({ width: ww, height: hh }); await p.waitForTimeout(700); await p.evaluate(() => render()); await p.waitForTimeout(500); f = await foe(); ok(`${tag} ${ww}x${hh}: still inside the screen and covering nothing`, !!f && f.inside && f.over.length === 0, f && f.over.join(' | ')); if (SHOTS) await p.screenshot({ path: `${SHOTS}/foe-${ww}x${hh}.png` }); }
+      await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
+      if (f) { await p.click('#ptnf .arpic', { force: true }); await p.waitForSelector('.dtl', { timeout: 5000 }).catch(() => {}); ok(tag + ': tapping it shows that card', (await p.locator('.dtl').count()) === 1); await p.evaluate(() => { closeM(); render(); }); await p.waitForTimeout(300); }
       const before = await p.evaluate(() => G.players[0].hand.length);
       await p.click('#ultb', { force: true, timeout: 4000 }).catch(() => {}); await p.waitForTimeout(800);
       ok(tag + ': pressing it uses the ultimate', await p.evaluate(n => G.players[0].partner.used && G.players[0].hand.length === n + 3, before));

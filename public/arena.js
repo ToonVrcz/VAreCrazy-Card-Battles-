@@ -197,6 +197,18 @@ function tipOff(){clearTimeout(tipT);const e=$('#ultt');if(e)e.remove()}
 function tip(key,html,ms){try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
  tipOff();const b=$('#ultb');if(!b)return;const r=b.getBoundingClientRect(),e=document.createElement('div');e.id='ultt';e.setAttribute('role','status');e.innerHTML=html;document.body.appendChild(e);
  e.style.left=Math.max(6,Math.min(innerWidth-e.offsetWidth-6,r.right+8))+'px';e.style.top=Math.max(6,Math.min(innerHeight-e.offsetHeight-6,r.top))+'px';tipT=setTimeout(tipOff,ms)}
+/* the other side's partner: who it is and how close its ultimate is; nothing to press (owner 2026-12-30) */
+function foeHud(){
+ const old=$('#ptnf');if(old)old.remove();
+ const p=G&&G.winner===null&&G.players[1].partner;if(!p||!document.body.classList.contains('ingame'))return;
+ const el=document.createElement('div');el.id='ptnf';
+ el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หูฝ่ายตรงข้าม"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}`;
+ /* sideways the board is a scaled canvas: place the badge in screen pixels, just under the enemy's LP box */
+ const lp=innerWidth>innerHeight&&$('#app [data-z="lp"][data-s="1"]');
+ (lp?document.body:$('#app')).appendChild(el);
+ if(lp){const r=lp.getBoundingClientRect(),size=Math.round(Math.min(56,Math.max(34,innerHeight*.11)));el.classList.add('land');const menu=document.getElementById('mlg'),edge=menu&&menu.getBoundingClientRect().width?menu.getBoundingClientRect().left:innerWidth;   // short screens: keep left of the side menu
+  el.style.left=Math.round(Math.min(r.left,edge-70))+'px';el.style.top=Math.round(r.bottom+8)+'px';el.querySelector('img').style.cssText=`width:${size}px;height:${size}px`}
+ el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true)}
 /* partner badge in the battle */
 function hud(){
  const old=$('#ptn');if(old)old.remove();
@@ -207,7 +219,7 @@ function hud(){
  el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true);   // the partner's card: stats, ability and its ultimate
  const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(!ready||!my){toast(ready?'ท่าไม้ตายพร้อมแล้ว กดใช้ได้ในเทิร์นของคุณ':`ท่าไม้ตายต้องมี 5 แต้ม ตอนนี้ ${p.points} · โจมตี +1 · ตัวละครเราตาย +2`);return}if(ON){if(!ON.busy){tipOff();b.disabled=true;sendAct({t:'ult'})}}else{tipOff();go({t:'ult'})}};
  if(ready&&my)tip('vcz_ult_tip2','<b>⚡ ท่าไม้ตายพร้อมแล้ว!</b><br>กดปุ่มที่คู่หูได้เลย ใช้ได้เกมละ 1 ครั้ง',9000);else if(b&&my)tip('vcz_ult_tip1','<b>⚡ ท่าไม้ตายคู่หู</b><br>ครบ 5 แต้มแล้วกดปุ่มนี้',7000)}
-const _r=render;render=function(){const x=_r.apply(this,arguments);try{hud();if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{foeHud();hud();if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
 
 /* collection: mark what cannot be used in this mode */
 const _c=collection;collection=function(){const x=_c.apply(this,arguments);try{if(locked())document.querySelectorAll('#md .cgrid [data-cd]').forEach(e=>{if(!usable(card(e.dataset.cd))&&!e.querySelector('.arlk')){e.classList.add('arx');const s=document.createElement('em');s.className='arlk';s.textContent='ใช้ได้ในสมรภูมิ';e.appendChild(s)}})}catch(e){}return x};
