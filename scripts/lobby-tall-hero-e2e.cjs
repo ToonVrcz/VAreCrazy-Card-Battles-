@@ -9,7 +9,7 @@ const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" heig
   await new Promise((res, rej) => { srv.stdout.on('data', d => /READY/.test(String(d)) && res()); srv.on('exit', c => rej(new Error('exit ' + c))); setTimeout(() => rej(new Error('timeout')), 90000); });
   const br = await chromium.launch(), errs = [];
   try {
-    for (const [tag, w, h, tall] of [['tall-360', 360, 668, true], ['tall-412', 412, 800, true], ['wide-360', 360, 668, false]]) {
+    for (const [tag, w, h, tall] of [['tall-360', 360, 668, true], ['tall-412', 412, 800, true], ['tall-393', 393, 787, true], ['wide-360', 360, 668, false]]) {
       const c = await br.newContext({ viewport: { width: w, height: h } });
       await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); } catch (e) {} });
       const p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
@@ -21,7 +21,13 @@ const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" heig
       if (tall) ok(tag + ': tall picture is the hero background itself', s.tall && s.pic && s.layer === 'none', JSON.stringify(s));
       else ok(tag + ': wide picture keeps the picture-above-button layout', !s.tall && s.layer !== 'none', JSON.stringify(s));
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${tag}.png` });
+      const n = await p.evaluate(() => { const m = document.querySelector('#md'); const nav = m.querySelector('.pvnav'); const ev = m.querySelector('.pvev'); m.scrollTop = m.scrollHeight; const r = ev.getBoundingClientRect(); const x = { nav: !!nav && nav.offsetParent !== null, evH: Math.round(r.height), evBottom: Math.round(r.bottom), vh: innerHeight }; m.scrollTop = 0; return x; });
+      ok(tag + ': no bottom bar on the lobby', !n.nav, JSON.stringify(n));
+      ok(tag + ': events panel is reachable in full', n.evH > 60 && n.evBottom <= n.vh + 1, JSON.stringify(n));
       await p.click('#pvb'); ok(tag + ': Play Battle still opens', (await p.locator('.psh').count()) === 1);
+      await p.click('#psx'); await p.click('.pvtl [data-t="col"]'); await p.waitForSelector('.pvnav');
+      const o = await p.evaluate(() => { const r = document.querySelector('.pvnav').getBoundingClientRect(); return r.height > 30 && r.bottom <= innerHeight + 1; });
+      ok(tag + ': other pages keep the bottom bar', o);
       await c.close();
     }
     ok('no page errors', !errs.length, errs.join('; '));
