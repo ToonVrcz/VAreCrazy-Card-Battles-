@@ -58,6 +58,15 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-29, lock leaks on events page closed + skip button on the exam page DEPLOYED, web only)
+No migration, edge `api` v105 unchanged (next new migration = 111). Arena-locked accounts: events cards and announcement links into Story/PvP/bots/rank are greyed and lead to the arena page. "ฉันพร้อมแล้ว เข้าสมรภูมิเลย" now sits at the bottom of the exam page (owner 2026-12-29). The lock stays client-side guidance (owner chose this; the server does not check `war_ready` for modes and `/ready` checks nothing). Not closed: a friend's invite link (`?join=`) still lets a new account into a PvP room. Web rollback: the production deployment of commit 206ca42.
+
+## Status (2026-12-29, draw lists show character names DEPLOYED, web only)
+Draw pages list characters by their own name (not the class) and as "ตัวละคร Lv.15" / "ฟิวชั่น" instead of "เวทมนตร์". Check: `scripts/lalaping-pack-e2e.cjs`. Edge `api` v105 and migrations unchanged. Web rollback: the Vercel production deployment of 16662d6 (`dpl_84mdqBq8k1uZgBvyvugyKpwSZV2L`).
+## Status (2026-12-29, war exam = 8 lessons DEPLOYED, web only)
+No migration, edge `api` v105 unchanged (next new migration = 111). Owner: the exam teaches each card type, then an easy bot game with a lent deck of that type; the player must use the card AND win. `src/engine/exam.ts` (lessons: character, spell, trap, board+element, Signature, evolution, Fusion, final), tutorial chapters are the teaching part, progress in localStorage `vcz_exam`, UI `examPage/startExam/examOver` in `public/arena.js`; rebuild `public/engine.js`. Exam card on the mode sheet: black and white until the partner is drawn, then opens the exam. Tests `tests/war-exam.test.ts`, `scripts/arena-new-player-e2e.cjs`. Not tested: real phone, a whole exam played by hand. Web rollback: the production deployment of commit 37f2fa9.
+FIXED in source and browser bundle only: the Fusion log line and `fuse` event were inside a comment (game.ts) since b75a9bf; online rooms keep that until the next edge deploy.
+
 ## Status (2026-12-29, war exam easy to find + its pictures DEPLOYED, web only)
 No migration, edge `api` v105 unchanged (next new migration = 111). Locked (arena-only) accounts: green exam card on the mode sheet, tapping a greyed mode opens the arena page, exam block first on that page, note on the first draw screen. Owner's pictures `assets/lobby/war-exam-wide|tall.webp` are for the EXAM card/block only; ลานประลอง keeps its own art (owner 2026-12-29). Test `scripts/arena-new-player-e2e.cjs`. Web rollback: the production deployment of commit e4fecae.
 

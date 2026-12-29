@@ -14,6 +14,8 @@ import elementCards from '../db/seed/element-cards.json' with { type: 'json' };
 import signatureB from '../db/seed/signature-cards-b.json' with { type: 'json' };
 import counterTrap from '../db/seed/counter-trap.json' with { type: 'json' };
 import drawCards from '../db/seed/draw-cards.json' with { type: 'json' };
+import * as exam from './engine/exam';
+export { exam };
 import * as storyFlow from './engine/story-flow';
 export { storyFlow };
 import * as tournamentRules from './engine/tournament-rules';
