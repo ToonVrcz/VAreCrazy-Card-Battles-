@@ -58,6 +58,15 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, PvP by rules + server locks + Draft leak + stuck lobby DEPLOYED: edge v106, then web)
+No migration (next = 112). Edge `api` v106 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s92` (commit cb000d5); rollback refs, do not delete: `s91` (v105), `s90`. Web rollback: the production deployment of commit 4b33a0f (roll the web back before the edge).
+PvP is chosen by rules: ลานประลอง (`mode:'arena'` rooms: `Rooms.create/join` with an `ArenaSeat` from `Arena.seat`, rematch, lobby label) or สมรภูมิ (full rules). `rulePick`/`pvpRule` in play.html; the arena room form waits for `features.arenaRooms`, so the web on an old edge only offers the arena queue.
+`Economy.needWar` locks full-rules PvP, Story/Adventure duels and tournaments on the server until the exam is passed or "ฉันพร้อมแล้ว" (accounts from before the arena, beta and bots are in; no account = 401 while the arena flag is on). This replaces "Online PvP opens after drawing" for war rules.
+Arena PvP draws: 10 paid wins a day, 3 against the same player (`pvpDrawLeft`, ledger kind `arena_pvp`, hidden from players).
+The game plays `LIVE_CARDS` (src/server/live-cards.ts): published cards; a card back in Draft keeps its last PUBLISHED version in the game until published again; never-published cards are nowhere. To take a card out of the game: Archive it. Test fixtures must publish their cards.
+`Rooms.start` keeps counting `version` (it was reset to 1, so a guest who missed a poll stayed in the lobby). Arena PvP polls at the normal speed (was 12 s). Tests: tests/pvp-modes.test.ts, scripts/pvp-modes-e2e.cjs.
+Next (owner 2026-12-30): set the partner from the deck pages too, because every battle will have a partner later. Preview first.
+
 ## Status (2026-12-30, buttons always on screen on landscape phones DEPLOYED, web only)
 No migration, no edge change. Web rollback: the production deployment of commit 410f471. Owner report: no button after the Story reward draw. (1) Reward card `.srw`: picture beside name and buttons. (2) Height <= 560 landscape: the last `.box > .acts` row (max 4 children) is sticky at the bottom; arena result `.arend` fits. Check any new pop-up with `scripts/popup-fit-e2e.cjs` (28 windows x 2 sizes) and `scripts/story-reward-e2e.cjs`. Not tested: real phone.
 
@@ -68,12 +77,6 @@ No migration, no edge change. (1) Tapping an attacker when only one thing can be
 No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 166df28. (1) Compact deck view: strip `.ks` at the bottom shows the last tapped card (name, numbers, ability) with + and -; tapping it opens the big details, "กลับไปจัดเด็ค" returns. (2) Owner: buttons follow the dark fantasy theme, no plain green or red ones. `.g` = gold with dark text (main action), `.r` = dark plum, others purple with a gold edge, battle phase button gold. Check any new button with `scripts/button-theme-e2e.cjs` (colour + contrast on every page). Not tested: real phone.
 
 ## Status (2026-12-29, compact deck view DEPLOYED, web only)
-- **NOT DEPLOYED — branch `fix/draft-leak-lobby-stuck-pvp-modes` (owner 2026-12-29/30), web + EDGE, no migration. Deploy the edge FIRST, then the web.**
-  PvP is chosen by rules: ลานประลอง (`mode:'arena'` rooms: `Rooms.create/join` with an `ArenaSeat` from `Arena.seat`, rematch, lobby label) or สมรภูมิ (full rules). `rulePick`/`pvpRule` in play.html; the arena room form waits for `features.arenaRooms`, so the web on an old edge only offers the arena queue.
-  `Economy.needWar` locks full-rules PvP, Story/Adventure duels and tournaments on the server until the exam is passed or "ฉันพร้อมแล้ว" (accounts from before the arena, beta and bots are in; no account = 401 while the arena flag is on). This replaces "Online PvP opens after drawing" for war rules.
-  Arena PvP draws: 10 paid wins a day, 3 against the same player (`pvpDrawLeft`, ledger kind `arena_pvp`, hidden from players).
-  The game plays `LIVE_CARDS` (src/server/live-cards.ts): published cards; a card back in Draft keeps its last PUBLISHED version in the game until published again; never-published cards are nowhere. To take a card out of the game: Archive it. Test fixtures must publish their cards.
-  `Rooms.start` keeps counting `version` (it was reset to 1, so a guest who missed a poll stayed in the lobby). Arena PvP polls at the normal speed (was 12 s). Tests: tests/pvp-modes.test.ts, scripts/pvp-modes-e2e.cjs.
 No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 33e3d5e. Button "▦ แบบย่อ" in the deck editor (war + arena) opens `#dkc` (`compact()` inside `deckEditor`): pictures only, deck pane + owned pane, tap = add / take out, hold or right click = read the card. It sits over the normal editor, uses the same counts and presses the normal editor's own buttons (`#dau`, `#dx`, `#dsv`, `#dcl`, `#dat`, `[data-tab]`): keep those ids. Choice remembered in localStorage `vcz_deck_view` (`c`/`n`, default normal). Do not use `data-z` outside the battle board (its click handler is on document). Test `scripts/deck-compact-e2e.cjs`. Not tested: real phone.
 
 ## Status (2026-12-29, mode guides + ultimate button + deck counts DEPLOYED, web only)
