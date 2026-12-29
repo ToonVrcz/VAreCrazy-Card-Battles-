@@ -26,7 +26,7 @@ const words=()=>{if(ME.ok&&ME.freeBase===false){GSTEPS[1][1]='เด็คหล
 const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
 const CLOSED='#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv';
-document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();toast('🔒 เปิดเมื่อเข้าสมรภูมิ (สอบผ่าน หรือกดว่าพร้อม ในลานประลอง)')}},true);
+document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: สอบผ่าน หรือกดว่าพร้อม ที่หน้านี้');home()}},true);
 let state=null;
 async function load(title){
  page(head(title,'home')+'<p>กำลังโหลด…</p>');bindBack($('#md'));
@@ -37,9 +37,9 @@ async function home(){
  const s=await load('ลานประลอง');if(!s)return;
  if(!s.started)return first(s);
  const own=new Set(s.owned),lk=locked(),m=page(head('ลานประลอง','lobby')+
-  `<div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
+  `${lk?`<div class="arwar"><h3>สอบเข้าสมรภูมิ (เปิด Story · PvP · Bot)</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (ด่าน ${stageNow()}/${lastStage()})<small>ฝึกให้จบ แล้วชนะด่านสุดท้าย</small></button><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
+  <div class="arhero"><img src="${esc(img(s.partner))}" alt=""><div><small>คู่หูของคุณ</small><b>${esc(nm(s.partner))}</b><span>${ultLine(s.partner)}</span><button type="button" id="archg">เปลี่ยนคู่หู</button></div></div>
   <div class="armodes"><button type="button" class="g arbig" id="argo">⚔ สู้บอท<small>${s.freeBase?'ชนะ = 10 Point (วันละไม่เกิน 100)':'ชนะ = สุ่มตัวละคร 1 ใบ + 10 Point (วันละไม่เกิน 100)'}</small></button><button type="button" class="arbig" id="arpvp">🤝 สู้ผู้เล่น (PvP)<small>ชนะเกม 6 เทิร์นขึ้นไป = สุ่มการ์ด</small></button><button type="button" class="arbig" id="ardk">🃏 จัดเด็ค<small>39 ใบ + คู่หู</small></button><button type="button" class="arbig" id="arsh">🎁 ร้านสุ่มการ์ด<small>ร้านค้า · ${s.price} Point ได้ 1 ใบ</small></button></div>
-  ${lk?`<div class="arwar"><h3>เข้าร่วมสมรภูมิ</h3><button type="button" class="g arbig" id="arex">⚔ สอบเป็นนักรบ (ด่าน ${stageNow()}/${lastStage()})<small>ฝึกให้จบ แล้วชนะด่านสุดท้าย</small></button><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button><button type="button" id="arac">บัญชีของฉัน / รหัสกู้</button></div>`:''}
   <h3>ตัวละครของลานประลอง ${own.size}/${s.characters.length}</h3>
   <div class="argrid">${[...s.characters].sort((a,b)=>own.has(b)-own.has(a)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,own.has(id)?'':'no')).join('')}</div>`);
  bindBack(m);$('#archg').onclick=()=>pick(s);
@@ -96,7 +96,7 @@ function first(s){
  const m=page(head('ลานประลอง','lobby')+
   `<button type="button" class="g arbig" id="arok">🎲 สุ่มคู่หูและการ์ด${s.freeBase?'':' 40 ใบ'}</button>
   <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
-  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>`);
+  <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ อยากเข้าสมรภูมิ (Story · PvP · Bot): สุ่มก่อน แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
  bindBack(m);const ok=$('#arok');
  ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
 

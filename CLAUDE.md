@@ -58,8 +58,14 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2026-12-29, draw list names, branch `fix/draw-list-names`, WAITING FOR DEPLOY: web only)
-Draw pages list characters by their own name (not the class) and as "ตัวละคร Lv.15" / "ฟิวชั่น" instead of "เวทมนตร์". Check: `scripts/lalaping-pack-e2e.cjs`.
+## Status (2026-12-29, draw lists show character names DEPLOYED, web only)
+Draw pages list characters by their own name (not the class) and as "ตัวละคร Lv.15" / "ฟิวชั่น" instead of "เวทมนตร์". Check: `scripts/lalaping-pack-e2e.cjs`. Edge `api` v105 and migrations unchanged. Web rollback: the Vercel production deployment of 37f2fa9.
+
+## Status (2026-12-29, war exam easy to find + its pictures DEPLOYED, web only)
+No migration, edge `api` v105 unchanged (next new migration = 111). Locked (arena-only) accounts: green exam card on the mode sheet, tapping a greyed mode opens the arena page, exam block first on that page, note on the first draw screen. Owner's pictures `assets/lobby/war-exam-wide|tall.webp` are for the EXAM card/block only; ลานประลอง keeps its own art (owner 2026-12-29). Test `scripts/arena-new-player-e2e.cjs`. Web rollback: the production deployment of commit e4fecae.
+
+## Status (2026-12-29, bigger characters in the landscape lobby DEPLOYED, web only)
+No migration, edge `api` v105 unchanged (next new migration = 111). `assets/lobby/lobby-art-v2.jpg` = the old art with the characters and Play Battle enlarged 1.12x to fill the floor; `.c-play` and the bot level chips moved to match. Portrait unchanged. Web rollback: the production deployment of commit 692319e.
 
 ## Status (2026-12-29, LALAPING pack part 1 (29 of 40 cards) DEPLOYED: web + edge `api` v105 + migration 110)
 Next new migration = 111. Edge `api` v105 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s91` (commit 46be3a1); rollback refs, do not delete: `s90` (v104), `s89`. Web rollback: the Vercel production deployment of 2cd013b. Full rollback order: web, edge s90, then down migration 110 (deletes the drawn copies). Full suite 156 files / 1257 pass, 1 skipped. Not tested: real phone.
