@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, buttons always on screen on landscape phones DEPLOYED, web only)
+No migration, no edge change. Web rollback: the production deployment of commit 410f471. Owner report: no button after the Story reward draw. (1) Reward card `.srw`: picture beside name and buttons. (2) Height <= 560 landscape: the last `.box > .acts` row (max 4 children) is sticky at the bottom; arena result `.arend` fits. Check any new pop-up with `scripts/popup-fit-e2e.cjs` (28 windows x 2 sizes) and `scripts/story-reward-e2e.cjs`. Not tested: real phone.
+
 ## Status (2026-12-30, one-tap attack on a lone target + choose your arena partner DEPLOYED, web only)
 No migration, no edge change. (1) Tapping an attacker when only one thing can be attacked opens "attack or not" at once (fast mode attacks; confirm off outside fast mode = still tap the target). `scripts/attack-lone-target-e2e.cjs`. (2) Accounts from before the arena may pick their partner on the first arena screen (client: `/start` then `/partner`). Owner then asked for partner + ultimate in MAIN bot and PvP games (ข2), not built yet. Web rollback: the production deployment before this merge.
 
