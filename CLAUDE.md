@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-29, tall lobby hero art DEPLOYED: web + migration 109)
+Edge `api` v104 unchanged; next new migration = 110. Owner's tall art `assets/lobby/pv-hero-arena-full.webp` (1024x1536) is in the `lobby_hero` slot (portrait lobby only; landscape does not use it). Rollback: down migration 109 (back to the 2026-12-01 upload).
+
 ## Status (2026-12-29, portrait lobby art + PvP cards + story run fix DEPLOYED: web + edge `api` v104, no migration)
 Next new migration = 109. Edge `api` v104 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s90` (commit 906167c); rollback refs, do not delete: `s89` (v103), `s88`. Web rollback: `dpl_8Jb5TMcyr4FnGU1ohLM8JdoSg3mx` (6d0ffe3). Full suite 155 files / 1253 pass, 1 skipped.
 - Story run = the six paying duels (the fixed-deck opening is not needed; players were stuck at 6/7). Shop side button opens the card shop; collection page has it too. Lobby room buttons removed (PLAY BATTLE > ONLINE PVP, now art cards).
