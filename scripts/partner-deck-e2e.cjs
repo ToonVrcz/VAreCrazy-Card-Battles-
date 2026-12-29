@@ -20,7 +20,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       // a new player: the arena deck
       await p.evaluate(() => { closeM(); lobby(); pvSheet(document.querySelector('#md')); }); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.click('#arin'); await p.click('#ardk'); await p.waitForSelector('#arcnt');
       const first = await p.evaluate(() => document.querySelector('#dl [data-m]:not([disabled])').dataset.m); await p.locator(`#dl [data-m="${first}"]`).first().click(); ok(tag + ': arena deck: one card taken out, not saved', /^38\/39/.test(await p.innerText('#arcnt')));
-      await p.click('#archg'); await shot('p1-pick'); ok(tag + ': chooser: buttons are on screen', await seen('#pkp .pkh button'));
+      await p.click('#archg'); await p.waitForSelector('#pkp .artl'); await shot('p1-pick'); ok(tag + ': chooser: buttons are on screen', await seen('#pkp .pkh button'));
       const a = await swap(0); const n1 = parseInt(await p.innerText('#arcnt'));
       ok(tag + ': arena deck: new partner saved on the server and shown', (await server()).p === a && (await p.innerText('.ardh')).includes(await p.evaluate(i => BY[i].chainName || BY[i].name, a)));
       ok(tag + ': arena deck: the unsaved deck is kept (at most the new partner leaves)', n1 >= 35 && n1 <= 38, String(n1));
