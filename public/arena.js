@@ -23,14 +23,20 @@ const locked=()=>flag&&ME.ok&&ME.freeBase===false&&!ME.warReady;
 const lastStage=()=>VCZE.learn.LAST_STAGE,stageNow=()=>Math.min(lastStage(),Math.max(1,(lrn()||{}).stage||1));
 /* the guide's card texts for an account that owns only what it farmed */
 const words=()=>{if(ME.ok&&ME.freeBase===false){GSTEPS[1][1]='เด็คหลัก 40 ใบ ต้องมีตัวละคร Lv.15 อย่างน้อย 3 ใบ ใส่ได้เฉพาะการ์ดที่คุณมี หาเพิ่มจากการชนะบอทและสุ่ม ไม่จัดเองก็ได้ ระบบมี ⭐ เด็คมือใหม่ให้';GSTEPS[2][1]='คุณเริ่มด้วยการ์ด 40 ใบ ใบที่เหลือต้องฟาร์ม: ชนะบอทในลานประลอง สุ่มด้วย Point หรือซื้อที่ร้านค้า'}};
-const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
+/* the exam card is its own thing (owner 2026-12-29): black and white until the partner is drawn, then it starts the exam */
+const drawn=s=>{document.body.classList.toggle('arstarted',!!(s&&s.started));return s};
+const exam=s=>{lrnSet({stage:stageNow(),partner:s.partner});guideDone();closeM();start()};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-arexam]');if(!b)return;e.preventDefault();
+ if(!document.body.classList.contains('arstarted')){toast('สุ่มคู่หูในลานประลองก่อน แล้วจึงสอบได้');return}
+ b.disabled=true;try{const s=await call(''),sh=b.closest('.psh');if(sh)sh.remove();exam(s)}catch(x){toast(x.message);b.disabled=false}});
+const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
 const CLOSED='#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv';
 document.addEventListener('click',e=>{if(locked()&&e.target.closest&&e.target.closest(CLOSED)){e.preventDefault();e.stopPropagation();const sh=e.target.closest('.psh');if(sh)sh.remove();toast('🔒 ต้องเข้าสมรภูมิก่อน: สอบผ่าน หรือกดว่าพร้อม ที่หน้านี้');home()}},true);
 let state=null;
 async function load(title){
  page(head(title,'home')+'<p>กำลังโหลด…</p>');bindBack($('#md'));
- try{return state=await call('')}catch(e){page(head(title,'lobby')+`<p>${esc(e.message)}</p><button type="button" class="g arbig" id="arre">ลองใหม่</button>`);bindBack($('#md'));$('#arre').onclick=home;return null}}
+ try{return state=drawn(await call(''))}catch(e){page(head(title,'lobby')+`<p>${esc(e.message)}</p><button type="button" class="g arbig" id="arre">ลองใหม่</button>`);bindBack($('#md'));$('#arre').onclick=home;return null}}
 
 async function home(){
  if(!ME.ok){toast('ลานประลองต้องมีโปรไฟล์ผู้เล่น (เชื่อมต่อไม่ได้ในตอนนี้)');return}
@@ -47,7 +53,7 @@ async function home(){
  $('#argo').onclick=async e=>{e.currentTarget.disabled=true;await battle()};
  $('#arpvp').onclick=async e=>{e.currentTarget.disabled=true;await match()};
  $('#ardk').onclick=()=>arenaDeck();$('#arsh').onclick=shopPacks;
- if(lk){$('#arex').onclick=()=>{lrnSet({stage:stageNow(),partner:s.partner});guideDone();closeM();start()};
+ if(lk){$('#arex').onclick=()=>exam(s);
   $('#arac').onclick=()=>goTo('profile');
   $('#arrd').onclick=async()=>{if(!await uiAsk('เข้าสมรภูมิเลยหรือไม่? คุณจะเจอผู้เล่นที่มีระบบธาตุ คอมโบ และวิวัฒนาการครบ'))return;try{await ready();home();toast('ยินดีต้อนรับสู่สมรภูมิ')}catch(e){toast(e.message)}}}}
 async function ready(){await call('/ready','POST');ME.warReady=true;document.body.classList.remove('arenalock')}
@@ -98,7 +104,7 @@ function first(s){
   <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
   <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ อยากเข้าสมรภูมิ (Story · PvP · Bot): สุ่มก่อน แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
  bindBack(m);const ok=$('#arok');
- ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
+ ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
 
 function reveal(partner,cards){
  const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));

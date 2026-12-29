@@ -22,6 +22,9 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok(tag + ': the mode page says how to open the closed modes', await p.locator('.psh .arexam').isVisible() && /สอบเข้าสมรภูมิ/.test(await p.innerText('.psh .arexam')));
       const bg = q => p.evaluate(q => getComputedStyle(document.querySelector(q)).backgroundImage, q), fit = tag === 'port' ? 'war-exam-wide' : 'war-exam-tall';
       ok(tag + ': the exam card carries the war picture, the arena card keeps its own', (await bg('.psh .arexam')).includes(fit) && (await bg('.psh .md-ar')).includes('arena-card'));
+      ok(tag + ': before drawing the exam card is black and white and says to draw first', await grey('.psh .arexam') && /สุ่มคู่หู/.test(await p.innerText('.psh .arexam')));
+      await p.click('.psh .arexam', { force: true }); await p.waitForTimeout(600);
+      ok(tag + ': before drawing the exam card goes nowhere', (await p.locator('.psh').count()) === 1 && (await p.locator('#arok').count()) === 0 && (await p.locator('#app .bar').count()) === 0);
       await p.click('#psbot', { force: true }); await p.waitForSelector('#arok', { timeout: 5000 }).catch(() => {});
       ok(tag + ': tapping a closed mode goes to the arena, where the exam is', (await p.locator('#app .bar').count()) === 0 && (await p.locator('#arok').count()) === 1 && (await p.locator('.psh').count()) === 0);
       if (!(await p.locator('#arok').count())) await p.click('.psh [data-arena]');
@@ -48,7 +51,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.click('#argo'); await p.waitForSelector('#ptn'); ok(tag + ': a bot battle starts with the saved deck', true);
       await p.evaluate(() => OA('/' + ON.code + '/leave', { method: 'POST' }).then(() => pollNow())); await p.waitForSelector('#aragain');
       await p.click('#arhome');
-      await p.waitForSelector('#arex'); await p.click('#arex'); await p.waitForSelector('#app .bar'); ok(tag + ': the exam starts a training game', await p.evaluate(() => !!G && G.lrn >= 1));
+      await p.waitForSelector('#arex'); await p.click('[data-back="lobby"]'); await p.waitForSelector(PB); await p.click(PB); await p.waitForSelector('.psh .arexam');
+      ok(tag + ': after drawing the exam card is in colour', !(await grey('.psh .arexam')) && !/สุ่มคู่หู/.test(await p.innerText('.psh .arexam')));
+      await p.click('.psh .arexam'); await p.waitForFunction(() => !!G && G.lrn >= 1, null, { timeout: 15000 }).catch(() => {});
+      ok(tag + ': the exam card starts the exam itself, not the arena page', await p.evaluate(() => !!G && G.lrn >= 1) && (await p.locator('.psh, #argo').count()) === 0);
       // win the last exam game
       await p.evaluate(() => { G.lrn = VCZE.learn.LAST_STAGE; G.winner = 0; lrnOver(true); }); await p.waitForSelector('#arbk2'); await shot('n5-pass');
       ok(tag + ': passing the last exam says so', /สอบผ่าน/.test(await p.innerText('#md')));
