@@ -59,6 +59,12 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
 ## Status (2026-12-29, compact deck view DEPLOYED, web only)
+- **NOT DEPLOYED — branch `fix/draft-leak-lobby-stuck-pvp-modes` (owner 2026-12-29/30), web + EDGE, no migration. Deploy the edge FIRST, then the web.**
+  PvP is chosen by rules: ลานประลอง (`mode:'arena'` rooms: `Rooms.create/join` with an `ArenaSeat` from `Arena.seat`, rematch, lobby label) or สมรภูมิ (full rules). `rulePick`/`pvpRule` in play.html; the arena room form waits for `features.arenaRooms`, so the web on an old edge only offers the arena queue.
+  `Economy.needWar` locks full-rules PvP, Story/Adventure duels and tournaments on the server until the exam is passed or "ฉันพร้อมแล้ว" (accounts from before the arena, beta and bots are in; no account = 401 while the arena flag is on). This replaces "Online PvP opens after drawing" for war rules.
+  Arena PvP draws: 10 paid wins a day, 3 against the same player (`pvpDrawLeft`, ledger kind `arena_pvp`, hidden from players).
+  The game plays `LIVE_CARDS` (src/server/live-cards.ts): published cards; a card back in Draft keeps its last PUBLISHED version in the game until published again; never-published cards are nowhere. To take a card out of the game: Archive it. Test fixtures must publish their cards.
+  `Rooms.start` keeps counting `version` (it was reset to 1, so a guest who missed a poll stayed in the lobby). Arena PvP polls at the normal speed (was 12 s). Tests: tests/pvp-modes.test.ts, scripts/pvp-modes-e2e.cjs.
 No migration, edge `api` v105 unchanged (next new migration = 112). Web rollback: the production deployment of commit 33e3d5e. Button "▦ แบบย่อ" in the deck editor (war + arena) opens `#dkc` (`compact()` inside `deckEditor`): pictures only, deck pane + owned pane, tap = add / take out, hold or right click = read the card. It sits over the normal editor, uses the same counts and presses the normal editor's own buttons (`#dau`, `#dx`, `#dsv`, `#dcl`, `#dat`, `[data-tab]`): keep those ids. Choice remembered in localStorage `vcz_deck_view` (`c`/`n`, default normal). Do not use `data-z` outside the battle board (its click handler is on document). Test `scripts/deck-compact-e2e.cjs`. Not tested: real phone.
 
 ## Status (2026-12-29, mode guides + ultimate button + deck counts DEPLOYED, web only)
