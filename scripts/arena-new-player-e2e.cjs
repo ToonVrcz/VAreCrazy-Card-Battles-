@@ -53,12 +53,36 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.click('#arhome');
       await p.waitForSelector('#arex'); await p.click('[data-back="lobby"]'); await p.waitForSelector(PB); await p.click(PB); await p.waitForSelector('.psh .arexam');
       ok(tag + ': after drawing the exam card is in colour', !(await grey('.psh .arexam')) && !/สุ่มคู่หู/.test(await p.innerText('.psh .arexam')));
-      await p.click('.psh .arexam'); await p.waitForFunction(() => !!G && G.lrn >= 1, null, { timeout: 15000 }).catch(() => {});
-      ok(tag + ': the exam card starts the exam itself, not the arena page', await p.evaluate(() => !!G && G.lrn >= 1) && (await p.locator('.psh, #argo').count()) === 0);
-      // win the last exam game
-      await p.evaluate(() => { G.lrn = VCZE.learn.LAST_STAGE; G.winner = 0; lrnOver(true); }); await p.waitForSelector('#arbk2'); await shot('n5-pass');
+      await p.click('.psh .arexam'); await p.waitForSelector('.exrow', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(6000); await shot('e1-exam');
+      ok(tag + ': the exam card opens the exam itself with 8 lessons, not the arena page', (await p.locator('.exrow').count()) === 8 && (await p.locator('.psh, #argo').count()) === 0);
+      ok(tag + ': the fight waits until the lesson is taught', (await p.locator('#exfight').isDisabled()) && (await p.locator('#exlearn').isEnabled()));
+      // learn: the tutorial chapters of lesson 1 lead back to the exam
+      await p.click('#exlearn'); await p.waitForSelector('#tut');
+      for (let i = 0; i < 12 && (await p.locator('#tut .tutr button', { hasText: /บทต่อไป|กลับไปสอบ/ }).count()) === 0; i++) { await p.locator('#tut .tutr button.g').first().click(); await p.waitForTimeout(250); }
+      ok(tag + ': a taught chapter goes on to the next chapter of the same lesson', (await p.locator('#tut .tutr button', { hasText: 'บทต่อไป' }).count()) === 1);
+      await p.evaluate(() => { TUT.stop(); localStorage.setItem('vcz_tutc', JSON.stringify([0, 1, 2, 3])); examPage(); }); await p.waitForSelector('.exrow');
+      ok(tag + ': once taught the fight opens', await p.locator('#exfight').isEnabled());
+      await p.click('#exfight'); await p.waitForFunction(() => !!G && G.exam === 1);
+      ok(tag + ': the fight is a game against the easy bot with the goal shown', await p.evaluate(() => GLV === 'easy' && G.players[0].hand.some(c => c.type === 'character')) && /เป้าหมาย/.test(await p.innerText('#exgoal')));
+      await p.waitForTimeout(4000); await shot('e2-fight');
+      ok(tag + ': the goal line covers no card and no button', await p.evaluate(() => { const g = document.querySelector('#exgoal').getBoundingClientRect(), hit = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < g.right && r.right > g.left && r.top < g.bottom && r.bottom > g.top; }; return ![...document.querySelectorAll('#app button, #app .hand .c')].some(hit); }));
+      await p.evaluate(() => { G.winner = 0; G.exUsed = false; G.events = []; render(); }); await p.waitForSelector('#exback');
+      ok(tag + ': winning without using the card does not pass', /ยังไม่ผ่าน/.test(await p.innerText('#md'))); 
+      await p.click('#exback'); await p.waitForSelector('.exrow');
+      // every lesson deals its card and starts without errors
+      const dealt = await p.evaluate(() => { const bad = []; for (let n = 1; n <= 8; n++) { startExam(n); const u = VCZE.exam.LESSONS[n - 1].use, h = G.players[0].hand; const has = !u || h.some(c => u === 'character' ? c.type === 'character' : u === 'evolution' || u === 'fusion' ? c.type === u : (G.examNames || []).includes(c.name)); if (G.exam !== n || !has) bad.push(n); clearRoom(); G = null; document.body.classList.remove('ingame'); } return bad; });
+      ok(tag + ': all 8 lessons deal their card', dealt.length === 0, dealt.join());
+      await p.evaluate(() => examPage()); await p.waitForSelector('#exfight');
+      await p.click('#exfight'); await p.waitForFunction(() => !!G && G.exam === 1);
+      await p.evaluate(() => { G.winner = 0; G.exUsed = true; render(); }); await p.waitForSelector('#exback');
+      await p.click('#exback'); await p.waitForSelector('.exrow');
+      ok(tag + ': passing a lesson moves on to the next', /บท 2/.test(await p.innerText('.exrow.now')) && (await p.locator('.exrow.ok').count()) === 1);
+      // the last lesson makes a warrior
+      await p.evaluate(() => { localStorage.setItem('vcz_exam', JSON.stringify({ done: 7 })); examPage(); }); await p.waitForSelector('#exfight');
+      await p.click('#exfight'); await p.waitForFunction(() => !!G && G.exam === 8);
+      await p.evaluate(() => { G.winner = 0; render(); }); await p.waitForSelector('#exback'); await shot('n5-pass');
       ok(tag + ': passing the last exam says so', /สอบผ่าน/.test(await p.innerText('#md')));
-      await p.click('#arbk2'); await p.waitForSelector('#argo'); ok(tag + ': a warrior has no exam left', (await p.locator('#arex').count()) === 0);
+      await p.click('#exback'); await p.waitForSelector('#argo'); ok(tag + ': a warrior has no exam left', (await p.locator('#arex').count()) === 0);
       await p.click('[data-back="lobby"]'); await p.waitForSelector(PB); await p.click(PB); await p.waitForSelector('.psh'); await shot('n6-lobby');
       await p.evaluate(() => { closeM(); collection(); }); await p.waitForSelector('.cgrid [data-cd]'); await p.waitForTimeout(300);
       const free = await p.evaluate(() => ({ badges: [...document.querySelectorAll('.cgrid .bd')].filter(b => /ฟรี/.test(b.textContent)).length, text: /ใช้ได้ฟรี/.test(document.querySelector('#md').innerText) }));

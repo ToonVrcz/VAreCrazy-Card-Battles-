@@ -640,7 +640,8 @@ function step(g: Game, a: Action): Game {
       const oldUids = fieldIdx.map(i => me.field[i]!.uid); handIdx.sort((x, y) => y - x).forEach(i => me.hand.splice(i, 1)); fieldIdx.forEach(i => { me.field[i] = null; }); sendTo(fc);
       const u = mk(g, top, Math.max(1, mix('hp'))); u.maxHp = u.hp; u.atk = mix('atk'); u.def = mix('def'); u.fused = [top, bot];
       { const r = tb ? FUSION_RESULT[fc.id] : undefined; if (r) { u.card = { ...top, id: r.id, name: r.name, chainName: r.name, level: 15, hp: u.maxHp, atk: u.atk, def: u.def }; log(g, `${top.name} + ${bot.name} รวมร่างเป็น ${r.name}`); } }
-      me.field[a.slot] = u; oldUids.forEach(o => moveEquip(g, pi, o, u.uid)); me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
+      me.field[a.slot] = u; oldUids.forEach(o => moveEquip(g, pi, o, u.uid)); me.evolved = true; active(g, pi, 'fuse');   // Fusion is a special summon: shares the 1-per-turn special-summon flag with Evolution (`evolved`), separate from the normal Lv.15 summon
+      log(g, `ฟิวชั่น ${top.name} + ${bot.name}`); emit(g, { t: 'fuse', p: pi, card: top.name, to: bot.name });
       if (fire(g, opp, 'on_summon')) u.lockedUntil = g.turn + 3;
       runEffects(g, pi, u, 'on_summon');
       return g;
