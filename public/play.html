@@ -3813,6 +3813,9 @@ body #md.on .box.arbox.arend{width:min(640px,90vw);max-width:min(640px,90vw)!imp
 .ardkbar{position:sticky;top:-10px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#1b0b2e;padding:6px 0}
 /* still in the arena: what is closed stays on screen, greyed (owner 2026-12-29) */
 .arx img{filter:grayscale(1)!important;opacity:.45}
+/* Portrait lobby: the hero art is set in Admin and can carry its own logo, so the art is shown whole on top and the button, caption and bot levels sit under it (owner 2026-12-29). Locked bot levels are not drawn. */
+@media(orientation:portrait){.pvl .pvhero{padding-top:min(48vw,340px);background:linear-gradient(180deg,#0b041400 min(42vw,300px),#0b0414 min(57vw,405px)),var(--pvhero,url(/assets/lobby/pv-hero.jpg?v=1214)) center top/100% auto no-repeat,#0b0414}}
+body.arenalock .pvhero .blv{display:none}
 body.arenalock :is(#pspvp,#psbot,#psst,#lq,#lc,#lrl,#ljo,#lb.lbmain,[data-story],[data-adv],[data-go="rank"],[data-nav="rank"],[data-t="rank"],[data-sc="rank"],.blv){filter:grayscale(1);opacity:.4}
 .ardh{display:flex;align-items:center;gap:10px;justify-content:center;text-align:left}.ardh img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #c9a44c}
 .ardh b{display:block;color:#ffe9a8}.ardh small{display:block;color:#d8cfe8}.ardh button{min-height:40px}.ardcnt{font-size:18px;color:#ffd54a;font-weight:800;text-align:center}
