@@ -50,7 +50,7 @@ async function playBot(page, tag, maxMs = 600000) {
         await page.locator('.hand .c:not(.nt)').nth(i).click();
         if (!noticeChecked) {   // first card opened: a character with abilities must list them
           const txt = await page.locator('#md .box').textContent();   // abilities sit in their own tab
-          if (/•/.test(txt)) { noticeChecked = true; ok(`${tag}: character detail lists its abilities (not-yet-supported ones are marked)`, /⚠ ยังไม่เปิดใช้งาน/.test(txt) || /เมื่อ|ตอน|ทุก/.test(txt)); }
+          if (/•/.test(txt)) { noticeChecked = true; ok(`${tag}: character detail lists its abilities (not-yet-supported ones are marked)`, /ความสามารถ[\s\u200b]*•[\s\u200b]*[^\s\u200b•]/.test(txt)); }
         }
         const b = page.locator('#md button[data-k]', { hasText: 'เรียก' });
         if (await b.count()) { await b.first().click(); break; }
