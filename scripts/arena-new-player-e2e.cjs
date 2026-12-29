@@ -126,6 +126,14 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const hands = await Promise.all(two.map(p => p.evaluate(() => document.querySelectorAll('#app .hand > *').length)));
       ok('two new players are matched and start a game with their own cards', (await Promise.all(two.map(p => p.evaluate(() => document.body.classList.contains('ingame') && !!G && G.players[0].hand.length >= 5)))).every(Boolean), hands.join('/'));
     }
+    { // a first visit on a slow phone: the partner grid must never flash before the game knows the account is new
+      const c = await br.newContext({ viewport: { width: 393, height: 760 } }); await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); window.__wel = 0; new MutationObserver(() => { if (document.querySelector('#md .wel')) window.__wel++; }).observe(document, { childList: true, subtree: true }); } catch (e) {} });
+      const p = await c.newPage(); p.on('pageerror', e => errs.push('slow: ' + e.message));
+      await p.route('**/api/**', async r => { await new Promise(x => setTimeout(x, 3000)); await r.continue().catch(() => {}); });
+      await p.goto(BASE + '/play?splash=1'); await p.waitForSelector('#spg'); await p.click('#spg', { force: true }); await p.waitForTimeout(14000);
+      ok('a new player on a slow connection never sees the partner grid', (await p.evaluate(() => window.__wel)) === 0 && (await p.evaluate(() => document.body.classList.contains('arenalock'))));
+      await c.close();
+    }
     ok('no JS errors', errs.length === 0, errs.join(' | ').slice(0, 400));
   } catch (e) { console.log('CRASH', e.message.slice(0, 500)); out.push(false); } finally { await br.close(); stop(); }
   console.log(out.filter(Boolean).length + '/' + out.length); process.exit(out.every(Boolean) ? 0 : 1);

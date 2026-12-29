@@ -203,6 +203,6 @@ window.examPage=examPage;window.startExam=startExam;window.examOver=examOver;
 const _lm=learnMenu;learnMenu=function(){window.EXQ=null;return _lm.apply(this,arguments)};
 const _rm=refreshMe;refreshMe=async function(){const x=await _rm.apply(this,arguments);guard();return x};
 /* the profile and the switch arrive on their own time: lock the lobby once both are known */
-API('/features').then(f=>{flag=!!(f&&f.arena)||on}).catch(()=>{flag=on}).then(()=>{let n=0;const w=setInterval(()=>{if(ME.ok||++n>150){clearInterval(w);guard()}},200)});
+API('/features').then(f=>{flag=!!(f&&f.arena)||on}).catch(()=>{flag=on}).then(()=>{let n=0;const w=setInterval(()=>{if(ME.ok||++n>150){clearInterval(w);guard();if(ME.ok){window.arKnown=true;if(!guideSeen()&&!document.body.classList.contains('ingame')&&!$('#md .psh')&&/\b(lbc|lbv|pvl)\b/.test($('#md').className))welcome()}}},200)});
 window.arenaHome=home;
 })();

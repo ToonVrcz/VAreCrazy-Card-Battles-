@@ -2080,7 +2080,7 @@ function splash(go){const m=$('#md');m.className='on splash';m.innerHTML='<div c
 setInterval(()=>{try{const d=document.body,n=G&&G.lrn&&d.classList.contains('ingame')?G.lrn:0;if(n)d.dataset.lrn=n;else delete d.dataset.lrn}catch(e){}},250);
 const LRK='vcz_learn',lrn=()=>{try{return JSON.parse(localStorage.getItem(LRK))||null}catch(e){return null}},lrnSet=v=>{try{localStorage.setItem(LRK,JSON.stringify(v))}catch(e){}},lrnStage=()=>{const l=lrn();return l&&l.stage>=1&&l.stage<=VCZE.learn.LAST_STAGE&&!/[?&](beta|test)=/.test(location.search)?l.stage:0};
 let WPICK='';
-function welcome(){if(bgN()>0||+ME.matches>0)return guide(0);const L=VCZE.learn,ids=L.partnerChoices(DEFS);if(!ids.includes(WPICK))WPICK=ids[0];$('#md').className='on gdv';
+function welcome(){if(!window.arKnown)return;if(bgN()>0||+ME.matches>0)return guide(0);const L=VCZE.learn,ids=L.partnerChoices(DEFS);if(!ids.includes(WPICK))WPICK=ids[0];$('#md').className='on gdv';
  $('#md').innerHTML=`<div class="box gdb wel" style="text-align:center"><img class="gdl" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle"><h3>เลือกคู่หูของคุณ</h3><div class="wga"><button class="g" id="wpl">▶ เล่นเลย</button><button id="gtu">📖 สอนเล่น (≈3 นาที)</button><button class="r" id="gsk">ไว้ทีหลัง</button></div><div class="wpk">${ids.map(id=>`<button class="wpc" data-w="${esc(id)}" aria-pressed="${id===WPICK}"><img src="${esc(BY[id].img)}" alt="" loading="lazy"><b>${esc(BY[id].chainName||BY[id].name)}</b></button>`).join('')}</div></div>`;
  const done=()=>{guideDone();lrnSet({stage:1,partner:WPICK})};
  $('#md').querySelectorAll('[data-w]').forEach(el=>el.onclick=()=>{WPICK=el.dataset.w;$('#md').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',String(x===el)))});
