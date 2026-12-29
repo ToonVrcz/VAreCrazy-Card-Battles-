@@ -171,23 +171,37 @@ const EXK='vcz_exam';
 const passed=()=>{try{const n=+JSON.parse(localStorage.getItem(EXK)).done;return n>0?Math.min(n,VCZE.exam.LESSONS.length):0}catch(e){return 0}};
 const keep=n=>{try{localStorage.setItem(EXK,JSON.stringify({done:Math.max(n,passed())}))}catch(e){}};
 const lessonNow=()=>Math.min(VCZE.exam.LESSONS.length,passed()+1);
-const taught=l=>l.chapters.every(c=>tutDoneList().includes(c));
+const readSet=()=>{try{return JSON.parse(localStorage.getItem('vcz_exam_read'))||[]}catch(e){return[]}};
+const readNotes=n=>{try{localStorage.setItem('vcz_exam_read',JSON.stringify([...new Set([...readSet(),n])]))}catch(e){}};
+const chaptersDone=l=>l.chapters.every(c=>tutDoneList().includes(c));
+const taught=(l,n)=>chaptersDone(l)&&(!l.notes.length||readSet().includes(n));
+/* teaching a lesson: the short notes first (what the tutorial chapters never covered), then the guided chapters */
+const practise=l=>{window.EXQ=l.chapters;closeM();TUT.begin(l.chapters[0])};
+function notesPage(n){
+ const l=VCZE.exam.LESSONS[n-1],m=page(`<div class="arhd"><button type="button" class="arbk" id="exnb">‹ กลับ</button><h2>บท ${n}: ${esc(l.title)}</h2></div>`+
+  l.notes.map(x=>`<div class="exnote"><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join('')+
+  `<button type="button" class="g arbig" id="exok">${l.chapters.length?'ต่อไป: ฝึกเล่นจริง ▶':'เข้าใจแล้ว ✓'}</button>`);
+ $('#exnb').onclick=()=>examPage();
+ $('#exok').onclick=()=>{readNotes(n);if(l.chapters.length)practise(l);else examPage()};m.scrollTop=0}
 function examPage(){
  window.EXQ=null;clearRoom();G=null;document.body.classList.remove('ingame');
  const L=VCZE.exam.LESSONS,n=lessonNow(),now=L[n-1],m=page(head('สอบเข้าสมรภูมิ','home')+
   `<p class="arsub">เรียนการ์ดทีละประเภท แล้วสู้บอทง่ายด้วยเด็คที่ให้ยืม ผ่านครบ ${L.length} บท ได้เข้าสมรภูมิ</p>`+
   L.map((l,i)=>`<div class="exrow ${i<passed()?'ok':i===n-1?'now':'later'}"><i>${i<passed()?'✓':i+1}</i><div><b>บท ${i+1}: ${esc(l.title)}</b><small>${esc(l.goal)}</small></div></div>`).join('')+
-  `<div class="exnow">${now.chapters.length?`<button type="button" class="arbig${taught(now)?'':' g'}" id="exlearn">📖 ${taught(now)?'เรียนซ้ำ':'1. เรียน'}</button>`:'<span></span>'}<button type="button" class="arbig${taught(now)?' g':''}" id="exfight"${taught(now)?'':' disabled'}>⚔ ${now.chapters.length?'2. สู้บอท':'สอบจริง'}</button></div>${locked()?'<div class="exskip"><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button></div>':''}`);
+  `<div class="exnow">${now.chapters.length||now.notes.length?`<button type="button" class="arbig${taught(now,n)?'':' g'}" id="exlearn">📖 ${taught(now,n)?'เรียนซ้ำ':'1. เรียน'}</button>`:'<span></span>'}<button type="button" class="arbig${taught(now,n)?' g':''}" id="exfight"${taught(now,n)?'':' disabled'}>⚔ ${n<L.length?'2. สู้บอท':'2. สอบจริง'}</button></div>${locked()?'<div class="exskip"><button type="button" id="arrd">ฉันพร้อมแล้ว เข้าสมรภูมิเลย</button></div>':''}`);
  bindBack(m);m.querySelector('.exrow.now').scrollIntoView({block:'center'});
- if($('#exlearn'))$('#exlearn').onclick=()=>{window.EXQ=now.chapters;closeM();TUT.begin(now.chapters[0])};
- $('#exfight').onclick=()=>startExam(n);
+ if($('#exlearn'))$('#exlearn').onclick=()=>{if(now.notes.length)notesPage(n);else practise(now)};
+ $('#exfight').onclick=e=>{e.currentTarget.disabled=true;startExam(n)};
  if($('#arrd'))$('#arrd').onclick=skipExam}
 async function skipExam(){if(!await uiAsk('เข้าสมรภูมิเลยหรือไม่? คุณจะเจอผู้เล่นที่มีระบบธาตุ คอมโบ และวิวัฒนาการครบ'))return;try{await ready();home();toast('ยินดีต้อนรับสู่สมรภูมิ')}catch(e){toast(e.message)}}
-function startExam(n){
- const X=VCZE.exam,l=X.LESSONS[n-1],mm=X.examDeck(DEFS,n,Math.random,PAIRS),bm=X.examDeck(DEFS,n,Math.random,PAIRS),last=n===X.LESSONS.length;
+async function startExam(n){
+ /* Synergy lessons need the live teams from the server */
+ if(n>=8&&!(BOTCFG&&BOTCFG.synergy&&Object.keys(BOTCFG.synergy.groups||{}).length)){try{const c=await API('/config');if(c&&c.lp)BOTCFG=c}catch(e){}
+  if(!(BOTCFG&&BOTCFG.synergy&&Object.keys(BOTCFG.synergy.groups||{}).length)){toast('โหลดข้อมูลทีมไม่ได้ ลองใหม่อีกครั้ง');examPage();return}}
+ const X=VCZE.exam,l=X.LESSONS[n-1],data={synergy:BOTCFG&&BOTCFG.synergy,story:VCZE.story},mm=X.examDeck(DEFS,n,Math.random,PAIRS,data),bm=X.examDeck(DEFS,n,Math.random,PAIRS,data),last=n===X.LESSONS.length;
  try{ANQ.skip()}catch(e){}guideDone();closeM();window.EXQ=null;BOTM=true;SIMPASS=false;GLV='easy';REPLAY=()=>startExam(n);BKEY=Date.now();CHAL=null;HFK='';NC.reset('bot'+BKEY,0);loadCfg();
- G=E.createGame([mm,bm],BKEY%1e9,0,{storyLinks:last?VCZE.story:[],fusionPairs:PAIRS,interactive:true,manualSkill:last,cfg:X.examCfg(n,BOTCFG||undefined),extras:n>=6?[formsOf(chainsOf(mm),false),formsOf(chainsOf(bm),false)]:[[],[]]});
- X.examHand(G,n,PAIRS);if(X.examFoeLp(n))G.players[1].lp=X.examFoeLp(n);G.exam=n;trkStart('bot',false);HINT.arm(G,'later');mode=null;sel=null;snap=take();render();drive();
+ G=E.createGame([mm,bm],BKEY%1e9,0,{storyLinks:n>=8?VCZE.story:[],fusionPairs:PAIRS,interactive:true,manualSkill:true,cfg:X.examCfg(n,BOTCFG||undefined),extras:n>=6?[formsOf(chainsOf(mm),false),formsOf(chainsOf(bm),false)]:[[],[]]});
+ X.examHand(G,n,PAIRS,data);if(X.examFoeLp(n))G.players[1].lp=X.examFoeLp(n);G.exam=n;trkStart('bot',false);HINT.arm(G,'later');mode=null;sel=null;snap=take();render();drive();
  toast('บท '+n+' · '+l.title+': '+l.goal)}
 function examOver(w){
  const L=VCZE.exam.LESSONS,n=G.exam,l=L[n-1],used=!!G.exUsed||!l.use,pass=w&&used,last=n===L.length;if(pass)keep(n);
