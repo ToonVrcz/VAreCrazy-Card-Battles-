@@ -52,12 +52,16 @@ const locked=()=>flag&&ME.ok&&ME.freeBase===false&&!ME.warReady;
 /* the guide's card texts for an account that owns only what it farmed */
 const words=()=>{if(ME.ok&&ME.freeBase===false){GSTEPS[1][1]='เด็คหลัก 40 ใบ ต้องมีตัวละคร Lv.15 อย่างน้อย 3 ใบ ใส่ได้เฉพาะการ์ดที่คุณมี หาเพิ่มจากการชนะบอทและสุ่ม ไม่จัดเองก็ได้ ระบบมี ⭐ เด็คมือใหม่ให้';GSTEPS[2][1]='คุณเริ่มด้วยการ์ด 40 ใบ ใบที่เหลือต้องฟาร์ม: ชนะบอทในลานประลอง สุ่มด้วย Point หรือซื้อที่ร้านค้า'}};
 /* the exam card is its own thing (owner 2026-12-29): black and white until the partner is drawn, then it starts the exam */
-const drawn=s=>{document.body.classList.toggle('arstarted',!!(s&&s.started));return s};
+let myPartner=null;
+const drawn=s=>{document.body.classList.toggle('arstarted',!!(s&&s.started));if(s&&s.partner)myPartner=s.partner;return s};
+/* partner and ultimate in the main bot game (owner 2026-12-30): mine from the arena, else one from my deck; the bot gets one from its deck */
+window.botPartners=g=>{if(!flag)return;[0,1].forEach(s=>{const p=g.players[s],own=[...p.hand,...p.deck].filter(c=>c.type==='character'&&c.level===15);
+ const id=s===0&&myPartner?myPartner:(own[Math.floor(Math.random()*own.length)]||{}).id;if(id)p.partner={id,name:nm(id),effect:ult(id),points:0}})};
 const exam=()=>examPage();
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-arexam]');if(!b)return;e.preventDefault();
  if(!document.body.classList.contains('arstarted')){toast('สุ่มคู่หูในลานประลองก่อน แล้วจึงสอบได้');return}
  const sh=b.closest('.psh');if(sh)sh.remove();examPage()});
-const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(l)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
+const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(flag&&ME.ok)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
 window.arLocked=locked;
 /* Online PvP with the arena rules opens to a new player as soon as they have their cards; war PvP and the rest wait for the exam (owner 2026-12-29). */
 const PVP='#pspvp,#lq,#lc,#lrl,#ljo,[data-evgo="pvp"]';   // the arena rules only: war PvP needs the exam (rulePick in play.html, and the server)
@@ -219,17 +223,31 @@ function tipOff(){clearTimeout(tipT);const e=$('#ultt');if(e)e.remove()}
 function tip(key,html,ms){try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
  tipOff();const b=$('#ultb');if(!b)return;const r=b.getBoundingClientRect(),e=document.createElement('div');e.id='ultt';e.setAttribute('role','status');e.innerHTML=html;document.body.appendChild(e);
  e.style.left=Math.max(6,Math.min(innerWidth-e.offsetWidth-6,r.right+8))+'px';e.style.top=Math.max(6,Math.min(innerHeight-e.offsetHeight-6,r.top))+'px';tipT=setTimeout(tipOff,ms)}
+/* the other side's partner: who it is and how close its ultimate is; nothing to press (owner 2026-12-30) */
+function foeHud(){
+ const old=$('#ptnf');if(old)old.remove();
+ const p=G&&G.winner===null&&G.players[1].partner;if(!p||!document.body.classList.contains('ingame'))return;
+ const el=document.createElement('div');el.id='ptnf';
+ el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หูฝ่ายตรงข้าม"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}`;
+ /* It lives inside the board, like mine, so pop-ups cover it. Sideways the board is a scaled canvas: measure the enemy's LP box on screen
+  and turn that back into the board's own pixels. */
+ const app=$('#app');app.appendChild(el);
+ const lp=innerWidth>innerHeight&&$('#app [data-z="lp"][data-s="1"]');
+ if(lp){const a=app.getBoundingClientRect(),k=a.width/(app.offsetWidth||a.width),r=lp.getBoundingClientRect(),size=Math.round(Math.min(56,Math.max(34,innerHeight*.11))/k);
+  const menu=document.getElementById('mlg'),edge=menu&&menu.getBoundingClientRect().width?menu.getBoundingClientRect().left:innerWidth;   // short screens: keep left of the side menu
+  el.classList.add('land');el.style.left=Math.round((Math.min(r.left,edge-70*k)-a.left)/k)+'px';el.style.top=Math.round((r.bottom+8-a.top)/k)+'px';el.querySelector('img').style.cssText=`width:${size}px;height:${size}px`}
+ el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true)}
 /* partner badge in the battle */
 function hud(){
  const old=$('#ptn');if(old)old.remove();
  const p=G&&G.winner===null&&G.players[0].partner;if(!p||!document.body.classList.contains('ingame')){tipOff();return}
- const ready=!p.used&&p.points>=5,my=G.active===0&&!G.pending&&ON&&!ON.spec,el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
+ const ready=!p.used&&p.points>=5,my=G.active===0&&!G.pending&&!(ON&&ON.spec),el=document.createElement('div');el.id='ptn';if(ready&&my)el.className='rdy';
  el.innerHTML=`<button type="button" class="arpic" aria-label="ดูความสามารถของคู่หู"><img src="${esc(img(p.id))}" alt=""><em>ℹ</em></button><div><b>${esc(nm(p.id))}</b>${p.used?'<i class="arused">ใช้แล้ว</i>':`<i>${[1,2,3,4,5].map(i=>`<u class="${i<=p.points?'on':''}"></u>`).join('')}</i>`}</div>${p.used?'':`<button type="button" id="ultb" class="${ready&&my?'':'off'}" aria-label="ท่าไม้ตายคู่หู ${ready?'พร้อมใช้':`${+p.points} จาก 5 แต้ม`}">⚡ ${ready?(my?'ใช้':'รอ'):`${+p.points}/5`}<small>ท่าไม้ตาย</small></button>`}`;
  $('#app').appendChild(el);
  el.querySelector('.arpic').onclick=()=>detail({id:p.id},'p',0,true);   // the partner's card: stats, ability and its ultimate
- const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(!ready||!my){toast(ready?'ท่าไม้ตายพร้อมแล้ว กดใช้ได้ในเทิร์นของคุณ':`ท่าไม้ตายต้องมี 5 แต้ม ตอนนี้ ${p.points} · โจมตี +1 · ตัวละครเราตาย +2`);return}if(ON&&!ON.busy){tipOff();b.disabled=true;sendAct({t:'ult'})}};
+ const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(!ready||!my){toast(ready?'ท่าไม้ตายพร้อมแล้ว กดใช้ได้ในเทิร์นของคุณ':`ท่าไม้ตายต้องมี 5 แต้ม ตอนนี้ ${p.points} · โจมตี +1 · ตัวละครเราตาย +2`);return}if(ON){if(!ON.busy){tipOff();b.disabled=true;sendAct({t:'ult'})}}else{tipOff();go({t:'ult'})}};
  if(ready&&my)tip('vcz_ult_tip2','<b>⚡ ท่าไม้ตายพร้อมแล้ว!</b><br>กดปุ่มที่คู่หูได้เลย ใช้ได้เกมละ 1 ครั้ง',9000);else if(b&&my)tip('vcz_ult_tip1','<b>⚡ ท่าไม้ตายคู่หู</b><br>ครบ 5 แต้มแล้วกดปุ่มนี้',7000)}
-const _r=render;render=function(){const x=_r.apply(this,arguments);try{hud();if(G&&G.winner===null)ended='';if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{foeHud();hud();if(G&&G.winner===null)ended='';if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
 
 /* collection: mark what cannot be used in this mode */
 const _c=collection;collection=function(){const x=_c.apply(this,arguments);try{if(locked())document.querySelectorAll('#md .cgrid [data-cd]').forEach(e=>{if(!usable(card(e.dataset.cd))&&!e.querySelector('.arlk')){e.classList.add('arx');const s=document.createElement('em');s.className='arlk';s.textContent='ใช้ได้ในสมรภูมิ';e.appendChild(s)}})}catch(e){}return x};
