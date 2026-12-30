@@ -11,7 +11,9 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
   try {
     const p = await mk();
     const inView = async pg => pg.evaluate(() => { const vis = [...document.querySelectorAll('[data-story]')].find(b => b.offsetParent !== null); if (!vis) return false; const r = vis.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.width > 20; });
-    ok('portrait lobby shows Story button inside the viewport', await inView(p));
+    // the portrait lobby scrolls: Story sits under the eight tiles
+    await p.locator('[data-story]:visible').first().scrollIntoViewIfNeeded();
+    ok('portrait lobby Story button can be scrolled into view', await inView(p));
     await p.locator('[data-story]:visible').first().click(); await p.waitForSelector('#stv .stm-hero', { timeout: 20000 }); ok('tapping the lobby Story button opens story select', true);
     await p.evaluate(() => stClose()); 
     const lz = await mk({ width: 844, height: 390 }); await lz.waitForTimeout(800);

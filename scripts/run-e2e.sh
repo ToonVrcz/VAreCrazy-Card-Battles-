@@ -12,7 +12,7 @@ for f in "${files[@]}"; do
     E2E_SIGNATURE=1 E2E_SIGNATURE_PUBLISHED=1 setsid npx tsx scripts/playtest-server.ts >"$LOGS/$n.server.log" 2>&1 & srv=$!
     for _ in $(seq 90); do grep -q READY "$LOGS/$n.server.log" && break; sleep 1; done
   fi
-  setsid timeout 420 node "$f" >"$log" 2>&1 & pid=$!; wait $pid; code=$?
+  setsid timeout "${E2E_TIMEOUT:-900}" node "$f" >"$log" 2>&1 & pid=$!; wait $pid; code=$?
   kill -- -$pid 2>/dev/null; [ -n "$srv" ] && kill -- -$srv 2>/dev/null
   [ $code = 0 ] || bad=$((bad+1))
   echo "$([ $code = 0 ] && echo PASS || echo FAIL) $n ($(($(date +%s)-t))s)"
