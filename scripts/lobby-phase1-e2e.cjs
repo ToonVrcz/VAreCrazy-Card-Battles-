@@ -28,7 +28,7 @@ ok('first visit shows the welcome screen', await p.locator('.wel').count()===1);
  ok('Lv.40 and Lv.70 are separate tabs', (await p.locator('[data-cat=e40]').count())===1 && (await p.locator('[data-cat=e70]').count())===1);
  await p.evaluate(()=>document.querySelector('[data-cat=e70]').click()); // filters fold away on narrower screens
   ok('Lv.70 tab lists only Lv.70', !/Lv\.40/.test(await p.locator('.cgrid').innerText()) && /Lv\.70/.test(await p.locator('.cgrid').innerText()));
- await p.evaluate(()=>document.querySelector('[data-cat=spell]').click());  ok('base cards say free', (await p.innerText('#md')).includes('ใช้ได้ฟรี'));
+ await p.evaluate(()=>document.querySelector('[data-cat=spell]').click());  ok('base cards say how many the account has', (await p.innerText('#md')).includes('มี 1/3'));
  await p.click('[data-nav=more]'); ok('more lists the live items', (await p.locator('[data-lv]').count()) === 6);
  await p.click('[data-nav=shop]'); await p.waitForSelector('.shg');
  await p.screenshot({path:'/tmp/p1-shop.png'});
@@ -39,7 +39,7 @@ ok('first visit shows the welcome screen', await p.locator('.wel').count()===1);
   await p.click('#scn'); await p.waitForSelector('.shg'); ok('cancel returns to shop without buying', true);
   await p.locator('[data-b]:not([disabled])').first().click(); await p.click('#sok'); await p.click('#rvx'); await p.waitForSelector('#rcl');
   ok('success screen', (await p.innerText('#md')).includes('ซื้อสำเร็จ'));
-  await p.click('#rcl'); await p.waitForSelector('.cgrid'); ok('goes to collection with owned only', (await p.locator('.cgrid > div').count())>=1 && (await p.innerText('#md')).includes('×1'));
+  await p.click('#rcl'); await p.waitForSelector('.cgrid'); ok('goes to collection with owned only', (await p.locator('.cgrid > div').count())>=1 && (await p.innerText('#md')).includes('มี 1/3'));
   await p.click('[data-nav=shop]'); await p.waitForSelector('.shg');
   const dis=await p.locator('[data-b][disabled]').count(), txt=await p.innerText('#md'); ok('unaffordable item shows reason', /ขาดอีก/.test(txt)||dis===0, 'disabled='+dis);
  }

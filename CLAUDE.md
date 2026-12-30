@@ -59,7 +59,7 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
 ## NOT DEPLOYED — branch `fix/fusion-card-in-collection` (owner 2026-12-30), web only
-Collection > Fusion (also the beta combo list and the effect simulator) showed the general Fusion card for every pair and listed A+B and B+A apart. `fusSets()` in `play.html`: one entry per pair, the higher bonus, the themed card (`TFUS`) when it exists in `BY`, else FUS-001; bonus includes the themed extra. FUS-006..009 appear by themselves once LALAPING part 2 is released. Check: `scripts/fusion-sets-e2e.cjs`.
+Collection > Fusion (also the beta combo list and the effect simulator) showed the general Fusion card for every pair and listed A+B and B+A apart. `fusSets()` in `play.html`: one entry per pair, the higher bonus, the themed card (`TFUS`) when it exists in `BY`, else FUS-001; bonus includes the themed extra. FUS-006..009 appear by themselves once LALAPING part 2 is released. Badge: `haveN` / `haveTx` = "มี n/3" or "ยังไม่มี" (free base copy included, same number as the deck editor) on every collection page, set page and side panel instead of "ฟรี"; it sits top left, because the (i) button covered it. Collection progress counts the same way, so old accounts show a higher number. Check: `scripts/fusion-sets-e2e.cjs`.
 
 ## Status (2026-12-30, draw again stays in the same pack DEPLOYED, web only)
 No migration, edge unchanged (v108). Web rollback: `dpl_C8V4SerR7mWNAWRX4YgvVcqibSWn` (5a4142a).
