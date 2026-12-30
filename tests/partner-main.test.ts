@@ -51,6 +51,20 @@ describe('partner in the main PvP game', () => {
     expect(chainCards(g.players[1])).toContain(g.players[1].partner.id);
   });
 
+  it('keeps the partner of a running game when the player picks another one (owner 2026-12-30: no change during a match)', async () => {
+    const a = await account(), b = await account(), [one, two] = await lv15();
+    for (const k of [a, b]) { await call('POST', '/api/play/arena/start', { key: k, body: {} }); await call('PUT', '/api/play/arena/partner', { key: k, body: { partner: one } }); }
+    for (const mode of [undefined, 'arena']) {
+      await call('PUT', '/api/play/arena/partner', { key: a, body: { partner: one } });
+      const room = (await call('POST', '/api/play/rooms', { key: a, body: { mode } })).data, guest = (await call('POST', `/api/play/rooms/${room.code}/join`, { key: b, body: {} })).data;
+      await call('POST', `/api/play/rooms/${room.code}/ready`, { token: guest.token, body: { ready: true } });
+      expect((await call('POST', `/api/play/rooms/${room.code}/start`, { token: room.token, body: {} })).status).toBeLessThan(300);
+      expect((await call('PUT', '/api/play/arena/partner', { key: a, body: { partner: two } })).status).toBeLessThan(300);
+      await call('GET', `/api/play/rooms/${room.code}`, { token: room.token });
+      expect((await stateOf(room.code)).players[0].partner.id).toBe(one);
+    }
+  });
+
   it('gives no partner while the arena is switched off', async () => {
     const a = await account(), b = await account();
     await db.query(`UPDATE feature_flags SET enabled=false WHERE key='arena'`);

@@ -113,10 +113,12 @@ async function arenaDeck(){
  const ar={size,partner:s.partner,ok:c=>usable(c),cap,
   head:(ids,el)=>{const bad=VCZE.arena.arenaDeckProblem(ids,pool,have);
    el.innerHTML=`<div class="ardh"><img src="${esc(img(s.partner))}" alt=""><div><b>คู่หู: ${esc(nm(s.partner))}</b><small>${esc(E.ultText(ult(s.partner)))}</small></div><button type="button" class="g" id="arsave">บันทึก</button><button type="button" id="archg">เปลี่ยน</button></div><div class="ardcnt" id="arcnt">${ids.length}/${size} ใบ + คู่หู 1</div>`;
-   el.querySelector('#archg').onclick=()=>pick(s);const sv=el.querySelector('#arsave');sv.disabled=!!bad;sv.title=bad||'';sv.onclick=()=>ar.save(ids)},
+   el.querySelector('#archg').onclick=()=>arPart.pick(p=>ar.repick(p,ids));const sv=el.querySelector('#arsave');sv.disabled=!!bad;sv.title=bad||'';sv.onclick=()=>ar.save(ids)},
   fill:cnt=>{const total=()=>Object.values(cnt).reduce((a,b)=>a+b,0),ids=list(),chars=ids.filter(id=>pool.get(id).type==='character'),sup=ids.filter(id=>pool.get(id).type!=='character');
    for(const [from,upto] of [[chars,20],[sup,size],[chars,size]])for(let r=1;r<=3;r++)for(const id of from){if(total()>=upto)break;if((cnt[id]||0)<Math.min(r,cap(id)))cnt[id]=(cnt[id]||0)+1}},
   save:ids=>{const bad=VCZE.arena.arenaDeckProblem(ids,pool,have);if(bad){toast(bad);return}try{localStorage.setItem(DKEY,JSON.stringify(ids))}catch(e){}toast('บันทึกเด็คลานประลองแล้ว');home()},
+  /* a new partner while editing: the cards chosen so far stay; only copies now standing beside the board leave the deck */
+  repick:(p,ids)=>{s.partner=ar.partner=p;const n={},left=ids.filter(id=>(n[id]=(n[id]||0)+1)<=cap(id));deckEditor({id:null,name:'เด็คลานประลอง',cards:left,evo:[]},null,ar);if(left.length<ids.length)toast('คู่หูออกจากเด็คแล้ว เติมการ์ดให้ครบอีก '+(size-left.length)+' ใบ')},
   close:home};
  let cards=okDeck(s,saved());
  if(!cards){const cnt={};(saved()||[]).forEach(id=>{if((cnt[id]||0)<cap(id))cnt[id]=(cnt[id]||0)+1});if(!Object.keys(cnt).length)ar.fill(cnt);cards=Object.entries(cnt).flatMap(([id,k])=>Array(k).fill(id))}
@@ -174,6 +176,26 @@ function pick(s){
  bindBack(m);const ok=$('#arok');
  m.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));$('#arult').innerHTML=ultLine(p)});
  ok.onclick=async()=>{ok.disabled=true;try{await call('/partner','PUT',{partner:p});home()}catch(e){toast(e.message);ok.disabled=false}}}
+
+/* the partner on every deck page (owner 2026-12-30): a row on the deck list and the deck editor, a chip in the compact view.
+   The chooser lies over the page, so a deck that is not saved yet is kept. One partner per player, kept by the server. */
+let PS=null;
+function drawPart(){const s=PS;if(!s)return;const id=s.partner;
+ document.querySelectorAll('[data-ptb]').forEach(el=>{el.hidden=false;el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:''}<div><b>🤝 คู่หู: ${id?esc(nm(id)):'ยังไม่ได้เลือก'}</b><small>${id?'⚡ '+esc(E.ultText(ult(id))):'ตัวละครที่ยืนข้างสนาม มีท่าไม้ตายติดตัว'}</small><small>ใช้กับทุกเด็ค ในลานประลอง เกมบอท และ PvP</small></div><button type="button">${id?'เปลี่ยนคู่หู':'เลือกคู่หู'}</button>`;el.querySelector('button').onclick=()=>arPart.pick()});
+ document.querySelectorAll('.kpt').forEach(el=>{el.hidden=false;el.setAttribute('aria-label',id?'เปลี่ยนคู่หู ตอนนี้คือ '+nm(id):'เลือกคู่หู');el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:'🤝'}<span>คู่หู${id?': '+esc(nm(id)):''}</span>`})}
+window.arPart=()=>{if(!ME.ok||!document.body.classList.contains('arenaon'))return;drawPart();call('').then(s=>{PS=drawn(s);drawPart()}).catch(()=>{})};
+arPart.pick=async done=>{let s;try{s=PS=await call('')}catch(e){toast(e.message);return}
+ if(!s.started&&!s.freeBase){const k=document.querySelector('#dkc');if(k)k.remove();home();return}   // the cards are drawn first
+ const old=document.querySelector('#pkp');if(old)old.remove();
+ let p=s.partner;const o=document.createElement('div');o.id='pkp';o.setAttribute('role','dialog');o.setAttribute('aria-label','เลือกคู่หู');
+ o.innerHTML=`<div><div class="pkh"><button type="button" class="r" data-c>‹ กลับ</button><b>เลือกคู่หู</b><button type="button" class="g" data-ok>ใช้คู่หูนี้</button></div><p class="arult">${p?ultLine(p):'แตะตัวละครเพื่อดูท่าไม้ตาย'}</p><input type="search" placeholder="🔍 ค้นหาชื่อตัวละครที่มี" aria-label="ค้นหาตัวละคร" autocomplete="off"><div class="argrid">${(s.started?s.owned:s.characters).slice().sort((a,b)=>(b===p)-(a===p)||nm(a).localeCompare(nm(b),'th')).map(id=>tile(id,id===p?'on':'')).join('')}</div></div>`;
+ document.body.appendChild(o);const ok=o.querySelector('[data-ok]');
+ o.querySelector('input').oninput=e=>{const q=e.target.value.trim().toLowerCase();o.querySelectorAll('.artl').forEach(b=>b.style.display=(nm(b.dataset.id)+' '+b.dataset.id).toLowerCase().includes(q)?'':'none')};
+ o.querySelectorAll('.artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;o.querySelectorAll('.artl').forEach(x=>x.classList.toggle('on',x===b));o.querySelector('.arult').innerHTML=ultLine(p)});
+ o.querySelector('[data-c]').onclick=()=>o.remove();
+ ok.onclick=async()=>{if(!p){toast('แตะเลือกตัวละครก่อน');return}if(s.started&&p===s.partner){o.remove();return}ok.disabled=true;
+  try{if(!s.started){await call('/start','POST').catch(e=>{if(!/เริ่มลานประลองไปแล้ว/.test(e.message))throw e});drawn({started:true});await refreshMe()}
+   await call('/partner','PUT',{partner:p});PS=drawn({...s,started:true,partner:p});o.remove();if(done)done(p);else drawPart();toast('คู่หูของคุณคือ '+nm(p))}catch(e){toast(e.message);ok.disabled=false}}};
 
 async function battle(){
  try{const r=await call('/battle','POST',await sendDeck());ON={code:r.code,token:r.token,seat:r.seat,arena:{},deckName:'ลานประลอง'};saveRoom();closeM();startPoll()}catch(e){toast(e.message);home()}}
