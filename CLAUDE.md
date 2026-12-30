@@ -58,7 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## NOT DEPLOYED — branch `fix/draw-again-same-pack` (player flow bug, owner 2026-12-30), web only
+## Status (2026-12-30, draw again stays in the same pack DEPLOYED, web only)
+No migration, edge unchanged (v108). Web rollback: `dpl_C8V4SerR7mWNAWRX4YgvVcqibSWn` (5a4142a).
 "สุ่มต่อ" and "‹ กลับ" on the draw result page opened Follow You after any pack (`packView()` hard-coded). They now open the pack that was drawn from (`r.pack`). Check: `scripts/lalaping-pack-e2e.cjs`.
 
 ## Status (2026-12-30, a partner in every mode DEPLOYED: edge v108, then web)
