@@ -54,8 +54,9 @@ const words=()=>{if(ME.ok&&ME.freeBase===false){GSTEPS[1][1]='เด็คหล
 /* the exam card is its own thing (owner 2026-12-29): black and white until the partner is drawn, then it starts the exam */
 let myPartner=null;
 const drawn=s=>{document.body.classList.toggle('arstarted',!!(s&&s.started));if(s&&s.partner)myPartner=s.partner;return s};
-/* partner and ultimate in the main bot game (owner 2026-12-30): mine from the arena, else one from my deck; the bot gets one from its deck */
-window.botPartners=g=>{if(!flag)return;[0,1].forEach(s=>{const p=g.players[s],own=[...p.hand,...p.deck].filter(c=>c.type==='character'&&c.level===15);
+/* partner and ultimate in every game that runs in the browser (owner 2026-12-30): mine is the one I chose, else one from my deck; the bot gets one from its deck.
+   `solo`: the tutorial, where the bot follows a script and must not use an ultimate. */
+window.botPartners=(g,solo)=>{if(!flag)return;(solo?[0]:[0,1]).forEach(s=>{const p=g.players[s],own=[...p.hand,...p.deck].filter(c=>c.type==='character'&&c.level===15);
  const id=s===0&&myPartner?myPartner:(own[Math.floor(Math.random()*own.length)]||{}).id;if(id)p.partner={id,name:nm(id),effect:ult(id),points:0}})};
 const exam=()=>examPage();
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-arexam]');if(!b)return;e.preventDefault();
@@ -181,7 +182,7 @@ function pick(s){
    The chooser lies over the page, so a deck that is not saved yet is kept. One partner per player, kept by the server. */
 let PS=null;
 function drawPart(){const s=PS;if(!s)return;const id=s.partner;
- document.querySelectorAll('[data-ptb]').forEach(el=>{el.hidden=false;el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:''}<div><b>🤝 คู่หู: ${id?esc(nm(id)):'ยังไม่ได้เลือก'}</b><small>${id?'⚡ '+esc(E.ultText(ult(id))):'ตัวละครที่ยืนข้างสนาม มีท่าไม้ตายติดตัว'}</small><small>ใช้กับทุกเด็ค ในลานประลอง เกมบอท และ PvP</small></div><button type="button">${id?'เปลี่ยนคู่หู':'เลือกคู่หู'}</button>`;el.querySelector('button').onclick=()=>arPart.pick()});
+ document.querySelectorAll('[data-ptb]').forEach(el=>{el.hidden=false;el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:''}<div><b>🤝 คู่หู: ${id?esc(nm(id)):'ยังไม่ได้เลือก'}</b><small>${id?'⚡ '+esc(E.ultText(ult(id))):'ตัวละครที่ยืนข้างสนาม มีท่าไม้ตายติดตัว'}</small><small>ใช้กับทุกเด็ค ทุกโหมด</small></div><button type="button">${id?'เปลี่ยนคู่หู':'เลือกคู่หู'}</button>`;el.querySelector('button').onclick=()=>arPart.pick()});
  document.querySelectorAll('.kpt').forEach(el=>{el.hidden=false;el.setAttribute('aria-label',id?'เปลี่ยนคู่หู ตอนนี้คือ '+nm(id):'เลือกคู่หู');el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:'🤝'}<span>คู่หู${id?': '+esc(nm(id)):''}</span>`})}
 window.arPart=()=>{if(!ME.ok||!document.body.classList.contains('arenaon'))return;drawPart();call('').then(s=>{PS=drawn(s);drawPart()}).catch(()=>{})};
 arPart.pick=async done=>{let s;try{s=PS=await call('')}catch(e){toast(e.message);return}
@@ -220,7 +221,7 @@ function end(){
 /* a bubble beside the button, each once per browser: what it is (first battle), and when it can be pressed */
 let tipT=0;
 function tipOff(){clearTimeout(tipT);const e=$('#ultt');if(e)e.remove()}
-function tip(key,html,ms){try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
+function tip(key,html,ms){if(TUT.active())return;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
  tipOff();const b=$('#ultb');if(!b)return;const r=b.getBoundingClientRect(),e=document.createElement('div');e.id='ultt';e.setAttribute('role','status');e.innerHTML=html;document.body.appendChild(e);
  e.style.left=Math.max(6,Math.min(innerWidth-e.offsetWidth-6,r.right+8))+'px';e.style.top=Math.max(6,Math.min(innerHeight-e.offsetHeight-6,r.top))+'px';tipT=setTimeout(tipOff,ms)}
 /* the other side's partner: who it is and how close its ultimate is; nothing to press (owner 2026-12-30) */
@@ -292,7 +293,7 @@ async function startExam(n){
   if(!(BOTCFG&&BOTCFG.synergy&&Object.keys(BOTCFG.synergy.groups||{}).length)){toast('โหลดข้อมูลทีมไม่ได้ ลองใหม่อีกครั้ง');examPage();return}}
  const X=VCZE.exam,l=X.LESSONS[n-1],data={synergy:BOTCFG&&BOTCFG.synergy,story:VCZE.story},mm=X.examDeck(DEFS,n,Math.random,PAIRS,data),bm=X.examDeck(DEFS,n,Math.random,PAIRS,data),last=n===X.LESSONS.length;
  try{ANQ.skip()}catch(e){}guideDone();closeM();window.EXQ=null;BOTM=true;SIMPASS=false;GLV='easy';REPLAY=()=>startExam(n);BKEY=Date.now();CHAL=null;HFK='';NC.reset('bot'+BKEY,0);loadCfg();
- G=E.createGame([mm,bm],BKEY%1e9,0,{storyLinks:n>=8?VCZE.story:[],fusionPairs:PAIRS,interactive:true,manualSkill:true,cfg:X.examCfg(n,BOTCFG||undefined),extras:n>=6?[formsOf(chainsOf(mm),false),formsOf(chainsOf(bm),false)]:[[],[]]});
+ G=E.createGame([mm,bm],BKEY%1e9,0,{storyLinks:n>=8?VCZE.story:[],fusionPairs:PAIRS,interactive:true,manualSkill:true,cfg:X.examCfg(n,BOTCFG||undefined),extras:n>=6?[formsOf(chainsOf(mm),false),formsOf(chainsOf(bm),false)]:[[],[]]});botPartners(G);
  X.examHand(G,n,PAIRS,data);if(X.examFoeLp(n))G.players[1].lp=X.examFoeLp(n);G.exam=n;trkStart('bot',false);HINT.arm(G,'later');mode=null;sel=null;snap=take();render();drive();
  toast('บท '+n+' · '+l.title+': '+l.goal)}
 function examOver(w){

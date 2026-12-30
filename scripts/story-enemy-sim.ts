@@ -1,7 +1,7 @@
 // Story Mode enemy tuning: bot-vs-bot on the seed card data (no DB). The "player" side is also driven by the bot, which plays more
 // mechanically than a person, so read the rates as a rough guide, not a promise. Usage: npx tsx scripts/story-enemy-sim.ts [games=100]
 import { readFileSync } from 'node:fs';
-import { createGame, act, type CardDef, type Game } from '../src/engine/game.ts';
+import { createGame, act, ultEffect, type CardDef, type Game } from '../src/engine/game.ts';
 import { botPick } from '../src/engine/bot.ts';
 import { defs, pairs, story } from '../src/play-entry.ts';
 
@@ -21,6 +21,10 @@ const defsOf = (ids: string[]) => ids.map(id => { const c = pool.get(id); if (!c
 let rs = 12345; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; };
 function play(player: { cards: string[]; evo: string[] }, enemy: { deck: string[]; evo?: string[]; bonusLp?: number }, level: any, playerFirst: boolean): { win: boolean; turns: number } {
   let g: Game = createGame([defsOf(player.cards), defsOf(enemy.deck)], Math.floor(rnd() * 1e9), playerFirst ? 0 : 1, { storyLinks: story, fusionPairs: fp, interactive: true, extras: [defsOf(player.evo), defsOf(enemy.evo ?? [])] });
+  if (process.env.PARTNER) {   // both sides have a partner: the boss itself, and a random Lv.15 of the player's deck
+    const mine = defsOf(player.cards).filter(c => c.type === 'character' && c.level === 15), boss = pool.get((enemy as any).enemyCard)!, b15 = boss.level === 15 ? boss : [...pool.values()].find(c => c.type === 'character' && c.level === 15 && c.chain === boss.chain) ?? boss;
+    [mine[Math.floor(rnd() * mine.length)], b15].forEach((c, s) => { g.players[s].partner = { id: c.id, name: c.name, effect: ultEffect(c), points: 0 }; });
+  }
   for (let k = 0; k < ((enemy as any).bonusDraw ?? 0); k++) { const bp = g.players[1]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }
   if (enemy.bonusLp) { g.players[1].lp += enemy.bonusLp; if (process.env.DBG) console.error('LP', g.players[1].lp); }
   if (level === 'hard') { const bp = g.players[1]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the server gives a hard bot

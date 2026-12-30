@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## NOT DEPLOYED — branch `feat/partner-all-modes` (owner 2026-12-30: a partner in every mode), web + EDGE, no migration. Edge first, then web.
+Server `Rooms.givePartners` now also runs for Story/Adventure duels (the boss `enemyCard` is its own partner, Lv.15 form) and tournaments (partners kept in `meta.tournament.partners`, so a Bo3 match never changes them). Client `botPartners` also in exam, element challenge, learn games and practice; tutorial = player only (`solo`), because the bot follows a script. Arena bot still has no partner. Checks: `tests/partner-main.test.ts`, `scripts/partner-modes-e2e.cjs`, `scripts/partner-bot-e2e.cjs`; difficulty: `PARTNER=1 STORY=follow-you npx tsx scripts/story-enemy-sim.ts`.
+
 ## Status (2026-12-30, choose the partner on every deck page DEPLOYED, web only)
 No migration, edge `api` v107 unchanged. Web rollback: the production deployment of commit baaff33. The partner is chosen on the deck list, war editor, compact view and arena deck: `arPart` / `arPart.pick` in `public/arena.js`, overlay `#pkp`, so an unsaved deck is kept. Owner decisions: ONE partner for all decks (`arena_players.partner`), and no change during a match (the partner is copied into the game state at the start; tested in `tests/partner-main.test.ts`). Check: `scripts/partner-deck-e2e.cjs`. Not tested: real phone.
 

@@ -125,6 +125,7 @@ export class Rooms {
       await this.abandonCampaign(tx, o.pid);
       const row = { profiles: [o.pid, null], decks: [mine.d, { m: o.duel.deck, e: o.duel.evo ?? null }], scripted: !!o.duel.playerDeck };   // the author's fixed deck is dealt as written, even with copies the player does not own (else a random deck replaced it)
       let g = await this.buildGame(tx, row, pool, pairs, story, byId);
+      await this.givePartners(tx, g, row.profiles, byId, [null, o.duel.enemyCard]);   // the boss is its own partner
       if (o.duel.level === 'hard') { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // same extra opening card the client gives a hard bot
       for (let k = 0; k < (o.duel.bonusDraw ?? 0); k++) { const bp = g.players[BOT_SEAT]; const c = bp.deck.shift(); if (c) bp.hand.push(c); }   // very hard duels: extra opening cards
       if (o.duel.bonusLp) g.players[BOT_SEAT].lp += o.duel.bonusLp;   // very hard duels: the bot starts with extra LP
@@ -148,7 +149,8 @@ export class Rooms {
     const { pool, pairs, story } = o.world, byId = new Map(pool.map(c => [c.id, c])), now = Date.now();
     const row = { profiles: o.players, decks: o.decks, tournament: true };
     let g = await this.buildGame(tx, row, pool, pairs, story, byId, o.first);
-    const meta = { ...newMeta(now, o.turnMs ?? undefined), matchId: randomUUID(), startedAt: now, kicked: [], tournament: { tid: o.tid, matchId: o.matchId, gameNo: o.gameNo }, ...(o.bot ? { bot: o.bot } : {}) } as any;
+    const partners = await this.givePartners(tx, g, o.players, byId);
+    const meta = { ...newMeta(now, o.turnMs ?? undefined), matchId: randomUUID(), startedAt: now, kicked: [], tournament: { tid: o.tid, matchId: o.matchId, gameNo: o.gameNo, partners }, ...(o.bot ? { bot: o.bot } : {}) } as any;
     if (o.bot) g = openBot(g, meta, now);
     const tokens = [newToken(), newToken()];
     for (let i = 0; i < 8; i++) {
@@ -169,7 +171,8 @@ export class Rooms {
     if (row.status !== 'finished' || !old.tournament) throw new AppError(409, 'เริ่มเกมถัดไปไม่ได้ เกมก่อนหน้ายังไม่จบ');
     const { pool, pairs, story } = o.world, byId = new Map(pool.map(c => [c.id, c])), now = Date.now();
     let g = await this.buildGame(tx, { profiles: row.profiles, decks: o.decks, tournament: true }, pool, pairs, story, byId, o.first);
-    const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: old.kicked ?? [], tournament: { ...old.tournament, gameNo: o.gameNo }, ...(o.bot ? { bot: o.bot } : {}) } as any;
+    const partners = await this.givePartners(tx, g, row.profiles, byId, old.tournament.partners);   // no change of partner during a match (owner 2026-12-30)
+    const meta = { ...newMeta(now, row.turn_ms ?? undefined), matchId: randomUUID(), startedAt: now, kicked: old.kicked ?? [], tournament: { ...old.tournament, gameNo: o.gameNo, partners }, ...(o.bot ? { bot: o.bot } : {}) } as any;
     if (o.bot) g = openBot(g, meta, now);
     await tx.query(`UPDATE play_rooms SET status='playing', state=$2::jsonb, meta=$3::jsonb, decks=$4::jsonb, version=$5, updated_at=now() WHERE code=$1`, [code, JSON.stringify(g), JSON.stringify(meta), JSON.stringify(o.decks), row.version + 1]);
   }
@@ -334,17 +337,20 @@ export class Rooms {
       return createGame([shuffled(sets[0].main), shuffled(sets[1].main)], randomInt(2 ** 31), first, { storyLinks: story, fusionPairs: pairs, interactive: true, manualSkill: true, extras: [sets[0].extra, sets[1].extra], cfg: await loadPlayConfig(tx) });
   }
 
-  /** Partner and ultimate in the main PvP game (owner 2026-12-30), while the arena is on: each seat gets the partner chosen in the arena (if the
-   *  player may still use it), else a Lv.15 character of its own deck, so both sides always have one. Not used by tournaments or the story. */
-  private async givePartners(tx: Tx, g: Game, profiles: (string | null)[] | null, byId: Map<string, CardDef>) {
-    if (!(await tx.query(`SELECT 1 FROM feature_flags WHERE key='arena' AND enabled`)).rows.length) return;
+  /** Partner and ultimate in every mode (owner 2026-12-30), while the arena is on: each seat gets the partner the player chose (if they may still use it),
+   *  else a Lv.15 character of its own deck, so both sides always have one. `fixed` names a seat's partner: the boss of a story duel, or the partners of a
+   *  tournament match that is already running. Returns the two partner ids. */
+  private async givePartners(tx: Tx, g: Game, profiles: (string | null)[] | null, byId: Map<string, CardDef>, fixed: (string | null | undefined)[] = []): Promise<(string | null)[]> {
+    if (!(await tx.query(`SELECT 1 FROM feature_flags WHERE key='arena' AND enabled`)).rows.length) return [null, null];
     for (const s of [0, 1] as const) {
       const pid = profiles?.[s] ?? null, p = g.players[s];
       const row = pid ? (await tx.query(`SELECT p.free_base, a.partner FROM players p JOIN arena_players a ON a.player_id=p.id WHERE p.id=$1`, [pid])).rows[0] : undefined;
-      let card = row?.partner && (row.free_base || (await this.eco.inventory(pid!, tx)).has(row.partner)) ? byId.get(row.partner) : undefined;
+      const set = fixed[s] ? byId.get(fixed[s]!) : undefined, own15 = set && set.level !== 15 ? [...byId.values()].find(c => c.type === 'character' && c.level === 15 && !!c.chain && c.chain === set.chain) : set;
+      let card = own15?.type === 'character' ? own15 : row?.partner && (row.free_base || (await this.eco.inventory(pid!, tx)).has(row.partner)) ? byId.get(row.partner) : undefined;
       if (!card) { const own = [...p.hand, ...p.deck].filter(c => c.type === 'character' && c.level === 15); card = own[rnd(own.length)]; }
       if (card) p.partner = { id: card.id, name: card.chainName ?? card.name, effect: ultEffect(card), points: 0 };
     }
+    return [g.players[0].partner?.id ?? null, g.players[1].partner?.id ?? null];
   }
 
   /** Host starts the game. Checked on the server: both seats taken, guest ready, both still connected, both decks still valid. */

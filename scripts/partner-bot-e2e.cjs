@@ -32,7 +32,10 @@ const server = async (port, env) => { const s = spawn('npx', ['tsx', 'scripts/pl
       await p.click('#ultb', { force: true, timeout: 4000 }).catch(() => {}); await p.waitForTimeout(800);
       ok(tag + ': pressing it uses the ultimate', await p.evaluate(n => G.players[0].partner.used && G.players[0].hand.length === n + 3, before));
       await p.evaluate(async () => { await startExam(1); }); await p.waitForTimeout(500);
-      ok(tag + ': an exam lesson has no partner', await p.evaluate(() => !G.players[0].partner && !G.players[1].partner));
+      ok(tag + ': an exam lesson has both partners', await p.evaluate(() => !!G.players[0].partner && !!G.players[1].partner && !!document.querySelector('#ptn')));
+      await p.evaluate(() => { closeM(); lobby(); startChallenge('fire'); }); await p.waitForTimeout(400); ok(tag + ': an element challenge has both partners', await p.evaluate(() => !!G.players[0].partner && !!G.players[1].partner));
+      await p.evaluate(() => { startTest(['SPL-001']); }); await p.waitForTimeout(400); ok(tag + ': a practice game has both partners', await p.evaluate(() => !!G.players[0].partner && !!G.players[1].partner));
+      await p.evaluate(() => { TUT.begin(0); }); await p.waitForTimeout(800); ok(tag + ': the tutorial has my partner only (the bot follows a script)', await p.evaluate(() => !!G.players[0].partner && !G.players[1].partner && !!document.querySelector('#ptn'))); if (SHOTS) await p.screenshot({ path: `${SHOTS}/tut-${tag}.png` });
       await p.context().close();
     }
     const q = await open(PORT + 1, 844, 390); await myTurn(q);
