@@ -181,9 +181,9 @@ function pick(s){
    The chooser lies over the page, so a deck that is not saved yet is kept. One partner per player, kept by the server. */
 let PS=null;
 function drawPart(){const s=PS;if(!s)return;const id=s.partner;
- document.querySelectorAll('[data-ptb]').forEach(el=>{el.hidden=false;el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:''}<div><b>🤝 คู่หู: ${id?esc(nm(id)):'ยังไม่ได้เลือก'}</b><small>${id?'⚡ '+esc(E.ultText(ult(id))):'ตัวละครที่ยืนข้างสนาม มีท่าไม้ตายติดตัว'}</small><small>ตอนนี้ใช้ในลานประลอง</small></div><button type="button">${id?'เปลี่ยนคู่หู':'เลือกคู่หู'}</button>`;el.querySelector('button').onclick=()=>arPart.pick()});
+ document.querySelectorAll('[data-ptb]').forEach(el=>{el.hidden=false;el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:''}<div><b>🤝 คู่หู: ${id?esc(nm(id)):'ยังไม่ได้เลือก'}</b><small>${id?'⚡ '+esc(E.ultText(ult(id))):'ตัวละครที่ยืนข้างสนาม มีท่าไม้ตายติดตัว'}</small><small>ใช้กับทุกเด็ค ในลานประลอง เกมบอท และ PvP</small></div><button type="button">${id?'เปลี่ยนคู่หู':'เลือกคู่หู'}</button>`;el.querySelector('button').onclick=()=>arPart.pick()});
  document.querySelectorAll('.kpt').forEach(el=>{el.hidden=false;el.setAttribute('aria-label',id?'เปลี่ยนคู่หู ตอนนี้คือ '+nm(id):'เลือกคู่หู');el.innerHTML=`${id?`<img src="${esc(img(id))}" alt="">`:'🤝'}<span>คู่หู${id?': '+esc(nm(id)):''}</span>`})}
-window.arPart=()=>{if(!ME.ok||!document.body.classList.contains('arenaon'))return;drawPart();call('').then(s=>{PS=s;drawPart()}).catch(()=>{})};
+window.arPart=()=>{if(!ME.ok||!document.body.classList.contains('arenaon'))return;drawPart();call('').then(s=>{PS=drawn(s);drawPart()}).catch(()=>{})};
 arPart.pick=async done=>{let s;try{s=PS=await call('')}catch(e){toast(e.message);return}
  if(!s.started&&!s.freeBase){const k=document.querySelector('#dkc');if(k)k.remove();home();return}   // the cards are drawn first
  const old=document.querySelector('#pkp');if(old)old.remove();
@@ -195,7 +195,7 @@ arPart.pick=async done=>{let s;try{s=PS=await call('')}catch(e){toast(e.message)
  o.querySelector('[data-c]').onclick=()=>o.remove();
  ok.onclick=async()=>{if(!p){toast('แตะเลือกตัวละครก่อน');return}if(s.started&&p===s.partner){o.remove();return}ok.disabled=true;
   try{if(!s.started){await call('/start','POST').catch(e=>{if(!/เริ่มลานประลองไปแล้ว/.test(e.message))throw e});drawn({started:true});await refreshMe()}
-   await call('/partner','PUT',{partner:p});PS={...s,started:true,partner:p};o.remove();if(done)done(p);else drawPart();toast('คู่หูของคุณคือ '+nm(p))}catch(e){toast(e.message);ok.disabled=false}}};
+   await call('/partner','PUT',{partner:p});PS=drawn({...s,started:true,partner:p});o.remove();if(done)done(p);else drawPart();toast('คู่หูของคุณคือ '+nm(p))}catch(e){toast(e.message);ok.disabled=false}}};
 
 async function battle(){
  try{const r=await call('/battle','POST',await sendDeck());ON={code:r.code,token:r.token,seat:r.seat,arena:{},deckName:'ลานประลอง'};saveRoom();closeM();startPoll()}catch(e){toast(e.message);home()}}

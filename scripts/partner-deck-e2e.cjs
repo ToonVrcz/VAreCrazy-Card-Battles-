@@ -36,6 +36,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       await p.locator('.ptb button').scrollIntoViewIfNeeded(); await p.click('.ptb button'); const e = await swap(3); ok(tag + ': war editor: changed, unsaved deck and name kept', (await server()).p === e && (await p.innerText('#dh')) === h0 && (await p.inputValue('#dn')) === 'ทดสอบ');
       await p.locator('.ptb button').click(); await p.waitForSelector('#pkp .artl'); await p.locator('#pkp .artl').nth(4).click(); await p.click('#pkp [data-c]'); ok(tag + ': back without confirming changes nothing', (await server()).p === e);
       await p.click('#dvc'); await p.waitForSelector('#dkc .kpt:not([hidden])'); await shot('p5-warcompact'); ok(tag + ': war compact view: partner button and top buttons on screen', await seen('#dkc .kpt, #dkc .kb button')); await p.evaluate(() => { localStorage.setItem('vcz_deck_view', 'n'); });
+      // the partner picked here is the one in the next bot game, and a change during a game does not touch that game
+      await p.reload(); await p.waitForFunction(() => window.arKnown && ME.ok && DEFS.length > 0); await p.evaluate(() => { closeM(); deckList(); }); await p.waitForSelector('.ptb:not([hidden]) img'); await p.click('.ptb button'); const g1 = await swap(5);
+      await p.evaluate(() => { closeM(); start(); }); await p.waitForTimeout(600); ok(tag + ': the next bot game uses the partner picked on the deck page', await p.evaluate(i => G.players[0].partner && G.players[0].partner.id === i, g1));
+      ok(tag + ': no way to change the partner on the battle screen', (await p.locator('.ptb:visible, .kpt:visible, #pkp').count()) === 0);
       ok(tag + ': another player’s card is refused', await p.evaluate(async () => { const s = await API('/arena'), no = s.characters.find(i => !s.owned.includes(i)); if (!no) return true; try { await API('/arena/partner', { method: 'PUT', body: JSON.stringify({ partner: no }) }); return false; } catch (x) { return true; } }));
       await c.close();
     }

@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, choose the partner on every deck page DEPLOYED, web only)
+No migration, edge `api` v107 unchanged. Web rollback: the production deployment of commit baaff33. The partner is chosen on the deck list, war editor, compact view and arena deck: `arPart` / `arPart.pick` in `public/arena.js`, overlay `#pkp`, so an unsaved deck is kept. Owner decisions: ONE partner for all decks (`arena_players.partner`), and no change during a match (the partner is copied into the game state at the start; tested in `tests/partner-main.test.ts`). Check: `scripts/partner-deck-e2e.cjs`. Not tested: real phone.
+
 ## Status (2026-12-30, partner + ultimate in the main bot and PvP games DEPLOYED: web + edge `api` v107, no migration)
 Next new migration = 112. Edge `api` v107 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s93`; rollback refs, do not delete: `s92` (v106). Web rollback: the production deployment of commit fbf9462. While the arena switch is on, war bot games (client, `botPartners`) and war PvP rooms (server, `givePartners` at start and rematch) give each side a partner: the one chosen in the arena, else a Lv.15 of its own deck. Not in tutorial, exam, Story, tournament; arena rooms keep their own. The opponent's partner is shown (`#ptnf`). Sim 300 bot games: one side only 53%, both 48.7%, none 48%. Tests `tests/partner-main.test.ts`, `scripts/partner-bot-e2e.cjs`. Known: `popup-fit` e2e "story win" sometimes fails on main too.
 
@@ -68,7 +71,6 @@ PvP is chosen by rules: ลานประลอง (`mode:'arena'` rooms: `Room
 Arena PvP draws: 10 paid wins a day, 3 against the same player (`pvpDrawLeft`, ledger kind `arena_pvp`, hidden from players).
 The game plays `LIVE_CARDS` (src/server/live-cards.ts): published cards; a card back in Draft keeps its last PUBLISHED version in the game until published again; never-published cards are nowhere. To take a card out of the game: Archive it. Test fixtures must publish their cards.
 `Rooms.start` keeps counting `version` (it was reset to 1, so a guest who missed a poll stayed in the lobby). Arena PvP polls at the normal speed (was 12 s). Tests: tests/pvp-modes.test.ts, scripts/pvp-modes-e2e.cjs.
-**NOT DEPLOYED — branch `feat/partner-in-deck` (owner 2026-12-30), web only:** the partner is chosen on every deck page (deck list, war editor, compact view, arena deck): `arPart` / `arPart.pick` in `public/arena.js`, overlay `#pkp` so an unsaved deck is kept. One partner per player (`arena_players.partner`), not per deck. War battles do not use the partner yet (ข2); drop the line "ตอนนี้ใช้ในลานประลอง" when they do. Check: `scripts/partner-deck-e2e.cjs`.
 
 ## Status (2026-12-30, buttons always on screen on landscape phones DEPLOYED, web only)
 No migration, no edge change. Web rollback: the production deployment of commit 410f471. Owner report: no button after the Story reward draw. (1) Reward card `.srw`: picture beside name and buttons. (2) Height <= 560 landscape: the last `.box > .acts` row (max 4 children) is sticky at the bottom; arena result `.arend` fits. Check any new pop-up with `scripts/popup-fit-e2e.cjs` (28 windows x 2 sizes) and `scripts/story-reward-e2e.cjs`. Not tested: real phone.
