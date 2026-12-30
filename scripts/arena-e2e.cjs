@@ -54,6 +54,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       // surrender ends the game and shows the arena result
       await p.evaluate(() => OA('/' + ON.code + '/leave', { method: 'POST' }).then(() => pollNow()));
       await p.waitForSelector('#aragain', { timeout: 15000 }); await shot('a6-end');
+      await p.evaluate(() => render()); ok(tag + ': a redraw keeps the arena result (no PvP end box)', await p.locator('#aragain').count() === 1 && !/ไม่ได้รับรางวัล/.test(await p.innerText('#md')));
       ok(tag + ': arena result screen', /แพ้/.test(await p.innerText('.arbox')));
       await p.click('#arhome'); await p.waitForSelector('#argo'); ok(tag + ': back to the arena page', true);
       await p.click('[data-back="lobby"]'); ok(tag + ': back to the lobby', (await p.locator('.arbox, #ptn').count()) === 0 && await p.locator(lb).isVisible());

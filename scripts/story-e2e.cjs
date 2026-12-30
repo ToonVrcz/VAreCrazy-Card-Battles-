@@ -46,6 +46,10 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
     const t = await p.innerText('#md');
     ok('after resigning the opening duel: defeat, the story goes on, no rematch', /แพ้/.test(t) && /ไปต่อ/.test(t) && !/เล่นอีกรอบ|Rematch/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
     await p.screenshot({ path: '/tmp/story-end.png' });
+    // a phone re-renders after the duel ends (address bar, rotation): the story result must stay, not the PvP end box
+    await p.evaluate(() => render()); await p.setViewportSize({ width: 393, height: 690 }); await p.waitForTimeout(600); await p.setViewportSize({ width: 393, height: 727 }); await p.waitForTimeout(600);
+    const t2 = await p.innerText('#md');
+    ok('a redraw after the duel keeps the story result (no PvP end box, no rematch)', /ไปต่อ/.test(t2) && !/ไม่ได้รับรางวัล|เล่นอีกรอบ|Rematch/.test(t2), t2.replace(/\s+/g, ' ').slice(0, 160));
     await p.click('#md >> text=ไปต่อ'); await p.waitForSelector('#stv.scene', { timeout: 20000 }); ok('the next scene opens', !(await p.evaluate(() => document.body.classList.contains('ingame'))));
     // hub -> quest -> briefing -> deck prep with the player deck
     await p.evaluate(() => { stLeave(); return storyOpen('follow-you'); }); await p.waitForSelector('#stv');
