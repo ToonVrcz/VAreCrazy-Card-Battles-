@@ -58,7 +58,8 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## NOT DEPLOYED — branch `feat/partner-all-modes` (owner 2026-12-30: a partner in every mode), web + EDGE, no migration. Edge first, then web.
+## Status (2026-12-30, a partner in every mode DEPLOYED: edge v108, then web)
+No migration (next = 112). Edge `api` v108 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s94` (commit 9cb3bad); rollback refs, do not delete: `s93` (v107, aeeb679), `s92`. Web rollback: `dpl_J9wafvkMcnCuipnQuY7Syap7Kt8t` (be662c2).
 Server `Rooms.givePartners` now also runs for Story/Adventure duels (the boss `enemyCard` is its own partner, Lv.15 form) and tournaments (partners kept in `meta.tournament.partners`, so a Bo3 match never changes them). Client `botPartners` also in exam, element challenge, learn games and practice; tutorial = player only (`solo`), because the bot follows a script. Arena bot still has no partner. Checks: `tests/partner-main.test.ts`, `scripts/partner-modes-e2e.cjs`, `scripts/partner-bot-e2e.cjs`; difficulty: `PARTNER=1 STORY=follow-you npx tsx scripts/story-enemy-sim.ts`.
 
 ## Status (2026-12-30, story/arena result screen stays after a redraw DEPLOYED, web only)
