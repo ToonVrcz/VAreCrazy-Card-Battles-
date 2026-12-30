@@ -58,6 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, finger tap on a ready unit attacks DEPLOYED, web only)
+No migration, no edge change. Phone portrait: a finger tap on a ready unit was snapped by the browser to the element badge and opened the element window. `.c.rdy` (my units that can still attack, battle phase) lets taps through the badge. Test taps with `hasTouch` + `p.tap`, not mouse clicks (`scripts/attack-lone-target-e2e.cjs`). Owner 2026-12-30: keep the deployed PvP rules (war modes locked on the server until exam/ready; new players play arena-rules PvP). Web rollback: the production deployment before this merge.
+
 ## Status (2026-12-30, choose the partner on every deck page DEPLOYED, web only)
 No migration, edge `api` v107 unchanged. Web rollback: the production deployment of commit baaff33. The partner is chosen on the deck list, war editor, compact view and arena deck: `arPart` / `arPart.pick` in `public/arena.js`, overlay `#pkp`, so an unsaved deck is kept. Owner decisions: ONE partner for all decks (`arena_players.partner`), and no change during a match (the partner is copied into the game state at the start; tested in `tests/partner-main.test.ts`). Check: `scripts/partner-deck-e2e.cjs`. Not tested: real phone.
 
