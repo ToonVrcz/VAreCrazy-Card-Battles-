@@ -57,6 +57,10 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, audit bug fixes DEPLOYED: edge v109 + web)
+No migration (next = 112). Edge `api` v109 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s95` (commit 2fa34eb); rollback refs, do not delete: `s94` (v108, 9cb3bad), `s93`. Web rollback: `dpl_ERDRsUP7ab51GMCVRGgdNkYxPyG2` (72fa285).
+PvP game-over box says why nothing was paid (`meta.noReward`); card detail wires only its own buttons; exam goal line no longer covers the partner portrait; stale PRs/issues closed. Unit 161 files / 1283 pass; browser checks all pass after reruns. Not traced: player `client_error` "reading 't'" (last 2026-12-28).
+
 ## Status (2026-12-30, Collection: right Fusion card per pair + "มี n/3" badge DEPLOYED, web only)
 No migration, edge unchanged (v108). Web rollback: `dpl_AR56wxrdLkEqGTgr6Hu3B6TLPRsr` (dd98695). Known, not fixed: `arena-new-player` "the goal line covers no card and no button" fails on phone landscape (already on main).
 Collection > Fusion (also the beta combo list and the effect simulator) showed the general Fusion card for every pair and listed A+B and B+A apart. `fusSets()` in `play.html`: one entry per pair, the higher bonus, the themed card (`TFUS`) when it exists in `BY`, else FUS-001; bonus includes the themed extra. FUS-006..009 appear by themselves once LALAPING part 2 is released. Badge: `haveN` / `haveTx` = "มี n/3" or "ยังไม่มี" (free base copy included, same number as the deck editor) on every collection page, set page and side panel instead of "ฟรี"; it sits top left, because the (i) button covered it. Collection progress counts the same way, so old accounts show a higher number. Check: `scripts/fusion-sets-e2e.cjs`.
