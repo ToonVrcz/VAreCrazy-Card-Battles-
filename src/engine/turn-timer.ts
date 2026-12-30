@@ -4,7 +4,9 @@ import { emit } from './events.ts';
 
 export const TIMING = { turnMs: 90_000, maxMisses: 3, absentMs: 120_000, seenRefreshMs: 10_000 } as const;
 export type EndReason = 'timeout' | 'absent' | 'left';
-export interface RoomMeta { deadline: number | null; misses: [number, number]; seen: [number | null, number | null]; endReason?: EndReason | null; forfeit?: 0 | 1 | null; rewarded?: boolean; matchId?: string; startedAt?: number; historyRecorded?: boolean; historyError?: string; rewards?: ({ points: number; vrcoin: number; matches: number } | null)[]; turnMs?: number; kicked?: string[] }
+/** Why a seat of a finished PvP match was paid nothing (shown on the game-over box). */
+export type NoReward = 'short' | 'profile' | 'pair' | 'daily' | 'left';
+export interface RoomMeta { deadline: number | null; misses: [number, number]; seen: [number | null, number | null]; endReason?: EndReason | null; forfeit?: 0 | 1 | null; rewarded?: boolean; matchId?: string; startedAt?: number; historyRecorded?: boolean; historyError?: string; rewards?: ({ points: number; vrcoin: number; matches: number } | null)[]; noReward?: (NoReward | null)[]; turnMs?: number; kicked?: string[] }
 
 export const mover = (g: Game): 0 | 1 => (g.pending ? g.pending.responder : g.active);
 /** Turn length of one room: the room's own setting, else the default (TIMING.turnMs). */

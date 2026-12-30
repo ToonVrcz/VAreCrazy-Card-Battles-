@@ -7,7 +7,7 @@ import { loadPlayConfig } from './play-config.ts';
 import { createGame, act, ultEffect, EngineError, STATS_VERSION, type Action, type CardDef, type Game, type FusionPair, type StoryLink } from '../engine/game.ts';
 import { buildDeck, buildSet, viewFor, viewSpectator, validateDeck, validateFreeCopies, validateEvoDeck, deckFromIds, EVO_RULES } from '../engine/deck-view.ts';
 import { Economy, ECONOMY } from './economy.ts';
-import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta } from '../engine/turn-timer.ts';
+import { TIMING, TURN_RANGE, newMeta, tickRoom, needsTick, forfeit, turnLen, type RoomMeta, type NoReward } from '../engine/turn-timer.ts';
 import { LIVE_CARDS, LIVE_EFFECTS } from './live-cards.ts';
 import { AppError, type CardService } from './service.ts';
 import { advanceBot, openBot, hasBot, botSeat, type RoomBot, BOT_SEAT, type CampaignMeta, type CampaignRoomMeta } from './campaign-bot.ts';
@@ -442,6 +442,7 @@ export class Rooms {
     if ((meta as CampaignRoomMeta).arena) { await settleArena(tx, profiles, g, meta as CampaignRoomMeta); return; }
     if ((meta as any).tournament) { await settleTournament(tx, profiles, g, meta as any); return; }   // tournament games: no pvp_matches row, no PvP reward (prizes come from the tournament)
     if (g.turn >= ECONOMY.minTurnsForReward) meta.rewards = await this.eco.award(tx, await this.eligible(tx, profiles ?? [null, null], meta), code, g.winner);
+    else meta.noReward = ['short', 'short'];
     await this.record(tx, code, profiles ?? [null, null], g, meta);   // history only: never changes rewards (anti-farming phase 1)
   }
 
@@ -450,9 +451,10 @@ export class Rooms {
    *  most ECONOMY.maxPairMatchesPerDay rewarded matches per Asia/Bangkok day (neither player is paid from the next one on). */
   private async eligible(tx: Tx, profiles: (string | null)[], meta: RoomMeta): Promise<(string | null)[]> {
     const [a, b] = [profiles[0] ?? null, profiles[1] ?? null], none: (string | null)[] = [null, null];
-    if (!a || !b || a === b) return none;
+    const refuse = (why: NoReward) => { meta.noReward = [why, why]; return none; };
+    if (!a || !b || a === b) return refuse('profile');
     const ok = (await tx.query<any>(`SELECT id FROM players WHERE id = $1::uuid OR id = $2::uuid`, [a, b])).rows.length === 2;
-    if (!ok) return none;
+    if (!ok) return refuse('profile');
     const [lo, hi] = a < b ? [a, b] : [b, a];
     let used = 0;
     try {   // isolated in a savepoint: if history is unreadable (migration 014 missing) the game must still finish, so the pair limit is skipped and logged
@@ -465,10 +467,11 @@ export class Rooms {
       console.error('pvp pair limit not evaluated', e);
       try { await tx.query(`ROLLBACK TO SAVEPOINT pvp_pair`); await tx.query(`RELEASE SAVEPOINT pvp_pair`); } catch { /* transaction already unusable: let the caller see it */ }
     }
-    if (used >= ECONOMY.maxPairMatchesPerDay) return none;
+    if (used >= ECONOMY.maxPairMatchesPerDay) return refuse('pair');
     const out: (string | null)[] = [a, b], f = meta.endReason ? meta.forfeit : undefined;   // a normal win has no forfeit seat
     await this.capDaily(tx, out);
-    if (f === 0 || f === 1) out[f] = null;
+    meta.noReward = [out[0] ? null : 'daily', out[1] ? null : 'daily'];
+    if (f === 0 || f === 1) { out[f] = null; meta.noReward[f] = 'left'; }
     return out;
   }
 
@@ -521,7 +524,7 @@ export class Rooms {
     if (spectator) base.spectator = true;
     if ((meta as any).emote) base.emote = (meta as any).emote;
     if (row.status === 'finished' && !spectator) { const rm = ((meta as any).rematch ?? [null, null]) as (number | null)[], live = (t: number | null) => !!t && now - t < REMATCH_MS; base.rematch = { you: live(rm[seat]), opp: live(rm[1 - seat]), declined: !!(meta as any).rematchNo && now - (meta as any).rematchNo < REMATCH_MS }; }
-    if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; }
+    if (row.status === 'finished') { base.endReason = meta.endReason ?? null; base.forfeitedYou = spectator || meta.forfeit === undefined || meta.forfeit === null ? null : meta.forfeit === seat; base.reward = spectator ? null : meta.rewards?.[seat] ?? null; base.noReward = spectator ? null : meta.noReward?.[seat] ?? null; }
     const cm = (meta as CampaignRoomMeta).campaign; if (cm) base.campaign = { story: cm.story, duel: cm.duel, item: cm.item, ...(row.status === 'finished' && (meta as any).campaignResult ? { result: (meta as any).campaignResult } : {}) };
     const am = meta as CampaignRoomMeta;
     if (am.arena) { const res = am.arena.pvp ? am.arenaResults?.[seat] : am.arenaResult; base.arena = { ...(am.arena.pvp ? { pvp: true } : {}), ...((meta as any).mode === 'arena' ? { room: true } : {}), ...(row.status === 'finished' && res ? { result: res } : {}) }; }
