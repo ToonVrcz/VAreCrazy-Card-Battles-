@@ -61,6 +61,13 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 ## NOT DEPLOYED — branch `feat/partner-all-modes` (owner 2026-12-30: a partner in every mode), web + EDGE, no migration. Edge first, then web.
 Server `Rooms.givePartners` now also runs for Story/Adventure duels (the boss `enemyCard` is its own partner, Lv.15 form) and tournaments (partners kept in `meta.tournament.partners`, so a Bo3 match never changes them). Client `botPartners` also in exam, element challenge, learn games and practice; tutorial = player only (`solo`), because the bot follows a script. Arena bot still has no partner. Checks: `tests/partner-main.test.ts`, `scripts/partner-modes-e2e.cjs`, `scripts/partner-bot-e2e.cjs`; difficulty: `PARTNER=1 STORY=follow-you npx tsx scripts/story-enemy-sim.ts`.
 
+## Status (2026-12-30, story/arena result screen stays after a redraw DEPLOYED, web only)
+No migration, edge unchanged (v107). Any redraw after the game (phone resize) drew the PvP end box ("ไม่ได้รับรางวัล", Rematch) over the story or arena result, which is drawn once (player report; Point had been paid). Redraw checks in `scripts/story-e2e.cjs`, `scripts/arena-e2e.cjs`. Known, not fixed: on real PvP the no-reward text says "จบเร็วเกินไป" also when the daily cap or per-opponent limit is the reason.
+Web rollback: `dpl_5oXLi51HMSAiBMDEaAv17AC9BDvE` (72292ed).
+
+## Status (2026-12-30, finger tap on a ready unit attacks DEPLOYED, web only)
+No migration, no edge change. Phone portrait: a finger tap on a ready unit was snapped by the browser to the element badge and opened the element window. `.c.rdy` (my units that can still attack, battle phase) lets taps through the badge. Test taps with `hasTouch` + `p.tap`, not mouse clicks (`scripts/attack-lone-target-e2e.cjs`). Owner 2026-12-30: keep the deployed PvP rules (war modes locked on the server until exam/ready; new players play arena-rules PvP). Web rollback: the production deployment before this merge.
+
 ## Status (2026-12-30, choose the partner on every deck page DEPLOYED, web only)
 No migration, edge `api` v107 unchanged. Web rollback: the production deployment of commit baaff33. The partner is chosen on the deck list, war editor, compact view and arena deck: `arPart` / `arPart.pick` in `public/arena.js`, overlay `#pkp`, so an unsaved deck is kept. Owner decisions: ONE partner for all decks (`arena_players.partner`), and no change during a match (the partner is copied into the game state at the start; tested in `tests/partner-main.test.ts`). Check: `scripts/partner-deck-e2e.cjs`. Not tested: real phone.
 
