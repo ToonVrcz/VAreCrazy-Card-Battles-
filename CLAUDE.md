@@ -58,6 +58,10 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2026-12-30, story/arena result screen stays after a redraw DEPLOYED, web only)
+No migration, edge unchanged (v107). Any redraw after the game (phone resize) drew the PvP end box ("ไม่ได้รับรางวัล", Rematch) over the story or arena result, which is drawn once (player report; Point had been paid). Redraw checks in `scripts/story-e2e.cjs`, `scripts/arena-e2e.cjs`. Known, not fixed: on real PvP the no-reward text says "จบเร็วเกินไป" also when the daily cap or per-opponent limit is the reason.
+Web rollback: `dpl_5oXLi51HMSAiBMDEaAv17AC9BDvE` (72292ed).
+
 ## Status (2026-12-30, finger tap on a ready unit attacks DEPLOYED, web only)
 No migration, no edge change. Phone portrait: a finger tap on a ready unit was snapped by the browser to the element badge and opened the element window. `.c.rdy` (my units that can still attack, battle phase) lets taps through the badge. Test taps with `hasTouch` + `p.tap`, not mouse clicks (`scripts/attack-lone-target-e2e.cjs`). Owner 2026-12-30: keep the deployed PvP rules (war modes locked on the server until exam/ready; new players play arena-rules PvP). Web rollback: the production deployment before this merge.
 
