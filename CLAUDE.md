@@ -57,6 +57,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-01, draw first then choose the partner DEPLOYED: web only)
+No migration, no edge change. A new player (arena on) is asked once on arrival to draw the 40 cards (`window.arWelcome`), then chooses the partner among the drawn characters (`pickDrawn` in `public/arena.js`: `/start` then `/partner`); the arena's first screen uses the same picker. Older free-base accounts are unchanged. Test `scripts/draw-then-partner-e2e.cjs`. Web rollback: the production deployment before this commit (main fe285f5 or later docs/SATOSHI commits).
+
 ## Status (2027-01-01, SATOSHI story enemy decks DEPLOYED: edge `api` v112, no migration)
 Edge `api` v112 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s98` (commit 0c553f0); rollback refs, do not delete: `s97` (v111), `s96`. Next new migration = 114 (reserved for SATOSHI pack part 2).
 Owner 2027-01-01: story enemy decks must belong to the character (Story combos, Fusion partners, Signature, team = `docs/story/DECK-BUILDING-RULES.md`). RAT THUNDER was in 5 of 8 decks; now in none. Bonus LP keeps the difficulty; win rates in `docs/story/satoshi.md`. The owner card is not forced to come out first. Do the same for every new story.
