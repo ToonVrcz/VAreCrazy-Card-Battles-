@@ -1254,7 +1254,10 @@ function cardAbilities(d){if(!d||d.type!=='character')return[];const CF=BOTCFG||
  if((d.effects||[]).length)o.push('ability');if(k&&DEFS.some(x=>x.chain===k&&x.type==='character'&&+x.level>+d.level))o.push('evo');
  if(k&&(CF.fusionAny||PAIRS.some(x=>x.a===k||x.b===k)))o.push('fusion');if((((CF.synergy||{}).members||{})[d.id]||[]).length)o.push('synergy');
  if(k&&(VCZE.story||[]).some(x=>x.a===k||x.b===k))o.push('story');if(k&&DEFS.some(x=>x.support&&x.support.link===k))o.push('sign');return o}
-function view(c,extra={}){const d=defOf(c);return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,el:d.element,tier:CTIER[d.id]||'common',abilities:cardAbilities(d),text:d.text,...extra}}
+function faceText(d){const t=String(d.text||'');if(d.type==='evolution')return'วิวัฒนาการตัวละครฝ่ายเราได้ทุกตัว';
+ if(d.type!=='fusion')return t;const pair=(t.match(/ธีมคู่ ([^):]+)\)/)||[])[1],bo=(t.match(/โบนัสเพิ่ม (HP \+\d+ \/ ATK \+\d+ \/ DEF \+\d+)/)||[])[1];
+ return pair&&bo?pair+'\nโบนัส '+bo.replace(/ \/ /g,' '):'ซ้อนตัวละครคู่ Fusion ในช่องเดียว'}
+function view(c,extra={}){const d=defOf(c);return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,el:d.element,tier:CTIER[d.id]||'common',abilities:cardAbilities(d),text:faceText(d),...extra}}
 /* Battle notifications: events come from the engine (viewer-relative, 0 = you); this only queues, de-duplicates and shows them. */
 const NC=(()=>{const MS={normal:800,important:1300,special:1800};let key=null,N=E.createNotifier(null),q=[],cur=null,waiters=[];
  const store=()=>{try{if(key!==null&&N.last!==null)sessionStorage.setItem('vcz_ev_'+key,String(N.last))}catch(e){}};
