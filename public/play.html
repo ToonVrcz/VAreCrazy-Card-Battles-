@@ -1549,8 +1549,9 @@ function juice(nw){if(ENDED())return;
  if(t&&banOn()&&!(ON&&ON.spec))banner(t.t==='phase_battle'?'⚔ ช่วงต่อสู้':t.p===0?'เทิร์นของคุณ':'เทิร์นของศัตรู',t.t==='phase_battle'?'bt':t.p===0?'me':'en')}
 function clash(e){const a=cardNamed(e.card),b=e.to?cardNamed(e.to):null,lv=animLevel();if(lv==='off'||!a)return;
  document.getElementById('clash')?.remove();clearTimeout(CLT);const d=document.createElement('div');d.id='clash';d.className=(e.p===0?'me':'en')+(lv==='full'?' full':'');
- const pic=(c,cls)=>c&&img(c)?`<img class="${cls}" src="${img(c)}" alt="">`:`<span class="${cls} cpl">${c?'🃏':'👤'}</span>`;
- d.innerHTML=`${pic(a,'ca')}${pic(b,'cb')}<i class="cfl"></i><b class="cdm">-${Math.max(0,+e.v||0)}</b>`;document.body.appendChild(d);
+ const add=(tag,cls,text)=>{const x=document.createElement(tag);x.className=cls;if(text!==undefined)x.textContent=text;d.appendChild(x);return x},
+  pic=(c,cls)=>{const u=c&&BY[c.id]&&BY[c.id].img;if(u){const m=add('img',cls);m.alt='';m.src=u}else add('span',cls+' cpl',c?'🃏':'👤')};
+ pic(a,'ca');pic(b,'cb');add('i','cfl');add('b','cdm','-'+Math.max(0,+e.v||0));document.body.appendChild(d);
  if(lv==='full'){const ap=document.getElementById('app');setTimeout(()=>{ap.classList.remove('quake');void ap.offsetWidth;ap.classList.add('quake');setTimeout(()=>ap.classList.remove('quake'),420)},230)}
  CLT=setTimeout(()=>d.remove(),1150)}
 function banner(txt,cls){if(animLevel()==='off')return;document.getElementById('tbn')?.remove();clearTimeout(BNT);const d=document.createElement('div');d.id='tbn';d.className=cls;d.textContent=txt;document.body.appendChild(d);BNT=setTimeout(()=>d.remove(),850)}

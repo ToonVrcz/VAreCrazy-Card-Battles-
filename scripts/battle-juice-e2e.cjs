@@ -26,6 +26,7 @@ const PORT = +(process.env.PORT || 8864);
     /* the game itself can put up another banner meanwhile, so follow the one that was shown */
     const first = await p.$('#tbn'); await p.waitForTimeout(1100); ok('the banner is gone within a second or so', !!first && !(await first.evaluate(e => e.isConnected)));
     await p.evaluate(() => settingsM()); await p.locator('#sbn').click(); await p.evaluate(() => closeM());
+    await p.evaluate(() => document.getElementById('tbn')?.remove());
     await push({ t: 'turn_start', p: 0 }); await p.waitForTimeout(150);
     ok('the banner can be switched off in settings', await p.evaluate(() => !document.getElementById('tbn')));
 
