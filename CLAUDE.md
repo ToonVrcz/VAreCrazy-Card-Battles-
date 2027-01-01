@@ -57,13 +57,13 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
-## Status (2027-01-01, SATOSHI story ready on `feat/story-satoshi`, NOT deployed)
-Third story, details in `docs/story/satoshi.md`. Deploy = edge `api` + web, no migration. Preview branch `preview/story-satoshi` adds a browser-only shim: NEVER merge it. Next: SATOSHI 40-card pack (team `pack-satoshi`).
+## Status (2027-01-01, SATOSHI story DEPLOYED: web + edge `api` v110, no migration)
+Next new migration = 113. Third story, details in `docs/story/satoshi.md`. Edge `api` v110 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s96` (commit 06daed6); rollback refs, do not delete: `s95` (v109), `s94`. Web rollback: `dpl_GViW66twqafiFSTzjRW8rYHa7DJE`. Preview branch `preview/story-satoshi` has a browser-only shim: NEVER merge it. Not tested: real phone, whole story in one sitting. Next: SATOSHI 40-card pack (team `pack-satoshi`).
+
 ## Status (2027-01-01, card faces v3 DEPLOYED: web only)
 No migration, edge `api` v109 unchanged (next new migration = 113). Owner approved the design: his frames compressed in `assets/frame/v3/` (character frames have three slots HP/DEF/ATK), ability badges, element badge, rarity painted on the frame (legendary = gold, owner rejected rainbow and thick/colored borders), name follows the ribbon and wraps to 2 lines (must never cross the ribbon lines). Renderer `svg3` in `public/card-renderer.js`; Admin frames are mapped to the compressed copies in play.html (`FR3`); a newly uploaded Admin frame still renders with the old layout. `/media/*` is cached 1 year (content-hashed names). Board and hand tiles unchanged. Checks: `scripts/card-names-e2e.cjs`. Web rollback: `dpl_76EXnvTvyzjBURVWyQQJbWdGHqug`.
 - Supabase quota: December Cached Egress 8.16 GB > 5 GB (grace until 2027-01-17); the 13 MB of no-cache frame PNGs is the likely cause, not proven.
 - `D:\VAreCrazy_Backup` automatic backup IS set up (2027-01-01, restore test OK), runs at each sign-in.
-- Story 3 (SATOSHI) draft: Claude doc https://claude.ai/artifact/1nT3XWuTrGKQUr5RX6VhuC (owner has not asked to build it yet).
 
 ## Status (2027-01-01, LALAPING pack part 2 DEPLOYED: web + migration 112, edge `api` v109 unchanged)
 Next new migration = 113. The last 11 cards are released (pack = 40). Migration 112 applied (history rows 110-112 added). Card art: the 11 new + CRYSTAL-WARDEN, LANTERN-CHILD, CHOIR-SISTER are full size; the other 24 became full size on 2027-01-01 (DEPLOYED, web only). When the Figma MCP limit is used up: open the file in Claude in Chrome on the streaming PC (signed in), File > Save local copy; the .fig is a zip whose `images/` holds every original; resize there with PowerShell and bring the files back with Desktop Commander. Web rollback: `dpl_25DjfUvFQykALxUZpumzJ7mbjJzM`; down migration 112 removes the cards. DB backup before deploy: JSON export sent to the owner in chat; `D:\VAreCrazy_Backup` automatic backup is NOT set up yet (owner must run setup.bat).
