@@ -83,8 +83,7 @@ FUS = [
 ]
 FRULE = lambda f: 'ใช้กับตัวละคร 2 ใบบนมือที่ติ๊กเป็นคู่ Fusion กัน (ธีมคู่ ' + f['pair'] + '): วางซ้อนกันในช่องเดียว (ใบบน 100% ใบล่าง 50% + โบนัสคู่) ใช้ได้กับคู่ธีมของการ์ดนี้เท่านั้น โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2'
 FDESC = 'ใช้ได้กับคู่ตัวละครธีมของการ์ดนี้เท่านั้น (ใบล่าง 50% + โบนัสเพิ่ม HP +20 / ATK +6 / DEF +2)'
-# Owner 2026-12-29: open the pack with the cards whose art is finished; these 11 wait for their pictures.
-# To release them: replace assets/cards/<id>.jpg, move db/pending/lalaping_pack_part2.*.sql to the next migration number, then set HOLD = set() and rerun for the seeds.
+# Owner 2026-12-29: the pack opened without these 11; they are released by migration 112 (110 is applied and must not change).
 HOLD = {'SPL-105', 'TRP-080', 'TRP-081', 'TRP-082', 'TRP-083', 'TRP-084', 'TRP-085', 'FUS-006', 'FUS-007', 'FUS-008', 'FUS-009'}
 def support(s):
     d = dict(kind=s['kind'], link=s['link'], ops=s['ops'])
@@ -94,7 +93,7 @@ def support(s):
 # ---------- seed JSON ----------
 def upsert(path, rows, key='character_id'):
     d = json.load(open(path)); ids = {r[key] for r in rows}
-    d = [x for x in d if x.get(key) not in ids] + [r for r in rows if r[key] not in HOLD]
+    d = [x for x in d if x.get(key) not in ids] + rows
     json.dump(d, open(path, 'w'), ensure_ascii=False, indent=2); open(path, 'a').write('\n')
 upsert('db/seed/toon-cards.json', [dict(character_id=c['id'], name=c['cls'], card_type='character', level=15, chain_key=c['key'], chain_name=c['name'], hp=c['hp'], atk=c['atk'], atk_icon=c['icon'],
     image_path=f"assets/cards/{c['id']}.jpg", **{'def': c['df']}, effects=[c['eff']], flavor_text=c['flavor'], **{'class': c['cls']}, element=c['el'], has_combo=False) for c in CH])
@@ -158,7 +157,7 @@ open('db/migrations/110_lalaping_pack.down.sql', 'w').write(
  f"DELETE FROM cards WHERE character_id IN ({oth});\nDELETE FROM cards WHERE character_id IN ({ids});\nDELETE FROM evolution_chains WHERE key IN ({keys});\n"
  f"UPDATE cards SET in_draw=false, draw_tier='common' WHERE character_id='SPL-020';\nUPDATE cards SET pack=NULL WHERE pack='lalaping';\n")
 if HOLD:
-    os.makedirs('db/pending', exist_ok=True); h = ','.join(q(x) for x in sorted(HOLD))
-    open('db/pending/lalaping_pack_part2.up.sql', 'w').write("-- LALAPING pack, the last 11 cards (waiting for their art; NOT a migration yet).\nDO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;\n" + '\n'.join(L2) + '\nEND $mig$;\n')
-    open('db/pending/lalaping_pack_part2.down.sql', 'w').write(f"DELETE FROM player_cards WHERE card_id IN ({h});\nDELETE FROM card_effects WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({h}));\nDELETE FROM cards WHERE character_id IN ({h});\n")
+    h = ','.join(q(x) for x in sorted(HOLD))
+    open('db/migrations/112_lalaping_pack_part2.up.sql', 'w').write("-- LALAPING pack, the last 11 cards (released once their art was ready).\nDO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;\n" + '\n'.join(L2) + '\nEND $mig$;\n')
+    open('db/migrations/112_lalaping_pack_part2.down.sql', 'w').write(f"DELETE FROM player_cards WHERE card_id IN ({h});\nDELETE FROM card_effects WHERE card_id IN (SELECT id FROM cards WHERE character_id IN ({h}));\nDELETE FROM cards WHERE character_id IN ({h});\n")
 print('ok', len(CH), 'chars', len(CARDS), 'support', len(FUS), 'fusion')

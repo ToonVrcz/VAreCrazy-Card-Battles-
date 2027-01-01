@@ -1,4 +1,4 @@
--- LALAPING pack, the last 11 cards (waiting for their art; NOT a migration yet).
+-- LALAPING pack, the last 11 cards (released once their art was ready).
 DO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;
 INSERT INTO media_assets(storage_path,mime) VALUES ('assets/cards/SPL-105.jpg','image/jpeg') ON CONFLICT (storage_path) DO NOTHING;
 INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support,media_id,in_draw,draw_tier,pack) VALUES ('SPL-105','ลำแสงพิพากษา','spell','สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 15',NULL,'published','{"kind": "spell", "link": "", "ops": [{"op": "damage_lp", "amount": 15}]}'::jsonb,(SELECT id FROM media_assets WHERE storage_path='assets/cards/SPL-105.jpg'),true,'common','lalaping') ON CONFLICT (character_id) DO NOTHING;
