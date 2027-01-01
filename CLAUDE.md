@@ -57,6 +57,13 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-01, SATOSHI pack part 1 (29 of 40 cards) DEPLOYED: web + edge `api` v111 + migration 113)
+Next new migration = 114 (reserved for part 2). Edge `api` v111 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s97` (commit 5d92e07); rollback refs, do not delete: `s96` (v110), `s95`. Rollback: down migration 113 + edge s96 + previous Vercel deployment.
+Owner 2027-01-01: open with the cards whose art is done, add the other 11 on 2 Jan. Migration 113 = 27 new cards + SATOSHI-015 + SPL-029 (applied in production as an equivalent compact SQL; same result hash on a production snapshot). Held back (no art): SPL-118, TRP-091..096, FUS-010..013, listed in `HOLD` of `scripts/build-satoshi-pack.py`, SQL in `db/pending/satoshi_pack_part2.*.sql`. Themed Fusion of the four pairs does not exist until then. At part 2 also change the banner text "29 จาก 40 ใบ" in play.html.
+- Sim (production snapshot + 113, 100 games/character, RAIN-COURIER 300): new characters 44-57%. SATOSHI-015 about 61% before, 66% after (above the 59% band already before the pack, stats untouched). Pack team vs random decks 61% (LALAPING 58, Follow You 57).
+- `scripts/pack-synergy-sim.ts` now reads the production snapshot: the repo-seed version loaded no characters and reported 100% for every team. Full suite 163 files / 1295 pass; `scripts/satoshi-pack-e2e.cjs`. Real phone not tested.
+- Waiting for "Deploy": branch `feat/satoshi-story-decks` (enemy decks of the SATOSHI story rebuilt from each character's own combos; needs web + edge).
+
 ## Status (2027-01-01, SATOSHI story DEPLOYED: web + edge `api` v110, no migration)
 Next new migration = 113. Third story, details in `docs/story/satoshi.md`. Edge `api` v110 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s96` (commit 06daed6); rollback refs, do not delete: `s95` (v109), `s94`. Web rollback: `dpl_GViW66twqafiFSTzjRW8rYHa7DJE`. Preview branch `preview/story-satoshi` has a browser-only shim: NEVER merge it. Not tested: real phone, whole story in one sitting. Next: SATOSHI 40-card pack (team `pack-satoshi`).
 

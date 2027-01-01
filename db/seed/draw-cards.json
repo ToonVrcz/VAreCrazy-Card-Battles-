@@ -1524,5 +1524,181 @@
       "trigger": "enemy_attack"
     },
     "in_draw": true
+  },
+  {
+    "character_id": "SPL-111",
+    "name": "ตะเกียงทั้งคืน",
+    "card_type": "spell",
+    "rules_text": "นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 5",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-111.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 5
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-112",
+    "name": "ลมพัดหน้ากระดาษ",
+    "card_type": "spell",
+    "rules_text": "เลือกตัวละครฝ่ายตรงข้าม 1 ตัว: ส่งกลับขึ้นมือของเจ้าของ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-112.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "bounce",
+          "who": "enemy"
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-113",
+    "name": "ห้านาทีสุดท้าย",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ATK +15 และ DEF +15 จนจบเทิร์นนี้",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-113.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "def",
+          "until": "turn",
+          "amount": 15
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-114",
+    "name": "จับชีพจร",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 15 และจั่ว 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-114.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 15
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-115",
+    "name": "น้ำยารับรองไม่ระเบิด",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายตรงข้าม 1 ตัวเสีย HP 15 และ DEF −10 จนจบเทิร์นนี้",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-115.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage",
+          "who": "enemy",
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "enemy",
+          "stat": "def",
+          "until": "turn",
+          "amount": -10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-116",
+    "name": "อ่านกลับหลัง",
+    "card_type": "spell",
+    "rules_text": "สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10 และฟื้น LP 10",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-116.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage_lp",
+          "amount": 10
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-117",
+    "name": "เปิดประตูรับคนไข้",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 20 และฟื้น LP 5",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-117.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 20
+        },
+        {
+          "op": "heal_lp",
+          "amount": 5
+        }
+      ]
+    },
+    "in_draw": true
   }
 ]

@@ -2436,5 +2436,305 @@
     "class": "Gentle Spirit",
     "element": "dark",
     "has_combo": false
+  },
+  {
+    "character_id": "LAMP-NURSE-015",
+    "name": "Night Nurse",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "lamp-nurse",
+    "chain_name": "Lamp Nurse",
+    "hp": 84,
+    "atk": 20,
+    "atk_icon": "halo",
+    "image_path": "assets/cards/LAMP-NURSE-015.jpg",
+    "def": 15,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ตะเกียงของเธอไม่เคยดับก่อนคนไข้คนสุดท้ายจะหลับ",
+    "class": "Night Nurse",
+    "element": "holy",
+    "has_combo": false
+  },
+  {
+    "character_id": "PAGE-SPRITE-015",
+    "name": "Paper Spirit",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "page-sprite",
+    "chain_name": "Page Sprite",
+    "hp": 82,
+    "atk": 24,
+    "atk_icon": "potion_purple",
+    "image_path": "assets/cards/PAGE-SPRITE-015.jpg",
+    "def": 13,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "action_text": "จั่ว 1 ใบ",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "เกิดจากหน้ากระดาษที่ถูกฉีก เลยกลัวเสียงกรรไกรเป็นพิเศษ",
+    "class": "Paper Spirit",
+    "element": "alchemy",
+    "has_combo": false
+  },
+  {
+    "character_id": "EMBER-SQUIRE-015",
+    "name": "Flame Trainee",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "ember-squire",
+    "chain_name": "Ember Squire",
+    "hp": 86,
+    "atk": 26,
+    "atk_icon": "fire",
+    "image_path": "assets/cards/EMBER-SQUIRE-015.jpg",
+    "def": 11,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +10",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "ฝึกดาบเพลิงทุกเช้า เผาหุ่นฝึกไปแล้วสิบสองตัว",
+    "class": "Flame Trainee",
+    "element": "fire",
+    "has_combo": false
+  },
+  {
+    "character_id": "HARBOR-BOATMAN-015",
+    "name": "River Ferryman",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "harbor-boatman",
+    "chain_name": "Harbor Boatman",
+    "hp": 90,
+    "atk": 24,
+    "atk_icon": "water",
+    "image_path": "assets/cards/HARBOR-BOATMAN-015.jpg",
+    "def": 13,
+    "effects": [
+      {
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์น: ฟื้น HP 10 ให้ตัวนี้",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "พายเรือข้ามฟากมาสามสิบปี แพ้โยนเหรียญมาสามสิบปีเหมือนกัน",
+    "class": "River Ferryman",
+    "element": "water",
+    "has_combo": false
+  },
+  {
+    "character_id": "MARKET-CAT-015",
+    "name": "Stall Keeper",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "market-cat",
+    "chain_name": "Market Cat",
+    "hp": 76,
+    "atk": 32,
+    "atk_icon": "wind",
+    "image_path": "assets/cards/MARKET-CAT-015.jpg",
+    "def": 8,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
+        "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "เฝ้าแผงแทนเจ้าของได้ทั้งคืน ค่าจ้างคือปลาย่างสองตัว",
+    "class": "Stall Keeper",
+    "element": "wind",
+    "has_combo": false
+  },
+  {
+    "character_id": "RAIN-COURIER-015",
+    "name": "Medicine Runner",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "rain-courier",
+    "chain_name": "Rain Courier",
+    "hp": 78,
+    "atk": 32,
+    "atk_icon": "lightning",
+    "image_path": "assets/cards/RAIN-COURIER-015.jpg",
+    "def": 8,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
+        "action_text": "HP −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "ยิ่งฝนตกหนัก ยาของเธอยิ่งถึงมือเร็ว",
+    "class": "Medicine Runner",
+    "element": "lightning",
+    "has_combo": false
+  },
+  {
+    "character_id": "VINE-GOLEM-015",
+    "name": "Tower Guardian",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "vine-golem",
+    "chain_name": "Vine Golem",
+    "hp": 92,
+    "atk": 24,
+    "atk_icon": "leaf",
+    "image_path": "assets/cards/VINE-GOLEM-015.jpg",
+    "def": 13,
+    "effects": [
+      {
+        "trigger": "turn_end",
+        "description": "จบเทิร์น: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "งอกขึ้นมาจากหอคอยในคืนเดียว และไม่เคยเหยียบดอกไม้สักดอก",
+    "class": "Tower Guardian",
+    "element": "nature",
+    "has_combo": false
+  },
+  {
+    "character_id": "CAVE-CUB-015",
+    "name": "Little Guard",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "cave-cub",
+    "chain_name": "Cave Cub",
+    "hp": 88,
+    "atk": 26,
+    "atk_icon": "rock_mp",
+    "image_path": "assets/cards/CAVE-CUB-015.jpg",
+    "def": 12,
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวเอง",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_turn"
+      }
+    ],
+    "flavor_text": "หมวกใหญ่กว่าหัว โล่ใหญ่กว่าตัว ใจใหญ่กว่าทั้งสองอย่าง",
+    "class": "Little Guard",
+    "element": "earth",
+    "has_combo": false
+  },
+  {
+    "character_id": "BOOK-GHOST-015",
+    "name": "Library Spirit",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "book-ghost",
+    "chain_name": "Book Ghost",
+    "hp": 80,
+    "atk": 28,
+    "atk_icon": "moon",
+    "image_path": "assets/cards/BOOK-GHOST-015.jpg",
+    "def": 9,
+    "effects": [
+      {
+        "trigger": "on_destroyed",
+        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
+        "action_text": "ฟื้น HP 20",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "instant",
+        "duration_turns": null,
+        "use_limit": "none"
+      }
+    ],
+    "flavor_text": "อ่านจบทั้งห้องสมุดแล้ว แต่ยังติดใจตอนจบของเล่มแรก",
+    "class": "Library Spirit",
+    "element": "dark",
+    "has_combo": false
+  },
+  {
+    "character_id": "MIRROR-SCRIBE-015",
+    "name": "Reverse Copyist",
+    "card_type": "character",
+    "level": 15,
+    "chain_key": "mirror-scribe",
+    "chain_name": "Mirror Scribe",
+    "hp": 80,
+    "atk": 30,
+    "atk_icon": "drop_green",
+    "image_path": "assets/cards/MIRROR-SCRIBE-015.jpg",
+    "def": 9,
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
+        "action_text": "ATK −10",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": null,
+        "cost_text": null,
+        "duration": "until_end_of_turn",
+        "duration_turns": null,
+        "use_limit": "once_per_game"
+      }
+    ],
+    "flavor_text": "คัดลอกได้ทุกอย่างในโลก แต่ทุกอย่างจะกลับด้านเสมอ",
+    "class": "Reverse Copyist",
+    "element": "poison",
+    "has_combo": false
   }
 ]
