@@ -57,6 +57,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-01, LALAPING pack part 2 DEPLOYED: web + migration 112, edge `api` v109 unchanged)
+Next new migration = 113. The last 11 cards are released (pack = 40). Migration 112 applied (history rows 110-112 added). Card art: the 11 new + CRYSTAL-WARDEN, LANTERN-CHILD, CHOIR-SISTER are full size; the other 24 LALAPING pictures are still 256 px upscales (Figma Starter tool limit; have the owner export the frames by hand). Web rollback: `dpl_25DjfUvFQykALxUZpumzJ7mbjJzM`; down migration 112 removes the cards. DB backup before deploy: JSON export sent to the owner in chat; `D:\VAreCrazy_Backup` automatic backup is NOT set up yet (owner must run setup.bat).
+
 ## Status (2026-12-30, audit bug fixes DEPLOYED: edge v109 + web)
 No migration (next = 112). Edge `api` v109 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s95` (commit 2fa34eb); rollback refs, do not delete: `s94` (v108, 9cb3bad), `s93`. Web rollback: `dpl_ERDRsUP7ab51GMCVRGgdNkYxPyG2` (72fa285).
 PvP game-over box says why nothing was paid (`meta.noReward`); card detail wires only its own buttons; exam goal line no longer covers the partner portrait; stale PRs/issues closed. Unit 161 files / 1283 pass; browser checks all pass after reruns. Not traced: player `client_error` "reading 't'" (last 2026-12-28).
