@@ -1248,7 +1248,13 @@ const formsOf=(chains,own)=>DEFS.filter(c=>isForm(c)&&chains.includes(c.chain)&&
 const dn=d=>d&&(d.type==='character'||d.type==='evolution')&&d.chainName?d.chainName:(d&&d.name)||'';
 /* A themed Fusion result card (FUSR-*) has no fixed HP/ATK/DEF in BY: take them from the card in play, or it is drawn like a spell and the name covers the stat plates. */
 const defOf=c=>{const d=BY[c.id]||c;return d.hp==null&&c.hp!=null?{...d,hp:c.hp,atk:c.atk,def:c.def}:d};
-function view(c,extra={}){const d=defOf(c);return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,...extra}}
+/* Card face data: element, rarity and what the card can do (badges on the card, owner 2027-01-01). */
+let CTIER={};fetch('/api/play/draw').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.pool)CTIER=Object.fromEntries(j.pool.map(c=>[c.id,c.tier]))}).catch(()=>{});
+function cardAbilities(d){if(!d||d.type!=='character')return[];const CF=BOTCFG||RL()||{},k=d.chain,o=[];
+ if((d.effects||[]).length)o.push('ability');if(k&&DEFS.some(x=>x.chain===k&&x.type==='character'&&+x.level>+d.level))o.push('evo');
+ if(k&&(CF.fusionAny||PAIRS.some(x=>x.a===k||x.b===k)))o.push('fusion');if((((CF.synergy||{}).members||{})[d.id]||[]).length)o.push('synergy');
+ if(k&&(VCZE.story||[]).some(x=>x.a===k||x.b===k))o.push('story');if(k&&DEFS.some(x=>x.support&&x.support.link===k))o.push('sign');return o}
+function view(c,extra={}){const d=defOf(c);return{chain_name:d.chainName||d.name,name:d.name,level:d.level||'',hp:d.hp,atk:d.atk,def:d.def,img:d.img,el:d.element,tier:CTIER[d.id]||'common',abilities:cardAbilities(d),text:d.text,...extra}}
 /* Battle notifications: events come from the engine (viewer-relative, 0 = you); this only queues, de-duplicates and shows them. */
 const NC=(()=>{const MS={normal:800,important:1300,special:1800};let key=null,N=E.createNotifier(null),q=[],cur=null,waiters=[];
  const store=()=>{try{if(key!==null&&N.last!==null)sessionStorage.setItem('vcz_ev_'+key,String(N.last))}catch(e){}};
@@ -2310,8 +2316,8 @@ function busyTag(on){let b=document.getElementById('busy');if(!on){if(b)b.remove
 function sendAct(a){const o=ON;o.busy=true;const sign=setTimeout(()=>busyTag(true),250),giveUp=setTimeout(()=>{end();pollNow()},12000);
  const end=()=>{o.busy=false;clearTimeout(sign);clearTimeout(giveUp);busyTag(false)};
  OA('/'+o.code+'/act',{method:'POST',body:JSON.stringify({action:a})}).then(r=>{end();if(ON!==o)return;if(r.view)applyRoom(r.view);else pollNow()}).catch(e=>{end();if(ON!==o)return;toast(e.message);pollNow()})}
-const DEFF='/assets/frame/frame.webp';let FR={};fetch('/api/play/frames').then(r=>r.ok?r.json():[]).then(l=>{FR=Object.fromEntries(l.map(f=>[f.scope,'/'+f.path]))}).catch(()=>{});
-const frameOf=d=>FR['card:'+d.id]||(d.type==='character'&&[40,70,99].includes(+d.level)&&FR['level:'+d.level])||FR['type:'+d.type]||DEFF;
+const DEFF='/assets/frame/v3/base.webp';/* the owner's Admin frames, compressed copies served by the web (the 2 MB originals used up the Supabase download quota) */const FR3={'c945302815153cc8':'lv40','ec4371d7543eedb4':'lv70','30e2e185c8cc872e':'lv99','02037ed08c334b66':'spell','39d2df86cb87c784':'trap','ba284d1df7715000':'evolution','5fc6cb51f28b5137':'fusion'};const frSlim=p=>{const m=/media\/([0-9a-f]{16})\.png$/.exec(p);return m&&FR3[m[1]]?'/assets/frame/v3/'+FR3[m[1]]+'.webp':p};let FR={};fetch('/api/play/frames').then(r=>r.ok?r.json():[]).then(l=>{FR=Object.fromEntries(l.map(f=>[f.scope,frSlim('/'+f.path)]))}).catch(()=>{});
+const frameOf=d=>FR['card:'+d.id]||(d.type==='character'&&[40,70,99].includes(+d.level)&&FR['level:'+d.level])||FR['type:'+d.type]||(/^(spell|trap|evolution|fusion)$/.test(d.type)?'/assets/frame/v3/'+d.type+'.webp':DEFF);
 const STN={atk:'ATK',hp:'HP',def:'DEF'},ELN={fire:'ไฟ',water:'น้ำ',wind:'ลม',earth:'ดิน',lightning:'สายฟ้า',nature:'ธรรมชาติ',poison:'พิษ',holy:'แสง',dark:'มืด',alchemy:'เล่นแร่แปรธาตุ',neutral:'กลาง',physical:'กายภาพ'};
 const chName=k=>{const x=DEFS.find(c=>c.chain===k&&c.chainName);return x?x.chainName:k};
 /** Fusion partners of a character card: every card of the partner chains (Lv.15 forms), tappable. Symmetric like the engine (a pair works from either side). */
