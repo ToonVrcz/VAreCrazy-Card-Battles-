@@ -3974,3 +3974,8 @@ body.arenalock :is(#psbot,#psst,#lb.lbmain,[data-story],[data-adv],[data-go="ran
 <script src="/arena.js"></script>
 <script>(function(){try{if(localStorage.getItem('vcz_portrait')==='1')document.body.classList.add('vcz-pt')}catch(e){}var b=document.getElementById('rotx');if(b)b.onclick=function(){document.body.classList.add('vcz-pt');try{localStorage.setItem('vcz_portrait','1')}catch(e){}};function lk(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}document.addEventListener('click',lk,{once:true})})()</script>
 </body></html>
+<script>/* PREVIEW ONLY (never merge): ?lp2 shows the 11 new LALAPING cards */
+(()=>{if(!/[?&]lp2/.test(location.search))return;const I=['SPL-105','TRP-080','TRP-081','TRP-082','TRP-083','TRP-084','TRP-085','FUS-006','FUS-007','FUS-008','FUS-009'];
+const t=setInterval(()=>{if(typeof detail!=='function'||typeof BY==='undefined'||!BY[I[0]])return;clearInterval(t);const g=document.createElement('div');g.id='lp2';g.style.cssText='position:fixed;inset:0;z-index:40;overflow:auto;background:#14141c;color:#fff;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;align-content:start;touch-action:pan-y';
+g.innerHTML=I.map(i=>`<figure data-i="${i}" style="margin:0;text-align:center;font:14px sans-serif"><img src="/assets/cards/${i}.jpg" style="width:100%;border-radius:8px"><figcaption>${BY[i].name}<br><small>${String(BY[i].rules_text||BY[i].text||'').replace(/</g,'&lt;')}</small></figcaption></figure>`).join('');
+document.body.appendChild(g)},300)})();</script>
