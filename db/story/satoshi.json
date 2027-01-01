@@ -1,0 +1,1148 @@
+{
+ "id": "satoshi",
+ "title": "SATOSHI",
+ "subtitle": "คัมภีร์ที่หายไป",
+ "cover": "cover-square",
+ "items": [
+  {
+   "id": "pulse",
+   "name": "หน้าชีพจร"
+  },
+  {
+   "id": "breath",
+   "name": "หน้าลมหายใจ"
+  },
+  {
+   "id": "heal",
+   "name": "หน้าสมานแผล"
+  },
+  {
+   "id": "antidote",
+   "name": "หน้าถอนพิษ"
+  },
+  {
+   "id": "comfort",
+   "name": "หน้าปลอบใจ"
+  }
+ ],
+ "duels": [
+  {
+   "id": "st-opening-point",
+   "enemyName": "POINT",
+   "enemyCard": "POINT-015",
+   "deck": [
+    "POINT-015",
+    "POINT-015",
+    "POINT-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-035",
+    "TRP-035",
+    "SPL-043",
+    "SPL-043",
+    "SPL-043",
+    "TRP-032"
+   ],
+   "level": "easy",
+   "pays": false,
+   "playerDeck": [
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "SATOSHI-015",
+    "BAM-015",
+    "BAM-015",
+    "BAM-015",
+    "THAI32-015",
+    "THAI32-015",
+    "THAI32-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "SPL-029",
+    "SPL-029",
+    "SPL-044",
+    "SPL-044",
+    "SPL-044",
+    "TRP-033"
+   ]
+  },
+  {
+   "id": "st-lucky",
+   "enemyName": "LUCKY",
+   "enemyCard": "LUCKY-015",
+   "deck": [
+    "LUCKY-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "THOMAS-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-018",
+    "TRP-018",
+    "SPL-037",
+    "SPL-037",
+    "SPL-037",
+    "TRP-026"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "pulse"
+  },
+  {
+   "id": "st-chaem",
+   "enemyName": "CHAEM",
+   "enemyCard": "CHAEM-015",
+   "deck": [
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "SPL-015",
+    "SPL-015",
+    "SPL-043",
+    "SPL-043",
+    "SPL-043",
+    "TRP-032"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "breath"
+  },
+  {
+   "id": "st-jaojay",
+   "enemyName": "JAOJAY",
+   "enemyCard": "JAOJAY-015",
+   "deck": [
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "JAOJAY-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "BAMMIE-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-015",
+    "TRP-015",
+    "SPL-037",
+    "SPL-037",
+    "SPL-037",
+    "TRP-026"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "heal"
+  },
+  {
+   "id": "st-cutie",
+   "enemyName": "CUTIE",
+   "enemyCard": "CUTIE-015",
+   "deck": [
+    "CUTIE-015",
+    "CUTIE-015",
+    "CUTIE-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "SOMYES-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "SPL-016",
+    "SPL-016",
+    "SPL-040",
+    "SPL-040",
+    "SPL-040",
+    "TRP-029"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "antidote"
+  },
+  {
+   "id": "st-norman",
+   "enemyName": "NORMAN",
+   "enemyCard": "NORMAN-015",
+   "deck": [
+    "NORMAN-015",
+    "NORMAN-015",
+    "NORMAN-015",
+    "TEE-015",
+    "TEE-015",
+    "TEE-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "PIKACHU-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "SPL-025",
+    "SPL-025",
+    "SPL-039",
+    "SPL-039",
+    "SPL-039",
+    "TRP-028"
+   ],
+   "level": "hard",
+   "pays": true,
+   "item": "comfort"
+  },
+  {
+   "id": "st-point",
+   "enemyName": "POINT",
+   "enemyCard": "POINT-015",
+   "deck": [
+    "POINT-015",
+    "POINT-015",
+    "POINT-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "LUCKY-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-035",
+    "TRP-035",
+    "SPL-043",
+    "SPL-043",
+    "SPL-043",
+    "TRP-032"
+   ],
+   "level": "hard",
+   "pays": true
+  },
+  {
+   "id": "st-final-oufilling",
+   "enemyName": "OUFILLING",
+   "enemyCard": "OUFILLING-015",
+   "deck": [
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "OUFILLING-015",
+    "POINT-015",
+    "POINT-015",
+    "POINT-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "ZEESKY-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "SKYRA-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "CHAEM-015",
+    "FUS-001",
+    "FUS-001",
+    "FUS-001",
+    "SPL-053",
+    "SPL-053",
+    "SPL-053",
+    "SPL-056",
+    "SPL-056",
+    "SPL-056",
+    "SPL-007",
+    "SPL-007",
+    "SPL-007",
+    "TRP-009",
+    "TRP-009",
+    "TRP-053",
+    "TRP-053",
+    "SPL-052",
+    "SPL-052",
+    "TRP-001",
+    "TRP-020",
+    "TRP-020",
+    "SPL-043",
+    "SPL-043",
+    "SPL-043",
+    "TRP-032"
+   ],
+   "level": "hard",
+   "pays": true,
+   "bonusLp": 50,
+   "bonusDraw": 1
+  }
+ ],
+ "chapters": [
+  {
+   "id": "st-c1",
+   "title": "ตอนที่ 1: คนไข้กลางดึก",
+   "nodes": [
+    {
+     "kind": "scene",
+     "img": "op-01",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "บนเนินท้ายเมือง มีบ้านหลังหนึ่งจุดตะเกียงไว้ทั้งคืน"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-02",
+     "lines": [
+      {
+       "who": "SATOSHI",
+       "text": "ผมชื่อ SATOSHI ครับ เป็นหมอ และเป็นคนดูแลคัมภีร์รักษา",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "คัมภีร์นี้รักษาได้เกือบทุกอย่าง แต่ถ้าอ่านกลับหลัง มันก็เอาคืนได้ทุกอย่างเหมือนกัน",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "หน้าที่ของผมคือรักษาคน และไม่ให้ใครอ่านมันแบบนั้น",
+       "portrait": "portrait-satoshi"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-03",
+     "lines": [
+      {
+       "who": "เสียงหลังประตู",
+       "text": "หมอ...ช่วยด้วย ผมหายใจไม่ออก"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "รอเดี๋ยวครับ ผมเปิดให้",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "POINT",
+       "text": "ขอบคุณหมอ ส่วนคัมภีร์ ฉันขอนะ",
+       "portrait": "portrait-point"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "เสียงคนไข้เมื่อครู่เป็นเสียงที่ POINT ปลอมขึ้นมา"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "st-opening-point"
+    },
+    {
+     "kind": "scene",
+     "img": "op-04",
+     "lines": [
+      {
+       "who": "ผู้บรรยาย",
+       "text": "SATOSHI ยื้อคัมภีร์ไว้ได้ แต่ห้าหน้าขาดติดมือคนร้ายไป"
+      },
+      {
+       "who": "BAM",
+       "text": "เสียงดังจนคนทั้งเนินตื่นแล้ว หมออะไรเปิดประตูให้โจร",
+       "portrait": "portrait-bam"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "เขาบอกว่าหายใจไม่ออกนี่ครับ",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "BAM",
+       "text": "แล้วถ้าคืนนี้มีคนมาบอกว่าหายใจไม่ออกอีกล่ะ",
+       "portrait": "portrait-bam"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "ผมก็เปิดครับ",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "BAM",
+       "text": "...งั้นฉันไปด้วย ปล่อยนายไปคนเดียว คัมภีร์คงหมดเล่ม",
+       "portrait": "portrait-bam"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "op-05",
+     "lines": [
+      {
+       "who": "ZEESKY",
+       "text": "เมื่อคืนลมพัดกระดาษเรืองแสงผ่านหน้าฉันไปห้าแผ่น ไปคนละทางเลย",
+       "portrait": "portrait-zeesky"
+      },
+      {
+       "who": "ZEESKY",
+       "text": "แต่คนที่วิ่งหนีไป ตะโกนเรียกชื่อ OUFILLING",
+       "portrait": "portrait-zeesky"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "ห้าหน้า ห้าทาง งั้นเริ่มจากทางที่มีคนป่วยก่อนครับ",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "BAM",
+       "text": "ทางไหนก็มีคนป่วยทั้งนั้นแหละ หมอ",
+       "portrait": "portrait-bam"
+      }
+     ]
+    },
+    {
+     "kind": "hub",
+     "prompt": "จะไปตามหาหน้าไหนก่อนดี?",
+     "targets": [
+      {
+       "id": "lucky",
+       "label": "LUCKY",
+       "map": {
+        "x": 18,
+        "y": 24
+       },
+       "card": "LUCKY-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "lucky-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ที่ท่าเรือนี้ ใครโยนเหรียญแพ้ LUCKY ต้องเลี้ยงข้าวคนทั้งท่า"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "lucky-02",
+         "lines": [
+          {
+           "who": "LUCKY",
+           "text": "กระดาษปลิวมาแปะหน้าฉันเอง แบบนี้เรียกว่าโชค ไม่ใช่ขโมย",
+           "portrait": "portrait-lucky"
+          },
+          {
+           "who": "BAM",
+           "text": "โชคของเธอกำลังจะหมดเดี๋ยวนี้",
+           "portrait": "portrait-bam"
+          }
+         ]
+        }
+       ],
+       "duel": "st-lucky",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "lucky-03",
+         "lines": [
+          {
+           "who": "LUCKY",
+           "text": "โชคหมดพอดีเลย เอาไปเถอะ แต่ใจฉันเต้นแรงมาก เป็นอะไรไหมหมอ",
+           "portrait": "portrait-lucky"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "ปกติดีครับ คุณแค่หิว",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้หน้าชีพจรคืนแล้ว"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "chaem",
+       "label": "CHAEM",
+       "map": {
+        "x": 48,
+        "y": 42
+       },
+       "card": "CHAEM-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "chaem-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ในตลาดกลางคืน ของหายทุกชิ้นจะมาโผล่ที่แผงของ CHAEM ภายในสามวัน"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "chaem-02",
+         "lines": [
+          {
+           "who": "CHAEM",
+           "text": "ของหายาก ราคาพิเศษ ลดให้หมอโดยเฉพาะ",
+           "portrait": "portrait-chaem"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "นั่นของผมเองครับ",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "CHAEM",
+           "text": "งั้นเป็นราคาเจ้าของเดิม แพงขึ้นอีกนิด",
+           "portrait": "portrait-chaem"
+          }
+         ]
+        }
+       ],
+       "duel": "st-chaem",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "chaem-03",
+         "lines": [
+          {
+           "who": "CHAEM",
+           "text": "ขาดทุนย่อยยับ แต่ก็เอาเถอะ หมอเคยรักษาฉันโดยไม่คิดเงิน",
+           "portrait": "portrait-chaem"
+          },
+          {
+           "who": "BAM",
+           "text": "นายไม่เคยคิดเงินใครเลยใช่ไหม",
+           "portrait": "portrait-bam"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "ผมลืมครับ",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้หน้าลมหายใจคืนแล้ว"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "jaojay",
+       "label": "JAOJAY",
+       "map": {
+        "x": 18,
+        "y": 74
+       },
+       "card": "JAOJAY-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "jaojay-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "คืนฝนตก บนหลังคาเมืองมีเสียงฝีเท้าเบากว่าเสียงฝน"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "jaojay-02",
+         "lines": [
+          {
+           "who": "JAOJAY",
+           "text": "ฉันขโมยมาจากโจรอีกที ถือว่าทำความดีครึ่งหนึ่งแล้ว",
+           "portrait": "portrait-jaojay"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "อีกครึ่งคือคืนให้ผมครับ",
+           "portrait": "portrait-satoshi"
+          }
+         ]
+        }
+       ],
+       "duel": "st-jaojay",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "jaojay-03",
+         "lines": [
+          {
+           "who": "JAOJAY",
+           "text": "คืนก็ได้ แล้วแผลที่แขนนี่ นับเป็นความดีอีกครึ่งได้ไหม",
+           "portrait": "portrait-jaojay"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "นับเป็นคนไข้ครับ ยื่นแขนมา",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้หน้าสมานแผลคืนแล้ว"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "cutie",
+       "label": "CUTIE",
+       "map": {
+        "x": 84,
+        "y": 24
+       },
+       "card": "CUTIE-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "cutie-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "หอคอยนี้เคยเป็นสีขาว จนเมื่อวานซืน"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "cutie-02",
+         "lines": [
+          {
+           "who": "CUTIE",
+           "text": "ฉันลองเอาคาถาในหน้านี้ผสมเวทของฉัน สวยมากเลย",
+           "portrait": "portrait-cutie"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "ห้องคุณกลายเป็นสีเขียวทั้งห้องแล้วครับ",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "CUTIE",
+           "text": "ก็บอกว่าสวย",
+           "portrait": "portrait-cutie"
+          }
+         ]
+        }
+       ],
+       "duel": "st-cutie",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "cutie-03",
+         "lines": [
+          {
+           "who": "CUTIE",
+           "text": "คืนให้ก็ได้ แต่ห้องนี้จะเขียวแบบนี้ต่อไปนะ",
+           "portrait": "portrait-cutie"
+          },
+          {
+           "who": "BAM",
+           "text": "ฉันเริ่มคันแล้ว",
+           "portrait": "portrait-bam"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "หน้าถอนพิษ ได้ใช้เลยครับ",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้หน้าถอนพิษคืนแล้ว"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "norman",
+       "label": "NORMAN",
+       "map": {
+        "x": 84,
+        "y": 70
+       },
+       "card": "NORMAN-015",
+       "before": [
+        {
+         "kind": "scene",
+         "img": "norman-01",
+         "lines": [
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ชาวบ้านเล่าว่าหมีในป่าดุร้าย แต่ไม่มีใครเล่าว่าหมีเฝ้าอะไรอยู่"
+          }
+         ]
+        },
+        {
+         "kind": "scene",
+         "img": "norman-02",
+         "lines": [
+          {
+           "who": "NORMAN",
+           "text": "คนเจ็บในป่าหลับได้เพราะหน้านี้ ข้าไม่คืน จนกว่าจะมีคนรักษาเขาแทน",
+           "portrait": "portrait-norman"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "ให้ผมดูแผลเขาก่อนนะครับ",
+           "portrait": "portrait-satoshi"
+          }
+         ]
+        }
+       ],
+       "duel": "st-norman",
+       "after": [
+        {
+         "kind": "scene",
+         "img": "norman-03",
+         "lines": [
+          {
+           "who": "NORMAN",
+           "text": "เขาหลับแล้ว ทั้งที่เจ้าไม่ได้ใช้คัมภีร์",
+           "portrait": "portrait-norman"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "เขาแค่อยากให้มีคนนั่งอยู่ข้างๆ ครับ",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "NORMAN",
+           "text": "เอาหน้านี้ไป ยังมีคนรอเจ้าอยู่",
+           "portrait": "portrait-norman"
+          },
+          {
+           "who": "ผู้บรรยาย",
+           "text": "ได้หน้าปลอบใจคืนแล้ว"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "interludes": [
+      {
+       "at": 1,
+       "scenes": [
+        {
+         "kind": "scene",
+         "img": "road-01",
+         "lines": [
+          {
+           "who": "SATOSHI",
+           "text": "ขอโทษครับ ที่นี่มีผู้ใช้แสงรักษาใช่ไหม? คัมภีร์ของผมถูกฉีก และมีคนกำลังใช้หน้าที่หายไปทำสิ่งเลวร้าย",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "LALAPING",
+           "text": "เข้ามาก่อนสิ! ฉันชื่อ LALAPING แล้วคุณล่ะ?",
+           "portrait": "portrait-lalaping"
+          },
+          {
+           "who": "SATOSHI",
+           "text": "ผมชื่อ SATOSHI ครับ",
+           "portrait": "portrait-satoshi"
+          },
+          {
+           "who": "LALAPING",
+           "text": "ได้ครบห้าหน้าเมื่อไหร่ กลับมานะ ฉันจะช่วยซ่อมให้!",
+           "portrait": "portrait-lalaping"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "at": 3,
+       "scenes": [
+        {
+         "kind": "scene",
+         "img": "road-02",
+         "lines": [
+          {
+           "who": "KK",
+           "text": "หน้าที่ได้คืนเปื่อยหมดแล้ว เอามาแช่น้ำยาของฉันก่อน รับรองไม่ระเบิด",
+           "portrait": "portrait-kk"
+          },
+          {
+           "who": "BAM",
+           "text": "ใครถามเรื่องระเบิด",
+           "portrait": "portrait-bam"
+          },
+          {
+           "who": "KK",
+           "text": "ก็เผื่ออยากรู้",
+           "portrait": "portrait-kk"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st-c2",
+   "title": "ตอนที่ 2: ห้านาที",
+   "nodes": [
+    {
+     "kind": "scene",
+     "img": "c2-01",
+     "lines": [
+      {
+       "who": "LALAPING",
+       "text": "ซ่อมได้ห้าหน้า แต่มีรอยคัดลอกอยู่ มีคนจดมันไว้แล้ว",
+       "portrait": "portrait-lalaping"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-02",
+     "lines": [
+      {
+       "who": "SATOSHI",
+       "text": "ชาวบ้านเริ่มอ่อนแรงกันทั้งเมือง เขากำลังอ่านกลับหลัง",
+       "portrait": "portrait-satoshi"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-03",
+     "lines": [
+      {
+       "who": "POINT",
+       "text": "ฉันแค่รับจ้าง แต่ไม่รู้ว่าเขาจะเอาไปทำแบบนี้",
+       "portrait": "portrait-point"
+      },
+      {
+       "who": "BAM",
+       "text": "รู้ตอนนี้แล้ว จะหลบหรือจะช่วย",
+       "portrait": "portrait-bam"
+      },
+      {
+       "who": "POINT",
+       "text": "ถ้าพวกนายแพ้ฉันได้ ไปหาเขาก็มีแต่ตาย ขอลองก่อน",
+       "portrait": "portrait-point"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "st-point"
+    },
+    {
+     "kind": "scene",
+     "img": "c2-04",
+     "lines": [
+      {
+       "who": "POINT",
+       "text": "ใต้สุสานเก่า เขาไม่ได้นอนมาหลายคืนแล้ว เสียงเขาเหมือนคนไข้จริงๆ",
+       "portrait": "portrait-point"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "ครับ ผมก็คิดแบบนั้น",
+       "portrait": "portrait-satoshi"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-05",
+     "lines": [
+      {
+       "who": "OUFILLING",
+       "text": "หมอทุกคนบอกว่าโรคของฉันรักษาไม่ได้ ฉันเลยต้องยืมแรงคนอื่นมาอยู่ต่อ",
+       "portrait": "portrait-oufilling"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "ผมยังไม่ได้บอกครับ คุณไม่เคยมาหาผม",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "OUFILLING",
+       "text": "สายไปแล้ว!",
+       "portrait": "portrait-oufilling"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-06",
+     "lines": [
+      {
+       "who": "BAM",
+       "text": "นายรักษา ฉันกันดาบให้ เลิกเถียงกันแค่ห้านาที",
+       "portrait": "portrait-bam"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "ครับ ห้านาที",
+       "portrait": "portrait-satoshi"
+      }
+     ]
+    },
+    {
+     "kind": "duel",
+     "duel": "st-final-oufilling"
+    },
+    {
+     "kind": "scene",
+     "img": "c2-07",
+     "lines": [
+      {
+       "who": "SATOSHI",
+       "text": "แพ้หรือชนะ คุณก็ยังเป็นคนไข้ นั่งลงครับ ขอผมจับชีพจร",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "OUFILLING",
+       "text": "...ทำไมถึงยังช่วย",
+       "portrait": "portrait-oufilling"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "คุณหายใจไม่ออกจริงๆ นี่ครับ",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "เส้นแสงทุกเส้นค่อยๆ ไหลกลับไปหาเจ้าของ"
+      }
+     ]
+    },
+    {
+     "kind": "scene",
+     "img": "c2-08",
+     "lines": [
+      {
+       "who": "BAM",
+       "text": "ครบห้านาทีแล้วนะ หมอซื่อบื้อ",
+       "portrait": "portrait-bam"
+      },
+      {
+       "who": "SATOSHI",
+       "text": "งั้นพรุ่งนี้ขออีกห้านาทีครับ",
+       "portrait": "portrait-satoshi"
+      },
+      {
+       "who": "ผู้บรรยาย",
+       "text": "ตะเกียงบนเนินยังจุดทั้งคืนเหมือนเดิม แต่คราวนี้มีคนช่วยเฝ้าประตู"
+      }
+     ]
+    },
+    {
+     "kind": "end",
+     "text": "จบเรื่องราวของ SATOSHI: คัมภีร์ที่หายไป"
+    }
+   ]
+  }
+ ]
+}

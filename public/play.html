@@ -2066,7 +2066,7 @@ function lobbyConcept(msg,ad){document.body.classList.remove('ingame');$('#md').
  ${ME.ok?`<div class="row c-idf"><p>แมตช์ PvP ${esc(ME.matches)} · อีก ${esc(ME.matchesToVrcoin)} แมตช์ได้ Coin โบนัส</p></div>`:'<p>เล่นกับบอทได้ตามปกติ</p>'}</section>
  <section class="cp c-nw" aria-label="ประกาศและกิจกรรม"><h4><i class="vi vi-news"></i> Events &amp; News</h4>${EVC()}<button type="button" class="cg c-evall">🎁 กิจกรรมทั้งหมด ›</button></section>
  <section class="cp c-dk" data-go="deck" role="button" tabindex="0" aria-label="เด็คที่ใช้งาน แตะเพื่อจัดเด็ค"><div class="row"><h4><i class="vi vi-deck"></i> เด็คที่ใช้งาน</h4><span class="c-dkgo">จัดเด็ค ›</span></div>${deckPreview(ad)}</section>
- <section class="cp c-st" data-story aria-label="Story Mode"><div class="c-stx"><h4><i class="vi vi-news"></i> Story Mode</h4><p>Follow You · LALAPING · ผจญภัยตามเนื้อเรื่อง ดวลเก็บไอเท็ม ชนะรับ Point</p><button class="cg" data-story>เข้าสู่ Story ›</button> <button class="cg" data-adv>🗺 Adventure ›</button></div></section>
+ <section class="cp c-st" data-story aria-label="Story Mode"><div class="c-stx"><h4><i class="vi vi-news"></i> Story Mode</h4><p>Follow You · LALAPING · SATOSHI · ผจญภัยตามเนื้อเรื่อง ดวลเก็บไอเท็ม ชนะรับ Point</p><button class="cg" data-story>เข้าสู่ Story ›</button> <button class="cg" data-adv>🗺 Adventure ›</button></div></section>
  <section class="cp c-ms" aria-label="สุ่มการ์ด"><div class="row"><h4><i class="vi vi-gem"></i> สุ่มการ์ด</h4><span><button class="cg" data-go="draw">สุ่มเลย ›</button></span></div><div class="c-fc">${featCards().map(x=>`<figure><img src="${esc(x.img)}" alt="${esc(x.name)}"><figcaption>${x.t==='rare'?'💎 หายาก':'🗺️ กระดาน'}</figcaption></figure>`).join('')}</div></section>
  <button class="c-play" id="lb" aria-label="Play Battle เลือกโหมด"></button>${botLvHtml('c-blv')}
  <div class="c-fb">${FB()}</div></div>`;
@@ -3490,8 +3490,8 @@ function stLeave(){clearInterval(poll);clearRoom();ON=null;G=null;snap=null;clos
 function stDaily(d){return d?'Point จากสตอรี่วันนี้ '+d.used+'/'+d.cap:''}
 
 /* ---- Modern Fantasy RPG shell (owner-approved mockup): entry -> adventure hub (world map) -> quest detail -> battle briefing -> deck preparation -> confirm -> duel ---- */
-const STM_POS={bobo:[24,48],guideten:[49,27],lalaping:[67,54],asuna:[82,35],pk:[55,76]},STM_ML={guideten:[24,26],lalaping:[52,42],asuna:[86,51],bobo:[21,66],pk:[75,72],thomas:[15,38],smile:[84,34],taimam:[23,63],skymoon:[82,62],wendywendie:[51,64]},STM_MP={guideten:[41,30],asuna:[71,40],bobo:[32,53],lalaping:[64,69],pk:[34,70],thomas:[24,24],smile:[78,27],taimam:[26,51],skymoon:[77,52],wendywendie:[50,67]};   /* client-side layout of the 5 quest markers (not story data) */
-const STM_HERO={'follow-you':'hub-04'};const STM_EB={'follow-you':'THE FIRST CHRONICLE',lalaping:'THE SECOND CHRONICLE'};
+const STM_POS={bobo:[24,48],guideten:[49,27],lalaping:[67,54],asuna:[82,35],pk:[55,76]},STM_ML={guideten:[24,26],lalaping:[52,42],asuna:[86,51],bobo:[21,66],pk:[75,72],thomas:[15,38],smile:[84,34],taimam:[23,63],skymoon:[82,62],wendywendie:[51,64],lucky:[19,37],chaem:[49,42],jaojay:[17,68],cutie:[84,28],norman:[82,64]},STM_MP={guideten:[41,30],asuna:[71,40],bobo:[32,53],lalaping:[64,69],pk:[34,70],thomas:[24,24],smile:[78,27],taimam:[26,51],skymoon:[77,52],wendywendie:[50,67],lucky:[25,24],chaem:[50,42],jaojay:[25,62],cutie:[77,24],norman:[76,64]};   /* client-side layout of the 5 quest markers (not story data) */
+const STM_HERO={'follow-you':'hub-04'};const STM_EB={'follow-you':'THE FIRST CHRONICLE',lalaping:'THE SECOND CHRONICLE',satoshi:'THE THIRD CHRONICLE'};
 const stPt=()=>(ST_LVINFO[STV&&STV.level]||ST_LVINFO.normal).pt;   /* real Point per win of the chosen level */
 const stLv={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
 const ST_LVINFO={easy:{pt:10,r:'การ์ดพื้นฐาน (Common–Uncommon)'},normal:{pt:20,r:'การ์ด Rare'},hard:{pt:35,r:'Rare · มีโอกาส Epic/Legendary'}};

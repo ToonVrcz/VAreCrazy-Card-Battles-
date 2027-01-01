@@ -11,7 +11,7 @@ let bad = 0; const ok = (n, p, i = '') => { if (!p) bad++; console.log((p ? 'PAS
     const p = await c.newPage(); p.on('pageerror', e => errs.push(nm + ' ' + e.message)); p.on('response', r => { if (r.status() >= 400 && /assets\/story\/lalaping/.test(r.url()) && !/reward-chest/.test(r.url())) miss.push(r.url()); });
     p.on('response', async r => { if (r.status() >= 400 && /api/.test(r.url())) console.log('API', r.status(), r.request().method(), r.url().replace(BASE, ''), (await r.text().catch(() => '')).slice(0, 200)); }); p.on('requestfailed', r => console.log('REQFAIL', r.url())); const shot = async n => { await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}/${nm}-${n}.png` }); };
     await p.goto(BASE + '/play?story=1'); await p.waitForFunction(() => typeof storyHome === 'function' && ME.ok, null, { timeout: 60000 }); await p.waitForTimeout(1200);
-    await p.evaluate(() => storyHome()); await p.waitForSelector('#stv .stm-hero'); ok(nm + ': two stories on the select page', await p.locator('#stv .stm-hero').count() === 2); await shot('home1');
+    await p.evaluate(() => storyHome()); await p.waitForSelector('#stv .stm-hero'); ok(nm + ': three stories on the select page', await p.locator('#stv .stm-hero').count() === 3); await shot('home1');
     await p.locator('#stv .stm-hero').nth(1).scrollIntoViewIfNeeded(); await p.evaluate(() => document.querySelectorAll('#stv .stm-hero')[1].scrollIntoView()); await shot('home2');
     await p.locator('#stv .stm-hero').nth(1).locator('.stm-pri', { hasText: 'START' }).click(); await p.waitForSelector('#stv.scene'); await shot('scene');
     for (let i = 0; i < 40 && await p.locator('#stv.scene').count(); i++) { await p.evaluate(() => stTap()); await p.waitForTimeout(20); }

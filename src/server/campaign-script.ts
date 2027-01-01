@@ -7,8 +7,9 @@ export type * from '../engine/story-types.ts';
 /** All scripts by story id (filled from db/story/*.json). */
 import followYou from '../../db/story/follow-you.json';
 import lalaping from '../../db/story/lalaping.json';
+import satoshi from '../../db/story/satoshi.json';
 import adventure from '../../db/story/adventure.json';
-export const SCRIPTS: Record<string, Script> = { 'follow-you': followYou as unknown as Script, 'lalaping': lalaping as unknown as Script, 'adventure': adventure as unknown as Script };
+export const SCRIPTS: Record<string, Script> = { 'follow-you': followYou as unknown as Script, 'lalaping': lalaping as unknown as Script, 'satoshi': satoshi as unknown as Script, 'adventure': adventure as unknown as Script };
 export const getScript = (id: string): Script | null => SCRIPTS[id] ?? null;
 export const listScripts = (): Script[] => Object.values(SCRIPTS);
 

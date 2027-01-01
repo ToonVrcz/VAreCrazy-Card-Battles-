@@ -57,6 +57,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-01, SATOSHI story ready on `feat/story-satoshi`, NOT deployed)
+Third story, details in `docs/story/satoshi.md`. Deploy = edge `api` + web, no migration. Preview branch `preview/story-satoshi` adds a browser-only shim: NEVER merge it. Next: SATOSHI 40-card pack (team `pack-satoshi`).
+
 ## Status (2027-01-01, LALAPING pack part 2 DEPLOYED: web + migration 112, edge `api` v109 unchanged)
 Next new migration = 113. The last 11 cards are released (pack = 40). Migration 112 applied (history rows 110-112 added). Card art: the 11 new + CRYSTAL-WARDEN, LANTERN-CHILD, CHOIR-SISTER are full size; the other 24 became full size on 2027-01-01 (DEPLOYED, web only). When the Figma MCP limit is used up: open the file in Claude in Chrome on the streaming PC (signed in), File > Save local copy; the .fig is a zip whose `images/` holds every original; resize there with PowerShell and bring the files back with Desktop Commander. Web rollback: `dpl_25DjfUvFQykALxUZpumzJ7mbjJzM`; down migration 112 removes the cards. DB backup before deploy: JSON export sent to the owner in chat; `D:\VAreCrazy_Backup` automatic backup is NOT set up yet (owner must run setup.bat).
 

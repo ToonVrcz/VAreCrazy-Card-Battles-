@@ -51,7 +51,7 @@ describe('story API', () => {
 
 describe('LALAPING story over the API', () => {
   it('is listed after Follow You, opens, and its fixed opening duel starts', async () => {
-    const w = await world(true), l = await w.call('GET', '/api/play/story', { key: w.key }); expect(l.data.stories.map((x: any) => x.id)).toEqual(['follow-you', 'lalaping']);
+    const w = await world(true), l = await w.call('GET', '/api/play/story', { key: w.key }); expect(l.data.stories.map((x: any) => x.id)).toEqual(['follow-you', 'lalaping', 'satoshi']);
     const g = await w.call('GET', '/api/play/story/lalaping', { key: w.key }); expect(g.status).toBe(200); expect(g.data.script.chapters[0].nodes.some((n: any) => n.interludes?.length === 2)).toBe(true);
     const q = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-thomas', deck } }); expect(q.status, JSON.stringify(q.data)).toBe(201);
     const d = await w.call('POST', '/api/play/story/lalaping/duel', { key: w.key, body: { duel: 'lp-opening-feaw' } }); expect(d.status, JSON.stringify(d.data)).toBe(201);
@@ -61,7 +61,7 @@ describe('LALAPING story over the API', () => {
 });
 
 describe('fixed opening decks', () => {
-  it.each([['follow-you', 'opening-godwa'], ['lalaping', 'lp-opening-feaw']])('%s deals exactly the author\'s deck to a new player', async (story, duel) => {
+  it.each([['follow-you', 'opening-godwa'], ['lalaping', 'lp-opening-feaw'], ['satoshi', 'st-opening-point']])('%s deals exactly the author\'s deck to a new player', async (story, duel) => {
     const w = await world(true), want = [...JSON.parse(readFileSync(`db/story/${story}.json`, 'utf8')).duels.find((d: any) => d.id === duel).playerDeck].sort();
     const d = await w.call('POST', `/api/play/story/${story}/duel`, { key: w.key, body: { duel } }); expect(d.status, JSON.stringify(d.data)).toBe(201);
     const p = (await w.db.query<any>(`SELECT state FROM play_rooms WHERE code=$1`, [d.data.code])).rows[0].state.players[0];
