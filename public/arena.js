@@ -272,6 +272,8 @@ function hud(){
  const b=el.querySelector('#ultb');if(b)b.onclick=()=>{if(!ready||!my){toast(ready?'ท่าไม้ตายพร้อมแล้ว กดใช้ได้ในเทิร์นของคุณ':`ท่าไม้ตายต้องมี 5 แต้ม ตอนนี้ ${p.points} · โจมตี +1 · ตัวละครเราตาย +2`);return}if(ON){if(!ON.busy){tipOff();b.disabled=true;sendAct({t:'ult'})}}else{tipOff();go({t:'ult'})}};
  if(ready&&my)tip('vcz_ult_tip2','<b>⚡ ท่าไม้ตายพร้อมแล้ว!</b><br>กดปุ่มที่คู่หูได้เลย ใช้ได้เกมละ 1 ครั้ง',9000);else if(b&&my)tip('vcz_ult_tip1','<b>⚡ ท่าไม้ตายคู่หู</b><br>ครบ 5 แต้มแล้วกดปุ่มนี้',7000)}
 const _r=render;render=function(){const x=_r.apply(this,arguments);try{foeHud();hud();if(G&&G.winner===null)ended='';if(ON&&ON.arena&&G&&G.winner!==null)end()}catch(e){console.error(e)}return x};
+/* a game resumed after a reload was drawn before this file arrived: put the partners on it now */
+if(typeof G!=='undefined'&&G&&document.body.classList.contains('ingame'))try{foeHud();hud()}catch(e){console.error(e)}
 
 /* collection: mark what cannot be used in this mode */
 const _c=collection;collection=function(){const x=_c.apply(this,arguments);try{if(locked())document.querySelectorAll('#md .cgrid [data-cd]').forEach(e=>{if(!usable(card(e.dataset.cd))&&!e.querySelector('.arlk')){e.classList.add('arx');const s=document.createElement('em');s.className='arlk';s.textContent='ใช้ได้ในสมรภูมิ';e.appendChild(s)}})}catch(e){}return x};
