@@ -19,7 +19,9 @@ const PORT = +(process.env.PORT || 8864);
     const c = await p.evaluate(() => { const x = document.getElementById('clash'); if (!x) return null; return { dmg: x.querySelector('.cdm')?.textContent, imgs: x.querySelectorAll('img').length, pe: getComputedStyle(x).pointerEvents, w: Math.round(x.querySelector('img').getBoundingClientRect().width) }; });
     ok('a hit shows the clash scene with both cards and the damage', !!c && c.dmg === '-17' && c.imgs === 2, JSON.stringify(c));
     ok('the clash cards are big and the scene never blocks taps', !!c && c.w >= 110 && c.pe === 'none', c && c.w);
-    await p.waitForTimeout(1500); ok('the clash scene leaves by itself', await p.evaluate(() => !document.getElementById('clash')));
+    await p.waitForTimeout(1450); /* owner 2027-01-02: it was too fast to follow */
+    ok('the scene stays long enough to read (still up at 1.8 s)', await p.evaluate(() => { const x = document.getElementById('clash'); return !!x && +getComputedStyle(x).opacity > 0.9; }));
+    await p.waitForTimeout(1200); ok('the clash scene leaves by itself', await p.evaluate(() => !document.getElementById('clash')));
 
     await push({ t: 'turn_start', p: 0 }); await p.waitForTimeout(150);
     ok('my turn shows a banner', await p.evaluate(() => document.getElementById('tbn')?.textContent === 'เทิร์นของคุณ'));

@@ -1141,12 +1141,12 @@ body.ingame[data-lrn]:not([data-lrn="5"]) #ac .gb:has(.ic-evo),body.ingame[data-
 .psh .pshp .pp-r{background-image:linear-gradient(0deg,#0a0e1cee,#0a0e1c00 60%),url(/assets/lobby/char/full-toon.webp);background-position:center,center top}}
 
 /* clash scene, turn banner, fan, float, thin borders (owner 2027-01-01) */
-#clash{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:4vw;background:radial-gradient(circle,#0009,#0000 68%);animation:clo .25s .9s forwards}
+#clash{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:4vw;background:radial-gradient(circle,#0009,#0000 68%);animation:clo .35s 2.05s forwards}
 #clash .ca,#clash .cb{width:min(36vw,34vh,260px);aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:1px solid #ffe9a0;box-shadow:0 10px 30px #000c,0 0 24px #ffd54a88}
 #clash .cpl{display:flex;align-items:center;justify-content:center;font-size:64px;background:#1b0b2e}
-#clash.full .ca{animation:cla .3s cubic-bezier(.5,0,.9,.5) backwards}#clash.full .cb{animation:clb .3s cubic-bezier(.5,0,.9,.5) backwards,clh .35s .26s}
-#clash .cfl{position:absolute;left:50%;top:50%;width:40vmin;height:40vmin;margin:-20vmin;border-radius:50%;background:radial-gradient(circle,#fff,#ffd54a 35%,#ff5a2a00 70%);opacity:0}#clash.full .cfl{animation:clf .45s .24s ease-out}
-#clash .cdm{position:absolute;left:50%;top:50%;translate:-50% -50%;font:900 min(22vw,110px)/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:3px #b00020;paint-order:stroke fill;text-shadow:0 6px 18px #000}#clash.full .cdm{animation:cld .35s .26s cubic-bezier(.2,.9,.3,1.5) backwards}
+#clash.full .ca{animation:cla .5s cubic-bezier(.5,0,.9,.5) backwards}#clash.full .cb{animation:clb .5s cubic-bezier(.5,0,.9,.5) backwards,clh .6s .45s}
+#clash .cfl{position:absolute;left:50%;top:50%;width:40vmin;height:40vmin;margin:-20vmin;border-radius:50%;background:radial-gradient(circle,#fff,#ffd54a 35%,#ff5a2a00 70%);opacity:0}#clash.full .cfl{animation:clf .7s .43s ease-out}
+#clash .cdm{position:absolute;left:50%;top:50%;translate:-50% -50%;font:900 min(22vw,110px)/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:3px #b00020;paint-order:stroke fill;text-shadow:0 6px 18px #000}#clash.full .cdm{animation:cld .5s .48s cubic-bezier(.2,.9,.3,1.5) backwards}
 @keyframes cla{from{transform:translateX(-60vw) rotate(-14deg)}}@keyframes clb{from{transform:translateX(60vw) rotate(14deg)}}@keyframes clh{30%{filter:brightness(2.4) saturate(.4);transform:translateX(12px) rotate(5deg)}}
 @keyframes clf{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(2.2)}}@keyframes cld{from{opacity:0;transform:scale(2.6)}}@keyframes clo{to{opacity:0}}
 #app.quake{animation:qk .4s}@keyframes qk{15%{translate:-9px 5px}30%{translate:8px -6px}45%{translate:-6px -3px}60%{translate:5px 3px}80%{translate:-2px 1px}}   /* translate, not transform: landscape scales #app with transform */
@@ -1552,8 +1552,8 @@ function clash(e){const a=cardNamed(e.card),b=e.to?cardNamed(e.to):null,lv=animL
  const add=(tag,cls,text)=>{const x=document.createElement(tag);x.className=cls;if(text!==undefined)x.textContent=text;d.appendChild(x);return x},
   pic=(c,cls)=>{const u=c&&BY[c.id]&&BY[c.id].img;if(u){const m=add('img',cls);m.alt='';m.src=u}else add('span',cls+' cpl',c?'🃏':'👤')};
  pic(a,'ca');pic(b,'cb');add('i','cfl');add('b','cdm','-'+Math.max(0,+e.v||0));document.body.appendChild(d);
- if(lv==='full'){const ap=document.getElementById('app');setTimeout(()=>{ap.classList.remove('quake');void ap.offsetWidth;ap.classList.add('quake');setTimeout(()=>ap.classList.remove('quake'),420)},230)}
- CLT=setTimeout(()=>d.remove(),1150)}
+ if(lv==='full'){const ap=document.getElementById('app');setTimeout(()=>{ap.classList.remove('quake');void ap.offsetWidth;ap.classList.add('quake');setTimeout(()=>ap.classList.remove('quake'),420)},450)}
+ CLT=setTimeout(()=>d.remove(),2400)}
 function banner(txt,cls){if(animLevel()==='off')return;document.getElementById('tbn')?.remove();clearTimeout(BNT);const d=document.createElement('div');d.id='tbn';d.className=cls;d.textContent=txt;document.body.appendChild(d);BNT=setTimeout(()=>d.remove(),850)}
 /* fanned hand + floating art: set on every draw of the board; the float keeps its place in the cycle across redraws */
 function fanHand(){document.documentElement.style.setProperty('--bob',-(Date.now()%3600)+'ms');const h=[...document.querySelectorAll('#app .hand .c')],m=(h.length-1)/2;h.forEach((c,i)=>{const k=m?(i-m)/m:0;c.style.setProperty('--fr',(k*Math.min(9,2.2*m)).toFixed(2)+'deg');c.style.setProperty('--fy',(k*k*Math.min(10,2.5*m)).toFixed(1)+'px')})}
@@ -2842,7 +2842,8 @@ setInterval(()=>{try{if(typeof G!=='undefined'&&G&&!(typeof ON!=='undefined'&&ON
 let _pwd=0;setInterval(()=>{try{const stuck=typeof G!=='undefined'&&G&&G.winner===null&&G.pending&&G.pending.responder===0&&!busy&&!(typeof ON!=='undefined'&&ON&&ON.spec)&&!$('#md').className&&!$('#md .resp');_pwd=stuck?_pwd+1:0;if(_pwd>=2){_pwd=0;render()}}catch(e){_pwd=0}},1000);
 async function drive(){if(driving)return;driving=true;busy=true;try{render()}catch(e){}let n=0;try{
  while(G.winner===null&&n++<80){const human=G.pending?G.pending.responder===0:G.active===0;if(human)break;if(G.pending)await sleep(250);else{await sleep(650);await NC.idle(1500)}
-  try{G=E.act(G,(SIMPASS||(typeof TUT!=='undefined'&&TUT.passive&&TUT.passive()))?{t:G.pending?'pass':'next'}:E.botPick(G,document.body.classList.contains('tutor')?'normal':GLV))}catch(e){try{G=E.act(G,{t:G.pending?'pass':'next'})}catch(e2){break}}try{render()}catch(e){}}
+  try{G=E.act(G,(SIMPASS||(typeof TUT!=='undefined'&&TUT.passive&&TUT.passive()))?{t:G.pending?'pass':'next'}:E.botPick(G,document.body.classList.contains('tutor')?'normal':GLV))}catch(e){try{G=E.act(G,{t:G.pending?'pass':'next'})}catch(e2){break}}try{render()}catch(e){}
+  while(document.getElementById('clash'))await sleep(150)}   /* one attack scene at a time: the bot waits for it */
  }finally{driving=false;busy=false;try{render()}catch(e){}}}
 /* ===== Interactive tutorial: a scripted real game vs the bot. One thing is lit at a time, a popup explains it, and every other tap is blocked until the step is done. "ข้ามการสอน" is always there. ===== */
 /* Tutorial progress per chapter (beginner UX): chapters finished by this browser; basics = chapters 1-4 (indexes 0-3). */
