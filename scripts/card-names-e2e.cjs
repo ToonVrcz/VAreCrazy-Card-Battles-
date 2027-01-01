@@ -22,13 +22,13 @@ const PORT = process.env.PORT || 8833, BASE = `http://127.0.0.1:${PORT}`;
         const c = String(d.id).startsWith('FUSR') ? { ...d, hp: 169, atk: 51, def: 18 } : d, fr = frameOf(d);
         VCZ.ref.frame = fr; box.innerHTML = VCZ.svg(view(c, { frame: fr }), {});
         const t = [...box.querySelectorAll('text')].map(e => ({ s: e.textContent, y: +e.getAttribute('y'), b: e.getBBox() }));
-        const top = t.find(x => x.y < 180), label = t.find(x => x.y >= 1200 && x.y <= 1340);
+        const top = [...box.querySelectorAll('textPath')].map(x => x.getComputedTextLength()), label = t.find(x => x.y >= 1200 && x.y <= 1340);
         const why = [];
-        if (top && top.b.width > 700) why.push('top ' + Math.round(top.b.width));
-        if (label && label.b.width > 700) why.push('label ' + Math.round(label.b.width));
-        if (d.type === 'character' && t.filter(x => x.y === 1385).length !== 2) why.push('no HP/ATK');
+        if (top.some(w => w > 575)) why.push('name leaves the ribbon ' + top.map(Math.round));
+        if (label && label.b.width > 760) why.push('label ' + Math.round(label.b.width));
+        if (d.type === 'character' && t.filter(x => x.y === 1382).length !== 3) why.push('no HP/DEF/ATK');
         // the standard frame has the two stat plates at the bottom: no name may be written across them
-        if (/frame\/frame\.webp/.test(fr) && label && label.y > 1280) why.push('name across the stat plates');
+        if (/v3\/(base|lv\d+)\.webp/.test(fr) && label && label.y > 1280) why.push('name across the stat plates');
         if (why.length) bad.push(d.id + ' ' + d.name + ': ' + why.join(', '));
       }
       box.remove();
