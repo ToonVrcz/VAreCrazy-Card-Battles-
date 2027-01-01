@@ -1,9 +1,9 @@
-{"mine":["SATOSHI",["BAM","THAI32","SKYRA","PIKACHU"],"SPL-029",44],
-"opening":["POINT",["OUFILLING","CHAEM","SOMYES","TEE"],"TRP-035",43],
-"lucky":["LUCKY",["THOMAS","PIKACHU","SOMYES","OUFILLING"],"TRP-018",37],
-"chaem":["CHAEM",["OUFILLING","PIKACHU","SKYRA","SOMYES"],"SPL-015",43],
-"jaojay":["JAOJAY",["BAMMIE","PIKACHU","OUFILLING","SOMYES"],"TRP-015",37],
-"cutie":["CUTIE",["OUFILLING","SKYRA","PIKACHU","SOMYES"],"SPL-016",40],
-"norman":["NORMAN",["TEE","OUFILLING","PIKACHU","SKYRA"],"SPL-025",39],
-"point":["POINT",["ZEESKY","LUCKY","SKYRA","CHAEM"],"TRP-035",43],
-"oufilling":["OUFILLING",["POINT","ZEESKY","SKYRA","CHAEM"],"TRP-020",43]}
+{"mine":["SATOSHI", ["BAM", "THOMAS", "LALAPING", "BACKJI"], ["SPL-029", "SPL-013", "SPL-034"], 44],
+"opening":["POINT", ["OUFILLING", "1GOKU", "SKYRA", "ASUNA"], ["TRP-035", "TRP-020", "SPL-011"], 43],
+"lucky":["LUCKY", ["THOMAS", "I-M-GRAPE", "LORDNAM", "ZEESKY"], ["TRP-018", "SPL-034", "SPL-019"], 37],
+"chaem":["CHAEM", ["OUFILLING", "PK", "LALAPING", "1GOKU"], ["SPL-015", "TRP-020", "SPL-027"], 43],
+"jaojay":["JAOJAY", ["BAMMIE", "GOD-WA", "BADGUY", "ASUNA"], ["TRP-015", "TRP-013", "TRP-014"], 37],
+"cutie":["CUTIE", ["OUFILLING", "TAN", "SOMYES", "MON"], ["SPL-016", "TRP-020", "TRP-022"], 40],
+"norman":["NORMAN", ["TEE", "LEGO", "BADGUY", "MIKI"], ["SPL-025", "SPL-032", "TRP-061"], 39],
+"point":["POINT", ["OUFILLING", "1GOKU", "SKYRA", "ASUNA"], ["TRP-035", "TRP-020", "SPL-011"], 43],
+"oufilling":["OUFILLING", ["POINT", "CHAEM", "ASUNA", "LEON-S-KENNEDY"], ["TRP-020", "TRP-035", "SPL-015"], 43]}

@@ -52,17 +52,21 @@ ch2 = [
  sc('c2-07', (S, 'แพ้หรือชนะ คุณก็ยังเป็นคนไข้ นั่งลงครับ ขอผมจับชีพจร'), (O, '...ทำไมถึงยังช่วย'), (S, 'คุณหายใจไม่ออกจริงๆ นี่ครับ'), (N, 'เส้นแสงทุกเส้นค่อยๆ ไหลกลับไปหาเจ้าของ')),
  sc('c2-08', (B, 'ครบห้านาทีแล้วนะ หมอซื่อบื้อ'), (S, 'งั้นพรุ่งนี้ขออีกห้านาทีครับ'), (N, 'ตะเกียงบนเนินยังจุดทั้งคืนเหมือนเดิม แต่คราวนี้มีคนช่วยเฝ้าประตู')),
  {'kind': 'end', 'text': 'จบเรื่องราวของ SATOSHI: คัมภีร์ที่หายไป'}]
-# Decks tuned with simulated duels: lead, allies, Signature card, element board spell (trap = n-11), extra board or None.
-TUNED = json.load(open('scripts/satoshi-decks.json'))
-CORE = {'FUS-001': 3, 'SPL-053': 3, 'SPL-056': 3, 'SPL-007': 3, 'TRP-009': 2, 'TRP-053': 2, 'SPL-052': 2, 'TRP-001': 1}
+# Enemy decks follow docs/story/DECK-BUILDING-RULES.md (owner 2027-01-01: cards must belong to the character): the owner card, 4 allies that share a Fusion,
+# a Story combo or a team with it, its own Signature x2 + 1-3 ally Signatures, its element board (trap = n-11), Evolution when it has a Lv.40 form, then common fillers.
+TUNED = json.load(open('scripts/satoshi-decks.json')); EVO = {'norman': ['NORMAN-040'] * 3}
+FILL = ['SPL-053', 'SPL-056', 'SPL-007', 'TRP-009', 'TRP-053', 'SPL-052', 'SPL-053', 'SPL-056', 'SPL-007', 'TRP-009', 'SPL-053', 'SPL-056', 'SPL-007', 'TRP-053', 'SPL-052', 'TRP-001']
+LP = {'lucky': 20, 'chaem': 60, 'norman': 70, 'jaojay': 10, 'cutie': 10}   # the themed decks are weaker than the old ones: bonus LP keeps the difficulty
 def tuned(k):
-    lead, ally, sig, b = TUNED[k]; n = {**{c + '-015': 3 for c in [lead, *ally]}, **CORE, sig: 2, f'SPL-0{b}': 3, f'TRP-0{b - 11}': 1}
+    lead, ally, sigs, b = TUNED[k]; n = {**{c + '-015': 3 for c in [lead, *ally]}, 'FUS-001': 3, **({'EVO-001': 3} if k in EVO else {}), **{s: 1 for s in sigs}, sigs[0]: 2, f'SPL-0{b}': 3, f'TRP-0{b - 11}': 1}
+    for c in FILL:
+        if sum(n.values()) < 40: n[c] = n.get(c, 0) + 1
     d = [c for c, q in n.items() for _ in range(q)]; assert len(d) == 40, (k, len(d)); return d
-def duel(id, name, tune, item=None, **k): return {'id': id, 'enemyName': name, 'enemyCard': name + '-015', 'deck': tuned(tune), 'level': 'hard', 'pays': True, **({'item': item} if item else {}), **k}
+def duel(id, name, tune, item=None, **k): return {'id': id, 'enemyName': name, 'enemyCard': name + '-015', 'deck': tuned(tune), **({'evo': EVO[tune]} if tune in EVO else {}), 'level': 'hard', 'pays': True, **({'item': item} if item else {}), **({'bonusLp': LP[tune]} if tune in LP else {}), **k}
 mine = tuned('mine')
 duels = [{**duel('st-opening-point', P, 'opening'), 'level': 'easy', 'pays': False, 'playerDeck': mine}] \
       + [duel('st-' + t['id'], t['label'], t['id'], i) for t, (i, _) in zip(targets, ITEMS)] \
-      + [duel('st-point', P, 'point'), duel('st-final-oufilling', O, 'oufilling', bonusLp=50, bonusDraw=1)]
+      + [duel('st-point', P, 'point'), duel('st-final-oufilling', O, 'oufilling', bonusLp=70, bonusDraw=1)]
 out = {'id': 'satoshi', 'title': 'SATOSHI', 'subtitle': 'คัมภีร์ที่หายไป', 'cover': 'cover-square', 'items': [{'id': i, 'name': n} for i, n in ITEMS], 'duels': duels,
        'chapters': [{'id': 'st-c1', 'title': 'ตอนที่ 1: คนไข้กลางดึก', 'nodes': ch1}, {'id': 'st-c2', 'title': 'ตอนที่ 2: ห้านาที', 'nodes': ch2}]}
 json.dump(out, open('db/story/satoshi.json', 'w'), ensure_ascii=False, indent=1); open('db/story/satoshi.json', 'a').write('\n')
