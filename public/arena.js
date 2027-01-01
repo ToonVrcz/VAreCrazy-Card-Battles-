@@ -48,7 +48,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* New accounts (no free base cards) live in the arena until they pass the training or say they are ready. */
 let flag=false;
-const locked=()=>flag&&ME.ok&&ME.freeBase===false&&!ME.warReady;
+const locked=()=>false; /* PREVIEW ONLY: every mode open so the owner can reach the story */
 /* the guide's card texts for an account that owns only what it farmed */
 const words=()=>{if(ME.ok&&ME.freeBase===false){GSTEPS[1][1]='เด็คหลัก 40 ใบ ต้องมีตัวละคร Lv.15 อย่างน้อย 3 ใบ ใส่ได้เฉพาะการ์ดที่คุณมี หาเพิ่มจากการชนะบอทและสุ่ม ไม่จัดเองก็ได้ ระบบมี ⭐ เด็คมือใหม่ให้';GSTEPS[2][1]='คุณเริ่มด้วยการ์ด 40 ใบ ใบที่เหลือต้องฟาร์ม: ชนะบอทในลานประลอง สุ่มด้วย Point หรือซื้อที่ร้านค้า'}};
 /* the exam card is its own thing (owner 2026-12-29): black and white until the partner is drawn, then it starts the exam */
