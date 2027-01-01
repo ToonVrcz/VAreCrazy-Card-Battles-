@@ -15,7 +15,8 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(tag + ': ' + e.message));
       const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}-${tag}.png` }); };
       const PB = tag === 'port' ? '#pvb' : '#lb', toArena = async () => { await p.click(PB); await p.click('.psh [data-arena]'); };
-      await p.goto(BASE + '/play'); await p.waitForSelector(PB); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
+      await p.goto(BASE + '/play'); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
+      await p.waitForSelector('#wdr'); ok(tag + ': a brand new player is asked to draw on arrival', await p.locator('#gsk').isVisible()); await p.click('#gsk'); await p.waitForSelector(PB);
       const grey = s => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).filter.includes('grayscale'); }, s);
       await shot('n0-lobby'); await p.click(PB); await p.waitForSelector('.psh');
       ok(tag + ': the normal lobby, closed modes greyed, ลานประลอง open', await grey('#pspvp') && await grey('#psbot') && !(await grey('.psh [data-arena]')) && !(await grey('#psdk'))); await shot('n0-sheet');
@@ -38,7 +39,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       if (!(await p.locator('#arok').count())) await p.click('.psh [data-arena]');
       await p.waitForSelector('#arok'); await p.waitForTimeout(600); await shot('n1-first');
       ok(tag + ': the arena page keeps its own background', !(await p.evaluate(() => getComputedStyle(document.querySelector('#md')).backgroundImage)).includes('war-exam'));
-      ok(tag + ': the first screen tells where the exam will be', /สอบเข้าสมรภูมิ/.test(await p.innerText('#md'))); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
+      ok(tag + ': the first screen tells where the exam will be', /สอบเข้าสมรภูมิ/.test(await p.innerText('#md'))); await p.click('#arok'); await p.locator('#arpk .artl').first().click(); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('n1-home');
       ok(tag + ': arena, PvP, deck, shop and exam are offered, the skip button is not here', (await p.locator('#argo,#arpvp,#ardk,#arsh,#arex').count()) === 5 && (await p.locator('#arrd').count()) === 0);
       ok(tag + ': the exam button is seen without scrolling, above the modes', await p.evaluate(() => { const x = document.querySelector('#arex').getBoundingClientRect(), m = document.querySelector('.armodes').getBoundingClientRect(); return x.bottom <= innerHeight && x.top < m.top; }));
       ok(tag + ': the exam block on the arena page shows the war picture', (await p.evaluate(() => getComputedStyle(document.querySelector('.arwar')).backgroundImage)).includes('war-exam-wide'));
@@ -127,8 +128,8 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       for (let i = 0; i < 2; i++) {
         const c = await br.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); localStorage.setItem('vcz_arena_guide', '1'); } catch (e) {} });
         const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push('pair: ' + e.message));
-        await p.goto(BASE + '/play'); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
-        await p.click('#pvb'); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); two.push(p);
+        await p.goto(BASE + '/play'); await p.waitForSelector('#gsk'); await p.click('#gsk');
+        await p.click('#pvb'); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.locator('#arpk .artl').first().click(); await p.click('#arin'); await p.waitForSelector('#argo'); two.push(p);
       }
       // full-rules PvP needs the exam or "ready" (checked on the server)
       for (const p of two) { await p.evaluate(async () => { await API('/arena/ready', { method: 'POST', body: '{}' }); await refreshMe(); closeM(); return quickMatch(); }); await p.waitForTimeout(800); }
@@ -139,7 +140,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       ok('two new players are matched and start a game with their own cards', (await Promise.all(two.map(p => p.evaluate(() => document.body.classList.contains('ingame') && !!G && G.players[0].hand.length >= 5)))).every(Boolean), hands.join('/'));
     }
     { // a first visit on a slow phone: the partner grid must never flash before the game knows the account is new
-      const c = await br.newContext({ viewport: { width: 393, height: 760 } }); await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); localStorage.setItem('vcz_arena_guide', '1'); window.__wel = 0; new MutationObserver(() => { if (document.querySelector('#md .wel')) window.__wel++; }).observe(document, { childList: true, subtree: true }); } catch (e) {} });
+      const c = await br.newContext({ viewport: { width: 393, height: 760 } }); await c.addInitScript(() => { try { localStorage.setItem('vcz_portrait', '1'); localStorage.setItem('vcz_arena_guide', '1'); window.__wel = 0; new MutationObserver(() => { if (document.querySelector('#md .wel:not(.arw)')) window.__wel++; }).observe(document, { childList: true, subtree: true }); } catch (e) {} });
       const p = await c.newPage(); p.on('pageerror', e => errs.push('slow: ' + e.message));
       await p.route('**/api/**', async r => { await new Promise(x => setTimeout(x, 3000)); await r.continue().catch(() => {}); });
       await p.goto(BASE + '/play?splash=1'); await p.waitForSelector('#spg'); await p.click('#spg', { force: true }); await p.waitForTimeout(14000);

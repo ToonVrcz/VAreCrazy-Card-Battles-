@@ -26,7 +26,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
         await p.click('#mgd .gdf .g'); if (await p.locator('#mgd').count() || !(await p.locator('.psh').count())) ok(tag + ': closing help ' + k + ' returns to the modes', false);
       }
       ok(tag + ': every mode explains why and how, even while locked', true);
-      await p.click('.psh [data-arena]'); await p.click('#arok'); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('g2-home');
+      await p.click('.psh [data-arena]'); await p.click('#arok'); await p.waitForSelector('#arin'); if (await p.locator('#arpk').count()) await p.locator('#arpk .artl').first().click(); await p.click('#arin'); await p.waitForSelector('#argo'); await shot('g2-home');
       ok(tag + ': the arena page has a ?', await p.locator('.arhd [data-argd]').isVisible());
       // deck counts
       await p.click('#ardk'); await p.waitForSelector('#dl .dco'); await p.waitForTimeout(400); await shot('g3-deck'); await p.evaluate(() => document.querySelector('#dl .dcg .dco').scrollIntoView({ block: 'center' })); await shot('g3-count');

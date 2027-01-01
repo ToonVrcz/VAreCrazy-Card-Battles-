@@ -62,7 +62,7 @@ const exam=()=>examPage();
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-arexam]');if(!b)return;e.preventDefault();
  if(!document.body.classList.contains('arstarted')){toast('สุ่มคู่หูในลานประลองก่อน แล้วจึงสอบได้');return}
  const sh=b.closest('.psh');if(sh)sh.remove();examPage()});
-const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(flag&&ME.ok)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel')){guideDone();lobby('')}};
+const guard=()=>{words();const l=locked();document.body.classList.toggle('arenalock',!!l);if(flag&&ME.ok)call('').then(drawn).catch(()=>{});if(l&&!document.body.classList.contains('ingame')&&$('#md .wel:not(.arw)')){guideDone();lobby('')}};
 window.arLocked=locked;
 /* Online PvP with the arena rules opens to a new player as soon as they have their cards; war PvP and the rest wait for the exam (owner 2026-12-29). */
 const PVP='#pspvp,#lq,#lc,#lrl,#ljo,[data-evgo="pvp"]';   // the arena rules only: war PvP needs the exam (rulePick in play.html, and the server)
@@ -142,12 +142,35 @@ async function match(){
 /* first visit: partner and cards are all drawn, nothing is chosen (owner 2026-12-29) */
 function first(s){
  const m=page(head('ลานประลอง','lobby')+
-  `<button type="button" class="g arbig" id="arok">🎲 สุ่มคู่หูและการ์ด${s.freeBase?'':' 40 ใบ'}</button>
-  <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้คู่หู 1 ตัว และการ์ดรวม 40 ใบ'}</p>
+  `<button type="button" class="g arbig" id="arok">${s.freeBase?'🎲 สุ่มคู่หู':'🎲 สุ่มการ์ด 40 ใบ'}</button>
+  <p class="arsub">${s.freeBase?'สุ่มตัวละครมายืนข้างสนามเป็นคู่หูของคุณ':'สุ่มครั้งเดียว ได้การ์ด 40 ใบ แล้วเลือกคู่หูจากตัวละครที่สุ่มได้'}</p>
   <p class="arsub">คู่หูมีท่าไม้ตายติดตัว · โจมตี +1 แต้ม ตัวละครเราตาย +2 แต้ม ครบ 5 กดใช้ได้ เกมละ 1 ครั้ง</p>${locked()?'<p class="arsub">⚔ สุ่มแล้วเล่น PvP ลานประลองได้เลย · PvP สมรภูมิ Story และ Bot ต้องสอบก่อน: สุ่ม แล้วปุ่ม "สอบเข้าสมรภูมิ" จะอยู่บนสุดของหน้าลานประลอง</p>':''}`);
  bindBack(m);const ok=$('#arok');
  if(s.freeBase){const c=document.createElement('button');c.type='button';c.id='archoose';c.className='arbig';c.textContent='👤 เลือกคู่หูเอง';ok.after(c);c.onclick=()=>choose(s)}
- ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});await refreshMe();reveal(r.partner,r.cards)}catch(e){toast(e.message);ok.disabled=false}}}
+ ok.onclick=async()=>{ok.disabled=true;try{const r=await call('/start','POST');drawn({started:true});await refreshMe();if(s.freeBase)reveal(r.partner,r.cards);else pickDrawn(r.cards,()=>{const c=pend;pend=null;if(c)joinRoom(c);else home()})}catch(e){toast(e.message);ok.disabled=false}}}
+
+/* A new player draws first, then names the partner from the characters they drew (owner 2027-01-01). The server's /start
+   has already put one in that place, so closing the page here still leaves a partner that can be changed later. */
+function pickDrawn(cards,done){
+ const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));const ids=[...n.keys()];
+ const chars=ids.filter(id=>card(id).type==='character'),rest=ids.filter(id=>card(id).type!=='character');
+ const t=id=>tile(id).replace('</span>',n.get(id)>1?` ×${n.get(id)}</span>`:'</span>');
+ const m=page(`<div class="arhd"><h2>เลือกคู่หูของคุณ</h2></div>
+  <div class="ardkbar"><p class="arult" id="arult">แตะตัวละครที่สุ่มได้ เพื่อดูท่าไม้ตาย</p><button type="button" class="g arbig" id="arin" disabled>${pend?'ใช้คู่หูนี้ แล้วไปห้องของเพื่อน':'ใช้คู่หูนี้'}</button></div>
+  <div class="argrid" id="arpk">${chars.map(t).join('')}</div>${rest.length?`<h3>การ์ดอื่นที่สุ่มได้ (รวม ${cards.length} ใบ)</h3><div class="argrid" id="arrest">${rest.map(t).join('')}</div>`:''}`);
+ let p=null;const ok=m.querySelector('#arin');
+ m.querySelectorAll('#arrest .artl').forEach(b=>b.onclick=()=>look(b.dataset.id));
+ m.querySelectorAll('#arpk .artl').forEach(b=>b.onclick=()=>{p=b.dataset.id;m.querySelectorAll('#arpk .artl').forEach(x=>x.classList.toggle('on',x===b));$('#arult').innerHTML=`<b>${esc(nm(p))}</b> ${ultLine(p)}`;ok.disabled=false});
+ ok.onclick=async()=>{ok.disabled=true;try{await call('/partner','PUT',{partner:p});drawn({started:true,partner:p});done(p)}catch(e){toast(e.message);ok.disabled=false}}}
+/* First screen of a brand new player while the arena is on: draw, choose the partner, then play or learn. */
+window.arWelcome=()=>{if(!document.body.classList.contains('arenaon')||!ME.ok||ME.freeBase!==false)return false;
+ const box=h=>{const m=$('#md');m.className='on gdv';m.innerHTML=`<div class="box gdb wel arw" style="text-align:center"><img class="gdl" src="/assets/lobby/ui/logo-landscape.webp" alt="VAreCrazy Card Battle">${h}</div>`};
+ const later=()=>{const b=$('#gsk');if(b)b.onclick=()=>{guideDone();lobby('')}};
+ const play=p=>{box(`<h3>คู่หูของคุณคือ ${esc(nm(p))}</h3><img class="arwpic" src="${esc(img(p))}" alt=""><div class="wga"><button class="g" id="wpl">▶ เล่นเลย</button><button id="gtu">📖 สอนเล่น (≈3 นาที)</button><button class="r" id="gsk">ไว้ทีหลัง</button></div>`);
+  const go=()=>{guideDone();lrnSet({stage:1,partner:p})};$('#wpl').onclick=()=>{go();closeM();start()};$('#gtu').onclick=()=>{go();TUT.begin()};later()};
+ box(`<h3>สุ่มการ์ดก่อนเริ่มเล่น</h3><p>ได้การ์ด 40 ใบ แล้วเลือกคู่หูจากตัวละครที่สุ่มได้</p><div class="wga"><button class="g" id="wdr">🎲 สุ่มการ์ด 40 ใบ</button><button class="r" id="gsk">ไว้ทีหลัง</button></div>`);later();
+ $('#wdr').onclick=async()=>{const b=$('#wdr');b.disabled=true;try{const s=await call('');const cards=s.started?s.cards:(await call('/start','POST')).cards;drawn({started:true});await refreshMe();pickDrawn(cards,play)}catch(e){toast(e.message);b.disabled=false}};
+ return true};
 
 function reveal(partner,cards){
  const n=new Map();cards.forEach(id=>n.set(id,(n.get(id)||0)+1));
@@ -254,8 +277,8 @@ const _r=render;render=function(){const x=_r.apply(this,arguments);try{foeHud();
 const _c=collection;collection=function(){const x=_c.apply(this,arguments);try{if(locked())document.querySelectorAll('#md .cgrid [data-cd]').forEach(e=>{if(!usable(card(e.dataset.cd))&&!e.querySelector('.arlk')){e.classList.add('arx');const s=document.createElement('em');s.className='arlk';s.textContent='ใช้ได้ในสมรภูมิ';e.appendChild(s)}})}catch(e){}return x};
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-arena]');if(b){e.preventDefault();const s=b.closest('.psh');if(s)s.remove();home()}});
-/* a locked account's lobby is the arena */
-const _wc=welcome;welcome=function(){if(locked()){guideDone();return}return _wc.apply(this,arguments)};
+/* a locked account's lobby is the arena; a brand new one is asked once, on arrival, to draw (owner 2027-01-01) */
+const _wc=welcome;welcome=function(){if(locked()){const once=!guideSeen();guideDone();if(once)call('').then(s=>{drawn(s);if(!s.started&&!document.body.classList.contains('ingame')&&!$('#md .psh')&&/\b(lbc|lbv|pvl)\b/.test($('#md').className))arWelcome()}).catch(()=>{});return}return _wc.apply(this,arguments)};
 /* "จัดเด็ค" while still in the arena is the arena deck */
 const _dl=deckList;deckList=function(){if(locked())return arenaDeck();return _dl.apply(this,arguments)};
 /* The war entrance exam (owner 2026-12-29): each card type is taught with the tutorial chapters, then played against an easy

@@ -15,7 +15,7 @@ const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL '
       const shot = async n => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${n}-${tag}.png` }); }, num = async () => (await p.innerText('#dkc .kn'));
       await p.goto(BASE + '/play'); await p.waitForFunction(() => document.body.classList.contains('arenalock'));
       // the arena deck of a new player
-      await p.evaluate(() => { closeM(); lobby(); pvSheet(document.querySelector('#md')); }); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.click('#arin'); await p.click('#ardk'); await p.waitForSelector('#dvc');
+      await p.evaluate(() => { closeM(); lobby(); pvSheet(document.querySelector('#md')); }); await p.click('.psh [data-arena]'); await p.click('#arok'); await p.waitForSelector('#arin'); if (await p.locator('#arpk').count()) await p.locator('#arpk .artl').first().click(); await p.click('#arin'); await p.click('#ardk'); await p.waitForSelector('#dvc');
       ok(tag + ': the normal view is still the first one', (await p.locator('#dkc').count()) === 0); await p.click('#dvc'); await p.waitForSelector('#dkc .kc'); await p.waitForTimeout(500); await shot('c1-arena');
       ok(tag + ': arena: 39 pictures in the deck', (await p.locator('#dkc .kd .kc').count()) === 39 && /39\/39 ✔/.test(await num()), await num());
       ok(tag + ': only owned cards are listed, none locked', await p.evaluate(() => [...document.querySelectorAll('#dkc .ko .kc')].every(e => ME.inv[e.dataset.id] > 0)));
