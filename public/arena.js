@@ -235,11 +235,16 @@ let ended='';
 function end(){
  const res=ON.arena&&ON.arena.result;if(!res||ended===ON.code)return;ended=ON.code;
  const w=G.winner===0,c=res.card,pvp=!!ON.arena.pvp,m=page(`<h2>${w?'🎉 ชนะ!':'💀 แพ้'}</h2>
-  ${c?`<div class="arget"><img src="${esc(img(c.id))}" alt=""><b>${esc(nm(c.id)||c.name)}</b><span>${c.dup?(c.refund?`มีแล้ว เปลี่ยนเป็น +${c.refund} Point`:ME.freeBase!==false?'คุณมีตัวละครนี้แล้ว':'มีแล้ว (Point จากการ์ดซ้ำวันนี้เต็ม 200 แล้ว)'):'✨ การ์ดใหม่!'}</span></div>`:`<p class="arsub">${!pvp?'ชนะบอทจะได้สุ่มการ์ดตัวละคร 1 ใบ':w&&res.capped?'วันนี้ได้การ์ดจาก PvP ลานประลองครบแล้ว (วันละ 10 เกม และคู่เดิม 3 เกม)':w?'เกมสั้นกว่า 6 เทิร์น จึงไม่ได้สุ่มการ์ด':'ชนะผู้เล่นจะได้สุ่มการ์ด 1 ใบ'}</p>`}
+  ${c?`<div class="arget"><button type="button" id="ardraw"><img src="/assets/card-back.jpg" alt=""><b>🎴 แตะเพื่อสุ่มการ์ด</b></button></div>`:`<p class="arsub">${!pvp?'ชนะบอทจะได้สุ่มการ์ดตัวละคร 1 ใบ':w&&res.capped?'วันนี้ได้การ์ดจาก PvP ลานประลองครบแล้ว (วันละ 10 เกม และคู่เดิม 3 เกม)':w?'เกมสั้นกว่า 6 เทิร์น จึงไม่ได้สุ่มการ์ด':'ชนะผู้เล่นจะได้สุ่มการ์ด 1 ใบ'}</p>`}
   ${w&&!pvp?`<p class="arsub">${res.points?`+${res.points} Point`:'Point จากการชนะบอทวันนี้เต็ม 100 แล้ว'}</p>`:''}
   <div id="rmx"></div>${ON.arena.room?'':'<button type="button" class="g arbig" id="aragain">สู้อีกครั้ง</button>'}<div class="acts"><button type="button" id="arhome">กลับลานประลอง</button>${locked()?'':'<button type="button" id="arlob">ไปที่ Lobby</button>'}</div>`);
  if($('#aragain'))$('#aragain').onclick=()=>{stLeave();pvp?match():battle()};else rmRender();$('#arhome').onclick=()=>{stLeave();home()};const lb=$('#arlob');if(lb)lb.onclick=()=>{stLeave();lobby()};
- m.querySelector('.arbox').classList.add('arend');if(c&&!c.dup)m.querySelector('.arget').classList.add('new')}
+ m.querySelector('.arbox').classList.add('arend');if(c)drawTap(m,c)}
+/* the player draws the card (owner 2027-01-02): the server has already given it, the tap only turns it over; the other buttons wait */
+function drawTap(m,c){
+ const box=m.querySelector('.arbox'),slot=m.querySelector('.arget'),src=img(c.id),pre=new Image();pre.src=src;box.classList.add('arwait');
+ m.querySelector('#ardraw').onclick=()=>{box.classList.remove('arwait');slot.classList.add('drawn');if(!c.dup)slot.classList.add('new');
+  slot.innerHTML=`<img src="${esc(src)}" alt=""><b>${esc(nm(c.id)||c.name)}</b><span>${c.dup?(c.refund?`มีแล้ว เปลี่ยนเป็น +${c.refund} Point`:ME.freeBase!==false?'คุณมีตัวละครนี้แล้ว':'มีแล้ว (Point จากการ์ดซ้ำวันนี้เต็ม 200 แล้ว)'):'✨ การ์ดใหม่!'}</span>`}}
 
 /* a bubble beside the button, each once per browser: what it is (first battle), and when it can be pressed */
 let tipT=0;

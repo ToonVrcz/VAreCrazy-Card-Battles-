@@ -15,7 +15,7 @@ const LIST = [
   ['my graveyard', 1, `G.players[0].grave=DEFS.slice(0,14);graveView(0)`], ['enemy graveyard', 1, `G.players[1].grave=DEFS.slice(0,14);graveView(1)`], ['deck in battle', 1, 'deckView()'], ['evolution pile', 1, `G.players[0].extra=DEFS.slice(0,12);extraView()`], ['revive', 1, `G.players[0].grave=DEFS.filter(c=>c.level===15).slice(0,12);reviveChoose(0)`], ['battle settings', 1, 'settingsM()'], ['field card', 1, `detail(G.players[0].hand[0],'h',0,true)`],
   ['bot win', 1, 'G.winner=0;render()', '#md .govr>.acts:last-child button'], ['bot defeat', 1, 'G.winner=1;render()', '#md .govr>.acts:last-child button'],
   ['story win', 1, story(1, `{paid:20,item:null,card:{id:${L15}.id,granted:true}}`)], ['story defeat', 1, story(0, '{}')],
-  ['arena win', 1, `G.winner=0;ON={code:'A1',arena:{result:{card:{id:${L15}.id},points:10}}};render()`, '#aragain,#arhome'], ['arena win, card owned', 1, `G.winner=0;ON={code:'A2',arena:{result:{card:{id:${L15}.id,dup:true,refund:40},points:10}}};render()`, '#aragain,#arhome'], ['arena defeat', 1, `G.winner=1;ON={code:'A3',arena:{result:{points:0}}};render()`, '#aragain,#arhome'],
+  ['arena win', 1, `G.winner=0;ON={code:'A1',arena:{result:{card:{id:${L15}.id},points:10}}};render()`, '#ardraw'], ['arena win, card owned', 1, `G.winner=0;ON={code:'A2',arena:{result:{card:{id:${L15}.id,dup:true,refund:40},points:10}}};render()`, '#ardraw'], ['arena defeat', 1, `G.winner=1;ON={code:'A3',arena:{result:{points:0}}};render()`, '#aragain,#arhome'],
   ['exam passed', 1, 'G.exam=1;G.exUsed=true;G.winner=0;render()'], ['exam failed', 1, 'G.exam=5;G.winner=1;render()'],
 ];
 (async () => {

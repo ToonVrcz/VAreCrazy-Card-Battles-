@@ -57,6 +57,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-02, attack scene + banners + thin borders + tap-to-draw + counter-trap art DEPLOYED, web only)
+No migration, edge `api` v109 unchanged. Owner "ถ้าเสร็จแล้ว Deploy ทั้งหมดเลย". Merged `fix/learn-stuck`: attack clash ~2.4 s (bot waits), turn banner (setting), fanned hand, floating art, 1px card borders; partner HUD after reload; arena win = the player taps to turn over the drawn card (server still grants at game end); TRP-057..060 were missing from the client seed (blank picture): `db/seed/counter-trap-4.json`, `tests/client-card-art.test.ts` (they share TRP-036's art). Suite 164 files / 1296 pass. Still open: owner's "chose partner but can't play" (not reproduced).
+
 ## Status (2027-01-01, draw first then choose the partner DEPLOYED: web only)
 No migration, no edge change. A new player (arena on) is asked once on arrival to draw the 40 cards (`window.arWelcome`), then chooses the partner among the drawn characters (`pickDrawn` in `public/arena.js`: `/start` then `/partner`); the arena's first screen uses the same picker. Older free-base accounts are unchanged. Test `scripts/draw-then-partner-e2e.cjs`. Web rollback: the production deployment before this commit (main fe285f5 or later docs/SATOSHI commits).
 

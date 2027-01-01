@@ -3933,6 +3933,10 @@ body.arenalock:not(.arstarted) .pshm .arexam{filter:grayscale(1);opacity:.4}body
 .arult{margin:8px 0;padding:8px;border:1px solid #c9a44c;border-radius:10px;background:#2a1c10cc;font-size:14px;line-height:1.4;text-align:center}.arult b{color:#ffd54a}.arult small{display:block;color:#d8cfe8;font-size:11px}
 .arget{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}.arget img{width:min(200px,48vw);max-height:34dvh;object-fit:contain;border-radius:10px}
 .arget b{font-size:20px;color:#ffe9a8}.arget.new img{box-shadow:0 0 26px #ffd54a}
+#ardraw{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:0;cursor:pointer}#ardraw img{box-shadow:0 0 22px #b48cff;animation:ardrawwait 1.4s ease-in-out infinite alternate}
+.arbox.arwait #rmx,.arbox.arwait #aragain,.arbox.arwait .acts{display:none!important}
+.arget.drawn img{animation:ardrawflip .5s ease-out}@keyframes ardrawwait{to{transform:translateY(-6px)}}@keyframes ardrawflip{from{transform:rotateY(90deg) scale(.85)}}
+body.eco #ardraw img,body.eco .arget.drawn img,body.anim-red #ardraw img,body.anim-red .arget.drawn img{animation:none}
 #ptnf{position:fixed;right:4px;top:122px;z-index:30;display:flex;flex-direction:column;align-items:center;gap:2px;width:76px;pointer-events:none}
 #ptnf .arpic{position:relative;pointer-events:auto;padding:0;background:none;border:0;min-height:0}#ptnf img{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #c0506a;background:#1b1030}
 #ptnf em{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;line-height:18px;border-radius:50%;background:#000d;border:1px solid #c0506a;color:#ffd54a;font-style:normal;font-size:11px}
