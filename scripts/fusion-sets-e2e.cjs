@@ -4,7 +4,8 @@ const PORT = process.env.PORT || 8831, BASE = `http://127.0.0.1:${PORT}`, SHOTS 
 const ok = (n, p, i = '') => { out.push(!!p); console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' — ' + i : '')); };
 const P = (a, b, atk, def = 0) => [{ a, b, hp: 20, atk, def }, { a: b, b: a, hp: 20, atk, def }];
 const pairs = [{ a: '1goku', b: 'lalaping', hp: 20, atk: 10, def: 0 }, { a: 'lalaping', b: '1goku', hp: 20, atk: 7, def: 0 }, { a: 'asuna', b: 'follow-you', hp: 20, atk: 5, def: 0 },
-  ...P('copter', 'follow-you', 5), ...P('wolf-cub', 'moonfang', 5, 2), ...P('alpha-mother', 'alpha-hound', 5), ...P('forest-seeker', 'relic-keeper', 7), ...P('lalaping', 'crystal-warden', 7), ...P('mist-walker', 'lost-soul', 5, 2), ...P('choir-sister', 'lantern-child', 7), ...P('forge-apprentice', 'feast-knight', 5)];
+  ...P('copter', 'follow-you', 5), ...P('wolf-cub', 'moonfang', 5, 2), ...P('alpha-mother', 'alpha-hound', 5), ...P('forest-seeker', 'relic-keeper', 7), ...P('lalaping', 'crystal-warden', 7), ...P('mist-walker', 'lost-soul', 5, 2), ...P('choir-sister', 'lantern-child', 7), ...P('forge-apprentice', 'feast-knight', 5),
+  ...P('satoshi', 'lamp-nurse', 7), ...P('mirror-scribe', 'book-ghost', 5), ...P('vine-golem', 'cave-cub', 5, 2), ...P('rain-courier', 'harbor-boatman', 5)];
 (async () => {
   const srv = spawn('npx', ['tsx', 'scripts/playtest-server.ts'], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'ignore'], detached: true });
   await new Promise((r, j) => { srv.stdout.on('data', d => /READY/.test(String(d)) && r()); setTimeout(() => j(new Error('timeout')), 90000); });
@@ -16,7 +17,7 @@ const pairs = [{ a: '1goku', b: 'lalaping', hp: 20, atk: 10, def: 0 }, { a: 'lal
       await p.goto(BASE + '/play'); await p.waitForFunction(n => ME.ok && PAIRS.length === n, pairs.length, { timeout: 60000 });
       await p.evaluate(() => colSet('fus')); await p.waitForSelector('.cgrid [data-cd]');
       const L = await p.evaluate(() => comboSets('fus').filter(x => x.ids.length <= 3).map(x => ({ n: x.n, d: x.d, ch: x.ids.slice(0, 2).map(i => BY[i].chain), f: x.ids[2] })));
-      ok(tag + ': each pair once', L.length === 10 && new Set(L.map(x => x.ch.slice().sort().join())).size === 10, String(L.length));
+      ok(tag + ': each pair once', L.length === 14 && new Set(L.map(x => x.ch.slice().sort().join())).size === 14, String(L.length));
       const want = await p.evaluate(() => Object.entries(TFUS).map(([id, ch]) => [id, ch, !!BY[id]])); for (const [id, ch, out1] of want) { const x = L.find(y => ch.every(k => y.ch.includes(k))); ok(`${tag}: ${x && x.n} ${out1 ? 'uses its own card' : 'own card not released yet: the general one'}`, x && x.f === (out1 ? id : 'FUS-001'), x && x.f + ' ' + x.d); }
       for (const n of ['1goku', 'asuna']) { const x = L.find(y => y.ch.includes(n)); ok(`${tag}: ${x.n} has no own card: the general one`, x.f === 'FUS-001', x.d); }
       ok(tag + ': the higher bonus is shown when both directions differ', /ATK \+10 /.test(L.find(y => y.ch.includes('1goku')).d));

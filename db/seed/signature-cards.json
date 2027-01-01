@@ -1890,5 +1890,277 @@
       ]
     },
     "in_draw": true
+  },
+  {
+    "character_id": "SPL-106",
+    "name": "ตะเกียงเฝ้าไข้",
+    "card_type": "spell",
+    "linked_character": "LAMP-NURSE-015",
+    "rules_text": "ต้องมี Lamp Nurse Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 20 และจั่ว 1 ใบ",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-106.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "lamp-nurse",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 20
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-107",
+    "name": "พลิกหน้าถัดไป",
+    "card_type": "spell",
+    "linked_character": "PAGE-SPRITE-015",
+    "rules_text": "ต้องมี Page Sprite Lv.15 ในสนาม: จั่ว 1 ใบ และ Page Sprite ATK ขึ้นเป็นอย่างน้อย 30 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-107.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "page-sprite",
+      "ops": [
+        {
+          "op": "draw",
+          "amount": 1
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "to": 30
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-108",
+    "name": "ประกายไฟลูกศิษย์",
+    "card_type": "spell",
+    "linked_character": "EMBER-SQUIRE-015",
+    "rules_text": "ต้องมี Ember Squire Lv.15 ในสนาม: Ember Squire ATK +12 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้ และตัวละครฝ่ายตรงข้าม 1 ตัวเสีย HP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-108.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "ember-squire",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "next_attack",
+          "amount": 12
+        },
+        {
+          "op": "damage",
+          "who": "enemy",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-086",
+    "name": "พายทวนน้ำ",
+    "card_type": "trap",
+    "linked_character": "HARBOR-BOATMAN-015",
+    "rules_text": "เมื่อ Harbor Boatman ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี ATK −10 จนจบการต่อสู้นั้น และ Harbor Boatman ฟื้นฟู HP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-086.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "harbor-boatman",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "heal",
+          "who": "link",
+          "amount": 10
+        }
+      ],
+      "trigger": "self_attacked"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-087",
+    "name": "เก้าชีวิต",
+    "card_type": "trap",
+    "linked_character": "MARKET-CAT-015",
+    "rules_text": "เมื่อ Market Cat ถูกทำลาย: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-087.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "market-cat",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        }
+      ],
+      "trigger": "self_destroyed"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-109",
+    "name": "ยาด่วนกลางฝน",
+    "card_type": "spell",
+    "linked_character": "RAIN-COURIER-015",
+    "rules_text": "ต้องมี Rain Courier Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 15 และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-109.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "rain-courier",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 15
+        },
+        {
+          "op": "damage_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-088",
+    "name": "รากโอบอุ้ม",
+    "card_type": "trap",
+    "linked_character": "VINE-GOLEM-015",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้ (ต้องมี Vine Golem Lv.15 ในสนาม): ลดความเสียหายนั้น 10 และ Vine Golem ฟื้นฟู HP 10",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-088.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "vine-golem",
+      "ops": [
+        {
+          "op": "reduce_battle_damage",
+          "amount": 10
+        },
+        {
+          "op": "heal",
+          "who": "link",
+          "amount": 10
+        }
+      ],
+      "trigger": "ally_battle_damage"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-110",
+    "name": "คำรามตัวจิ๋ว",
+    "card_type": "spell",
+    "linked_character": "CAVE-CUB-015",
+    "rules_text": "ต้องมี Cave Cub Lv.15 ในสนาม: ตัวละครฝ่ายตรงข้าม 1 ตัว ATK −10 จนจบเทิร์นนี้ และ Cave Cub ATK +8 จนจบเทิร์นนี้",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/SPL-110.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "cave-cub",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "enemy",
+          "stat": "atk",
+          "until": "turn",
+          "amount": -10
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 8
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-089",
+    "name": "จ๊ะเอ๋!",
+    "card_type": "trap",
+    "linked_character": "BOOK-GHOST-015",
+    "rules_text": "เมื่อศัตรูเลือก Book Ghost เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-089.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "book-ghost",
+      "ops": [
+        {
+          "op": "negate_target"
+        }
+      ],
+      "trigger": "enemy_target"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-090",
+    "name": "ลายมือกลับด้าน",
+    "card_type": "trap",
+    "linked_character": "MIRROR-SCRIBE-015",
+    "rules_text": "เมื่อมีตัวละครฝ่ายตรงข้ามประกาศโจมตี (ต้องมี Mirror Scribe Lv.15 ในสนาม): ผู้โจมตี ATK −10 และ DEF −10 จนจบการต่อสู้นั้น",
+    "shop_price_points": 300,
+    "status": "published",
+    "image_path": "assets/cards/TRP-090.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "mirror-scribe",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "def",
+          "until": "battle",
+          "amount": -10
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
   }
 ]

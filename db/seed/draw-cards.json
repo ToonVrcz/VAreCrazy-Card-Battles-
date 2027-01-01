@@ -1524,5 +1524,357 @@
       "trigger": "enemy_attack"
     },
     "in_draw": true
+  },
+  {
+    "character_id": "SPL-111",
+    "name": "ตะเกียงทั้งคืน",
+    "card_type": "spell",
+    "rules_text": "นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 5",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-111.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 5
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-112",
+    "name": "ลมพัดหน้ากระดาษ",
+    "card_type": "spell",
+    "rules_text": "เลือกตัวละครฝ่ายตรงข้าม 1 ตัว: ส่งกลับขึ้นมือของเจ้าของ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-112.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "bounce",
+          "who": "enemy"
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-113",
+    "name": "ห้านาทีสุดท้าย",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ATK +15 และ DEF +15 จนจบเทิร์นนี้",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-113.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "def",
+          "until": "turn",
+          "amount": 15
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-114",
+    "name": "จับชีพจร",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 15 และจั่ว 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-114.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 15
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-115",
+    "name": "น้ำยารับรองไม่ระเบิด",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายตรงข้าม 1 ตัวเสีย HP 15 และ DEF −10 จนจบเทิร์นนี้",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-115.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage",
+          "who": "enemy",
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "enemy",
+          "stat": "def",
+          "until": "turn",
+          "amount": -10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-116",
+    "name": "อ่านกลับหลัง",
+    "card_type": "spell",
+    "rules_text": "สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10 และฟื้น LP 10",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-116.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage_lp",
+          "amount": 10
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-117",
+    "name": "เปิดประตูรับคนไข้",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 20 และฟื้น LP 5",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-117.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 20
+        },
+        {
+          "op": "heal_lp",
+          "amount": 5
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "SPL-118",
+    "name": "ราคาเจ้าของเดิม",
+    "card_type": "spell",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ATK +5 จนจบเทิร์นนี้ และจั่ว 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/SPL-118.jpg",
+    "support": {
+      "kind": "spell",
+      "link": "",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 5
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-091",
+    "name": "คนไข้คนสุดท้าย",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายเราถูกส่งลงสุสาน: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 5",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-091.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "revive",
+          "amount": 1
+        },
+        {
+          "op": "heal_lp",
+          "amount": 5
+        }
+      ],
+      "trigger": "ally_grave"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-092",
+    "name": "ปิดประตูใส่โจร",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ส่งผู้โจมตีกลับขึ้นมือของเจ้าของ การโจมตีนั้นถูกยกเลิก",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-092.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "bounce",
+          "who": "attacker"
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-093",
+    "name": "เสียงหลังประตู",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ATK ของมัน −10 จนจบการต่อสู้นั้น และจั่ว 1 ใบ",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-093.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -10
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-094",
+    "name": "คันไปทั้งตัว",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ผู้โจมตีเสีย HP 10 และ ATK −5 จนจบการต่อสู้นั้น",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-094.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage",
+          "who": "attacker",
+          "amount": 10
+        },
+        {
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -5
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-095",
+    "name": "ผ้าพันแผลฉุกเฉิน",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 5 และฟื้น LP 10",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-095.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "reduce_battle_damage",
+          "amount": 5
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
+        }
+      ],
+      "trigger": "ally_battle_damage"
+    },
+    "in_draw": true
+  },
+  {
+    "character_id": "TRP-096",
+    "name": "จับได้คาหลังคา",
+    "card_type": "trap",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10",
+    "shop_price_points": null,
+    "status": "published",
+    "image_path": "assets/cards/TRP-096.jpg",
+    "support": {
+      "kind": "trap",
+      "link": "",
+      "ops": [
+        {
+          "op": "damage_lp",
+          "amount": 10
+        }
+      ],
+      "trigger": "enemy_attack"
+    },
+    "in_draw": true
   }
 ]

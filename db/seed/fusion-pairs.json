@@ -201,5 +201,61 @@
     "hp": 20,
     "atk": 5,
     "def": 0
+  },
+  {
+    "a": "satoshi",
+    "b": "lamp-nurse",
+    "hp": 25,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "lamp-nurse",
+    "b": "satoshi",
+    "hp": 25,
+    "atk": 7,
+    "def": 0
+  },
+  {
+    "a": "mirror-scribe",
+    "b": "book-ghost",
+    "hp": 20,
+    "atk": 5,
+    "def": 2
+  },
+  {
+    "a": "book-ghost",
+    "b": "mirror-scribe",
+    "hp": 20,
+    "atk": 5,
+    "def": 2
+  },
+  {
+    "a": "vine-golem",
+    "b": "cave-cub",
+    "hp": 15,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "cave-cub",
+    "b": "vine-golem",
+    "hp": 15,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "rain-courier",
+    "b": "harbor-boatman",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
+  },
+  {
+    "a": "harbor-boatman",
+    "b": "rain-courier",
+    "hp": 20,
+    "atk": 5,
+    "def": 0
   }
 ]

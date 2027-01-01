@@ -57,6 +57,11 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-01, SATOSHI 40-card pack: branch `feat/satoshi-pack`, NOT merged, NOT deployed)
+Migration 113 is reserved for it (next free = 114). Generator `scripts/build-satoshi-pack.py`; list in the owner's BAM doc. 27 of 38 pictures done; missing: SPL-118, TRP-091..096, FUS-010..013 (+ FUSR copies). Migration + edge `api` + web needed at deploy.
+- Sim (production snapshot + 113, 100 games/character, RAIN-COURIER 300): new characters 44-57%. SATOSHI-015 about 61% before, 66% after (900-1200 games each; above the 59% band already before the pack, stats untouched). Pack team vs random decks 61% (LALAPING 58, Follow You 57).
+- `scripts/pack-synergy-sim.ts` now reads the production snapshot: the repo-seed version loaded no characters and reported 100% for every team.
+
 ## Status (2027-01-01, SATOSHI story DEPLOYED: web + edge `api` v110, no migration)
 Next new migration = 113. Third story, details in `docs/story/satoshi.md`. Edge `api` v110 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s96` (commit 06daed6); rollback refs, do not delete: `s95` (v109), `s94`. Web rollback: `dpl_GViW66twqafiFSTzjRW8rYHa7DJE`. Preview branch `preview/story-satoshi` has a browser-only shim: NEVER merge it. Not tested: real phone, whole story in one sitting. Next: SATOSHI 40-card pack (team `pack-satoshi`).
 
