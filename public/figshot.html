@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>figshot</title>
+<style>html,body{margin:0;background:#000}img{display:block;width:560px;height:547px;object-fit:cover}</style>
+<img id="i" alt="">
+<script>
+const U=['6c455dd6-563e-4691-81fe-ff74df5502f4','e5ab2f88-84b7-49db-9471-7659eb1f301a','ab3092e7-c8fa-4554-b038-752904e384df','9697b26c-8ed4-4b8f-ba08-e3ab5676ccc5','009ea399-39ae-45c6-b231-a99585d3429f','7cce975e-4ad7-4945-bfe3-1f05c1d2bdd0','99404be4-ac86-49a9-ac9e-f7c68fdd6a34','c331812c-3cb6-489c-a74d-c56c3010f92f','12ae9704-d9dc-4c4f-891f-0483f93a3a1a','54b5a915-fcc8-41a0-ad0c-11585097e547','79201fbb-43de-4a24-a727-d241c20c6efd'];
+const n=+new URLSearchParams(location.search).get('n')||0;
+const i=document.getElementById('i');i.onload=()=>document.title='ok '+n;i.src='https://www.figma.com/api/mcp/asset/'+U[n]+'.png';
+</script>
