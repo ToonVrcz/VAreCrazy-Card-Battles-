@@ -1302,6 +1302,24 @@ function uiBox(msg,input){return new Promise(res=>{const none=input===null?false
  no.onclick=e=>{e.stopPropagation();done(none)};yes.onclick=e=>{e.stopPropagation();done(f?f.value:true)};w.onclick=e=>e.stopPropagation();
  addEventListener('keydown',key,true);(document.fullscreenElement&&document.fullscreenElement!==document.documentElement?document.fullscreenElement:document.body).append(w);if(f){f.focus();f.select()}else no.focus()})}
 const uiAsk=m=>uiBox(m,null),uiInput=(m,v)=>uiBox(m,v||'');
+/* The phone's Back button = the in-game back (owner 2027-01-02): one spare history entry is held; Back closes the top layer instead of leaving the page.
+   Only back / close / cancel controls are pressed, never an action. In the lobby, a second Back leaves the game. */
+const BK_1=/^(‹|←|กลับ|ย้อนกลับ)/,BK_2=/^(✕|×|(ปิด|ยกเลิก|ไว้ก่อน|ไม่ทำ)$)/;
+function bkShown(e){return!!e&&!e.disabled&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'}
+function bkPress(root,noX){const a=[...root.querySelectorAll('button')].filter(x=>bkShown(x)&&!/ล้าง/.test(x.getAttribute('aria-label')||'')),t=b=>b.textContent.trim()||b.getAttribute('aria-label')||'';
+ const b=a.find(x=>BK_1.test(t(x)))||(noX?null:a.find(x=>BK_2.test(t(x))));if(b)b.click();return!!b}
+function vczBack(){const q=s=>document.querySelector(s),md=q('#md'),game=document.body.classList.contains('ingame');
+ for(const s of['#ask','#eli','#fbm','#rvl','#dkc','#tut','#mnm','.stm-drawer','#stv','#lft','#md .psh','#tnv','#skp']){const e=q(s);if(!bkShown(e)&&!(e&&e.firstElementChild&&bkShown(e.firstElementChild)))continue;
+  if(s==='#mnm'&&!e.classList.contains('on'))continue;if(bkPress(e)||s==='#ask'||s==='#rvl'||s==='#tut'||s==='#stv')return'';}
+ const open=!!md&&md.classList.contains('on'),c=md&&md.classList,home=!game&&(!open||c.contains('splash')||c.contains('pvl')||(!c.contains('pg')&&(c.contains('lbc')||c.contains('lbv'))));
+ if(open&&!home){const wx=q('#wx');if(bkShown(wx)){uiAsk(wx.textContent.trim()+' ใช่ไหม?').then(ok=>{if(ok&&wx.isConnected)wx.click()});return''}
+  if(bkPress(md,c.contains('pg')||c.contains('pvf')))return''}   // on a full page an ✕ belongs to a field, not to the page
+ if(game){const cx=q('#cx');if(bkShown(cx))cx.click();else if(!open)toast('กำลังแข่งอยู่ — ออกจากเกมได้ที่ปุ่มยอมแพ้');return''}
+ if(home){toast('กดย้อนกลับอีกครั้งเพื่อออกจากเกม');return'exit'}
+ closeM();lobby();return''}
+const bkArm=()=>{try{if(!(history.state&&history.state.vczb))history.pushState({vczb:1},'')}catch(e){}};
+addEventListener('pointerdown',bkArm,true);addEventListener('keydown',bkArm,true);
+addEventListener('popstate',()=>{if(history.state&&history.state.vczb)return;let r='';try{r=vczBack()}catch(e){console.warn(e)}if(r==='exit')setTimeout(bkArm,2500);else bkArm()});
 function toast(m){const t=document.createElement('div');t.className='t';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
 let REPLAY=null,CHAL=null,BOTCFG=null;fetch('/api/play/fusion-pairs').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.pairs)&&j.pairs.length){PAIRS.length=0;j.pairs.forEach(x=>PAIRS.push({a:x.a,b:x.b,hp:+x.hp||0,atk:+x.atk||0,def:+x.def||0}))}}).catch(()=>{});const RL=()=>G&&G.cfg?G.cfg:E.RULES;function loadCfg(){try{fetch('/api/play/config').then(r=>r.ok?r.json():null).then(c=>{if(c&&c.lp)BOTCFG=c}).catch(()=>{})}catch(e){}}loadCfg();
 const BLV=['easy','normal','hard'],BLVN={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'},BLVT={easy:'บอทพลาดบ้าง ข้ามการโจมตีบ้าง เหมาะกับมือใหม่',normal:'บอทมาตรฐาน',hard:'บอทมาตรฐาน และเริ่มเกมด้วยการ์ดในมือมากกว่า 1 ใบ'};
@@ -1889,7 +1907,7 @@ function applyRoom(r){if(!ON||ON.live&&r.version<ON.version)return;try{ON.versio
  if(r.status==='waiting'||r.status==='lobby'){ON.started=false;const k=JSON.stringify([r.status,r.room]);if(ON.lk!==k){ON.lk=k;ON.room=r.room;ON.rs=r.status;roomLobby()}return}
  if(r.unchanged||!r.game)return;
  if(G&&G.winner!==null&&r.game.winner===null){closeM();SW=false;SQK='';ON.finAt=0;NC.reset(ON.code);snap=null}
- if(!ON.started){ON.started=true;closeM();history.replaceState(null,'','/play')}
+ if(!ON.started){ON.started=true;closeM();history.replaceState(history.state,'','/play')}
  if(NC.k!==ON.code){NC.k=ON.code;NC.reset(ON.code)}G=r.game;ON.live=G.winner===null;if(!snap)snap=take();render();tickTm();if(G.winner!==null){clearRoom();if(ON.spec)clearInterval(poll);else{ON.finAt=ON.finAt||Date.now();if(Date.now()-ON.finAt>600000)clearInterval(poll)}}}catch(e){}}
 /* While an online match is running nothing but the match may be on screen: a late network answer, a stray handler or any other
    path that draws a menu page over it is closed again at once (owner 2026-12-24). The match's own popups carry none of these marks. */
