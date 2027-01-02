@@ -218,12 +218,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ศัตรู 1 ตัวเสีย HP 8 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −8",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -248,12 +248,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -278,12 +278,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ฟื้น HP 6 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 6",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -368,12 +368,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +5",
-        "target_text": "ตัวเอง",
-        "condition_text": null,
+        "description": "โจมตีแล้วทำลายเป้าหมาย: ศัตรู 1 ตัวเสีย HP 12 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −12",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "condition_text": "เป้าหมายถูกทำลายจากการโจมตี",
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -397,15 +397,15 @@
     "def": 14,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
-        "action_text": "จั่ว 1 ใบ",
-        "target_text": "ตัวเอง",
+        "trigger": "turn_end",
+        "description": "จบเทิร์นคุณ: ศัตรู 1 ตัวเสีย HP 8 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −8",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "เขาไม่ได้เรียกปีศาจ... ปีศาจต่างหากที่ตามเขามา",
@@ -429,9 +429,9 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +20 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +20",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ฝ่ายเราทุกตัว ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "until_end_of_turn",
@@ -724,12 +724,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +5",
+        "description": "โจมตี: ตัวนี้ ATK +3 ถาวร (สูงสุด +12) (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +3 ถาวร (สูงสุด +12)",
         "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -814,12 +814,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +5",
+        "description": "โจมตี: ฟื้น HP 12 ให้ตัวนี้ (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 12",
         "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -844,9 +844,9 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ฝ่ายเราทุกตัว ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "until_end_of_turn",
@@ -904,9 +904,9 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตีแล้วทำลายเป้าหมาย: จั่ว 1 ใบ (1 ครั้ง/เทิร์น)",
-        "action_text": "จั่ว 1 ใบ",
-        "target_text": "ตัวเอง",
+        "description": "โจมตีแล้วทำลายเป้าหมาย: ฟื้น HP 10 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": "เป้าหมายถูกทำลายจากการโจมตี",
         "cost_text": null,
         "duration": "instant",
@@ -934,12 +934,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
+        "description": "โจมตีตัวที่ HP น้อยกว่าตัวนี้: จั่ว 1 ใบ (1 ครั้ง/เทิร์น)",
+        "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
-        "condition_text": null,
+        "condition_text": "HP ของเป้าหมายน้อยกว่าตัวเอง",
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -1035,15 +1035,15 @@
     "def": 1,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 5 (1 ครั้ง/เกม)",
-        "action_text": "HP −5",
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์นคุณ: ศัตรู 1 ตัวเสีย HP 6 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −6",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "เด็กหนุ่มผมทองผู้เรียกสายฟ้าได้ดั่งใจ",
@@ -1065,8 +1065,8 @@
     "def": 15,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "trigger": "to_graveyard",
+        "description": "เมื่อตัวละครฝ่ายเราตัวอื่นลงสุสาน: จั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1096,9 +1096,9 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ฝ่ายเรา 1 ตัว ATK +8 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +8",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "until_end_of_turn",
@@ -1432,9 +1432,9 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "description": "โจมตี: ศัตรู 1 ตัว ATK −8 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK −8",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "until_end_of_turn",
@@ -1551,9 +1551,9 @@
     "def": 16,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
-        "action_text": "HP −10",
+        "trigger": "on_destroyed",
+        "description": "เมื่อถูกทำลาย: ศัตรู 1 ตัวเสีย HP 20 (1 ครั้ง/เกม)",
+        "action_text": "HP −20",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
@@ -1639,15 +1639,15 @@
     "def": 2,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 5 (1 ครั้ง/เกม)",
-        "action_text": "HP −5",
+        "trigger": "on_attack",
+        "description": "โจมตี: ศัตรู 1 ตัวเสีย HP 8 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −8",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "เธอไม่ค่อยพูด แต่สายฟ้าพูดแทนทุกคำ",
@@ -1852,9 +1852,9 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
-        "action_text": "ATK −10",
-        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "description": "อัญเชิญ: ฝ่ายเราทุกตัว ATK +8 ถึงจบเทิร์น (1 ครั้ง/เกม)",
+        "action_text": "ATK +8",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "until_end_of_turn",
@@ -1881,15 +1881,15 @@
     "def": 12,
     "effects": [
       {
-        "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "trigger": "passive",
+        "description": "ตลอดที่อยู่บนสนาม: ฝ่ายเราทุกตัว HP +8",
+        "action_text": "HP +8",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "once_per_turn"
+        "use_limit": "none"
       }
     ],
     "flavor_text": "ผู้นำฝูงเงามืดที่ปกป้องลูกของตนด้วยทุกวิถีทาง แม้ต้องเป็นศัตรูกับใครก็ตาม",
@@ -1941,8 +1941,8 @@
     "def": 11,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "trigger": "on_destroyed",
+        "description": "เมื่อถูกทำลาย: จั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -1972,12 +1972,12 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "อัญเชิญ: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
-        "action_text": "ฟื้น HP 20",
-        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "description": "อัญเชิญ: ฝ่ายเราทุกตัว ATK +4 ถาวร (1 ครั้ง/เกม)",
+        "action_text": "ATK +4 ถาวร",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "instant",
+        "duration": "permanent",
         "duration_turns": null,
         "use_limit": "once_per_game"
       }
@@ -2001,15 +2001,15 @@
     "def": 6,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
-        "action_text": "HP −10",
+        "trigger": "to_graveyard",
+        "description": "เมื่อตัวละครฝ่ายเราตัวอื่นลงสุสาน: ศัตรู 1 ตัวเสีย HP 8 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −8",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "สาวกผู้ภักดีต่อ GOD WA เขาแอบหยดยาพิษลงทุกที่ที่ผ่าน",
@@ -2032,14 +2032,14 @@
     "effects": [
       {
         "trigger": "on_destroyed",
-        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
-        "action_text": "ฟื้น HP 20",
-        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "description": "เมื่อถูกทำลาย: ฝ่ายเราทุกตัว ATK +4 ถาวร (1 ครั้ง/เกม)",
+        "action_text": "ATK +4 ถาวร",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "instant",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_game"
       }
     ],
     "flavor_text": "หมาป่าเงินที่เฝ้าป่าใต้แสงจันทร์ ใครมีใจบริสุทธิ์จะได้รับการปกป้อง",
@@ -2062,12 +2062,12 @@
     "effects": [
       {
         "trigger": "on_attack",
-        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +5",
-        "target_text": "ตัวเอง",
-        "condition_text": null,
+        "description": "โจมตีแล้วทำลายเป้าหมาย: ฟื้น HP 10 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
+        "condition_text": "เป้าหมายถูกทำลายจากการโจมตี",
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
         "use_limit": "once_per_turn"
       }
@@ -2091,13 +2091,13 @@
     "def": 8,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
-        "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
-        "target_text": "ตัวเอง",
+        "trigger": "passive",
+        "description": "ตลอดที่อยู่บนสนาม: ฝ่ายเราทุกตัว ATK +4",
+        "action_text": "ATK +4",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
         "use_limit": "none"
       }
@@ -2121,8 +2121,8 @@
     "def": 14,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
+        "trigger": "turn_end",
+        "description": "จบเทิร์นคุณ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
         "action_text": "จั่ว 1 ใบ",
         "target_text": "ตัวเอง",
         "condition_text": null,
@@ -2151,15 +2151,15 @@
     "def": 15,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
-        "action_text": "ฟื้น HP 20",
-        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "trigger": "passive",
+        "description": "ตลอดที่อยู่บนสนาม: ฝ่ายเราทุกตัว HP +8",
+        "action_text": "HP +8",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "instant",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "none"
       }
     ],
     "flavor_text": "ผู้พิทักษ์เมืองคริสตัล โล่ของเธอไม่เคยแตกแม้คริสตัลทั้งเมืองจะมืดลง",
@@ -2211,15 +2211,15 @@
     "def": 13,
     "effects": [
       {
-        "trigger": "on_destroyed",
-        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
-        "action_text": "ฟื้น HP 20",
-        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ฟื้น HP 10 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เกม)",
+        "action_text": "ฟื้น HP 10",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_game"
       }
     ],
     "flavor_text": "เสียงของเธอพาดวงวิญญาณกลับสู่แสง",
@@ -2241,15 +2241,15 @@
     "def": 13,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
-        "action_text": "จั่ว 1 ใบ",
-        "target_text": "ตัวเอง",
+        "trigger": "passive",
+        "description": "ตลอดที่อยู่บนสนาม: ฝ่ายเราทุกตัว ATK +4",
+        "action_text": "ATK +4",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "instant",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "none"
       }
     ],
     "flavor_text": "เขาเดินทางมาไกลจนลืมว่าออกจากบ้านเมื่อใด แต่ยังจำได้ว่าเดินไปหาใคร",
@@ -2271,15 +2271,15 @@
     "def": 11,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
-        "action_text": "ATK −10",
-        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์นคุณ: ฟื้น HP 6 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 6",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "ภูตน้ำจอมซนแห่งวิหารน้ำตก ชอบเป่าฟองใส่คนหน้าบึ้ง",
@@ -2301,15 +2301,15 @@
     "def": 12,
     "effects": [
       {
-        "trigger": "on_attack",
-        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +5",
+        "trigger": "passive",
+        "description": "ตลอดที่อยู่บนสนาม: ตัวนี้ HP +20",
+        "action_text": "HP +20",
         "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "once_per_turn"
+        "use_limit": "none"
       }
     ],
     "flavor_text": "อัศวินผู้เชื่อว่าไม่มีสงครามใดที่มื้อเย็นดีๆ แก้ไม่ได้",
@@ -2331,15 +2331,15 @@
     "def": 6,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
-        "action_text": "HP −10",
+        "trigger": "on_attack",
+        "description": "โจมตี: ศัตรู 1 ตัว ATK −8 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK −8",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "instant",
+        "duration": "until_end_of_turn",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "แม่ค้าตลาดมืด ของทุกชิ้นมีราคา และราคานั้นมักไม่ใช่เงิน",
@@ -2361,15 +2361,15 @@
     "def": 12,
     "effects": [
       {
-        "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
+        "trigger": "on_summon",
+        "description": "อัญเชิญ: ตัวนี้ ATK +8 ถาวร (1 ครั้ง/เกม)",
+        "action_text": "ATK +8 ถาวร",
         "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "once_per_turn"
+        "use_limit": "once_per_game"
       }
     ],
     "flavor_text": "ศิษย์ช่างตีเหล็กในโพรงไม้ใหญ่ คริสตัลก้อนแรกของเขายังเบี้ยวอยู่เลย",
@@ -2391,15 +2391,15 @@
     "def": 8,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
-        "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
+        "trigger": "to_graveyard",
+        "description": "เมื่อตัวละครฝ่ายเราตัวอื่นลงสุสาน: ฟื้น HP 12 ให้ตัวนี้ (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 12",
         "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "ผู้ที่ยังหาทางกลับไม่เจอ เดินวนอยู่ในหมอกเขียวทุกคืน",
@@ -2421,15 +2421,15 @@
     "def": 9,
     "effects": [
       {
-        "trigger": "on_destroyed",
-        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
-        "action_text": "ฟื้น HP 20",
+        "trigger": "to_graveyard",
+        "description": "เมื่อตัวละครฝ่ายเราตัวอื่นลงสุสาน: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "วิญญาณดวงน้อยที่ถือดอกไม้รอใครสักคนจำชื่อได้",
@@ -2451,15 +2451,15 @@
     "def": 15,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เกม)",
-        "action_text": "ฟื้น HP 20",
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์นคุณ: ฟื้น HP 10 ให้ฝ่ายเรา 1 ตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 10",
         "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "ตะเกียงของเธอไม่เคยดับก่อนคนไข้คนสุดท้ายจะหลับ",
@@ -2481,15 +2481,15 @@
     "def": 13,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: จั่ว 1 ใบ (1 ครั้ง/เกม)",
-        "action_text": "จั่ว 1 ใบ",
-        "target_text": "ตัวเอง",
+        "trigger": "turn_end",
+        "description": "จบเทิร์นคุณ: ฟื้น HP 6 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เทิร์น)",
+        "action_text": "ฟื้น HP 6",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "เกิดจากหน้ากระดาษที่ถูกฉีก เลยกลัวเสียงกรรไกรเป็นพิเศษ",
@@ -2511,15 +2511,15 @@
     "def": 11,
     "effects": [
       {
-        "trigger": "on_attack",
-        "description": "โจมตี: ATK +10 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +10",
-        "target_text": "ตัวเอง",
+        "trigger": "on_destroyed",
+        "description": "เมื่อถูกทำลาย: ศัตรู 1 ตัวเสีย HP 20 (1 ครั้ง/เกม)",
+        "action_text": "HP −20",
+        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_turn"
+        "use_limit": "once_per_game"
       }
     ],
     "flavor_text": "ฝึกดาบเพลิงทุกเช้า เผาหุ่นฝึกไปแล้วสิบสองตัว",
@@ -2542,14 +2542,14 @@
     "effects": [
       {
         "trigger": "turn_start",
-        "description": "เริ่มเทิร์น: ฟื้น HP 10 ให้ตัวนี้",
-        "action_text": "ฟื้น HP 10",
-        "target_text": "ตัวเอง",
+        "description": "เริ่มเทิร์นคุณ: ฝ่ายเรา 1 ตัว ATK +3 ถาวร (สูงสุด +9) (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +3 ถาวร (สูงสุด +9)",
+        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
         "condition_text": null,
         "cost_text": null,
-        "duration": "instant",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "พายเรือข้ามฟากมาสามสิบปี แพ้โยนเหรียญมาสามสิบปีเหมือนกัน",
@@ -2571,15 +2571,15 @@
     "def": 8,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ในเทิร์นนี้ ศัตรูเลือกตัวนี้เป็นเป้าเอฟเฟกต์ไม่ได้",
-        "action_text": "ป้องกันการเลือกเป็นเป้าหมาย",
-        "target_text": "ตัวเอง",
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์นคุณ: ฝ่ายเราทุกตัว ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
+        "action_text": "ATK +5",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "until_end_of_turn",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "เฝ้าแผงแทนเจ้าของได้ทั้งคืน ค่าจ้างคือปลาย่างสองตัว",
@@ -2601,15 +2601,15 @@
     "def": 8,
     "effects": [
       {
-        "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัวเสีย HP 10 (1 ครั้ง/เกม)",
-        "action_text": "HP −10",
+        "trigger": "turn_start",
+        "description": "เริ่มเทิร์นคุณ: ศัตรู 1 ตัวเสีย HP 6 (1 ครั้ง/เทิร์น)",
+        "action_text": "HP −6",
         "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "once_per_game"
+        "use_limit": "once_per_turn"
       }
     ],
     "flavor_text": "ยิ่งฝนตกหนัก ยาของเธอยิ่งถึงมือเร็ว",
@@ -2661,15 +2661,15 @@
     "def": 12,
     "effects": [
       {
-        "trigger": "on_attack",
-        "description": "โจมตี: ATK +5 ถึงจบเทิร์น (1 ครั้ง/เทิร์น)",
-        "action_text": "ATK +5",
+        "trigger": "passive",
+        "description": "ตลอดที่อยู่บนสนาม: ตัวนี้ ATK +8",
+        "action_text": "ATK +8",
         "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
-        "use_limit": "once_per_turn"
+        "use_limit": "none"
       }
     ],
     "flavor_text": "หมวกใหญ่กว่าหัว โล่ใหญ่กว่าตัว ใจใหญ่กว่าทั้งสองอย่าง",
@@ -2692,14 +2692,14 @@
     "effects": [
       {
         "trigger": "on_destroyed",
-        "description": "ถูกทำลาย: ฟื้น HP 20 ให้ฝ่ายเรา 1 ตัว",
-        "action_text": "ฟื้น HP 20",
-        "target_text": "ตัวละครฝ่ายเรา 1 ใบ",
+        "description": "เมื่อถูกทำลาย: ฟื้น HP 12 ให้ฝ่ายเราทุกตัว (1 ครั้ง/เกม)",
+        "action_text": "ฟื้น HP 12",
+        "target_text": "ตัวละครฝ่ายเราทุกใบ",
         "condition_text": null,
         "cost_text": null,
         "duration": "instant",
         "duration_turns": null,
-        "use_limit": "none"
+        "use_limit": "once_per_game"
       }
     ],
     "flavor_text": "อ่านจบทั้งห้องสมุดแล้ว แต่ยังติดใจตอนจบของเล่มแรก",
@@ -2722,12 +2722,12 @@
     "effects": [
       {
         "trigger": "on_summon",
-        "description": "อัญเชิญ: ศัตรู 1 ตัว ATK −10 ถึงจบเทิร์น (1 ครั้ง/เกม)",
-        "action_text": "ATK −10",
-        "target_text": "ตัวละครฝ่ายตรงข้าม 1 ใบ",
+        "description": "อัญเชิญ: ตัวนี้ ATK +8 ถาวร (1 ครั้ง/เกม)",
+        "action_text": "ATK +8 ถาวร",
+        "target_text": "ตัวเอง",
         "condition_text": null,
         "cost_text": null,
-        "duration": "until_end_of_turn",
+        "duration": "permanent",
         "duration_turns": null,
         "use_limit": "once_per_game"
       }
