@@ -13,6 +13,7 @@ export interface Effect {
   perm?: boolean;                            // ATK stays until the unit leaves the field (otherwise until the end of the turn)
   max?: number;                              // permanent ATK from this effect never exceeds this total per unit
   limit: 'none' | 'turn' | 'game';           // none / once per turn / once per game (per character on the field)
+  ops?: string;                              // partner ultimates only: parts of ULT_PARTS (ultimates.ts)
   text: string;                              // the description players read (written in Admin)
 }
 export interface EffectRow {

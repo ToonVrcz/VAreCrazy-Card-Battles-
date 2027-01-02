@@ -12,7 +12,9 @@ const tile=(id,cls)=>`<button type="button" class="artl ${cls||''}" data-id="${e
 /* the ultimate is the partner card's own ability */
 const ult=id=>E.ultEffect(card(id)),ultLine=id=>`<b>⚡ ท่าไม้ตาย</b> ${esc(E.ultText(ult(id)))} <small>(เกมละ 1 ครั้ง)</small>`;
 const ICN={damage:['💥','HP−'],heal:['💚','ฟื้น '],draw:['🃏','จั่ว '],protect:['🛡','กันเป้า'],atk:['⚔','ATK']};
-const short=id=>{const e=ult(id),v=ICN[e.kind]||ICN.atk;return`${v[0]} ${v[1]}${e.kind==='protect'?'':e.kind==='atk'?(e.amount<0?'−'+-e.amount:'+'+e.amount):e.amount}${e.kind==='draw'?' ใบ':' ทุกตัว'}`};
+/* one icon and word per part of a partner ultimate (engine ULT_PARTS) */
+const PART={A:'💥ตีหมู่',B:'💥ตีแรง',C:'💥LP',D:'💚ฟื้น',E:'💚LP',F:'⚔บัฟ',G:'🛡DEF',H:'⬇ATK',I:'⬇DEF',J:'🃏จั่ว',K:'🛡กันเป้า',L:'♻เก็บคืน',M:'☠ทำลาย',N:'✂กับดัก',O:'🔒ห้ามตี',P:'⚡ตีซ้ำ'};
+const short=id=>{const e=ult(id),v=ICN[e.kind]||ICN.atk;if(e.ops)return[...e.ops].map(k=>PART[k]).join(' ');return`${v[0]} ${v[1]}${e.kind==='protect'?'':e.kind==='atk'?(e.amount<0?'−'+-e.amount:'+'+e.amount):e.amount}${e.kind==='draw'?' ใบ':' ทุกตัว'}`};
 function page(html){back=null;const m=$('#md');m.className='on';m.innerHTML=`<div class="box arbox">${html}</div>`;return m}
 const head=(t,back)=>`<div class="arhd"><button type="button" class="arbk" data-back="${back}">‹ กลับ</button><h2>${t}</h2>${t==='ลานประลอง'&&back==='lobby'?'<button type="button" class="mq" data-argd aria-label="วิธีเล่นลานประลอง">?</button>':''}</div>`;
 const bindBack=m=>m.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>b.dataset.back==='lobby'?(closeM(),lobby()):home());

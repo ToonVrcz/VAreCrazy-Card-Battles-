@@ -3,6 +3,7 @@
 // Chain window: with `interactive: true`, when a face-down trap could answer an event the game pauses (g.pending) and the trap's owner
 // answers with {t:'respond', back} or {t:'pass'}. Implemented by replaying the original action with the collected answers (deterministic, seeded).
 // With `interactive` off (default) the first matching trap fires automatically. Item cards are not included.
+import { ULT_PARTS, ULT_TABLE } from './ultimates';
 import { elementMultiplier, evolveHp, setActiveElements, type Element } from './combat';
 import type { GameConfig } from './config';
 import elementsJson from '../../db/seed/elements.json' with { type: 'json' };
@@ -44,7 +45,7 @@ export class EngineError extends Error {}
 /** Story link: while a unit of chain `a` and a unit of chain `b` are on the SAME side's field, every unit of chain `a` gets the modifiers (directional: one row = one side of the story). Never stacked per duplicate copy of `b`. */
 export interface StoryLink { a: string; b: string; name?: string; mods: { stat: 'hp' | 'atk' | 'def'; amount: number }[] }
 export interface FusionPair { a: string; b: string; hp: number; atk: number; def: number }
-export interface Unit { pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed' | 'equip'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
+export interface Unit { extra?: number; pend?: { i: number; trig: string }[]; skTry?: number; hitTurn?: boolean; nextAtk?: { amount: number; turn: number }; untargetableTurn?: number; tempAtk?: number; tempDef?: number; splTurn?: Record<string, number>; timed?: { stat: 'atk' | 'def'; amount: number; until: number }[]; auraAtk?: number; auraDef?: number; buffs?: { k: 'passive' | 'story' | 'syn' | 'board' | 'timed' | 'equip'; n: string; stat: 'atk' | 'def' | 'hp'; amt: number }[]; auraHp?: number; synHp?: number; synDef?: number; synAtk?: number; synGroups?: string[]; storyNames?: string[]; used?: Record<string, number>; stacks?: Record<string, number>; fused?: CardDef[]; uid: number; card: CardDef; hp: number; maxHp: number; atk: number; def: number; bonusAtk: number; bonusDef: number; summonedTurn: number; attacked: boolean; lockedUntil: number; poison: number }
 /** Partner (owner 2026-12-28): a chosen character standing beside the field. Own attacks and lost units charge its ultimate,
  *  which is that card's own ability. */
 export interface Partner { id: string; name: string; effect: Effect; points: number; used?: boolean }
@@ -53,13 +54,17 @@ const ULT_DRAW: Effect = { trigger: 'on_summon', target: 'self', kind: 'draw', a
 /** The kind of the card's own ability, made clearly stronger than a spell card and usable once a game (owner 2026-12-28):
  *  the whole board, one fixed number per kind (`ULT`), nothing permanent, no discard. Searching for an Evolution (none here) draws. */
 export function ultEffect(card: CardDef): Effect {
+  const ops = ULT_TABLE[card.id];
+  if (ops) { const k = ULT_PARTS[ops[0]].kind; return { trigger: 'on_summon', target: 'allies', kind: k, amount: 0, limit: 'none', text: ultParts(ops), ops }; }
   const e = card.effects?.[0];
   if (!e || e.kind === 'search_evo' || e.kind === 'draw') return ULT_DRAW;
   const kind = e.kind === 'maxhp' ? 'heal' : e.kind, foes = kind === 'damage' || (kind === 'atk' && e.amount < 0);
   const amount = kind === 'heal' ? ULT.heal : kind === 'damage' ? ULT.damage : kind === 'atk' ? (e.amount < 0 ? -ULT.atk : ULT.atk) : 0;
   return { trigger: 'on_summon', target: foes ? 'enemies' : 'allies', kind, amount, limit: 'none', text: e.text };
 }
+const ultParts = (ops: string) => [...ops].map(k => ULT_PARTS[k][ops.length > 1 ? 'half' : 'strong']).join(' + ');
 export function ultText(e: Effect): string {
+  if (e.ops) return ultParts(e.ops);
   const who = e.target === 'enemies' ? 'ศัตรูทั้งกระดาน' : 'ฝ่ายเราทั้งกระดาน';
   if (e.kind === 'draw') return `จั่ว ${e.amount} ใบ`;
   if (e.kind === 'damage') return `${who}เสีย HP ${e.amount}`;
@@ -69,9 +74,55 @@ export function ultText(e: Effect): string {
 }
 /** Whether pressing it now would do anything (points are never spent on nothing). */
 function ultUsable(g: Game, pi: 0 | 1, e: Effect): boolean {
+  if (e.ops) return [...e.ops].some(k => partUsable(g, pi, k));
   if (e.kind === 'draw') return g.players[pi].deck.length > e.amount;   // drawing the last card loses
   if (e.target === 'enemies') return units(g.players[other(pi)]).length > 0;
   return units(g.players[pi]).some(u => e.kind !== 'heal' || u.hp < u.maxHp);
+}
+/** Field slots of `side`, strongest (ATK) first; `pick` = which units count. */
+const byAtk = (g: Game, side: 0 | 1, pick: (u: Unit) => boolean = () => true) => g.players[side].field.map((u, i) => (u && pick(u) ? i : -1)).filter(i => i >= 0).sort((a, b) => effAtk(g.players[side].field[b]!) - effAtk(g.players[side].field[a]!));
+const ready = (g: Game, u: Unit) => u.summonedTurn !== g.turn && g.turn >= u.lockedUntil;
+/** Whether one part of a partner ultimate would change anything right now. */
+function partUsable(g: Game, pi: 0 | 1, k: string): boolean {
+  const me = g.players[pi], opp = other(pi), en = g.players[opp];
+  switch (k) {
+    case 'A': case 'H': case 'I': return units(en).length > 0;
+    case 'B': case 'M': case 'O': return byAtk(g, opp, u => targetable(g, u)).length > 0;
+    case 'C': return true;
+    case 'D': return units(me).some(u => u.hp < u.maxHp);
+    case 'E': return me.lp < (g.cfg?.lp ?? RULES.lp);
+    case 'F': case 'G': case 'K': return units(me).length > 0;
+    case 'J': return me.deck.length > 3;   // drawing the last card loses
+    case 'L': return me.hand.length < RULES.handMax && me.grave.some(c => c.type === 'character' && !isForm(c));
+    case 'N': return en.back.some(b => b && b.equip === undefined);
+    case 'P': return g.turn > 1 && g.turn >= me.noAttackUntil && byAtk(g, pi, u => ready(g, u)).length > 0;
+    default: return false;
+  }
+}
+/** Runs one part; `strong` = it is the only part. Parts that cannot act are skipped. */
+function runPart(g: Game, pi: 0 | 1, k: string, strong: boolean, src: Unit) {
+  if (!partUsable(g, pi, k)) return;
+  const me = g.players[pi], opp = other(pi), en = g.players[opp], name = src.card.name, n = ULT_PARTS[k].n[strong ? 0 : 1];
+  const hit = (slot: number, amount: number) => { const u = en.field[slot]; if (!u) return; const fx = targetTrap(g, opp, u); if (!fx.negate) damageUnit(g, opp, slot, cut(amount, fx), pi, true, name); };
+  const mod = (side: 0 | 1, stat: 'atk' | 'def', amount: number, until: 'turn' | 'opp_turn') => g.players[side].field.forEach(u => { if (u) addMod(g, side, u, stat, amount, until, name); });
+  switch (k) {
+    case 'A': en.field.forEach((u, i) => { if (u) hit(i, n); }); break;
+    case 'B': hit(byAtk(g, opp, u => targetable(g, u))[0], n); break;
+    case 'C': dealLp(g, opp, n, pi); break;
+    case 'D': me.field.forEach(u => { if (!u) return; const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + n); if (u.hp > b) emit(g, { t: 'heal', p: pi, card: u.card.name, v: u.hp - b, src: name }); }); break;
+    case 'E': healLp(g, pi, n, name); break;
+    case 'F': mod(pi, 'atk', n, 'turn'); break;
+    case 'G': mod(pi, 'def', n, 'opp_turn'); break;
+    case 'H': mod(opp, 'atk', -n, 'opp_turn'); break;
+    case 'I': mod(opp, 'def', -n, 'turn'); break;
+    case 'J': { const c = strong ? 3 : 1; let got = 0; for (let i = 0; i < c && me.deck.length > 1; i++) if (draw(g, pi)) got++; if (got) emit(g, { t: 'draw', p: pi, v: got, src: name }); break; }
+    case 'K': for (const i of strong ? byAtk(g, pi) : [byAtk(g, pi).sort((a, b) => me.field[a]!.hp - me.field[b]!.hp)[0]]) { const u = me.field[i]!; u.untargetableTurn = g.turn + 1; emit(g, { t: 'protect', p: pi, card: u.card.name }); } break;
+    case 'L': reviveFromGrave(g, pi, strong ? 2 : 1, name); break;
+    case 'M': { const all = byAtk(g, opp, u => targetable(g, u)), slot = strong ? all[0] : all.sort((a, b) => en.field[a]!.hp - en.field[b]!.hp)[0]; hit(slot, en.field[slot]!.hp + 99999); break; }
+    case 'N': { let left = n; en.back.forEach((b, i) => { if (b && b.equip === undefined && left > 0) { left--; en.grave.push(b.card); en.back[i] = null; log(g, `${name}: ทำลาย ${b.card.name}`); emit(g, { t: 'ability', p: pi, card: name, why: `ทำลาย ${b.card.name}` }); } }); break; }
+    case 'O': for (const i of byAtk(g, opp, u => targetable(g, u)).slice(0, n)) { const u = en.field[i]!; u.lockedUntil = Math.max(u.lockedUntil, g.turn + 2); emit(g, { t: 'ability', p: opp, card: u.card.name, why: 'โจมตีไม่ได้ในเทิร์นถัดไป' }); } break;
+    case 'P': { const u = me.field[byAtk(g, pi, x => ready(g, x))[0]]!; if (u.attacked) u.attacked = false; else u.extra = (u.extra ?? 0) + 1; if (n) addMod(g, pi, u, 'atk', n, 'turn', name); emit(g, { t: 'ability', p: pi, card: u.card.name, why: 'โจมตีได้อีก 1 ครั้ง' }); break; }
+  }
 }
 export interface Player { partner?: Partner; extra?: CardDef[]; lp: number; deck: CardDef[]; hand: CardDef[]; field: (Unit | null)[]; back: ({ card: CardDef; setTurn: number; equip?: number } | null)[]; grave: CardDef[]; summoned: boolean; evolved: boolean; sigUsed: boolean; noAttackUntil: number }
 export interface TargetInfo { side: 'ally' | 'enemy'; kind: 'atk' | 'heal' | 'damage' | 'discard' | 'revive'; amount: number; text: string; source: string; choices: { slot: number; id: string; name: string; hp: number; maxHp: number; atk: number }[] }   // choices = the candidates as they are at the moment of the question (the board shown is the state before the action)
@@ -521,7 +572,7 @@ function endTurn(g: Game) {
   const pi = g.active, opp = other(pi);
   if (fire(g, opp, 'turn_end')) { let best = -1; g.players[pi].field.forEach((u, i) => { if (u && (best < 0 || effAtk(u) > effAtk(g.players[pi].field[best]!))) best = i; }); if (best >= 0) damageUnit(g, pi, best, 15, opp, true, 'กับดัก'); }
   g.players[pi].field.forEach(u => { if (u) runEffects(g, pi, u, 'turn_end'); });
-  g.players[pi].field.forEach(u => { if (u) u.hitTurn = false; });
+  g.players[pi].field.forEach(u => { if (u) { u.hitTurn = false; delete u.extra; } });
   g.players.forEach(p => p.field.forEach(u => { { if (u?.tempAtk) { u.bonusAtk -= u.tempAtk; u.tempAtk = 0; } if (u?.tempDef) { u.bonusDef -= u.tempDef; u.tempDef = 0; } } }));   // "until the end of the turn" bonuses
   if (g.winner !== null) return;
   g.active = opp; g.turn++; startTurn(g);
@@ -587,6 +638,7 @@ function step(g: Game, a: Action): Game {
       const pt = me.partner; if (!pt || pt.points < ULT.need) fail('แต้มคู่หูยังไม่ครบ'); if (pt!.used) fail('ท่าไม้ตายใช้ได้เกมละครั้ง');
       const e = pt!.effect; if (!ultUsable(g, pi, e)) fail('ยังใช้ท่าไม้ตายไม่ได้: ไม่มีเป้าหมาย');
       const src = mk(g, { id: pt!.id, name: pt!.name, type: 'character', effects: [e] } as CardDef);   // stands in for the partner; never on the field
+      if (e.ops) { pt!.points = 0; pt!.used = true; log(g, `ท่าไม้ตาย ${pt!.name}: ${ultText(e)}`); emit(g, { t: 'ability', p: pi, card: pt!.name, why: ultText(e) }); for (const k of e.ops) if (g.winner === null) runPart(g, pi, k, e.ops.length === 1, src); return g; }
       runEffects(g, pi, src, 'on_summon', { manual: true, ult: true });
       if (src.used?.['0']) { pt!.points = 0; pt!.used = true; log(g, `ท่าไม้ตาย ${pt!.name}: ${ultText(e)}`); }
       return g;
@@ -688,7 +740,7 @@ function step(g: Game, a: Action): Game {
       const u = mine(a.from); if (u.attacked) fail('ตัวนี้โจมตีแล้ว'); if (u.summonedTurn === g.turn) fail('ตัวที่เพิ่งถูกเรียกโจมตีไม่ได้'); if (g.turn < u.lockedUntil) fail('ตัวนี้ถูกห้ามโจมตี');
       const direct = a.to === 'player';
       if (direct && units(en).length) fail('โจมตีผู้เล่นได้เมื่อฝั่งตรงข้ามไม่มีตัวละคร');
-      const tgt = direct ? null : theirs(a.to as number); u.attacked = true; if (tgt) tgt.hitTurn = true; active(g, pi, 'attack'); charge(g, pi, ULT.onAttack); if (direct) bump(g, pi, 'attackDirect');
+      const tgt = direct ? null : theirs(a.to as number); if (u.extra) u.extra--; else u.attacked = true; if (tgt) tgt.hitTurn = true; active(g, pi, 'attack'); charge(g, pi, ULT.onAttack); if (direct) bump(g, pi, 'attackDirect');
       emit(g, { t: 'attack', p: pi, card: u.card.name, cid: u.card.id, to: tgt ? tgt.card.name : null });
       const mods: BattleMods = [], done = () => { for (const [x, st, n] of mods) { if (st === 'atk') x.bonusAtk -= n; else x.bonusDef -= n; } return g; };   // battle-long Signature buffs end with the battle
       if (u.nextAtk) { if (u.nextAtk.turn === g.turn) addMod(g, pi, u, 'atk', u.nextAtk.amount, 'battle', 'ATK', mods); u.nextAtk = undefined; }   // "for its next attack this turn"
