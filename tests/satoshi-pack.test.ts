@@ -7,17 +7,16 @@ import { parseEffect } from '../src/engine/effects.ts';
 import { PACKS_SRV } from '../src/server/economy.ts';
 
 const J = (f: string) => JSON.parse(readFileSync(`db/seed/${f}.json`, 'utf8'));
-const up = readFileSync('db/migrations/113_satoshi_pack.up.sql', 'utf8');
+const up = ['113_satoshi_pack', '114_satoshi_pack_part2'].map(f => readFileSync(`db/migrations/${f}.up.sql`, 'utf8')).join('\n');
 const ids = [...new Set([...up.matchAll(/'((?:SPL|TRP|FUS)-\d{3}|[A-Z-]+-015)'/g)].map(m => m[1]))].filter(x => !['SATOSHI-015', 'SPL-029'].includes(x));
 const sup = [...J('draw-cards'), ...J('signature-cards')].filter((c: any) => ids.includes(c.character_id));
 const chars = J('toon-cards').filter((c: any) => ids.includes(c.character_id));
 
 describe('SATOSHI pack', () => {
-  it('27 new cards now = 10 characters, 17 spell/trap, each with art; 11 wait for their pictures and are nowhere in the game data', () => {
-    expect(ids).toHaveLength(27); expect(chars).toHaveLength(10); expect(sup).toHaveLength(17);
+  it('38 new cards = 10 characters, 24 spell/trap, 4 Fusion, each with art; the Fusion result cards have art too', () => {
+    expect(ids).toHaveLength(38); expect(chars).toHaveLength(10); expect(sup).toHaveLength(24);
     for (const i of ids) expect(existsSync(`assets/cards/${i}.jpg`), i).toBe(true);
-    const held = [...new Set([...readFileSync('db/pending/satoshi_pack_part2.up.sql', 'utf8').matchAll(/'((?:SPL|TRP|FUS)-\d{3})'/g)].map(m => m[1]))], seed = ['draw-cards', 'signature-cards', 'support-cards', 'toon-cards'].flatMap(f => J(f).map((c: any) => c.character_id));
-    expect(held).toHaveLength(11); for (const h of held) { expect(ids).not.toContain(h); expect(seed).not.toContain(h); }
+    for (const f of ['010', '011', '012', '013']) expect(existsSync(`assets/cards/FUSR-${f}.jpg`), f).toBe(true);
   });
   it('every spell/trap passes the validator and every ability runs in the engine', () => {
     for (const c of sup) expect(validateSupport(c.support, { cardType: c.card_type }).errors, c.character_id).toEqual([]);

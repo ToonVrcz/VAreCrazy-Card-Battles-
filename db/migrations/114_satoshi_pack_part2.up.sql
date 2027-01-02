@@ -1,4 +1,4 @@
--- SATOSHI pack, the last 11 cards (waiting for their art; NOT a migration yet).
+-- SATOSHI pack, the last 11 cards (released once their art was ready).
 DO $mig$ BEGIN IF NOT EXISTS (SELECT 1 FROM cards WHERE character_id='SATOSHI-040') THEN RETURN; END IF;
 INSERT INTO media_assets(storage_path,mime) VALUES ('assets/cards/SPL-118.jpg','image/jpeg') ON CONFLICT (storage_path) DO NOTHING;
 INSERT INTO cards(character_id,name,card_type,rules_text,shop_price_points,status,support,media_id,in_draw,draw_tier,pack) VALUES ('SPL-118','ราคาเจ้าของเดิม','spell','ตัวละครฝ่ายเรา 1 ตัว ATK +5 จนจบเทิร์นนี้ และจั่ว 1 ใบ',NULL,'published','{"kind": "spell", "link": "", "ops": [{"op": "buff", "who": "ally", "stat": "atk", "until": "turn", "amount": 5}, {"op": "draw", "amount": 1}]}'::jsonb,(SELECT id FROM media_assets WHERE storage_path='assets/cards/SPL-118.jpg'),true,'common','satoshi') ON CONFLICT (character_id) DO NOTHING;

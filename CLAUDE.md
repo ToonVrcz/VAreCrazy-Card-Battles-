@@ -58,7 +58,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
 ## Branch `feat/unique-abilities` (2027-01-02, NOT deployed)
-Every Lv.15 partner has its own ultimate (`src/engine/ultimates.ts`, needs edge redeploy) and 44 character abilities changed so at most two share one shape (migration 114, not applied; Toon's 6 characters unchanged). An attack ability that destroys the target ends the attack. Spells/traps are the next step (not started): 18 spells and 16 traps exceed two of a kind when numbers are ignored.
+Every Lv.15 partner has its own ultimate (`src/engine/ultimates.ts`, needs edge redeploy) and 44 character abilities changed so at most two share one shape (migration 115, not applied; Toon's 6 characters unchanged). An attack ability that destroys the target ends the attack. Spells/traps are the next step (not started): 18 spells and 16 traps exceed two of a kind when numbers are ignored.
+## Status (2027-01-02, SATOSHI pack part 2 (40 of 40) DEPLOYED: web + migration 114, edge `api` v112 unchanged)
+Next new migration = 115. The last 11 cards (SPL-118, TRP-091..096, FUS-010..013) with art; FUSR-010..013 are copies of the FUS art. Rollback: down migration 114 + previous Vercel deployment. Not tested on a real phone; themed Fusion balance sim not rerun for the 4 new cards.
 
 ## Status (2027-01-02, attack scene + banners + thin borders + tap-to-draw + counter-trap art DEPLOYED, web only)
 No migration, edge `api` v109 unchanged. Owner "ถ้าเสร็จแล้ว Deploy ทั้งหมดเลย". Merged `fix/learn-stuck`: attack clash ~2.4 s (bot waits), turn banner (setting), fanned hand, floating art, 1px card borders; partner HUD after reload; arena win = the player taps to turn over the drawn card (server still grants at game end); TRP-057..060 were missing from the client seed (blank picture): `db/seed/counter-trap-4.json`, `tests/client-card-art.test.ts` (they share TRP-036's art). Suite 164 files / 1296 pass. Still open: owner's "chose partner but can't play" (not reproduced).

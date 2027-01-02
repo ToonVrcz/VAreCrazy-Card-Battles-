@@ -3,7 +3,7 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright'), fs = require('node:fs');
 const PORT = process.env.PORT || 8823, BASE = `http://127.0.0.1:${PORT}`, OUT = process.env.OUT || '/tmp/pks'; fs.mkdirSync(OUT, { recursive: true });
 let bad = 0; const ok = (n, p, i = '') => { if (!p) bad++; console.log((p ? 'PASS ' : 'FAIL ') + n + (i ? ' | ' + i : '')); };
-const up = fs.readFileSync('db/migrations/113_satoshi_pack.up.sql', 'utf8'), ids = [...new Set([...up.matchAll(/'((?:SPL|TRP|FUS)-\d{3}|[A-Z-]+-015)'/g)].map(m => m[1]))];
+const up = ['113_satoshi_pack', '114_satoshi_pack_part2'].map(f => fs.readFileSync('db/migrations/' + f + '.up.sql', 'utf8')).join(), ids = [...new Set([...up.matchAll(/'((?:SPL|TRP|FUS)-\d{3}|[A-Z-]+-015)'/g)].map(m => m[1]))];
 (async () => {
   const br = await chromium.launch(), errs = [], miss = [];
   try { for (const [nm, vp] of Object.entries({ land: { width: 844, height: 390 }, port: { width: 390, height: 844 }, pc: { width: 1366, height: 768 } })) {
@@ -25,7 +25,7 @@ const up = fs.readFileSync('db/migrations/113_satoshi_pack.up.sql', 'utf8'), ids
     packs = ['follow-you']; await p.evaluate(async () => { SHCAT = 'packs'; await shop(40); }); await p.waitForTimeout(400); ok(nm + ': no banner while the server does not sell it', await p.locator('.pkb').count() === 2);
     await p.evaluate(async () => { PKS = null; COLPK = ''; }); await p.evaluate(() => deckEditor({ name: 't', cards: [], evo: null }));
     if (await p.locator('[data-dpk]').count()) { await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-dpk=satoshi]').click()); await p.waitForTimeout(500); ok(nm + ': deck filter shows the pack', await p.evaluate(() => COLPK === 'satoshi' && document.querySelector('[data-dpk=satoshi]').getAttribute('aria-pressed') === 'true')); await shot('deck'); } else console.log('NOTE deck page not opened', nm);
-    for (const i of ['CAVE-CUB-015', 'TRP-088', 'FUS-002']) { await p.evaluate(i => detail(BY[i], 'shop', 0), i); await p.waitForTimeout(400); await shot('card-' + i); if (/^FUS/.test(i)) console.log(i, (await p.innerText('#md')).match(/ยังไม่เปิดใช้งาน[^\n]*/)?.[0] ?? 'clean'); }
+    for (const i of ['SPL-118', 'TRP-092', 'FUS-010', 'FUS-013']) { await p.evaluate(i => detail(BY[i], 'shop', 0), i); await p.waitForTimeout(400); await shot('card-' + i); if (/^FUS/.test(i)) console.log(i, (await p.innerText('#md')).match(/ยังไม่เปิดใช้งาน[^\n]*/)?.[0] ?? 'clean'); }
     await c.close(); }
     ok('no page errors', !errs.length, errs.slice(0, 3).join(' ; ')); ok('no missing pictures', !miss.length, miss.slice(0, 3).join(' '));
   } catch (e) { ok('script', false, e.message.slice(0, 400)); } finally { await br.close(); process.exit(bad ? 1 : 0); }
