@@ -57,6 +57,9 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - A card won as a prize cannot be put up as a prize again.
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
+## Status (2027-01-02, phone Back button = in-game back DEPLOYED, web only)
+No migration, edge `api` v113 unchanged (next new migration = 118). `vczBack()` in play.html closes the top layer on `popstate` (one spare history entry, armed on any input); in a match it never leaves; waiting room asks first; lobby needs two presses. Only back/close/cancel buttons are pressed (matched by their text, so start new back buttons with ‹ / กลับ). `scripts/phone-back-e2e.cjs` (`ONLY=landscape|portrait`). Not tested on a real phone. Web rollback: `dpl_ArRkR7uwV9xfQmit3qM7Az9gapfv`.
+
 ## Status (2027-01-02, unique abilities / spells / traps DEPLOYED: web + edge `api` v113 + migrations 115, 116, 117)
 Next new migration = 118. Edge `api` v113 via stub -> `edge-bundle.js` on `tmp-edge-bundle-s99` (commit 150ef57); rollback refs, do not delete: `s98` (v112), `s97`. Web rollback: previous Vercel production deployment (before this merge). Rollback order: down 117, 116, 115 + edge s98 + web. Not tested on a real phone.
 Every Lv.15 partner has its own ultimate (`src/engine/ultimates.ts`, needs edge redeploy) and 44 character abilities changed so at most two share one shape (migration 115; Toon's 6 characters unchanged). An attack ability that destroys the target ends the attack. Spells/traps done too (same day): 35 cards (18 spells, 17 traps; migration 116; Toon's 6 untouched), no shape shared by more than two (`tests/unique-support.test.ts`). Fixed on this branch: trap `draw` / `damage` ops did nothing (TRP-093, TRP-094), and SPL-006 was offered with no Lv.15 in the graveyard. Migration 117 names the linked character on 12 linked spells. Balance of the 35 not simulated.
