@@ -167,7 +167,7 @@
     "character_id": "SPL-059",
     "name": "พรแห่งชีวิต",
     "card_type": "spell",
-    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายเรา 1 ตัว: ฟื้นฟู HP 50",
+    "rules_text": "ใช้ในเฟสหลัก\nตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 40 และตัวเดียวกัน DEF +10 จนจบเทิร์นของฝ่ายตรงข้าม",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-059.jpg",
@@ -178,7 +178,14 @@
         {
           "op": "heal",
           "who": "ally",
-          "amount": 50
+          "amount": 40
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "def",
+          "until": "opp_turn",
+          "amount": 10
         }
       ]
     },
@@ -230,7 +237,7 @@
     "character_id": "SPL-062",
     "name": "ทัณฑ์สวรรค์",
     "card_type": "spell",
-    "rules_text": "ใช้ในเฟสหลัก\nเลือกตัวละครฝ่ายตรงข้าม 1 ตัว: สร้างความเสียหาย 50",
+    "rules_text": "ใช้ในเฟสหลัก\nตัวละครฝ่ายตรงข้าม 1 ตัว เสีย HP 35 และจั่ว 1 ใบ",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-062.jpg",
@@ -241,7 +248,11 @@
         {
           "op": "damage",
           "who": "enemy",
-          "amount": 50
+          "amount": 35
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ]
     },
@@ -311,7 +322,7 @@
     "character_id": "SPL-066",
     "name": "น้ำตาแห่งนางฟ้า",
     "card_type": "spell",
-    "rules_text": "ใช้ในเฟสหลัก\nฟื้น LP ของคุณ 30 (ไม่เกิน LP เริ่มต้น)",
+    "rules_text": "ใช้ในเฟสหลัก\nฟื้น LP ของคุณ 20 และตัวละครฝ่ายเรา 1 ตัว DEF +10 จนจบเทิร์นของฝ่ายตรงข้าม",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-066.jpg",
@@ -321,7 +332,14 @@
       "ops": [
         {
           "op": "heal_lp",
-          "amount": 30
+          "amount": 20
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "def",
+          "until": "opp_turn",
+          "amount": 10
         }
       ]
     },
@@ -351,7 +369,7 @@
     "character_id": "SPL-068",
     "name": "คมดาบล้ำลึก",
     "card_type": "spell",
-    "rules_text": "ใช้ในเฟสหลัก\nสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 25",
+    "rules_text": "ใช้ในเฟสหลัก\nสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 15 และจั่ว 1 ใบ",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-068.jpg",
@@ -361,7 +379,11 @@
       "ops": [
         {
           "op": "damage_lp",
-          "amount": 25
+          "amount": 15
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ]
     },
@@ -466,7 +488,7 @@
     "character_id": "TRP-038",
     "name": "หมอกพรางตา",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ATK ของมัน −20 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ผู้โจมตี เสีย HP 15",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-038.jpg",
@@ -475,11 +497,9 @@
       "link": "",
       "ops": [
         {
-          "op": "buff",
+          "op": "damage",
           "who": "attacker",
-          "stat": "atk",
-          "amount": -20,
-          "until": "battle"
+          "amount": 15
         }
       ],
       "trigger": "enemy_attack"
@@ -613,7 +633,7 @@
     "character_id": "TRP-044",
     "name": "เกราะซับแรง",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดลง 10",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 5 และจั่ว 1 ใบ",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-044.jpg",
@@ -623,7 +643,11 @@
       "ops": [
         {
           "op": "reduce_battle_damage",
-          "amount": 10
+          "amount": 5
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ],
       "trigger": "ally_battle_damage"
@@ -634,7 +658,7 @@
     "character_id": "TRP-045",
     "name": "กำแพงสะท้านฟ้า",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดลง 20",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 15 และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-045.jpg",
@@ -644,7 +668,11 @@
       "ops": [
         {
           "op": "reduce_battle_damage",
-          "amount": 20
+          "amount": 15
+        },
+        {
+          "op": "damage_lp",
+          "amount": 10
         }
       ],
       "trigger": "ally_battle_damage"
@@ -943,7 +971,7 @@
     "character_id": "SPL-082",
     "name": "เสียงเรียกจากป่า",
     "card_type": "spell",
-    "rules_text": "จั่วการ์ด 2 ใบ",
+    "rules_text": "จั่ว 1 ใบ และตัวละครฝ่ายเรา 1 ตัว DEF +10 จนจบเทิร์นของฝ่ายตรงข้าม",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-082.jpg",
@@ -953,7 +981,14 @@
       "ops": [
         {
           "op": "draw",
-          "amount": 2
+          "amount": 1
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "def",
+          "until": "opp_turn",
+          "amount": 10
         }
       ]
     },
@@ -986,7 +1021,7 @@
     "character_id": "SPL-084",
     "name": "น้ำค้างศักดิ์สิทธิ์",
     "card_type": "spell",
-    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 15 และตัวเดียวกัน ATK +5 จนจบเทิร์นนี้",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-084.jpg",
@@ -997,7 +1032,14 @@
         {
           "op": "heal",
           "who": "ally",
-          "amount": 25
+          "amount": 15
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 5
         }
       ]
     },
@@ -1059,7 +1101,7 @@
     "character_id": "SPL-087",
     "name": "คำสาปราตรี",
     "card_type": "spell",
-    "rules_text": "สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 15",
+    "rules_text": "ตัวละครฝ่ายตรงข้าม 1 ตัว เสีย HP 10 และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-087.jpg",
@@ -1068,8 +1110,13 @@
       "link": "",
       "ops": [
         {
+          "op": "damage",
+          "who": "enemy",
+          "amount": 10
+        },
+        {
           "op": "damage_lp",
-          "amount": 15
+          "amount": 10
         }
       ]
     },
@@ -1121,7 +1168,7 @@
     "character_id": "TRP-071",
     "name": "โล่แห่งป่า",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 10",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 10 และฟื้น LP ของคุณ 5",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-071.jpg",
@@ -1132,6 +1179,10 @@
         {
           "op": "reduce_battle_damage",
           "amount": 10
+        },
+        {
+          "op": "heal_lp",
+          "amount": 5
         }
       ],
       "trigger": "ally_battle_damage"
@@ -1142,7 +1193,7 @@
     "character_id": "TRP-072",
     "name": "เงาลวง",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ATK ของมัน −15 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ผู้โจมตี DEF −10 จนจบการต่อสู้นั้น และจั่ว 1 ใบ",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-072.jpg",
@@ -1153,9 +1204,13 @@
         {
           "op": "buff",
           "who": "attacker",
-          "stat": "atk",
+          "stat": "def",
           "until": "battle",
-          "amount": -15
+          "amount": -10
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ],
       "trigger": "enemy_attack"
@@ -1256,7 +1311,7 @@
     "character_id": "SPL-100",
     "name": "เศษคริสตัลทั้งห้า",
     "card_type": "spell",
-    "rules_text": "จั่วการ์ด 2 ใบ",
+    "rules_text": "จั่ว 1 ใบ และตัวละครฝ่ายตรงข้าม 1 ตัว DEF −8 จนจบเทิร์นนี้",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-100.jpg",
@@ -1266,7 +1321,14 @@
       "ops": [
         {
           "op": "draw",
-          "amount": 2
+          "amount": 1
+        },
+        {
+          "op": "buff",
+          "who": "enemy",
+          "stat": "def",
+          "until": "turn",
+          "amount": -8
         }
       ]
     },
@@ -1328,7 +1390,7 @@
     "character_id": "SPL-103",
     "name": "รอยยิ้มของนักบวช",
     "card_type": "spell",
-    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 20 และฟื้น LP ของคุณ 10",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-103.jpg",
@@ -1339,7 +1401,11 @@
         {
           "op": "heal",
           "who": "ally",
-          "amount": 25
+          "amount": 20
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
         }
       ]
     },
@@ -1349,7 +1415,7 @@
     "character_id": "SPL-104",
     "name": "คริสตัลเปล่งประกาย",
     "card_type": "spell",
-    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ATK +10 จนจบเทิร์นนี้",
+    "rules_text": "ตัวละครฝ่ายเรา 1 ตัว ATK +5 จนจบเทิร์นนี้ และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 5",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-104.jpg",
@@ -1362,7 +1428,11 @@
           "who": "ally",
           "stat": "atk",
           "until": "turn",
-          "amount": 10
+          "amount": 5
+        },
+        {
+          "op": "damage_lp",
+          "amount": 5
         }
       ]
     },
@@ -1372,7 +1442,7 @@
     "character_id": "SPL-105",
     "name": "ลำแสงพิพากษา",
     "card_type": "spell",
-    "rules_text": "สร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 15",
+    "rules_text": "ตัวละครฝ่ายตรงข้าม 1 ตัว ATK −10 จนจบเทิร์นนี้ และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 10",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-105.jpg",
@@ -1381,8 +1451,15 @@
       "link": "",
       "ops": [
         {
+          "op": "buff",
+          "who": "enemy",
+          "stat": "atk",
+          "until": "turn",
+          "amount": -10
+        },
+        {
           "op": "damage_lp",
-          "amount": 15
+          "amount": 10
         }
       ]
     },
@@ -1434,7 +1511,7 @@
     "character_id": "TRP-082",
     "name": "แสงแยงตา",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ATK ของมัน −15 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ผู้โจมตี ATK −10 จนจบการต่อสู้นั้น และตัวละครฝ่ายเราที่ HP เหลือน้อยที่สุดเมื่อเทียบกับ HP สูงสุด (ระบบเลือกให้) ฟื้นฟู HP 10",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-082.jpg",
@@ -1447,7 +1524,12 @@
           "who": "attacker",
           "stat": "atk",
           "until": "battle",
-          "amount": -15
+          "amount": -10
+        },
+        {
+          "op": "heal",
+          "who": "ally",
+          "amount": 10
         }
       ],
       "trigger": "enemy_attack"
@@ -1458,7 +1540,7 @@
     "character_id": "TRP-083",
     "name": "น้ำตาคริสตัล",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายเราถูกส่งลงสุสาน: ตัวละครฝ่ายเราที่ HP เหลือน้อยที่สุดเมื่อเทียบกับ HP สูงสุด (ระบบเลือกให้) ฟื้นฟู HP 20",
+    "rules_text": "เมื่อตัวละครฝ่ายเราถูกส่งลงสุสาน: จั่ว 1 ใบ",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-083.jpg",
@@ -1467,9 +1549,8 @@
       "link": "",
       "ops": [
         {
-          "op": "heal",
-          "who": "ally",
-          "amount": 20
+          "op": "draw",
+          "amount": 1
         }
       ],
       "trigger": "ally_grave"
@@ -1480,7 +1561,7 @@
     "character_id": "TRP-084",
     "name": "ผ้าคลุมบิชอป",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 10",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้: ลดความเสียหายนั้น 8 และตัวละครฝ่ายเราที่ HP เหลือน้อยที่สุดเมื่อเทียบกับ HP สูงสุด (ระบบเลือกให้) ATK +10 จนจบเทิร์นนี้",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-084.jpg",
@@ -1490,6 +1571,13 @@
       "ops": [
         {
           "op": "reduce_battle_damage",
+          "amount": 8
+        },
+        {
+          "op": "buff",
+          "who": "ally",
+          "stat": "atk",
+          "until": "turn",
           "amount": 10
         }
       ],
@@ -1553,7 +1641,7 @@
     "character_id": "SPL-112",
     "name": "ลมพัดหน้ากระดาษ",
     "card_type": "spell",
-    "rules_text": "เลือกตัวละครฝ่ายตรงข้าม 1 ตัว: ส่งกลับขึ้นมือของเจ้าของ",
+    "rules_text": "ตัวละครฝ่ายตรงข้าม 1 ตัว ATK −15 จนจบเทิร์นนี้ และจั่ว 1 ใบ",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/SPL-112.jpg",
@@ -1562,8 +1650,15 @@
       "link": "",
       "ops": [
         {
-          "op": "bounce",
-          "who": "enemy"
+          "op": "buff",
+          "who": "enemy",
+          "stat": "atk",
+          "until": "turn",
+          "amount": -15
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ]
     },
@@ -1757,7 +1852,7 @@
     "character_id": "TRP-092",
     "name": "ปิดประตูใส่โจร",
     "card_type": "trap",
-    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ส่งผู้โจมตีกลับขึ้นมือของเจ้าของ การโจมตีนั้นถูกยกเลิก",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี: ผู้โจมตี ATK −20 จนจบการต่อสู้นั้น และสร้างความเสียหายต่อ LP ของฝ่ายตรงข้ามโดยตรง 5",
     "shop_price_points": null,
     "status": "published",
     "image_path": "assets/cards/TRP-092.jpg",
@@ -1766,8 +1861,15 @@
       "link": "",
       "ops": [
         {
-          "op": "bounce",
-          "who": "attacker"
+          "op": "buff",
+          "who": "attacker",
+          "stat": "atk",
+          "until": "battle",
+          "amount": -20
+        },
+        {
+          "op": "damage_lp",
+          "amount": 5
         }
       ],
       "trigger": "enemy_attack"

@@ -328,6 +328,8 @@ function runOps(g: Game, owner: 0 | 1, card: CardDef, ctx: { unit?: Unit; attack
     else if (o.op === 'wipe_all' || o.op === 'wipe_enemy') wipeBoard(g, owner, o.op === 'wipe_all', card.name);
     else if (o.op === 'revive') reviveFromGrave(g, owner, o.amount ?? 1, card.name);
     else if (o.op === 'bounce') fx.bounce = true;
+    else if (o.op === 'draw') { let n = 0; for (let i = 0; i < (o.amount ?? 1); i++) if (draw(g, owner)) n++; if (n) emit(g, { t: 'draw', p: owner, v: n, src: card.name }); }
+    else if (o.op === 'damage' && u) { const side = g.players[owner].field.includes(u) ? owner : other(owner), slot = g.players[side].field.indexOf(u); if (slot >= 0) damageUnit(g, side, slot, o.amount ?? 0, owner, false, card.name); }
   }
   return fx;
 }
@@ -755,6 +757,7 @@ function step(g: Game, a: Action): Game {
         if (fx.bounce) { returnToHand(g, pi, a.from); return done(); }
         if (fx.redirect && en.field.some(x => x && x !== tgt)) { u.attacked = false; log(g, 'การโจมตีถูกเบี่ยงเบน'); emit(g, { t: 'attack_cancelled', p: pi, card: u.card.name }); return done(); }
       }
+      if (me.field[a.from] !== u || (tgt && en.field[a.to as number] !== tgt)) return done();   // a trap destroyed the attacker or the target: the attack is over
       const bd = (side: 0 | 1, n: number, hurt?: Unit) => { if (n > 0 && fire(g, side, 'ally_battle_damage') && FIRED) n = Math.max(0, n - (runOps(g, side, FIRED, {}, mods).dmgCut ?? 0));
         if (n > 0 && hurt) for (const { team, sk, units } of synTeams(g, side, 'cut')) if (units.includes(hurt) && (!sk.once || synOnce(g, side, team, 'cut'))) { const cutN = Math.min(n, sk.amount ?? 0); n -= cutN; if (cutN > 0) { log(g, `ทักษะทีม ${g.cfg?.synergy.names?.[team] ?? team}: ลดดาเมจ ${cutN}`); emit(g, { t: 'ability', p: side, card: g.cfg?.synergy.names?.[team] ?? team, why: `ลดดาเมจ ${cutN}` }); } break; }
         return n; };
@@ -797,7 +800,7 @@ function legalActions0(g: Game): Action[] {
         else if (['SPL-001', 'SPL-009'].includes(c.id)) es.filter(s => targetable(g, en.field[s])).forEach(s => out.push({ t: 'cast', hand: h, target: { slot: s } }));
         else if (c.id === 'SPL-010') en.back.forEach((b, i) => b && b.equip === undefined && out.push({ t: 'cast', hand: h, target: { slot: i } }));
         else if (c.id === 'SPL-007') ms.forEach(x => es.filter(y => targetable(g, en.field[y])).forEach(y => out.push({ t: 'cast', hand: h, target: { slot: x, slot2: y } })));
-        else out.push({ t: 'cast', hand: h });
+        else if (c.id !== 'SPL-006' || me.grave.some(x => x.type === 'character' && x.level === 15)) out.push({ t: 'cast', hand: h });
       }
     });
     me.field.forEach((u, s) => { if (u?.pend?.length && u.skTry !== g.turn) out.push({ t: 'skill', slot: s }); });

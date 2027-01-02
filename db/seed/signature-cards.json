@@ -394,7 +394,7 @@
     "name": "พรแห่งการเยียวยา",
     "card_type": "spell",
     "linked_character": "LALAPING-015",
-    "rules_text": "ต้องมี LALAPING Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25 และ LALAPING ATK ขึ้นเป็นอย่างน้อย 28 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้",
+    "rules_text": "ต้องมี LALAPING Lv.15 ในสนาม: LALAPING ฟื้นฟู HP 20 และจั่ว 1 ใบ",
     "shop_price_points": 300,
     "status": "draft",
     "image_path": "assets/cards/SPL-020.jpg",
@@ -404,15 +404,12 @@
       "ops": [
         {
           "op": "heal",
-          "who": "ally",
-          "amount": 25
+          "who": "link",
+          "amount": 20
         },
         {
-          "op": "buff",
-          "who": "link",
-          "stat": "atk",
-          "until": "next_attack",
-          "to": 28
+          "op": "draw",
+          "amount": 1
         }
       ]
     }
@@ -453,7 +450,7 @@
     "name": "หอกพิชิตแนวหน้า",
     "card_type": "spell",
     "linked_character": "LINLADA-015",
-    "rules_text": "ต้องมี LINLADA Lv.15 ในสนาม: LINLADA DEF ขึ้นเป็นอย่างน้อย 14 จนจบเทิร์นของฝ่ายตรงข้าม และ LINLADA ATK +5 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้",
+    "rules_text": "ต้องมี LINLADA Lv.15 ในสนาม: ตัวละครฝ่ายตรงข้าม 1 ตัว DEF −8 จนจบเทิร์นนี้ และ LINLADA ATK +5 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้",
     "shop_price_points": 300,
     "status": "draft",
     "image_path": "assets/cards/SPL-021.jpg",
@@ -463,10 +460,10 @@
       "ops": [
         {
           "op": "buff",
-          "who": "link",
+          "who": "enemy",
           "stat": "def",
-          "until": "opp_turn",
-          "to": 14
+          "until": "turn",
+          "amount": -8
         },
         {
           "op": "buff",
@@ -605,7 +602,7 @@
     "name": "แรงฮึดนักสู้",
     "card_type": "spell",
     "linked_character": "NONG-TAENGMO-015",
-    "rules_text": "ต้องมี NONG-TAENGMO Lv.15 ในสนาม: NONG-TAENGMO DEF ขึ้นเป็นอย่างน้อย 15 จนจบเทิร์นของฝ่ายตรงข้าม และ NONG-TAENGMO ATK +5 สำหรับการโจมตีครั้งถัดไปของเทิร์นนี้",
+    "rules_text": "ต้องมี NONG-TAENGMO Lv.15 ในสนาม: NONG-TAENGMO ฟื้นฟู HP 20 และฟื้น LP ของคุณ 10",
     "shop_price_points": 300,
     "status": "draft",
     "image_path": "assets/cards/SPL-024.jpg",
@@ -614,18 +611,13 @@
       "link": "nong-taengmo",
       "ops": [
         {
-          "op": "buff",
+          "op": "heal",
           "who": "link",
-          "stat": "def",
-          "until": "opp_turn",
-          "to": 15
+          "amount": 20
         },
         {
-          "op": "buff",
-          "who": "link",
-          "stat": "atk",
-          "until": "next_attack",
-          "amount": 5
+          "op": "heal_lp",
+          "amount": 10
         }
       ]
     }
@@ -1300,7 +1292,7 @@
     "name": "รอยตามป่า",
     "card_type": "trap",
     "linked_character": "FOREST-SEEKER-015",
-    "rules_text": "เมื่อ Forest Seeker ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี ATK −10 และ Forest Seeker DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อ Forest Seeker ถูกเลือกเป็นเป้าโจมตี: Forest Seeker DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น และจั่ว 1 ใบ",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-065.jpg",
@@ -1310,17 +1302,14 @@
       "ops": [
         {
           "op": "buff",
-          "who": "attacker",
-          "stat": "atk",
-          "until": "battle",
-          "amount": -10
-        },
-        {
-          "op": "buff",
           "who": "link",
           "stat": "def",
           "until": "battle",
           "to": 14
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ],
       "trigger": "self_attacked"
@@ -1417,7 +1406,7 @@
     "name": "พิธีปกคลุม",
     "card_type": "trap",
     "linked_character": "CLOAKED-COPTER-015",
-    "rules_text": "เมื่อศัตรูเลือก Cloaked Copter เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น",
+    "rules_text": "เมื่อศัตรูเลือก Cloaked Copter เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น และ Cloaked Copter ATK +10 จนจบเทิร์นนี้",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-067.jpg",
@@ -1427,6 +1416,13 @@
       "ops": [
         {
           "op": "negate_target"
+        },
+        {
+          "op": "buff",
+          "who": "link",
+          "stat": "atk",
+          "until": "turn",
+          "amount": 10
         }
       ],
       "trigger": "enemy_target"
@@ -1648,7 +1644,7 @@
     "name": "โคมไม่มีวันดับ",
     "card_type": "spell",
     "linked_character": "LANTERN-CHILD-015",
-    "rules_text": "ต้องมี Lantern Child Lv.15 ในสนาม: ตัวละครฝ่ายเรา 1 ตัว ฟื้นฟู HP 25 และ Lantern Child DEF ขึ้นเป็นอย่างน้อย 12 จนจบเทิร์นของฝ่ายตรงข้าม",
+    "rules_text": "ต้องมี Lantern Child Lv.15 ในสนาม: ฟื้น LP ของคุณ 10 และ Lantern Child DEF ขึ้นเป็นอย่างน้อย 14 จนจบเทิร์นของฝ่ายตรงข้าม",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/SPL-094.jpg",
@@ -1657,16 +1653,15 @@
       "link": "lantern-child",
       "ops": [
         {
-          "op": "heal",
-          "who": "ally",
-          "amount": 25
+          "op": "heal_lp",
+          "amount": 10
         },
         {
           "op": "buff",
           "who": "link",
           "stat": "def",
           "until": "opp_turn",
-          "to": 12
+          "to": 14
         }
       ]
     },
@@ -1731,7 +1726,7 @@
     "name": "ฟองน้ำพันชั้น",
     "card_type": "trap",
     "linked_character": "BUBBLE-SPRITE-015",
-    "rules_text": "เมื่อ Bubble Sprite ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี ATK −10 และ Bubble Sprite DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อ Bubble Sprite ถูกเลือกเป็นเป้าโจมตี: Bubble Sprite DEF ขึ้นเป็นอย่างน้อย 14 จนจบการต่อสู้นั้น และฟื้น LP ของคุณ 10",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-076.jpg",
@@ -1741,17 +1736,14 @@
       "ops": [
         {
           "op": "buff",
-          "who": "attacker",
-          "stat": "atk",
-          "until": "battle",
-          "amount": -10
-        },
-        {
-          "op": "buff",
           "who": "link",
           "stat": "def",
           "until": "battle",
           "to": 14
+        },
+        {
+          "op": "heal_lp",
+          "amount": 10
         }
       ],
       "trigger": "self_attacked"
@@ -1850,7 +1842,7 @@
     "name": "ก้าวในสายหมอก",
     "card_type": "trap",
     "linked_character": "MIST-WALKER-015",
-    "rules_text": "เมื่อศัตรูเลือก Mist Walker เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น",
+    "rules_text": "เมื่อศัตรูเลือก Mist Walker เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น และ Mist Walker ฟื้นฟู HP 15",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-079.jpg",
@@ -1860,6 +1852,11 @@
       "ops": [
         {
           "op": "negate_target"
+        },
+        {
+          "op": "heal",
+          "who": "link",
+          "amount": 15
         }
       ],
       "trigger": "enemy_target"
@@ -1871,7 +1868,7 @@
     "name": "ชื่อที่ไม่ถูกลืม",
     "card_type": "spell",
     "linked_character": "LOST-SOUL-015",
-    "rules_text": "ต้องมี Lost Soul Lv.15 ในสนาม: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และฟื้น LP 10",
+    "rules_text": "ต้องมี Lost Soul Lv.15 ในสนาม: นำตัวละคร Lv.15 จากสุสานขึ้นมือ 1 ใบ และ Lost Soul DEF ขึ้นเป็นอย่างน้อย 14 จนจบเทิร์นของฝ่ายตรงข้าม",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/SPL-097.jpg",
@@ -1884,8 +1881,11 @@
           "amount": 1
         },
         {
-          "op": "heal_lp",
-          "amount": 10
+          "op": "buff",
+          "who": "link",
+          "stat": "def",
+          "until": "opp_turn",
+          "to": 14
         }
       ]
     },
@@ -1922,7 +1922,7 @@
     "name": "พลิกหน้าถัดไป",
     "card_type": "spell",
     "linked_character": "PAGE-SPRITE-015",
-    "rules_text": "ต้องมี Page Sprite Lv.15 ในสนาม: จั่ว 1 ใบ และ Page Sprite ATK ขึ้นเป็นอย่างน้อย 30 จนจบเทิร์นนี้",
+    "rules_text": "ต้องมี Page Sprite Lv.15 ในสนาม: จั่ว 1 ใบ และ Page Sprite DEF ขึ้นเป็นอย่างน้อย 15 จนจบเทิร์นของฝ่ายตรงข้าม",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/SPL-107.jpg",
@@ -1937,9 +1937,9 @@
         {
           "op": "buff",
           "who": "link",
-          "stat": "atk",
-          "until": "turn",
-          "to": 30
+          "stat": "def",
+          "until": "opp_turn",
+          "to": 15
         }
       ]
     },
@@ -2057,7 +2057,7 @@
     "name": "รากโอบอุ้ม",
     "card_type": "trap",
     "linked_character": "VINE-GOLEM-015",
-    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้ (ต้องมี Vine Golem Lv.15 ในสนาม): ลดความเสียหายนั้น 10 และ Vine Golem ฟื้นฟู HP 10",
+    "rules_text": "เมื่อตัวละครฝ่ายเราจะได้รับความเสียหายจากการต่อสู้ (ต้องมี Vine Golem Lv.15 ในสนาม): ลดความเสียหายนั้น 10 และ Vine Golem DEF +10 จนจบเทิร์นนี้",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-088.jpg",
@@ -2070,8 +2070,10 @@
           "amount": 10
         },
         {
-          "op": "heal",
+          "op": "buff",
           "who": "link",
+          "stat": "def",
+          "until": "turn",
           "amount": 10
         }
       ],
@@ -2115,7 +2117,7 @@
     "name": "จ๊ะเอ๋!",
     "card_type": "trap",
     "linked_character": "BOOK-GHOST-015",
-    "rules_text": "เมื่อศัตรูเลือก Book Ghost เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น",
+    "rules_text": "เมื่อศัตรูเลือก Book Ghost เป็นเป้าของเอฟเฟกต์หรือเวท: ยกเลิกเอฟเฟกต์นั้น และจั่ว 1 ใบ",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-089.jpg",
@@ -2125,6 +2127,10 @@
       "ops": [
         {
           "op": "negate_target"
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ],
       "trigger": "enemy_target"
@@ -2136,7 +2142,7 @@
     "name": "ลายมือกลับด้าน",
     "card_type": "trap",
     "linked_character": "MIRROR-SCRIBE-015",
-    "rules_text": "เมื่อมีตัวละครฝ่ายตรงข้ามประกาศโจมตี (ต้องมี Mirror Scribe Lv.15 ในสนาม): ผู้โจมตี ATK −10 และ DEF −10 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อตัวละครฝ่ายตรงข้ามประกาศโจมตี (ต้องมี Mirror Scribe Lv.15 ในสนาม): ผู้โจมตี DEF −10 จนจบการต่อสู้นั้น และผู้โจมตี เสีย HP 10",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-090.jpg",
@@ -2147,16 +2153,14 @@
         {
           "op": "buff",
           "who": "attacker",
-          "stat": "atk",
+          "stat": "def",
           "until": "battle",
           "amount": -10
         },
         {
-          "op": "buff",
+          "op": "damage",
           "who": "attacker",
-          "stat": "def",
-          "until": "battle",
-          "amount": -10
+          "amount": 10
         }
       ],
       "trigger": "enemy_attack"

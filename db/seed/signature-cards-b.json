@@ -4,7 +4,7 @@
     "name": "เสียงสะท้อนหลอน",
     "card_type": "trap",
     "linked_character": "POINT-015",
-    "rules_text": "เมื่อ POINT ถูกโจมตี: ผู้โจมตี ATK −12 จนจบการต่อสู้นั้น และ POINT DEF ขึ้นเป็นอย่างน้อย 15 จนจบการต่อสู้นั้น",
+    "rules_text": "เมื่อ POINT ถูกเลือกเป็นเป้าโจมตี: ผู้โจมตี เสีย HP 10",
     "shop_price_points": 300,
     "status": "published",
     "image_path": "assets/cards/TRP-035.jpg",
@@ -13,18 +13,9 @@
       "link": "point",
       "ops": [
         {
-          "op": "buff",
+          "op": "damage",
           "who": "attacker",
-          "stat": "atk",
-          "until": "battle",
-          "amount": -12
-        },
-        {
-          "op": "buff",
-          "who": "link",
-          "stat": "def",
-          "until": "battle",
-          "to": 15
+          "amount": 10
         }
       ],
       "trigger": "self_attacked"

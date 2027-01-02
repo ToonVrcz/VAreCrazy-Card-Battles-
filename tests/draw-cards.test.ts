@@ -72,12 +72,12 @@ describe('draw pool cards work in the engine', () => {
     g = run(g, { t: 'summon', hand: 0, slot: 0 }, { t: 'next' }, { t: 'next' }, { t: 'next' }, { t: 'next' });   // P2's summon, then P1 turn 3 -> P2 turn 4 main
     return g;
   };
-  it('enemy_attack trap TRP-038 cuts the attacker ATK for that battle; fires once and goes to the graveyard', () => {
+  it('enemy_attack trap TRP-038 hurts the attacker (owner 2027-01-02, was an ATK cut); fires once and goes to the graveyard', () => {
     let g = trapGame(byId('TRP-038')); expect(g.active).toBe(1);
     const before = g.players[0].field[0]!.hp;
     g = run(g, { t: 'next' }, { t: 'attack', from: 0, to: 0 });
     expect(g.players[0].grave.some(c => c.id === 'TRP-038')).toBe(true);
-    expect(before - g.players[0].field[0]!.hp).toBeLessThan(25);   // 30 ATK − 5 DEF = 25 without the trap; with −20 ATK it is 5
+    expect(before - g.players[0].field[0]!.hp).toBeGreaterThanOrEqual(15);   // the trap takes 15 HP before the fight
   });
   it('self_attacked trap TRP-040 (victim DEF +10) fires for any of our characters', () => {
     let g = trapGame(byId('TRP-040')); g = run(g, { t: 'next' }, { t: 'attack', from: 0, to: 0 });

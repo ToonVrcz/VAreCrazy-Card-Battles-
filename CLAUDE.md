@@ -58,7 +58,7 @@ Code `src/server/tournament-escrow.ts`, routes `prize-cards`/`prizes`, UI `tnPri
 - Champion only, max 3 cards; if the champion is already at the copy cap the card returns to the host.
 
 ## Branch `feat/unique-abilities` (2027-01-02, NOT deployed)
-Every Lv.15 partner has its own ultimate (`src/engine/ultimates.ts`, needs edge redeploy) and 44 character abilities changed so at most two share one shape (migration 115, not applied; Toon's 6 characters unchanged). An attack ability that destroys the target ends the attack. Spells/traps are the next step (not started): 18 spells and 16 traps exceed two of a kind when numbers are ignored.
+Every Lv.15 partner has its own ultimate (`src/engine/ultimates.ts`, needs edge redeploy) and 44 character abilities changed so at most two share one shape (migration 115, not applied; Toon's 6 characters unchanged). An attack ability that destroys the target ends the attack. Spells/traps done too (same day): 35 cards (18 spells, 17 traps; migration 116, not applied; Toon's 6 untouched), no shape shared by more than two (`tests/unique-support.test.ts`). Fixed on this branch: trap `draw` / `damage` ops did nothing (live today: TRP-093, TRP-094), and SPL-006 was offered with no Lv.15 in the graveyard. Deploy = migrations 115 + 116, edge, web. Balance of the 35 not simulated.
 ## Status (2027-01-02, SATOSHI pack part 2 (40 of 40) DEPLOYED: web + migration 114, edge `api` v112 unchanged)
 Next new migration = 115. The last 11 cards (SPL-118, TRP-091..096, FUS-010..013) with art; FUSR-010..013 are copies of the FUS art. Rollback: down migration 114 + previous Vercel deployment. Not tested on a real phone; themed Fusion balance sim not rerun for the 4 new cards.
 
